@@ -5,17 +5,21 @@ architecture, adapted to a single application at the repository root.
 
 ## Current state
 
-The application is **not scaffolded**. There is no root `package.json`,
-`package-lock.json`, `.nvmrc`, or application code. The owner has approved Node.js 26 LTS
-(`docs/decisions/D-001-nodejs-version.md`), but it is not pinned until scaffolding begins.
+The application is **scaffolded** at the repository root: `package.json`, `package-lock.json`,
+`.nvmrc` (pinning Node.js 26 LTS, `docs/decisions/D-001-nodejs-version.md`), application code, and
+the canonical scripts exist.
 
 Therefore:
 
 - Branch-name validation runs and is real.
 - Conventional Commits validation runs and is real.
-- Application detection runs and verifies repository state.
-- Application checks are **skipped** until the application exists.
-- A skipped application job is not evidence that lint, format, typecheck, tests, or build ran.
+- Application detection reports `present=true` and requires `package.json`, `package-lock.json`,
+  and `.nvmrc` together.
+- Application checks run `npm ci` followed by lint, format, typecheck, test, and build; they are
+  not skipped.
+- `axe-core` is a development-only dependency used by the test suite for automated accessibility
+  assertions. Its `color-contrast` rule is disabled because jsdom has no layout engine, so contrast
+  remains a manual check.
 
 ## Workflows
 
@@ -113,7 +117,7 @@ only apply after the branch is created as part of the approved branch-model impl
 
 ## Application scaffolding requirements
 
-The following are required before application checks can run. They are **not** created yet.
+Scaffolding is complete. These are the recorded requirements the delivered application satisfies.
 
 ### Node.js version
 
@@ -142,18 +146,19 @@ The approved tooling requires, at minimum:
 
 - `eslint`, `prettier`, `typescript`
 - `vitest`, `@vitest/coverage-v8`, `jsdom`
-- `@testing-library/react`, `@testing-library/jest-dom`, `@testing-library/user-event`
+- `@testing-library/react`, `@testing-library/jest-dom`
+- `axe-core` (development-only automated accessibility assertions)
 - `husky`, `lint-staged`
 - `@commitlint/cli`, `@commitlint/config-conventional`
 
-ESLint and Prettier configuration files must also be created with the application; the staged
-lint and format commands depend on them. Application dependencies are separate. Versions and the
-lockfile must be selected and committed together. These dependencies are not installed by this
-change.
+ESLint and Prettier configuration files exist with the application; the staged lint and format
+commands depend on them. Application dependencies are separate. Versions and the lockfile were
+selected and committed together on Node.js 26. These dependencies are installed and locked;
+`axe-core` remains development-only tooling.
 
 ## Local development
 
-Until the application exists, only the branch and commit checks are available locally.
+The application and its canonical scripts are available locally.
 
 ```bash
 # Topic branch, for example
@@ -163,7 +168,7 @@ git checkout -b chore/ci-infrastructure
 EVENT_NAME=workflow_dispatch bash scripts/ci/validate-commit-messages.sh
 ```
 
-Once the application is scaffolded and Node.js is selected:
+With the application scaffolded and Node.js 26 selected:
 
 ```bash
 nvm use
@@ -230,12 +235,11 @@ Do not configure branch protection through external APIs as part of feature work
 - No deployment or preview workflow exists. Hosting is deferred.
 - No release workflow exists.
 - No backend job or backend configuration exists; the MVP has no backend.
-- Application checks cannot run until `package.json`, a lockfile, `.nvmrc`, dependencies, and the
-  canonical scripts exist.
-- Coverage thresholds are not configured yet. The initial 80% global and proposed 90% critical
-  targets are ratified with Vitest and CI configuration, not asserted by this document.
-- CI commit validation is dependency-free until the toolchain exists; commitlint remains the local
-  hook and can be added to CI later over the same commit range.
+- Application checks cover the scaffolded application. They are skipped only when the application
+  is genuinely absent.
+- Vitest enforces the initial 80% global coverage threshold. The proposed 90% critical-module
+  target is not enforced.
+- CI commit validation uses the dependency-free shell validator; local hooks use commitlint.
 - Actions are referenced by major version tag (`actions/checkout@v4`,
   `actions/setup-node@v4`). Pin them to commit SHAs if the repository requires immutable action
   references.

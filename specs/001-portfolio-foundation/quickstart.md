@@ -16,8 +16,8 @@ It does not duplicate implementation details; those belong in `tasks.md` and the
 | Git branch | `feat/001-portfolio-foundation` |
 | Governing docs reviewed | Constitution, Product Overview, design documents, spec §9 |
 
-This repository does not yet contain `.nvmrc`, `package.json`, or a lockfile. The first scaffold
-must create all three together on Node.js 26.
+The scaffold is in place: `.nvmrc`, `package.json`, and `package-lock.json` were created together on
+Node.js 26.
 
 ## Setup
 
@@ -129,6 +129,25 @@ After pushing the branch (only with user authorization):
 - `Detect application` reports `present=true`.
 - `Application checks` executes install, lint, format, typecheck, test, build — not skipped.
 - No new workflow or gate appears.
+
+## Observed validation results (2026-11-28)
+
+| Check | Observed result |
+| --- | --- |
+| Runtime | Node.js 26.13.1, npm 11.20.0 (from `.nvmrc` = `26`) |
+| `npm ci` | Exit 0; `package-lock.json` was not rewritten |
+| `lint` | Exit 0, zero warnings |
+| `format:check` | Exit 0 |
+| `typecheck` | Exit 0, no emitted output |
+| `test` | Exit 0; 17 tests passed; 100% global coverage; no unexpected console output or rejections |
+| `build` | Exit 0; static assets emitted to `dist/` |
+| Negative gates | Deliberate probes failed each gate: `lint` exit 1, `format:check` exit 1, `typecheck` exit 2, `test` exit 1 (assertion, console noise, and sub-80% coverage threshold), `build` exit 1. All probes were reverted |
+| Hooks | `.husky/*` contain no `--no-verify`; lint-staged found no staged files (exit 0); commitlint accepted a sample `feat:` message |
+| Accessibility | axe-core reported no violations with `color-contrast` disabled; one `main`, one H1, zero focusable elements |
+| Keyboard | No focusable element exists; recorded as vacuous, not a passed focus test |
+| Responsive | Headless Chrome captures at 375, 768, 1024, 1280, and 1440 px showed the centered shell without clipping or horizontal overflow. Tablet/mobile remain **Proposed**; 1440 px is a documented approximation. Captures were local and are not committed |
+| Visual evidence | Implementation screenshots were captured locally; no mockups or design references were used as evidence |
+| CI | Workflow unchanged; detection requires `package.json` + `package-lock.json` + `.nvmrc`; the application job runs `npm ci` followed by the same five scripts. CI itself was not executed because the branch was not pushed |
 
 ## Definition of done
 

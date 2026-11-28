@@ -1,0 +1,20 @@
+node_modules
+dist
+coverage
+package-lock.json
+.specify/
+specs/
+docs/design/references/
+
+# Pre-existing files are outside the foundation's formatting scope; they are ignored
+# individually rather than mass-reformatted (tasks.md T005).
+.kilo/
+.lintstagedrc.json
+commitlint.config.cjs
+docs/ci.md
+docs/decisions/
+docs/design/component-inventory.md
+docs/design/design-reference.md
+docs/design/design-system.md
+docs/design/implementation-decisions.md
+docs/product-overview.md

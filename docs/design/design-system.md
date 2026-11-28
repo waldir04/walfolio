@@ -22,7 +22,7 @@ The system is extracted from `style_guide.jpg` and validated against the numbere
 - **Proposed** — introduced for Walfolio implementation; not present in the reference.
 - **Open** — undecided or requires owner/design input.
 
-No accessibility exception has been approved. The teal button contrast concern in §11 is an open decision.
+No accessibility exception has been approved. A provisional, contrast-verified teal token for text-bearing primary buttons is recorded in §2.1, §6.1, and §11; the final visual treatment remains an open decision (OI-15), and no WCAG conformance level is claimed.
 
 ---
 
@@ -39,7 +39,8 @@ No accessibility exception has been approved. The teal button contrast concern i
 | `color.navy-800` | `#1C1C58` | Verified | Headings, footer, CTA | Primary dark text and dark surfaces |
 | `color.navy-700` | `#3E3E70` | Verified | Body text, trust strip | Secondary text and secondary dark surface |
 | `color.text-muted` | `#6E6E93` | Approx. | Supporting copy, meta | Muted text |
-| `color.teal-primary` | `#088D84` | Verified | Primary buttons, accents | Primary action and brand accent |
+| `color.teal-primary` | `#088D84` | Verified | Primary buttons, accents | Primary action and brand accent; the verified Airfolio reference color, retained unchanged |
+| `color.teal-primary-accessible` | `#08837B` | Proposed / Provisional | Contrast-calculated adaptation of `color.teal-primary` (WCAG 2.2 relative luminance; white foreground) | Teal surfaces that carry white text, i.e. text-bearing primary buttons only. Provisional pending OI-15 approval |
 | `color.blue-accent` | `#255BF8` | Verified | Testimonial band, links, blue CTA | Secondary accent and links |
 | `color.magenta-accent` | `#AA29A0` | Verified | Style-guide swatch; icons/decorations | Decorative accent; not a primary action color |
 | `color.surface-pale-teal` | `#F0F9F8` | Verified | FAQ CTA card | Pale accent surface |
@@ -59,6 +60,7 @@ No accessibility exception has been approved. The teal button contrast concern i
 
 **Proposed**
 
+- `color.teal-primary-accessible` is used only where a teal fill carries white text (text-bearing primary buttons). It must not be applied to accents, borders, hover tints, or other teal elements without design validation. `color.teal-primary` remains the verified reference color and the documented source of the brand identity.
 - Do not substitute Wal product colors for this palette. The reference identity is the palette.
 - Avoid using `color.magenta-accent` for text on light surfaces; its contrast is not established.
 - Keep `color.ui-black` out of the Walfolio component set unless a specific reference element requires it.
@@ -250,7 +252,8 @@ The style guide defines an eight-step scale named `xxsmall`, `xsmall`, `small`, 
 
 | Token | Background | Text | Border | Status |
 | --- | --- | --- | --- | --- |
-| `button.primary` | `color.teal-primary` | White | None | Verified |
+| `button.primary` | `color.teal-primary` | White | None | Verified reference variant; retained for documentation, not used for text-bearing primary buttons |
+| `button.primary-accessible` | `color.teal-primary-accessible` | White | None | Proposed / Provisional — contrast-verified replacement for `button.primary` until OI-15 resolves |
 | `button.secondary` | Transparent | `color.teal-primary` | 1 px `color.teal-primary` | Verified |
 | `button.blue` | `color.blue-accent` | White | None | Verified |
 | `button.inverted-primary` | White | `color.navy-800` | None | Verified (on navy CTA) |
@@ -406,19 +409,24 @@ Tags are reusable for project categories, product status labels, and metadata. W
 | `color.navy-700` on `color.surface-subtle` | ≈9.3:1 | Strong |
 | White on `color.blue-accent` | ≈5.4:1 | Passes AA for normal text |
 | `color.text-muted` on white | ≈4.8:1 | Passes AA for normal text |
-| White on `color.teal-primary` | ≈4.1:1 | **Below AA 4.5:1 for normal text** |
+| White on `color.teal-primary` | ≈4.1:1 | **Below AA 4.5:1 for normal text**; reference color retained unchanged |
+| White on `color.teal-primary-accessible` (`#08837B`) | ≈4.62:1 | Passes AA for normal text; verified by WCAG 2.2 relative-luminance calculation |
 
 ### 11.1 Teal button contrast concern
 
-**Open — no resolution approved**
+**Open — provisional implementation decision recorded; final approval pending**
 
 - The reference's primary teal button uses white text at approximately 4.1:1 contrast.
 - WCAG AA requires 4.5:1 for normal-size text; large text and non-text UI require 3:1.
 - This documentation does **not** change the reference color and does **not** declare an accessibility exception.
-- Resolution options must be decided before implementation (OI-15, under OD-06):
-  - Darken the teal used for text-bearing buttons while preserving the reference identity.
-  - Use a larger/bolder label that qualifies as large text.
-  - Record an explicitly approved exception, if the owner chooses fidelity over AA for this element.
+- **Provisional decision (recorded 2026-11-28):** add `color.teal-primary-accessible` (`#08837B`), a darker teal derived from `color.teal-primary` whose white-on-teal contrast was calculated at ≈4.62:1 using the WCAG 2.2 relative-luminance formula (no value was estimated visually). It is used only for text-bearing primary buttons via `button.primary-accessible`.
+- The original `color.teal-primary` (`#088D84`) remains the Verified reference color and is retained unchanged; it continues to define the brand accent and the non-text teal uses.
+- The provisional token is **not** a WCAG conformance claim for the page. Automated contrast assertions and quality gates stay enabled; no finding may be suppressed or downgraded.
+- Final treatment remains OI-15 under OD-06:
+  - Approve the provisional darker teal for text-bearing buttons.
+  - Or use a larger/bolder label that qualifies as large text with the reference teal.
+  - Or record an explicitly approved exception, if the owner chooses fidelity over AA for this element.
+- Owner approval of one option is required before the page is released; the first option above is the provisional implementation currently in place.
 
 **Open**: the formal accessibility conformance target is undecided (OD-06 / OI-14).
 

@@ -20,6 +20,8 @@ rendering strategy.
 1. **Section order** — Header → Hero → Skills & Capabilities → About Me → Professional Experience →
    Wal Ecosystem → Contact → Footer. The order is owner-confirmed; per-section visual compositions
    remain `Proposed` and require visual validation against the reference.
+   *Amended 2026-11-30 by D-004:* the bilingual video introductions section is inserted after Wal
+   Ecosystem and before Contact; it has no header or footer navigation entry.
 2. **Header behavior** — the header is non-sticky for this release. No sticky behavior or
    scroll-margin work is required, and anchors must not be obscured.
 3. **Experience depth** — every approved role (1–6) renders as a detailed card list. A summary-only

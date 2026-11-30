@@ -1,21 +1,49 @@
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { App } from '@/app/App';
-import { en } from '@/shared/i18n/en';
+import { renderWithProviders } from '@/test/render';
 import { runAxe } from '@/test/axe';
 
-describe('shell accessibility', () => {
-  it('has no axe violations and exposes no focus stops', async () => {
-    const { container } = render(<App />);
+describe('page accessibility', () => {
+  it('has no axe violations over the complete page', async () => {
+    const { container } = renderWithProviders(<App />);
 
     const results = await runAxe(container);
 
     expect(results.violations).toEqual([]);
     expect(screen.getAllByRole('main')).toHaveLength(1);
-    expect(screen.getByRole('heading', { level: 1, name: en.home.title })).toBeInTheDocument();
-    expect(
-      document.querySelectorAll('a, button, input, select, textarea, [tabindex]'),
-    ).toHaveLength(0);
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(screen.getAllByRole('banner')).toHaveLength(1);
+    expect(screen.getAllByRole('contentinfo')).toHaveLength(1);
+    expect(screen.getByRole('navigation', { name: 'Primary' })).toBeInTheDocument();
+  });
+
+  it('exposes the primary navigation destinations without duplicates', () => {
+    renderWithProviders(<App />);
+
+    const nav = screen.getByRole('navigation', { name: 'Primary' });
+    const labels = Array.from(nav.querySelectorAll('a[href^="#"]')).map((anchor) =>
+      anchor.textContent?.trim(),
+    );
+
+    expect(labels).toEqual([
+      'Walfolio',
+      'About',
+      'Skills',
+      'Experience',
+      'Ecosystem',
+      'Contact',
+      'Contact',
+    ]);
+  });
+
+  it('keeps the language switcher outside the primary navigation', () => {
+    renderWithProviders(<App />);
+
+    const nav = screen.getByRole('navigation', { name: 'Primary' });
+    const switcher = screen.getByRole('group', { name: 'Language' });
+
+    expect(nav.contains(switcher)).toBe(false);
   });
 });

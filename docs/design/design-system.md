@@ -156,6 +156,7 @@ Inter is declared in the style guide. No other typeface appears.
 | `layout.grid-gap-lg` | ≈44 px | Approx. | Projects and Blog 2-column grids |
 | `layout.hero-text-split` | ≈573 px / ≈611 px | Verified / Approx. | Text/visual columns at 1440 px |
 | `layout.faq-measure` | ≈766 px | Verified / Approx. | Centered FAQ column; reference only |
+| `layout.target-min` | 44 px | Proposed | Minimum effective target size for controls and standalone links (FR-090/FR-077); the effective area includes padding and spacing, not only the visible glyph |
 
 ### 4.2 Grid patterns
 

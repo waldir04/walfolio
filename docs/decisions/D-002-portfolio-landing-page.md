@@ -60,6 +60,45 @@ rendering strategy.
 - Task T076 extends this record with implementation-time durable decisions; it must not overwrite
   the owner decisions above.
 
+## Implementation-time decisions (2026-11-30)
+
+Added during implementation. These refine how the owner decisions above are realized; they do not
+replace or reinterpret them.
+
+1. **Approval-gated content is structural.** `pages/home/model/content.ts` holds pending records
+   with nullable owner fields (copy keys, organization, dates, destinations). Pending content and
+   assets render only through `PendingContent`/`AssetSlot` markers, and `releaseReady` is a derived
+   aggregate that stays `false` while anything is pending or the base URL is unapproved
+   (Principles XI, XII; FR-071–FR-076, AC-059).
+2. **Anchor focus without a router.** Native `href="#…"` links stay links; a click/hash-change
+   handler moves focus to the destination heading with `preventScroll`. Modified, middle, and
+   non-primary clicks are left to the browser, and focus is not stolen on initial load
+   (Principle VI; FR-011, FR-012).
+3. **Library-free i18n.** A typed English catalogue with a partial Spanish resource resolves per
+   key through a deep-merge fallback; a missing English key throws in development/tests and a raw
+   key or blank is never rendered (Principle VII; FR-105, FR-109).
+4. **In-memory language switcher.** `shared/i18n/locale.tsx` holds the active locale in React state,
+   defaulting to `en`. The header switcher changes no URL, persists nothing, selects no router, and
+   updates `lang` plus the active locale's approved metadata or approved English fallback
+   (Principles VII, X; FR-016, FR-110, AC-050).
+5. **Metadata guard.** `shared/config/site.ts` has `baseUrl: null` and pending description/share;
+   canonical and `hreflang` are never emitted, no placeholder domain is shipped, and an approved
+   fixture is the only path that produces a canonical/alternates (Principle X; FR-117, FR-119,
+   AC-051–AC-053; DEF-01).
+6. **Token prerequisites landed.** `layout.target-min` (44 px) and
+   `color.teal-primary-accessible` (`#08837B`) were recorded in `design-system.md` before
+   `tokens.css`. `color.teal-primary` is unchanged, and the accessible teal is consumed only by the
+   text-bearing primary button variant (Principle III; FR-084, FR-090, AC-040, AC-060).
+7. **Decoration as an asset.** Diagonal boundaries are one decorative inline SVG with token-driven
+   fill and `aria-hidden`; no arbitrary CSS geometry or global overflow masking is used
+   (Principles III, VI; FR-004, FR-086).
+8. **DEF-01 boundary respected.** No rendering strategy is selected and no indexability evidence is
+   claimed; that remains a release blocker.
+
+Still blocking release: OQ-03, OQ-05, OQ-06, OQ-07 final sign-off, OQ-24, content OQ-09–OQ-16,
+assets OQ-17–OQ-23, approved Spanish depth (OD-01), DEF-01, and the manual/visual evidence rows in
+`specs/002-portfolio-landing-page/validation.md`.
+
 ## References
 
 - `specs/002-portfolio-landing-page/spec.md` §2.3, §8, §9, §11, §12

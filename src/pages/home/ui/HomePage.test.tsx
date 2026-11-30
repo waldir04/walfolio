@@ -1,29 +1,90 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { en } from '@/shared/i18n/en';
+import { contentSectionIds, pageSections } from '@/pages/home/model/sections';
+import { renderWithProviders } from '@/test/render';
 
 import { HomePage } from './HomePage';
 
-describe('HomePage', () => {
-  it('renders exactly one main landmark and one H1 from the English resource', () => {
-    render(<HomePage />);
+const focusableSelector = 'a[href], button, input, select, textarea, [tabindex]';
 
-    expect(screen.getAllByRole('main')).toHaveLength(1);
-    expect(screen.getByRole('heading', { level: 1, name: en.home.title })).toBeInTheDocument();
+describe('HomePage', () => {
+  it('renders the eight sections once each in the approved order', () => {
+    const { container } = renderWithProviders(<HomePage />);
+
+    const landmarks: readonly [string, string][] = [
+      ['header', 'banner'],
+      ['main-content', 'main'],
+      ['footer', 'contentinfo'],
+    ];
+
+    for (const [id, role] of landmarks) {
+      expect(document.getElementById(id), `missing #${id}`).not.toBeNull();
+      expect(container.querySelectorAll(`[role="${role}"]`).length).toBeLessThanOrEqual(1);
+    }
+
+    const orderedIds = ['header', ...contentSectionIds, 'footer'];
+
+    const positions = orderedIds.map((id) => {
+      const element = document.getElementById(id === 'main-content' ? 'main-content' : id);
+      expect(element, `missing #${id}`).not.toBeNull();
+      return Array.from(document.querySelectorAll('*')).indexOf(element as Element);
+    });
+
+    expect(positions).toEqual([...positions].sort((a, b) => a - b));
+    expect(pageSections).toHaveLength(8);
   });
 
-  it('renders no extra landmarks or focusable controls', () => {
-    render(<HomePage />);
+  it('exposes one main, one H1, one banner, and one contentinfo', () => {
+    renderWithProviders(<HomePage />);
 
-    expect(screen.queryByRole('banner')).not.toBeInTheDocument();
-    expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
-    expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument();
-    expect(screen.queryByRole('link')).not.toBeInTheDocument();
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
-    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
-    expect(
-      document.querySelectorAll('a, button, input, select, textarea, [tabindex]'),
-    ).toHaveLength(0);
+    expect(screen.getAllByRole('main')).toHaveLength(1);
+    expect(screen.getAllByRole('banner')).toHaveLength(1);
+    expect(screen.getAllByRole('contentinfo')).toHaveLength(1);
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+  });
+
+  it('keeps heading levels sequential without a skip', () => {
+    renderWithProviders(<HomePage />);
+
+    const levels = screen.getAllByRole('heading').map((heading) => Number(heading.tagName[1]));
+
+    expect(levels[0]).toBe(1);
+    levels.forEach((level, index) => {
+      if (index > 0) {
+        expect(level - (levels[index - 1] ?? 0)).toBeLessThanOrEqual(1);
+      }
+    });
+  });
+
+  it('makes the skip link the first focusable element, targeting #main-content', () => {
+    renderWithProviders(<HomePage />);
+
+    const focusable = Array.from(document.querySelectorAll<HTMLElement>(focusableSelector));
+    const skip = screen.getByRole('link', { name: 'Skip to content' });
+
+    expect(focusable[0]).toBe(skip);
+    expect(skip.getAttribute('href')).toBe('#main-content');
+  });
+
+  it('moves focus into the main content when the skip link is activated', () => {
+    renderWithProviders(<HomePage />);
+
+    fireEvent.click(screen.getByRole('link', { name: 'Skip to content' }));
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
+  });
+
+  it('renders every fragment target and no commerce, form, or extra section', () => {
+    const { container } = renderWithProviders(<HomePage />);
+
+    for (const id of contentSectionIds) {
+      expect(document.getElementById(id), `missing fragment #${id}`).not.toBeNull();
+    }
+
+    expect(container.querySelectorAll('main > section')).toHaveLength(6);
+    expect(container.querySelector('form')).toBeNull();
+    expect(container.querySelector('input, select, textarea')).toBeNull();
+    expect(screen.queryByText(/shop|cart|pricing/i)).toBeNull();
   });
 });

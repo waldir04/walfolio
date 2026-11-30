@@ -4,6 +4,7 @@ import { useAnchorFocus } from '@/features/site-navigation';
 import { getMessage } from '@/shared/i18n/messages';
 import { useLocale } from '@/shared/i18n/locale';
 import type { AssetView } from '@/shared/ui/AssetSlot';
+import { SiteFooter, SiteHeader, SkipLink } from '@/widgets/site-chrome';
 
 import {
   assets,
@@ -31,8 +32,6 @@ import { ContactSection } from './sections/ContactSection';
 import { EcosystemSection } from './sections/EcosystemSection';
 import { ExperienceSection } from './sections/ExperienceSection';
 import { HeroSection } from './sections/HeroSection';
-import { SiteFooter } from './sections/SiteFooter';
-import { SiteHeader } from './sections/SiteHeader';
 import { SkillsSection } from './sections/SkillsSection';
 
 const assetView = (ref: AssetRef): AssetView =>
@@ -72,13 +71,7 @@ export const HomePage = (): ReactElement => {
 
   return (
     <>
-      <a
-        href="#main-content"
-        onClick={handleClick}
-        className="sr-only focus:not-sr-only focus:fixed focus:left-(--space-2) focus:top-(--space-2) focus:z-50 focus:rounded-button focus:bg-white focus:px-(--space-4) focus:py-(--space-2) focus:font-nav focus:text-navy-800"
-      >
-        {getMessage(messages, 'common.skipToContent')}
-      </a>
+      <SkipLink onNavigate={handleClick} />
       <SiteHeader
         brand={brand}
         links={links}

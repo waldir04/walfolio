@@ -247,6 +247,12 @@ Breakpoints are defined in [`design-system.md`](./design-system.md) as `breakpoi
 
 **Proposed extension** — no reference design exists (D8, OI-16).
 
+**Status: Proposed. OI-16 remains open.** The expanded regions described below (Overview,
+Features, Technical, Process, Project Links, and Sibling navigation) are Walfolio implementation
+proposals, not verified reference designs. They reuse existing tokens and primitives and add no
+new visual identity. SHR-01/SHR-08 approval is still required before these regions are treated as
+approved visual designs.
+
 ### 7.1 Shared structure
 
 Each product page should reuse the global header and footer and the design system's typography, buttons, cards, tags, and surfaces.
@@ -268,6 +274,27 @@ Proposed page outline:
 6. **Technology** — optional tags, only if accurate.
 7. **Contact CTA** — a compact reuse of the Contact band or a link back to the homepage contact section.
 8. **Footer** — same global footer.
+
+**Expanded Proposed template regions** — the approved feature specification adds a shared product
+template with ten ordered rows. Only the introduction and overview are documented here; the
+remaining rows are Proposed extensions with no reference design (OI-16):
+
+| Order | Region | Proposed surface / boundary |
+| --- | --- | --- |
+| 1 | Global header | White / straight |
+| 2 | Introduction (H1, status, description, problem) | Light / straight |
+| 3 | Overview (H2) | White / diagonal |
+| 4 | Features (H2) | Light / straight |
+| 5 | Technical implementation (H2) | White / diagonal |
+| 6 | Design and development process (H2) | Light / straight |
+| 7 | Project links (H2) | White / diagonal |
+| 8 | Contact path (via footer) | — |
+| 9 | Sibling navigation (H2) | Light / straight |
+| 10 | Global footer | Navy / straight |
+
+These regions remain **Proposed**. They are implemented for review with existing tokens and
+primitives; they are not verified reference designs, and OI-16 stays Open until the owner and the
+design documents approve them.
 
 ### 7.2 Content rules
 

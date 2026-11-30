@@ -14,7 +14,7 @@ export default mergeConfig(
         // AST-based remapping avoids phantom branch ranges that V8 reports for JSX output.
         experimentalAstAwareRemapping: true,
         include: ['src/**/*.{ts,tsx}'],
-        exclude: ['src/**/*.test.{ts,tsx}', 'src/test/**', 'src/main.tsx'],
+        exclude: ['src/**/*.test.{ts,tsx}', 'src/test/**', 'src/main.tsx', 'src/entries/**'],
         thresholds: {
           lines: 80,
           statements: 80,

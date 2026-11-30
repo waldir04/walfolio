@@ -250,4 +250,20 @@ describe('cross-cutting layout rules', () => {
     const header = componentSource('SiteHeader.tsx');
     expect(header).not.toMatch(/sticky|fixed|inset-0|top-0/);
   });
+
+  it('adds no fixed height to a product region', () => {
+    for (const suffix of [
+      'pages/product/ui/sections/ProductHero.tsx',
+      'pages/product/ui/sections/ProductOverview.tsx',
+      'pages/product/ui/sections/ProductFeatures.tsx',
+      'pages/product/ui/sections/ProductTechnical.tsx',
+      'pages/product/ui/sections/ProductProcess.tsx',
+      'pages/product/ui/sections/ProductLinks.tsx',
+      'pages/product/ui/sections/ProductSiblingNav.tsx',
+    ]) {
+      expect(componentSource(suffix), `${suffix} fixes a height`).not.toMatch(
+        /(?:^|[\s"])h-(?:\(|\d)/,
+      );
+    }
+  });
 });

@@ -560,6 +560,13 @@ For interaction evidence only, two qualifiers are used:
 
 These components do not exist in the Airfolio references. They are **Proposed** extensions of the same design system for the required Walday and Walplay detail pages.
 
+**Product page composition (Proposed):** global header → Product Hero → Product Content Section
+(Overview) → Features (capability cards with explicit state) → Technical implementation →
+Design/process records → Project links → shared footer contact path → Sibling navigation →
+global footer. The composition reuses `Container`, `SectionShell`, `SectionHeader`, `StatusTag`,
+`ButtonLink`, `CapabilityCard`, and `AssetSlot`. No new token is introduced, and these components
+are not verified reference designs (OI-16 remains Open; SHR-01/SHR-08 approval required).
+
 ### 11.1 Product Hero
 
 **Purpose**: introduce a product with an honest status.

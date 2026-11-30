@@ -14,6 +14,19 @@ const tsxModules = import.meta.glob<string>('../**/*.tsx', {
 
 const componentSources = Object.entries(tsxModules).filter(([path]) => !path.endsWith('.test.tsx'));
 
+const productionModules = import.meta.glob<string>('../**/*.{ts,tsx}', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+
+const isProductionModule = (path: string): boolean =>
+  !path.endsWith('.test.ts') &&
+  !path.endsWith('.test.tsx') &&
+  !path.includes('/test/') &&
+  !path.endsWith('/i18n/en.ts') &&
+  !path.endsWith('/i18n/es.ts');
+
 const collectStrings = (value: unknown): string[] => {
   if (typeof value === 'string') {
     return value.trim() === '' ? [] : [value];
@@ -55,5 +68,40 @@ describe('copy contract', () => {
   it('does not inline the Spanish catalogue values as literals', () => {
     // The Spanish resource is intentionally empty; nothing may be authored ahead of approval.
     expect(esSource).toMatch(/export const es[^=]*= \{\};/);
+  });
+
+  it('keeps test fixtures out of every production module', () => {
+    const modules = Object.entries(productionModules).filter(([path]) => isProductionModule(path));
+
+    expect(modules.length).toBeGreaterThan(0);
+
+    for (const [path, source] of modules) {
+      expect(source, `${path} imports product fixtures`).not.toMatch(
+        /test\/fixtures|@\/test\/fixtures/,
+      );
+    }
+  });
+
+  it('hardcodes no catalogue copy as a quoted literal in production code', () => {
+    const modules = Object.entries(productionModules).filter(([path]) => isProductionModule(path));
+
+    for (const [path, source] of modules) {
+      const codeLines = source.split('\n').filter((line) => {
+        const trimmed = line.trim();
+        return !trimmed.startsWith('//') && !trimmed.startsWith('*') && !trimmed.startsWith('/*');
+      });
+
+      for (const value of catalogueValues) {
+        if (value.length < 4) {
+          continue;
+        }
+
+        const quoted = new RegExp('([\'"`])' + escapeRegExp(value) + '\\1');
+
+        for (const line of codeLines) {
+          expect(line, `${path} hardcodes the catalogue value "${value}"`).not.toMatch(quoted);
+        }
+      }
+    }
   });
 });

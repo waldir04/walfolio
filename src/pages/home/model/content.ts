@@ -1,8 +1,13 @@
+import { getDetailHref, isApproved, products } from '@/entities/product';
+import type { Approval, ApprovalStatus } from '@/entities/product';
 import type { TranslationKey } from '@/shared/i18n/messages';
 import type { DatePoint, DateRangeEnd } from '@/shared/lib/formatDateRange';
 import { assertValidRange } from '@/shared/lib/formatDateRange';
 
 import type { PageSection } from './sections';
+
+export type { Approval, ApprovalStatus };
+export { isApproved };
 
 /*
  * Page content model and approval manifest.
@@ -12,14 +17,6 @@ import type { PageSection } from './sections';
  * render only through `PendingContent`/`AssetSlot` markers. Null fields mean "not yet supplied by
  * the owner", never "empty value that may be guessed".
  */
-
-export type ApprovalStatus = 'pending' | 'approved';
-
-export type Approval = {
-  readonly status: ApprovalStatus;
-  readonly approvalReference: string | null;
-  readonly notes: string | null;
-};
 
 export type AssetRef = { readonly id: string };
 
@@ -101,12 +98,6 @@ const pendingApproval = (notes: string): Approval => ({
   approvalReference: null,
   notes,
 });
-
-/** True only when a record is approved with a non-empty approval reference. */
-export const isApproved = (approval: Approval): boolean =>
-  approval.status === 'approved' &&
-  approval.approvalReference !== null &&
-  approval.approvalReference.trim() !== '';
 
 export const MIN_CAPABILITIES = 3;
 export const MAX_CAPABILITIES = 6;
@@ -361,29 +352,20 @@ export const roleEntries: readonly RoleEntry[] = [
   },
 ];
 
-/** Exactly Walday and Walplay; descriptions, status, and detail destinations are pending. */
-export const productEntries: readonly ProductEntry[] = [
-  {
-    id: 'walday',
-    nameKey: 'ecosystem.products.walday.name',
-    descriptionKey: null,
-    statusKey: null,
-    detailHref: null,
-    visual: { id: 'asset-walday-visual' },
-    approval: pendingApproval('OQ-05/OQ-12: Walday description and status pending owner approval.'),
-  },
-  {
-    id: 'walplay',
-    nameKey: 'ecosystem.products.walplay.name',
-    descriptionKey: null,
-    statusKey: null,
-    detailHref: null,
-    visual: { id: 'asset-walplay-visual' },
-    approval: pendingApproval(
-      'OQ-05/OQ-12: Walplay description and status pending owner approval.',
-    ),
-  },
-];
+/**
+ * Landing product cards derive identity, status, path, and detail-link activation from
+ * `entities/product`. The card adds only its pending visual slot; status wording is never
+ * duplicated here.
+ */
+export const productEntries: readonly ProductEntry[] = products.map((product) => ({
+  id: product.id,
+  nameKey: product.nameKey,
+  descriptionKey: product.summaryKey,
+  statusKey: product.statusKey,
+  detailHref: getDetailHref(product),
+  visual: { id: `asset-${product.id}-visual` },
+  approval: product.approval,
+}));
 
 /** No contact destination is approved yet; none may be invented (OQ-06/OQ-13). */
 export const contactDestinations: readonly ContactDestination[] = [];

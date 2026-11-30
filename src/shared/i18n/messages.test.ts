@@ -62,4 +62,38 @@ describe('message resolver', () => {
     expect(spanish.hero.headline).toBe(englishMessages.hero.headline);
     expect(spanish.header.nav.contact).not.toBe('header.nav.contact');
   });
+
+  it('provides the structural product and not-found labels in English', () => {
+    const english = resolveMessages('en');
+
+    expect(english.product.overviewHeading).toBe('Overview');
+    expect(english.product.featuresHeading).toBe('Features');
+    expect(english.product.technicalHeading).toBe('Technical Implementation');
+    expect(english.product.processHeading).toBe('Design and Development Process');
+    expect(english.product.linksHeading).toBe('Project Links');
+    expect(english.product.siblingHeading).toBe('Explore the Wal Ecosystem');
+    expect(english.product.capabilityStates['in-progress']).toBe('In Progress');
+    expect(english.product.linkKinds.source).toBe('Source code');
+    expect(english.notFound.backToPortfolio).toBe('Back to the portfolio');
+  });
+
+  it('falls back structural product labels to English until Spanish is approved', () => {
+    const spanish = resolveMessages('es');
+
+    for (const key of [
+      'product.backToEcosystem',
+      'product.overviewHeading',
+      'product.featuresHeading',
+      'product.technicalHeading',
+      'product.processHeading',
+      'product.linksHeading',
+      'product.siblingHeading',
+      'notFound.heading',
+      'notFound.description',
+      'notFound.backToPortfolio',
+    ]) {
+      expect(getMessage(spanish, key)).not.toBe(key);
+      expect(getMessage(spanish, key)).toBe(getMessage(englishMessages, key));
+    }
+  });
 });

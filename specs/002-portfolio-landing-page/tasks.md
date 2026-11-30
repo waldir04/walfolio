@@ -35,33 +35,33 @@ Single frontend application at the repository root. Source under `src/`, tests c
 
 **Purpose**: Token governance prerequisites, configuration, translation plumbing, and date formatting.
 
-- [ ] T001 Record `layout.target-min` (44 px, status `Proposed`) as a new row in
+- [X] T001 Record `layout.target-min` (44 px, status `Proposed`) as a new row in
       `docs/design/design-system.md` §4.1, and confirm `color.teal-primary-accessible` (`#08837B`,
       Proposed/Provisional, white-text contrast ≈4.62:1) remains documented in §2.1/§6.1/§11. Do
       not change any other token value.
-- [ ] T002 Add `--color-teal-primary-accessible: #08837b` to the `@theme` color block and
+- [X] T002 Add `--color-teal-primary-accessible: #08837b` to the `@theme` color block and
       `--layout-target-min: 44px` to the `:root` layout block in `src/app/styles/tokens.css`, with
       status comments. Leave `--color-teal-primary` (`#088d84`) unchanged and available.
-- [ ] T003 [P] Extend `src/test/styles.contract.test.ts` to require the two new tokens, and assert:
+- [X] T003 [P] Extend `src/test/styles.contract.test.ts` to require the two new tokens, and assert:
       no raw hex/geometry in page/section components, no global overflow masking (for example
       `overflow-x: hidden` on `body`/`html`), no fixed card heights, and preserved focus-visible and
       reduced-motion rules. Also assert `--color-teal-primary` stays `#088d84`,
       `--color-teal-primary-accessible` is consumed only by the text-bearing primary button variant,
       and no WCAG conformance claim is encoded (AC-060).
-- [ ] T004 [P] Create `src/shared/config/site.ts` with a typed `SiteConfig`: `locale: 'en'`,
+- [X] T004 [P] Create `src/shared/config/site.ts` with a typed `SiteConfig`: `locale: 'en'`,
       `baseUrl: string | null` set to `null` (OQ-24), a metadata record with `title: 'Walfolio'`,
       `description: null`, `share: null`, status `pending` (OQ-15/OQ-23), and no placeholder domain.
-- [ ] T005 [P] Create `src/shared/i18n/messages.ts` with `Locale` (`'en' | 'es'`), a deep-partial
+- [X] T005 [P] Create `src/shared/i18n/messages.ts` with `Locale` (`'en' | 'es'`), a deep-partial
       message type derived from the English catalogue, and a resolver that falls back per key to
       English, throws in development/tests for a missing English key, and never returns a raw key
       or empty string.
-- [ ] T006 [P] Expand `src/shared/i18n/en.ts` into the section-scoped catalogue skeleton (`header`,
+- [X] T006 [P] Expand `src/shared/i18n/en.ts` into the section-scoped catalogue skeleton (`header`,
       `hero`, `skills`, `about`, `experience`, `ecosystem`, `contact`, `footer`, `common`, `meta`)
       with only provisional structural labels allowed by A-010 (nav labels, section headings, brand,
       skip link, "Present", external-link suffix, menu labels, language-switcher labels and active
       state). Create `src/shared/i18n/es.ts` as a typed deep partial containing no unapproved Spanish
       copy. Do not add invented body copy.
-- [ ] T007 [P] Implement `src/shared/lib/formatDateRange.ts` using `Intl.DateTimeFormat` from
+- [X] T007 [P] Implement `src/shared/lib/formatDateRange.ts` using `Intl.DateTimeFormat` from
       structured `{ year; month? }` / `{ kind: 'present' }` data with a localized "Present" label;
       add `src/shared/lib/formatDateRange.test.ts` covering fixed `en`/`es` dates, `present`, and
       rejection when the end precedes the start.
@@ -75,14 +75,14 @@ No user-story content is implemented here.
 
 **CRITICAL**: No user story work can begin until this phase is complete.
 
-- [ ] T008 [P] Create `src/pages/home/model/sections.ts` defining `PageSection`
+- [X] T008 [P] Create `src/pages/home/model/sections.ts` defining `PageSection`
       (`id`, `order`, `headingLevel`, `headingKey`, `navLabelKey`, `surface`, `topBoundary`,
       `releaseBlockedBy`) for exactly eight sections in order: Header, Hero, Skills, About,
       Experience, Ecosystem, Contact, Footer. Hero is the only level-1 heading; content sections
       are level 2; surfaces and `diagonal` boundaries match the band map (About, Ecosystem,
       Contact diagonal); Hero carries the fragment id `top` (brand target); Header/Footer carry
       landmark ids `header`/`footer` that are never used as fragment destinations.
-- [ ] T009 [P] Create `src/pages/home/model/content.ts` with the approval manifest and typed records
+- [X] T009 [P] Create `src/pages/home/model/content.ts` with the approval manifest and typed records
       from `data-model.md`: `ApprovedContentRecord` (`pending | approved`, non-empty
       `approvalReference` when approved), `CapabilityEntry` (3–6), `RoleEntry` (1–6, structured
       start/end or `present`, optional technologies and approved mark), `ProductEntry` (initial set
@@ -91,82 +91,82 @@ No user-story content is implemented here.
       `external`/`newContext`), and `Asset` (role, alt key, approved/pending source, aspect ratio).
       Add a derived `releaseReady` aggregate that is `false` while any content or asset is pending.
       Do not add invented entries.
-- [ ] T010 [P] Create `src/pages/home/model/navigation.ts` as the single link registry for brand,
+- [X] T010 [P] Create `src/pages/home/model/navigation.ts` as the single link registry for brand,
       header (exactly `#about`, `#skills`, `#experience`, `#ecosystem`, `#contact` in that order),
       hero primary `#contact`, hero secondary `#ecosystem`, contact destinations, footer Explore
       (`#top`, `#about`, `#skills`, `#experience`, `#ecosystem`), and footer Connect. External
       destinations are approval-gated. Components must not contain literal `href` values.
-- [ ] T011 [P] Create `src/pages/home/model/sections.test.ts`: eight unique ordered sections, one
+- [X] T011 [P] Create `src/pages/home/model/sections.test.ts`: eight unique ordered sections, one
       level-1 heading, five nav labels in FR-008 order (About before Skills), diagonal boundaries
       only on About/Ecosystem/Contact, and no header/footer fragment ids.
-- [ ] T012 [P] Create `src/pages/home/model/content.test.ts`: unique ids, capability count 3–6 when
+- [X] T012 [P] Create `src/pages/home/model/content.test.ts`: unique ids, capability count 3–6 when
       entries exist, role count 1–6, end not before start, a role without representable/approved
       dates cannot be approved, approved records require a non-empty approval reference, pending
       records carry an open-item note, and `releaseReady` is false when
       anything is pending.
-- [ ] T013 [P] Create `src/pages/home/model/navigation.test.ts`: every registered `#fragment`
+- [X] T013 [P] Create `src/pages/home/model/navigation.test.ts`: every registered `#fragment`
       exists in `sections.ts`, header order is exact, brand is `#top`, no duplicate destination, and
       no registry href is `'#'`, empty, relative, or speculative.
-- [ ] T014 [P] Create `src/shared/ui/Container.tsx` using the container/gutter tokens with no
+- [X] T014 [P] Create `src/shared/ui/Container.tsx` using the container/gutter tokens with no
       arbitrary widths.
-- [ ] T015 [P] Create `src/shared/ui/SectionShell.tsx`: a `<section>` landmark with stable `id`,
+- [X] T015 [P] Create `src/shared/ui/SectionShell.tsx`: a `<section>` landmark with stable `id`,
       `aria-labelledby` to its heading, surface class from the band map, optional `AngledDivider`
       top boundary, and no fixed height or overflow clipping.
-- [ ] T016 [P] Create `src/shared/ui/SectionHeader.tsx` with `split` and `centered` variants
+- [X] T016 [P] Create `src/shared/ui/SectionHeader.tsx` with `split` and `centered` variants
       (eyebrow, H2, supporting text) and no sales call to action.
-- [ ] T017 [P] Create `src/shared/ui/ButtonLink.tsx` supporting `primary-accessible`, `secondary`,
+- [X] T017 [P] Create `src/shared/ui/ButtonLink.tsx` supporting `primary-accessible`, `secondary`,
       and `inverted` variants; it must set the equivalent of
       `min-block-size: var(--layout-target-min)` plus spacing padding, use only tokens, and handle
       `external`/`newContext` with `rel="noopener noreferrer"` and a localized visually-hidden
       new-context suffix in the accessible name.
-- [ ] T018 [P] Create `src/shared/ui/StatusTag.tsx`: textual status that never relies on color
+- [X] T018 [P] Create `src/shared/ui/StatusTag.tsx`: textual status that never relies on color
       alone.
-- [ ] T019 [P] Create `src/shared/ui/AngledDivider.tsx`: one decorative inline SVG boundary,
+- [X] T019 [P] Create `src/shared/ui/AngledDivider.tsx`: one decorative inline SVG boundary,
       `aria-hidden`, fill driven by a surface token, geometry contained in the asset (no arbitrary
       CSS polygon values).
-- [ ] T020 [P] Create `src/shared/ui/AssetSlot.tsx`: render an `<img>` only for `approved` assets
+- [X] T020 [P] Create `src/shared/ui/AssetSlot.tsx`: render an `<img>` only for `approved` assets
       with declared dimensions/aspect ratio, `alt` only for meaningful assets, `aria-hidden`/empty
       alt for decorative assets, lazy loading below the fold; render a clearly marked, aspect-ratio
       slot for `pending` assets and never a stock/AI/fabricated visual.
-- [ ] T021 [P] Create `src/shared/ui/PendingContent.tsx`: a clearly marked development marker tied
+- [X] T021 [P] Create `src/shared/ui/PendingContent.tsx`: a clearly marked development marker tied
       to an approval-manifest id; it must be visually identifiable as non-release content.
-- [ ] T022 [P] Create `src/shared/ui/CapabilityCard.tsx`: H3 title, short description, optional
+- [X] T022 [P] Create `src/shared/ui/CapabilityCard.tsx`: H3 title, short description, optional
       decorative icon, no fixed height, no proficiency measure.
-- [ ] T023 [P] Create `src/shared/ui/RoleCard.tsx`: organization (mark only when approved), H3 role
+- [X] T023 [P] Create `src/shared/ui/RoleCard.tsx`: organization (mark only when approved), H3 role
       title, formatted date range, approved description, optional approved technologies; no fixed
       height and no invented detail.
-- [ ] T024 [P] Create `src/shared/ui/ProductCard.tsx`: H3 product name, description, textual
+- [X] T024 [P] Create `src/shared/ui/ProductCard.tsx`: H3 product name, description, textual
       `StatusTag`, optional approved visual, and a detail link only when `detailHref` is non-null.
-- [ ] T025 [P] Create `src/pages/home/ui/sections/SiteHeader.tsx` shell: `<header>` banner with one
+- [X] T025 [P] Create `src/pages/home/ui/sections/SiteHeader.tsx` shell: `<header>` banner with one
       `<nav>` containing the brand link (`#top`), the five registry-driven primary links in FR-008
       order, and the Contact CTA, plus a mount point for the language switcher after the primary
       `<nav>` so it is never inside the collapsible list. No cart, shop, pricing, or unrelated link.
       Interaction behavior is added in US1; the switcher is implemented in US5.
-- [ ] T026 [P] Create `src/pages/home/ui/sections/SiteFooter.tsx` shell: `<footer>` contentinfo with
+- [X] T026 [P] Create `src/pages/home/ui/sections/SiteFooter.tsx` shell: `<footer>` contentinfo with
       the text brand and the registry-driven Explore group. Connect group and legal line are added
       in US1 after approval-aware rendering.
-- [ ] T027 [P] Create `src/pages/home/ui/sections/HeroSection.tsx` and
+- [X] T027 [P] Create `src/pages/home/ui/sections/HeroSection.tsx` and
       `ContactSection.tsx` shells: `#top` with the page's single H1 from the provisional catalogue
       label, and `#contact` with its H2; body copy renders through `PendingContent` until approved.
       The H1 may use a provisional structural identity label permitted by A-010; it must not assert
       an unverified claim and is replaced by OQ-09 copy before release.
-- [ ] T028 [P] Create `src/pages/home/ui/sections/SkillsSection.tsx`, `AboutSection.tsx`, and
+- [X] T028 [P] Create `src/pages/home/ui/sections/SkillsSection.tsx`, `AboutSection.tsx`, and
       `ExperienceSection.tsx` shells with their ids, H2 headings, and band surfaces; no cards or
       invented content yet.
-- [ ] T029 [P] Create `src/pages/home/ui/sections/EcosystemSection.tsx` shell with `#ecosystem`, its
+- [X] T029 [P] Create `src/pages/home/ui/sections/EcosystemSection.tsx` shell with `#ecosystem`, its
       H2, and the white surface/diagonal boundary; no product cards yet.
-- [ ] T030 Assemble `src/pages/home/ui/HomePage.tsx`: skip link as the first focusable element
+- [X] T030 Assemble `src/pages/home/ui/HomePage.tsx`: skip link as the first focusable element
       targeting `#main-content`, `SiteHeader`, one `main#main-content` containing the six content
       sections in order, and `SiteFooter`; wire the `pages/home/index.ts` public slice API. Keep
       `src/app/App.tsx` a thin render of `HomePage` for now; T073 mounts the locale provider.
-- [ ] T031 [P] Rewrite `src/pages/home/ui/HomePage.test.tsx` and `src/app/App.test.tsx` for the real
+- [X] T031 [P] Rewrite `src/pages/home/ui/HomePage.test.tsx` and `src/app/App.test.tsx` for the real
       skeleton: eight sections once each in order, one `main`/H1/banner/contentinfo, heading levels
       H1→H2→H3, skip link first and pointing at `#main-content`, every fragment target present, and
       no commerce, form, or extra section. Remove assertions about the old empty shell.
-- [ ] T032 [P] Update `src/test/accessibility.test.tsx` to run axe over the complete skeleton with
+- [X] T032 [P] Update `src/test/accessibility.test.tsx` to run axe over the complete skeleton with
       only the `color-contrast` rule disabled for jsdom (documented reason); assert zero other
       violations, one H1, one main, and the existing console/rejection guard applies.
-- [ ] T033 [P] Add `src/shared/ui/primitives.test.tsx` covering `ButtonLink` (44 px token class,
+- [X] T033 [P] Add `src/shared/ui/primitives.test.tsx` covering `ButtonLink` (44 px token class,
       external `rel` and suffix, variants), `AssetSlot` (approved vs pending, alt/aria-hidden,
       aspect ratio), `AngledDivider` (`aria-hidden`), `PendingContent` marker, and `StatusTag`
       textual output.
@@ -188,26 +188,26 @@ this story.
 
 ### Tests for User Story 1 (write first, verify they fail)
 
-- [ ] T034 [P] [US1] Create
+- [X] T034 [P] [US1] Create
       `src/features/site-navigation/model/useAnchorFocus.test.ts`: activating a fragment link moves
       focus to the destination heading (`tabIndex={-1}`) with `preventScroll`; repeated activation
       of the same hash still focuses; `hashchange`/back-forward handled; modified/middle clicks
       untouched; no focus steal on initial load.
-- [ ] T035 [P] [US1] Create `src/features/site-navigation/model/useDisclosure.test.ts`: starts
+- [X] T035 [P] [US1] Create `src/features/site-navigation/model/useDisclosure.test.ts`: starts
       collapsed; toggles; Escape closes and returns focus to the trigger; selecting a destination
       closes; no focus trap.
-- [ ] T036 [P] [US1] Create `src/features/site-navigation/ui/MobileNav.test.tsx`: trigger has an
+- [X] T036 [P] [US1] Create `src/features/site-navigation/ui/MobileNav.test.tsx`: trigger has an
       accessible name, `aria-expanded`, and `aria-controls`; closed links are removed from
       layout/tab order (`hidden` class, not visually-hidden); Escape and destination selection
       close; `aria-expanded` changes; desktop links remain present and the trigger is hidden at the
       desktop breakpoint class level.
-- [ ] T037 [P] [US1] Create `src/pages/home/ui/sections/HeroSection.test.tsx`: the only H1 is the
+- [X] T037 [P] [US1] Create `src/pages/home/ui/sections/HeroSection.test.tsx`: the only H1 is the
       hero headline; eyebrow, paragraph, primary `#contact`, and secondary `#ecosystem` actions
       render; pending copy uses `PendingContent`; portrait uses `AssetSlot`; decorative shapes are
       `aria-hidden`; no invented metrics, clients, or availability claims. Assert exactly one H1
       exists while headline copy is pending (provisional A-010 label or marked placeholder), never a
       fabricated claim.
-- [ ] T038 [P] [US1] Create `src/pages/home/ui/sections/ContactSection.test.tsx` and
+- [X] T038 [P] [US1] Create `src/pages/home/ui/sections/ContactSection.test.tsx` and
       `SiteFooter.test.tsx`: contact invitation and destinations render without any form/input;
       actions are keyboard reachable with meaningful names; external/new-context links are
       announced; footer renders brand/line, Explore, and Connect with the same destinations as the
@@ -216,35 +216,35 @@ this story.
 
 ### Implementation for User Story 1
 
-- [ ] T039 [US1] Implement `src/features/site-navigation/model/useAnchorFocus.ts` for the behavior
+- [X] T039 [US1] Implement `src/features/site-navigation/model/useAnchorFocus.ts` for the behavior
       specified in T034; keep native `href="#…"` links and do not hijack modified clicks.
-- [ ] T040 [US1] Implement `src/features/site-navigation/model/useDisclosure.ts` for the behavior
+- [X] T040 [US1] Implement `src/features/site-navigation/model/useDisclosure.ts` for the behavior
       specified in T035.
-- [ ] T041 [US1] Implement `src/features/site-navigation/ui/MobileNav.tsx` and integrate it into
+- [X] T041 [US1] Implement `src/features/site-navigation/ui/MobileNav.tsx` and integrate it into
       `SiteHeader.tsx`: `<button type="button">` trigger with translated label, `aria-expanded`,
       `aria-controls`; single list shown below tablet and toggled on mobile; desktop trigger hidden;
       trigger hidden state uses `display:none` semantics (`hidden md:flex`), not a hover menu. Wire
       `useDisclosure` and `useAnchorFocus` through the header links and Contact CTA. Keep the
       language-switcher mount point outside the disclosure so it stays visible at every width.
-- [ ] T042 [US1] Implement hero content in `src/pages/home/ui/sections/HeroSection.tsx`: eyebrow,
+- [X] T042 [US1] Implement hero content in `src/pages/home/ui/sections/HeroSection.tsx`: eyebrow,
       H1, supporting paragraph, primary `#contact` action, secondary `#ecosystem` action, portrait
       `AssetSlot`, brush/geometric decorations (`aria-hidden`), two-column split classes from
       tokens. Render pending copy through `PendingContent`; add no fabricated text or asset. While
       OQ-09 is pending, render the H1 from a provisional A-010 structural identity label and mark it
       for replacement; never invent a headline claim.
-- [ ] T043 [US1] Implement contact content in `ContactSection.tsx`: navy band, approved invitation
+- [X] T043 [US1] Implement contact content in `ContactSection.tsx`: navy band, approved invitation
       (pending marker until OQ-13), registry-driven destinations rendered as inverted
       `ButtonLink`s with meaningful names and external/new-context handling; no form, inputs, or
       response-time/hire-availability claims.
-- [ ] T044 [US1] Implement footer content in `SiteFooter.tsx`: identity/wordmark fallback, approved
+- [X] T044 [US1] Implement footer content in `SiteFooter.tsx`: identity/wordmark fallback, approved
       short line (pending marker until OQ-14), Explore group, Connect group from the same approved
       contact destinations, optional legal line only when approved; no newsletter, commerce, or
       blog content.
-- [ ] T045 [P] [US1] Create `src/test/navigation-links.contract.test.ts`: enumerate rendered
+- [X] T045 [P] [US1] Create `src/test/navigation-links.contract.test.ts`: enumerate rendered
       anchors and assert registry membership, exact five-link header order, brand `#top`, fragment
       targets exist, destinations unique, no `#`-only/empty/dead link, product links only when a
       detail path is approved, and external links carry `rel` plus an announced new context.
-- [ ] T046 [US1] Wire skip-link focus behavior and initial-load handling in
+- [X] T046 [US1] Wire skip-link focus behavior and initial-load handling in
       `src/pages/home/ui/HomePage.tsx`: the skip link is the first focusable element, visible on
       focus, targets `#main-content`, and no focus is stolen on first render; verify with the US1
       suite and a manual keyboard pass at 375 px and 1440 px.
@@ -265,42 +265,42 @@ date range, and description — no invented items, no fixed heights, readable at
 
 ### Tests for User Story 2 (write first, verify they fail)
 
-- [ ] T047 [P] [US2] Create `src/pages/home/ui/sections/SkillsSection.test.tsx`: card count equals
+- [X] T047 [P] [US2] Create `src/pages/home/ui/sections/SkillsSection.test.tsx`: card count equals
       the approved records (3–6), H3 titles, split header, no empty/duplicated card, no percentages
       or ratings, icons never the sole carrier of meaning, no sales CTA, and grid column classes
       follow 3–4 one row / 5–6 ≤3 without an orphan / 2 tablet / 1 mobile.
-- [ ] T048 [P] [US2] Create `src/pages/home/ui/sections/AboutSection.test.tsx`: first-person
+- [X] T048 [P] [US2] Create `src/pages/home/ui/sections/AboutSection.test.tsx`: first-person
       approved copy, `AssetSlot` photograph (pending marker allowed), split composition, no
       statistic cards, no invented personal details, and no profile/resume action unless an
       approved destination exists.
-- [ ] T049 [P] [US2] Create `src/pages/home/ui/sections/ExperienceSection.test.tsx`: every approved
+- [X] T049 [P] [US2] Create `src/pages/home/ui/sections/ExperienceSection.test.tsx`: every approved
       role renders with organization, H3 title, `Intl`-formatted date range, and description;
       organization mark only when approved; supporting photo slot; roles stay in one vertical list;
       no fixed heights or clipped content classes; pending fixtures remain marked.
-- [ ] T050 [P] [US2] Add long-content fixture cases to `ExperienceSection.test.tsx` and
+- [X] T050 [P] [US2] Add long-content fixture cases to `ExperienceSection.test.tsx` and
       `content.test.ts`: 1 and 6 roles render completely; more than six is reported as requiring an
       owner-approved adaptation rather than truncated; a long Spanish/organization-name fixture
       wraps without fixed-height or clipping classes.
 
 ### Implementation for User Story 2
 
-- [ ] T051 [US2] Add 3–6 `CapabilityEntry` pending records to
+- [X] T051 [US2] Add 3–6 `CapabilityEntry` pending records to
       `src/pages/home/model/content.ts` with unique ids, provisional title/description keys, `null`
       icons or pending assets, and `OQ-03` notes. Do not add proficiency measures, invented
       capability claims, or wording that presents a technology the owner is still learning as
       established expertise (FR-030).
-- [ ] T052 [US2] Implement `src/pages/home/ui/sections/SkillsSection.tsx`: split `SectionHeader`,
+- [X] T052 [US2] Implement `src/pages/home/ui/sections/SkillsSection.tsx`: split `SectionHeader`,
       registry/content-driven `CapabilityCard` grid with equal desktop columns for 3–4 groups and a
       ≤3-column, non-orphaned layout for 5–6, two columns at tablet, one at mobile; no fixed card
       heights and no sales CTA.
-- [ ] T053 [US2] Implement `src/pages/home/ui/sections/AboutSection.tsx`: media/content split,
+- [X] T053 [US2] Implement `src/pages/home/ui/sections/AboutSection.tsx`: media/content split,
       first-person copy from pending records through `PendingContent`, approved `AssetSlot`
       photograph slot, decorative circles `aria-hidden`; no stat cards or unapproved CTA.
-- [ ] T054 [US2] Add 1–6 `RoleEntry` pending records to `content.ts` with structured `startDate`
+- [X] T054 [US2] Add 1–6 `RoleEntry` pending records to `content.ts` with structured `startDate`
       and `endDate` (`present` allowed), organization, title/description keys, optional
       technologies, and optional approved mark; every field `pending` with `OQ-11` notes. No
       inferred dates, achievements, metrics, or team sizes.
-- [ ] T055 [US2] Implement `src/pages/home/ui/sections/ExperienceSection.tsx`: supporting photo
+- [X] T055 [US2] Implement `src/pages/home/ui/sections/ExperienceSection.tsx`: supporting photo
       `AssetSlot`, one vertical `RoleCard` list from records, `formatDateRange` for dates, media
       stacks below content when the split cannot hold; all roles render, the section grows
       vertically, and descriptions are not clipped.
@@ -321,19 +321,19 @@ exists, and accepts a third entry as content without a layout redesign.
 
 ### Tests for User Story 3 (write first, verify they fail)
 
-- [ ] T056 [P] [US3] Create `src/pages/home/ui/sections/EcosystemSection.test.tsx`: exactly two
+- [X] T056 [P] [US3] Create `src/pages/home/ui/sections/EcosystemSection.test.tsx`: exactly two
       cards (Walday, Walplay), H3 names, one-sentence descriptions, textual status that is not
       color-only, two-column desktop grid class, no commercial CTA, no availability date, roadmap,
       user count, traction, testimonial, or price, approved visual slot only, and a third fixture
       entry flows without layout change.
-- [ ] T057 [P] [US3] Add product/link-gating cases to `content.test.ts`: `detailHref` is `null`
+- [X] T057 [P] [US3] Add product/link-gating cases to `content.test.ts`: `detailHref` is `null`
       while no product page exists and no anchor renders for it; when an approved path is supplied
       in a fixture, exactly that link renders and resolves; status wording comes from a catalogue
       key.
 
 ### Implementation for User Story 3
 
-- [ ] T058 [US3] Add `ProductEntry` pending records for exactly `walday` and `walplay` to
+- [X] T058 [US3] Add `ProductEntry` pending records for exactly `walday` and `walplay` to
       `src/pages/home/model/content.ts`: name/description/status keys, `detailHref: null`,
       `visual: null` or pending asset, `OQ-05`/`OQ-12` notes. Implement
       `EcosystemSection.tsx` with the centered header, two-column `ProductCard` grid, textual
@@ -353,29 +353,29 @@ reduced motion, and zoom, meeting the 44 × 44 target rule without a conformance
 reduced motion, and 200% text; confirm no horizontal overflow, all sections present, visible focus,
 working disclosure, textual status, and recorded target-size measurements.
 
-- [ ] T059 [P] [US4] Apply responsive split behavior in `HeroSection.tsx`, `AboutSection.tsx`, and
+- [X] T059 [P] [US4] Apply responsive split behavior in `HeroSection.tsx`, `AboutSection.tsx`, and
       `ExperienceSection.tsx`: two columns on desktop, stack when the text measure cannot be held,
       text before media on mobile using token breakpoints; no fixed heights; decorations reduced or
       repositioned without covering content or focus.
-- [ ] T060 [P] [US4] Apply responsive grid/action behavior in `SkillsSection.tsx`,
+- [X] T060 [P] [US4] Apply responsive grid/action behavior in `SkillsSection.tsx`,
       `EcosystemSection.tsx`, `ContactSection.tsx`, and `SiteFooter.tsx`: capability 3–4 → 2 → 1
       columns, 5–6 in ≤3 columns without an orphan; products 2 → 1; contact actions stack
       full-width on mobile; footer groups stack; no horizontal overflow at any supported width.
-- [ ] T061 [US4] Accessibility semantics pass across all section components: skip link visible on
+- [X] T061 [US4] Accessibility semantics pass across all section components: skip link visible on
       focus, one banner/nav/main/contentinfo, heading order H1→H2→H3, meaningful alt text only on
       meaningful images, decorative shapes/dividers `aria-hidden`, status and menu state conveyed
       as text/programmatic state, visible unclipped focus indicators, and no WCAG conformance claim
       in copy or documentation.
-- [ ] T062 [P] [US4] Finalize `src/test/accessibility.test.tsx` over the complete page (with all
+- [X] T062 [P] [US4] Finalize `src/test/accessibility.test.tsx` over the complete page (with all
       story fixtures) while keeping the console/rejection guard; verify zero axe violations other
       than the documented jsdom `color-contrast` limitation. Add the page-level check that no
       interactive element is unreachable or duplicated.
-- [ ] T063 [P] [US4] Create `src/test/target-size.contract.test.ts`: scan control/link primitives
+- [X] T063 [P] [US4] Create `src/test/target-size.contract.test.ts`: scan control/link primitives
       and section link rendering to assert `--layout-target-min` plus spacing padding is applied to
       header/nav, brand, CTA, disclosure trigger, card actions, footer lists, and contact actions;
       assert inline prose links are not styled as targets; no waiver or suppression. The switcher
       adds its own target assertion in T072.
-- [ ] T064 [P] [US4] Extend `src/test/styles.contract.test.ts` for the cross-cutting rules: no
+- [X] T064 [P] [US4] Extend `src/test/styles.contract.test.ts` for the cross-cutting rules: no
       global overflow masking, no fixed card/content heights, focus-visible preserved, reduced
       motion preserved, the header is not sticky/fixed (OQ-08 resolved), and no raw page-level
       colors or geometry bypassing tokens.
@@ -405,14 +405,14 @@ Spanish fixture falls back per key, the header switcher toggles EN/ES without a 
 
 ### Tests for User Story 5 (write first, verify they fail)
 
-- [ ] T066 [P] [US5] Create `src/shared/i18n/messages.test.ts`: Spanish fixture overrides available
+- [X] T066 [P] [US5] Create `src/shared/i18n/messages.test.ts`: Spanish fixture overrides available
       keys, missing keys fall back to English per key, structure is unchanged, no raw key/blank/mixed
       fragment renders, and a missing English key throws during tests.
-- [ ] T067 [P] [US5] Create `src/test/copy.contract.test.ts`: scan page/section/shared components
+- [X] T067 [P] [US5] Create `src/test/copy.contract.test.ts`: scan page/section/shared components
       and assert user-facing strings are not literals from the catalogue; allow only structural,
       non-copy attributes and token class names; fail on hardcoded headings, descriptions, or
       labels; fail on lorem ipsum or invented filler markers in catalogues/content (A-015).
-- [ ] T068 [P] [US5] Extend `src/test/document.test.ts`: exactly one `<title>`; title equals the
+- [X] T068 [P] [US5] Extend `src/test/document.test.ts`: exactly one `<title>`; title equals the
       approved/config title for the active locale (approved localized copy or approved English
       fallback, never machine translation); no description only while no approved description
       exists; zero canonical and zero `hreflang` while `baseUrl` is `null`; no analytics/tracking
@@ -422,40 +422,40 @@ Spanish fixture falls back per key, the header switcher toggles EN/ES without a 
 
 ### Implementation for User Story 5
 
-- [ ] T069 [US5] Complete `src/shared/i18n/en.ts` for every rendered key across all sections and
+- [X] T069 [US5] Complete `src/shared/i18n/en.ts` for every rendered key across all sections and
       the `es.ts` deep partial, including menu labels, language-switcher labels and active-state
       text, action labels, status wording, date "Present", `meta` title/description/share keys for
       both locales, and external-link suffix; remove any obsolete shell keys (`home.title`) and
       migrate every component to the resolver so no user-facing literal remains.
-- [ ] T070 [US5] Implement the metadata guard in `src/shared/config/site.ts` and `index.html`:
+- [X] T070 [US5] Implement the metadata guard in `src/shared/config/site.ts` and `index.html`:
       one approved/fallback title and one description rendered per active locale (approved localized
       copy or approved English fallback, never machine translation), localized share tags only when
       approved copy/image exist, no canonical/`hreflang`/placeholder domain while `baseUrl` is
       `null`, and no rendering-strategy or indexability claim. Expose a locale-aware metadata update
       used by the switcher to set `lang` and the active locale's approved title/description/share
       without adding canonical or `hreflang`.
-- [ ] T071 [US5] Add metadata consistency assertions to `src/test/document.test.ts`: the visible
+- [X] T071 [US5] Add metadata consistency assertions to `src/test/document.test.ts`: the visible
       page title/source matches the active locale's metadata record (approved localized copy or
       approved English fallback, never machine translation), share text cannot advertise absent
       content, language signals match the active locale, and switching locale updates
       `lang`/title/description/share without adding `hreflang` while the base URL is unapproved.
 
-- [ ] T072 [P] [US5] Create `src/features/language-switcher/ui/LanguageSwitcher.test.tsx`: the
+- [X] T072 [P] [US5] Create `src/features/language-switcher/ui/LanguageSwitcher.test.tsx`: the
       control has an accessible name and resolves its labels from the catalogue; both English and
       Spanish options are present; the active language is indicated programmatically
       (`aria-current`/`aria-pressed`) and visually; it is keyboard operable, meets the 44 × 44
       token-based target, toggles without a full reload, leaves the URL unchanged, updates `lang`,
       is outside the primary `<nav>`, and remains visible at the mobile breakpoint rather than being
       hidden inside the collapsed menu.
-- [ ] T073 [US5] Create `src/shared/i18n/locale.tsx` with `LocaleProvider` and `useLocale`
+- [X] T073 [US5] Create `src/shared/i18n/locale.tsx` with `LocaleProvider` and `useLocale`
       (default `'en'`, in-memory only, no URL change, no persistence, no router) plus
       `locale.test.tsx` covering the default, toggling, and provider fallback; mount the provider in
       `src/app/App.tsx`.
-- [ ] T074 [US5] Implement `src/features/language-switcher/ui/LanguageSwitcher.tsx` and expose it
+- [X] T074 [US5] Implement `src/features/language-switcher/ui/LanguageSwitcher.tsx` and expose it
       through `src/features/language-switcher/index.ts`; integrate it into `SiteHeader.tsx` outside
       the primary `<nav>` and the mobile disclosure: EN/ES options, localized labels, programmatic
       active state, always visible at every supported width, tokens only, no router/URL change.
-- [ ] T075 [US5] Wire locale activation to `lang` and the active locale's approved metadata
+- [X] T075 [US5] Wire locale activation to `lang` and the active locale's approved metadata
       (T070/T071) with a Spanish fixture: switching renders available Spanish, falls back per key to
       English, never renders a raw key/blank/invented Spanish, applies approved localized
       title/description/share or the approved English fallback (no machine translation), and adds no
@@ -471,13 +471,13 @@ reload; Spanish is prepared without a duplicate page; metadata cannot emit unapp
 **Purpose**: Durable decisions, release evidence, and final quality gates. Release stays blocked
 while any owner item is open.
 
-- [ ] T076 [P] Extend and finalize the durable decisions in
+- [X] T076 [P] Extend and finalize the durable decisions in
       `docs/decisions/D-002-portfolio-landing-page.md` (already seeded with the 2026-11-28 owner
       decisions; do not overwrite them): approval-gated content, anchor focus transfer,
       library-free i18n fallback, the owner-approved in-memory language switcher, base-URL metadata
       guard, token prerequisites, and the DEF-01 indexability boundary. Reference the constitution
       principles and the open items that still block release.
-- [ ] T077 [P] Add release-aggregate tests in `src/pages/home/model/content.test.ts`: `releaseReady`
+- [X] T077 [P] Add release-aggregate tests in `src/pages/home/model/content.test.ts`: `releaseReady`
       is `false` while any content/asset is pending or the base URL is unapproved, and becomes true
       only in a fully approved fixture with zero pending records/assets and registry-resolved links.
 - [ ] T078 [P] Capture implementation evidence at 1440, 1280, 1024, 768, and 375 px from the running
@@ -486,14 +486,14 @@ while any owner item is open.
       (missing asset/content, accessibility correction) in `validation.md`. Confirm no
       Walday/Walplay branding or colors replace the Airfolio identity. Never use reference images
       or mockups as implemented evidence.
-- [ ] T079 Audit the release-readiness gate in `validation.md` against quickstart.md: pending
+- [X] T079 Audit the release-readiness gate in `validation.md` against quickstart.md: pending
       content/assets inventory, link resolution, canonical/alternate rule, DEF-01, remaining open
       owner decisions (OQ-03, OQ-05, OQ-06, OQ-07 final sign-off, OQ-24), manual checks, and visual
       evidence. Record Lighthouse or equivalent
       measurement as an outstanding release requirement blocked by hosting selection (DEF-03), per
       Constitution IX; do not claim it ran before hosting exists. Keep the page explicitly not
       releasable while any item is open; do not mark the release gate as passed.
-- [ ] T080 Run the canonical gates documented in
+- [X] T080 Run the canonical gates documented in
       `specs/002-portfolio-landing-page/quickstart.md` (`npm run lint`, `npm run format:check`,
       `npm run typecheck`, `npm run test`, `npm run build`); fix every warning and failure, keep
       coverage at or above the existing 80 % threshold, and do not alter scripts, thresholds, hooks,

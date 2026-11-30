@@ -22,6 +22,7 @@ const colorTokens = [
   '--color-navy-700',
   '--color-text-muted',
   '--color-teal-primary',
+  '--color-teal-primary-accessible',
   '--color-blue-accent',
   '--color-magenta-accent',
   '--color-surface-pale-teal',
@@ -67,6 +68,7 @@ const layoutTokens = [
   '--layout-grid-gap-lg',
   '--layout-hero-text-split',
   '--layout-faq-measure',
+  '--layout-target-min',
 ];
 
 const breakpointTokens = ['--breakpoint-tablet', '--breakpoint-desktop', '--breakpoint-mobile-max'];
@@ -179,7 +181,73 @@ describe('foundation components', () => {
     for (const [path, source] of componentSources) {
       expect(source, `${path} contains a raw hex color`).not.toMatch(/#[0-9a-f]{3,8}\b/i);
       expect(source, `${path} contains a raw rgb/rgba color`).not.toMatch(/\brgba?\(/i);
-      expect(source, `${path} contains an arbitrary utility value`).not.toMatch(/\[[^\]]*\]/);
+      // Target arbitrary Tailwind utility values (a bracketed CSS value), not TypeScript array
+      // types such as `readonly string[]`.
+      expect(source, `${path} contains an arbitrary utility value`).not.toMatch(
+        /\[[^\]]*[0-9#%][^\]]*\]/,
+      );
     }
+  });
+});
+
+const isComponentSource = ([path]: [string, string]): boolean => !path.endsWith('.test.tsx');
+
+const componentSourceEntries = (): [string, string][] =>
+  Object.entries(tsxModules).filter(isComponentSource);
+
+const componentSource = (suffix: string): string => {
+  const match = componentSourceEntries().find(([path]) => path.endsWith(suffix));
+  expect(match, `missing component source ${suffix}`).toBeDefined();
+  return match?.[1] ?? '';
+};
+
+describe('design token governance', () => {
+  it('keeps color.teal-primary unchanged and records the accessible variant as Proposed', () => {
+    expect(tokensCss).toMatch(/--color-teal-primary:\s*#088d84;/i);
+    expect(tokensCss).toMatch(/--color-teal-primary-accessible:\s*#08837b;/i);
+    expect(tokensCss).toMatch(/Proposed[^\n]*color\.teal-primary-accessible/);
+    expect(tokensCss).toMatch(/Proposed[^\n]*layout\.target-min/);
+  });
+
+  it('consumes the accessible teal only by the text-bearing primary button variant', () => {
+    const buttonLink = componentSource('shared/ui/ButtonLink.tsx');
+    expect(buttonLink).toContain("'primary-accessible': 'bg-teal-primary-accessible text-white'");
+
+    for (const [path, source] of componentSourceEntries()) {
+      if (path.endsWith('shared/ui/ButtonLink.tsx')) {
+        continue;
+      }
+
+      expect(source, `${path} consumes the accessible teal outside ButtonLink`).not.toContain(
+        'teal-primary-accessible',
+      );
+    }
+  });
+
+  it('encodes no accessibility conformance claim', () => {
+    for (const [path, source] of componentSourceEntries()) {
+      expect(source, `${path} claims conformance`).not.toMatch(/WCAG 2\.[0-9]|conformance level/i);
+    }
+  });
+});
+
+describe('cross-cutting layout rules', () => {
+  it('never masks horizontal overflow in components', () => {
+    for (const [path, source] of componentSourceEntries()) {
+      expect(source, `${path} masks overflow`).not.toMatch(/overflow-x-hidden|overflow-hidden/);
+    }
+  });
+
+  it('never fixes card heights', () => {
+    for (const suffix of ['CapabilityCard.tsx', 'RoleCard.tsx', 'ProductCard.tsx']) {
+      const source = componentSource(suffix);
+      expect(source, `${suffix} fixes a height`).not.toMatch(/(?:^|[\s"])h-(?:\(|\d)/);
+      expect(source, `${suffix} clips content`).not.toMatch(/overflow|line-clamp/);
+    }
+  });
+
+  it('keeps the header non-sticky and non-fixed', () => {
+    const header = componentSource('SiteHeader.tsx');
+    expect(header).not.toMatch(/sticky|fixed|inset-0|top-0/);
   });
 });

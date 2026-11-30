@@ -400,7 +400,7 @@ Tags are reusable for project categories, product status labels, and metadata. W
 - Alternative text for imagery.
 - Visible focus states.
 - Correct heading structure.
-- Subtitles if video introductions ship.
+- Captions on published video where supplied; the video introductions disclose the absence of captions (D-003).
 
 **Contrast measurements** (approximate, computed from sampled hex values)
 

@@ -138,7 +138,7 @@ Until that analysis exists, this document describes **Walfolio's intended sectio
 | 3 | About Me | Confirmed | Proposed | Explain background and approach | Professional background, development philosophy, motivations |
 | 4 | Skills and Capabilities | Confirmed | Proposed | Make technical breadth legible | Technical skills, frontend expertise, development practices |
 | 5 | Wal Ecosystem | Confirmed | Proposed | Showcase products being built | Ecosystem introduction, product cards, product status, links to detail pages |
-| 6 | Video Introductions | Proposed | Conditional | Human, spoken introduction | Spanish introduction, English introduction, subtitles for accessibility |
+| 6 | Video Introductions | Proposed | Conditional | Human, spoken introduction | Spanish introduction, English introduction; captions and transcripts are future enhancements, with the limitation disclosed at launch (D-003) |
 | 7 | Life Outside Code | Proposed | Proposed | Add personality and memorability | Personal interests; a small feature on the cat, Zelda |
 | 8 | Contact | Confirmed | Proposed | Convert interest into contact | Professional contact information, professional and social links |
 
@@ -149,9 +149,12 @@ How to read the status columns:
 
 Notes:
 
-- Section **order** is provisional pending design analysis (OD-05); the table reflects the proposed narrative sequence.
+- Section **order** is provisional pending design analysis (OD-05); the table reflects the proposed narrative sequence. The video section placement after Wal Ecosystem and before Contact is owner-confirmed by D-004 (2026-11-30).
 - Rows 2–4 may be consolidated or reordered if the reference design and content volume favor it. Consolidation is a design-analysis decision, not an implementation shortcut. The depth of experience and skills content is a separate open question (OD-08).
-- **Video Introductions** (row 6) is conditional: it ships only if the video content and subtitles exist at build time, and it is dropped rather than stubbed if they do not (OD-10).
+- **Video Introductions** (row 6) is conditional on the video content: it ships only if the
+  owner-approved videos exist at build time, and it is dropped rather than stubbed if they do not
+  (OD-10). Captions and transcripts are future enhancements and do not block publication; the
+  absence of captions is disclosed as a known accessibility limitation (D-003).
 - **Life Outside Code** (row 7) is proposed in both content and structure: it depends on the owner's approval of personal content and imagery (OD-07).
 
 ---
@@ -215,13 +218,13 @@ The MVP is complete when all of the following are true:
 - **E3 — Two Wal product detail pages**, one each for Walday and Walplay, reachable from the ecosystem section, describing each product at its true maturity.
 - **E4 — Contact path**: at least one working, verifiable route to reach Waldir. Professional and social profile links are confirmed content; the mechanism (link-based versus a third-party hosted form) is decided under **OD-02**, and no form is implied by this item.
 - **E5 — Basic SEO**: meaningful page titles, descriptions, shareable link metadata, semantic document structure, and one indexable page per published product.
-- **E6 — Accessibility baseline**: keyboard-operable navigation and controls, sufficient color contrast, alternative text for imagery, visible focus states, correct heading structure, and subtitles on any published video. These practices are the working expectation; no formal conformance level is confirmed (OD-06).
+- **E6 — Accessibility baseline**: keyboard-operable navigation and controls, sufficient color contrast, alternative text for imagery, visible focus states, correct heading structure, and captions on published video where they are supplied. The video introductions ship without captions as a disclosed known limitation (D-003), and no WCAG conformance is claimed meanwhile. These practices are the working expectation; no formal conformance level is confirmed (OD-06).
 - **E7 — Honest presentation**: every claim about experience, skills, and product status is accurate, and no unfinished capability is implied to be available.
 - **E8 — Language support**: supporting both English and Spanish is a **confirmed product intention**. What remains undecided is the **depth** of the Spanish experience — full content parity versus a reduced experience — recorded as **OD-01**. How much Spanish content each section carries follows that decision; this item does not by itself require parity in every section.
 
 ### Conditional
 
-- **C1 — Bilingual video introductions** (site section 6, Video Introductions), including subtitles, shipped only if the videos and their subtitles are available before implementation of that section.
+- **C1 — Bilingual video introductions** (site section 6, Video Introductions), shipped when the owner-approved English and Spanish videos are available; captions and transcripts are future enhancements and do not block publication (D-003).
 - **C2 — Life Outside Code** (site section 7), shipped only if the personal content and imagery are approved by the owner.
 - **C3 — Additional Wal product entries**, only if a third product reaches a state where an honest page can be written.
 
@@ -232,6 +235,8 @@ Not part of the MVP. These are not permanent exclusions unless a section states 
 - Additional Wal product detail pages beyond the two initial products.
 - Languages beyond English and Spanish.
 - Rich media beyond portrait photography and the optional introduction videos.
+- WebVTT captions and transcripts for the introduction videos — future accessibility enhancements;
+  the MVP discloses their absence (D-003).
 - Analytics or measurement instrumentation — none is included in the MVP unless OD-09 permits it.
 
 ### MVP readiness signals
@@ -296,7 +301,7 @@ How these principles are technically satisfied is defined in `constitution.md` a
 - **A1** — English is the primary language of this document and the default site experience; Spanish is supported. Supporting both languages is confirmed; the depth of Spanish content is not, and follows OD-01.
 - **A2** — Walday and Walplay detail pages are internal pages of Walfolio. No external product URLs are assumed to exist.
 - **A3** — Contact is link-based (email and professional/social profiles) by default, and no contact form is assumed. This is a proposed default, not a requirement; the mechanism is OD-02.
-- **A4** — All copy, photography, video, subtitles, and personal imagery are supplied by the owner. They are content dependencies, not deliverables of this document.
+- **A4** — All copy, photography, video, and personal imagery are supplied by the owner; any future captions or transcripts are owner-supplied or owner-approved. They are content dependencies, not deliverables of this document.
 - **A5** — The one-page portfolio is the entry point; product detail pages are shallow, content-only pages reached from it.
 - **A6** — No analytics or tracking is included in the MVP by default. This is a proposed default, not a confirmed exclusion: whether measurement is permitted at all is OD-09, and video hosting is OD-03. Advertising and monetization scripts remain excluded outright (Section 11).
 - **A7** — All content is authored in the repository and version-controlled. There is no editorial interface (consistent with Section 11).
@@ -312,14 +317,14 @@ How these principles are technically satisfied is defined in `constitution.md` a
 | --- | --- | --- | --- |
 | **OD-01** | Depth of the Spanish experience | Bilingual support is already confirmed; the open question is how far Spanish content goes: (a) full content parity in both languages; (b) English-first site with a reduced Spanish experience plus Spanish media; (c) Spanish limited to the video introductions only | All section content models; the language requirement in the specification |
 | **OD-02** | Contact mechanism | (a) Links only — email plus professional/social profiles; (b) links plus a third-party hosted form | Contact section scope; the contact-form question left open in Section 11 |
-| **OD-03** | Video hosting | (a) External platform embed; (b) self-hosted files; (c) no video in MVP | Conditional item C1; privacy and performance trade-offs |
+| **OD-03** | Video hosting | **Resolved 2026-11-30**: (b) self-hosted files served from the site's own static hosting; no external platform embed | Conditional item C1; privacy and performance trade-offs |
 | **OD-04** | Walday and Walplay status wording | Exact status label and description per product; whether any public destination exists to link to | Ecosystem section copy and both product pages |
 | **OD-05** | Airfolio section mapping | Which template sections are kept, adapted, added, or omitted, and in what order | Design analysis phase; final section order and layout |
 | **OD-06** | Accessibility conformance target | Whether a formal conformance level is adopted and whether it is externally audited | E6 acceptance criteria |
 | **OD-07** | Inclusion of "Life Outside Code" | (a) In MVP; (b) deferred until personal content is ready; (c) omitted | Conditional item C2 |
 | **OD-08** | Depth of experience and skills content | Per-role detailed history versus a summarized senior-level narrative | Site sections 2 and 4 (Professional Experience, Skills and Capabilities) |
 | **OD-09** | Measurement | Whether any analytics or success measurement is permitted at all; if permitted, which signals are acceptable and whether a third-party service is involved | Privacy posture; E5 and Section 9; the deferred analytics item in Section 10 |
-| **OD-10** | Availability of introduction videos and subtitles | Which language versions exist, and in what subtitle format | Conditional item C1 |
+| **OD-10** | Availability of introduction videos | Which language versions exist; the owner committed to both English and Spanish on 2026-11-30. Captions (WebVTT) and transcripts are future enhancements and do not gate publication (D-003) | Conditional item C1 |
 
 ---
 

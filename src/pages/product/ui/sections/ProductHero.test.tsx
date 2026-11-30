@@ -1,0 +1,119 @@
+import { screen } from '@testing-library/react';
+import type { MouseEventHandler } from 'react';
+import { describe, expect, it } from 'vitest';
+
+import { resolveMessages } from '@/shared/i18n/es';
+import { getMessage } from '@/shared/i18n/messages';
+import { renderWithProviders } from '@/test/render';
+
+import { toBackLink, toIntroductionView } from '../../model/presenters';
+
+import { ProductHero } from './ProductHero';
+
+import {
+  waldayContentFixture,
+  waldayProductFixture,
+  walplayContentFixture,
+  walplayProductFixture,
+} from '@/test/fixtures/products';
+
+const messages = resolveMessages('en');
+const onNavigate: MouseEventHandler<HTMLAnchorElement> = () => undefined;
+
+describe('ProductHero', () => {
+  it('renders one H1, textual status, description, problem, and audience', () => {
+    renderWithProviders(
+      <ProductHero
+        view={toIntroductionView(waldayProductFixture, waldayContentFixture, messages)}
+        backLink={toBackLink(messages)}
+        onNavigate={onNavigate}
+      />,
+    );
+
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(
+      screen.getByRole('heading', {
+        level: 1,
+        name: getMessage(messages, 'ecosystem.products.walday.name'),
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(getMessage(messages, 'product.capabilityStates.implemented')),
+    ).toBeInTheDocument();
+    expect(
+      screen.getAllByText(getMessage(messages, 'product.overviewHeading')).length,
+    ).toBeGreaterThan(0);
+    expect(
+      screen.getAllByText(getMessage(messages, 'product.capabilityStates.planned')).length,
+    ).toBeGreaterThan(0);
+  });
+
+  it('renders the back link as the first interactive element', () => {
+    const { container } = renderWithProviders(
+      <ProductHero
+        view={toIntroductionView(waldayProductFixture, waldayContentFixture, messages)}
+        backLink={toBackLink(messages)}
+        onNavigate={onNavigate}
+      />,
+    );
+
+    const firstLink = container.querySelector('a[href]');
+    expect(firstLink).toHaveAttribute('href', '/#ecosystem');
+    expect(firstLink?.textContent).toBe(getMessage(messages, 'product.backToEcosystem'));
+  });
+
+  it('renders one approved meaningful visual with an accurate caption', () => {
+    const { container } = renderWithProviders(
+      <ProductHero
+        view={toIntroductionView(waldayProductFixture, waldayContentFixture, messages)}
+        backLink={toBackLink(messages)}
+        onNavigate={onNavigate}
+      />,
+    );
+
+    const images = container.querySelectorAll('img');
+    expect(images).toHaveLength(1);
+    expect(images[0]).toHaveAttribute('alt', getMessage(messages, 'product.overviewHeading'));
+    expect(
+      screen.getAllByText(getMessage(messages, 'product.capabilityStates.planned')).length,
+    ).toBeGreaterThan(0);
+    expect(container.querySelectorAll('figure')).toHaveLength(1);
+  });
+
+  it('hides a decorative visual and renders no caption for it', () => {
+    const { container } = renderWithProviders(
+      <ProductHero
+        view={toIntroductionView(walplayProductFixture, walplayContentFixture, messages)}
+        backLink={toBackLink(messages)}
+        onNavigate={onNavigate}
+      />,
+    );
+
+    const image = container.querySelector('img');
+    expect(image).toHaveAttribute('alt', '');
+    expect(image).toHaveAttribute('aria-hidden', 'true');
+    expect(container.querySelector('figcaption')).toBeNull();
+  });
+
+  it('renders no audience or media placeholder when absent', () => {
+    const { container } = renderWithProviders(
+      <ProductHero
+        view={{
+          name: 'Walday',
+          status: null,
+          description: null,
+          problem: null,
+          audience: null,
+          media: null,
+        }}
+        backLink={toBackLink(messages)}
+        onNavigate={onNavigate}
+      />,
+    );
+
+    expect(container.querySelector('img')).toBeNull();
+    expect(container.querySelector('figure')).toBeNull();
+    expect(container.querySelector('[data-pending-content]')).toBeNull();
+    expect(container.querySelectorAll('p')).toHaveLength(0);
+  });
+});

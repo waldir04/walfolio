@@ -1,0 +1,99 @@
+import { describe, expect, it } from 'vitest';
+
+import { getDetailHref, getProduct, getProductByPath, products } from '@/entities/product';
+
+import notFoundHtml from '../../404.html?raw';
+import indexHtml from '../../index.html?raw';
+import waldayHtml from '../../products/walday/index.html?raw';
+import walplayHtml from '../../products/walplay/index.html?raw';
+import viteSource from '../../vite.config.ts?raw';
+
+const productionModules = import.meta.glob<string>('../**/*.{ts,tsx}', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+
+const sourceOf = (suffix: string): string => {
+  const entry = Object.entries(productionModules).find(([path]) => path.endsWith(suffix));
+  expect(entry, `missing ${suffix}`).toBeDefined();
+  return entry?.[1] ?? '';
+};
+
+const productDocuments = [
+  { id: 'walday' as const, html: waldayHtml, entry: 'product-walday.tsx' },
+  { id: 'walplay' as const, html: walplayHtml, entry: 'product-walplay.tsx' },
+];
+
+describe('static route document contract', () => {
+  it('maps each product document to the matching catalog id and path', () => {
+    for (const document of productDocuments) {
+      const product = getProduct(document.id);
+
+      expect(getProductByPath(product.path)?.id).toBe(product.id);
+      expect(product.path).toBe(`/products/${document.id}`);
+      expect(document.html).toContain(`/src/entries/${document.entry}`);
+    }
+  });
+
+  it('loads exactly one entry module per document', () => {
+    for (const html of [indexHtml, waldayHtml, walplayHtml, notFoundHtml]) {
+      expect(html.match(/<script[^>]+type="module"/g)).toHaveLength(1);
+      expect(html.match(/<title>/g)).toHaveLength(1);
+      expect(html).toContain('<html lang="en">');
+      expect(html).toContain('name="viewport"');
+    }
+  });
+
+  it('uses the brand fallback title and noindex while unpublished', () => {
+    for (const document of productDocuments) {
+      expect(document.html).toContain('<title>Walfolio</title>');
+      expect(document.html).toContain('<meta name="robots" content="noindex" />');
+      expect(getProduct(document.id).publication).toBe('unpublished');
+      expect(getDetailHref(getProduct(document.id))).toBeNull();
+    }
+
+    expect(products.every((product) => getDetailHref(product) === null)).toBe(true);
+  });
+
+  it('contains no description, share, canonical, or alternate metadata', () => {
+    for (const html of [waldayHtml, walplayHtml, notFoundHtml]) {
+      expect(html).not.toMatch(/name="description"/);
+      expect(html).not.toMatch(/rel="canonical"/);
+      expect(html).not.toMatch(/rel="alternate"/);
+      expect(html).not.toMatch(/property="og:/);
+      expect(html).not.toMatch(/application\/ld\+json/);
+    }
+  });
+
+  it('lists every document as an explicit Vite input', () => {
+    expect(viteSource).toContain("appType: 'mpa'");
+    expect(viteSource).toContain("htmlInput('./index.html')");
+    expect(viteSource).toContain("htmlInput('./products/walday/index.html')");
+    expect(viteSource).toContain("htmlInput('./products/walplay/index.html')");
+    expect(viteSource).toContain("htmlInput('./404.html')");
+  });
+
+  it('renders the 404 document as a not-found entry, not a product shell', () => {
+    expect(notFoundHtml).toContain('/src/entries/not-found.tsx');
+    expect(notFoundHtml).not.toContain('products/');
+
+    const entry = sourceOf('entries/not-found.tsx');
+
+    expect(entry).toContain('NotFoundPage');
+    expect(entry).not.toContain('ProductPage');
+    expect(sourceOf('entries/product-walday.tsx')).toContain('ProductPage');
+  });
+
+  it('never selects a page from window.location.pathname in production code', () => {
+    const clientModules = Object.entries(productionModules).filter(
+      ([path]) => !path.includes('/test/') && !path.endsWith('.test.ts'),
+    );
+
+    expect(clientModules.length).toBeGreaterThan(0);
+
+    for (const [path, source] of clientModules) {
+      expect(source, `${path} parses the pathname`).not.toContain('window.location.pathname');
+    }
+  });
+});

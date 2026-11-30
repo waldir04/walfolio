@@ -2,8 +2,18 @@ import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { App } from '@/app/App';
+import { NotFoundPage } from '@/pages/not-found';
+import { ProductPage } from '@/pages/product';
 import { renderWithProviders } from '@/test/render';
 import { runAxe } from '@/test/axe';
+
+import {
+  approvedEvidence,
+  waldayContentFixture,
+  waldayProductFixture,
+  walplayContentFixture,
+  walplayProductFixture,
+} from '@/test/fixtures/products';
 
 describe('page accessibility', () => {
   it('has no axe violations over the complete page', async () => {
@@ -45,5 +55,39 @@ describe('page accessibility', () => {
     const switcher = screen.getByRole('group', { name: 'Language' });
 
     expect(nav.contains(switcher)).toBe(false);
+  });
+});
+
+describe('product and not-found accessibility', () => {
+  it.each([
+    ['walday', waldayProductFixture, waldayContentFixture],
+    ['walplay', walplayProductFixture, walplayContentFixture],
+  ] as const)('has no axe violations on the %s product page', async (_id, product, content) => {
+    const { container } = renderWithProviders(
+      <ProductPage
+        productId={product.id}
+        product={product}
+        content={content}
+        evidence={approvedEvidence}
+      />,
+    );
+
+    const results = await runAxe(container);
+
+    expect(results.violations).toEqual([]);
+    expect(screen.getAllByRole('main')).toHaveLength(1);
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(screen.getAllByRole('banner')).toHaveLength(1);
+    expect(screen.getAllByRole('contentinfo')).toHaveLength(1);
+  });
+
+  it('has no axe violations on the not-found page', async () => {
+    const { container } = renderWithProviders(<NotFoundPage />);
+
+    const results = await runAxe(container);
+
+    expect(results.violations).toEqual([]);
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(screen.getAllByRole('contentinfo')).toHaveLength(1);
   });
 });

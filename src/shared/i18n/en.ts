@@ -55,6 +55,37 @@ export const en = {
       walplay: { name: 'Walplay' },
     },
   },
+  product: {
+    backToEcosystem: 'Back to Wal Ecosystem',
+    overviewHeading: 'Overview',
+    featuresHeading: 'Features',
+    technicalHeading: 'Technical Implementation',
+    processHeading: 'Design and Development Process',
+    linksHeading: 'Project Links',
+    siblingHeading: 'Explore the Wal Ecosystem',
+    siblingLinkLabel: 'View the other product',
+    capabilityStates: {
+      implemented: 'Implemented',
+      'in-progress': 'In Progress',
+      planned: 'Planned',
+    },
+    technicalKinds: {
+      stack: 'Technology',
+      architecture: 'Architecture',
+      challenge: 'Challenge',
+    },
+    linkKinds: {
+      source: 'Source code',
+      demo: 'Live product',
+      docs: 'Documentation',
+      other: 'Other',
+    },
+  },
+  notFound: {
+    heading: 'Page not found',
+    description: 'The page you requested does not exist.',
+    backToPortfolio: 'Back to the portfolio',
+  },
   contact: {
     heading: 'Contact',
   },

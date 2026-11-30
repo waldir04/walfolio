@@ -47,9 +47,9 @@ These are external approvals, not implementation tasks. Do not treat a green tes
 **Purpose**: Record the architectural decision and design-document status required before route
 wiring and expanded-region review.
 
-- [ ] T001 Write ADR 0002 in `docs/adr/0002-static-multi-page-routing.md` recording the static Vite MPA decision, explicit rollup inputs, rejected router/SSG alternatives, and that DEF-01 indexability remains unresolved and owner acceptance is required before route wiring.
-- [ ] T002 [P] Update `docs/design/implementation-decisions.md` §7 to record the expanded product template regions as `Proposed`, keep OI-16 open, and state that Features/Process/Project Links are not verified reference designs.
-- [ ] T003 [P] Update `docs/design/component-inventory.md` §11 to list the product page composition and reused primitives as `Proposed`, with no new tokens or verified visual claims.
+- [X] T001 Write ADR 0002 in `docs/adr/0002-static-multi-page-routing.md` recording the static Vite MPA decision, explicit rollup inputs, rejected router/SSG alternatives, and that DEF-01 indexability remains unresolved and owner acceptance is required before route wiring.
+- [X] T002 [P] Update `docs/design/implementation-decisions.md` §7 to record the expanded product template regions as `Proposed`, keep OI-16 open, and state that Features/Process/Project Links are not verified reference designs.
+- [X] T003 [P] Update `docs/design/component-inventory.md` §11 to list the product page composition and reused primitives as `Proposed`, with no new tokens or verified visual claims.
 
 ---
 
@@ -60,22 +60,22 @@ app composition. No user story work begins until this phase is complete.
 
 **⚠️ CRITICAL**: Complete this phase before Phase 3.
 
-- [ ] T004 [P] Create `src/entities/product/model/catalog.ts` with the `ProductIdentity` type (`id: 'walday' | 'walplay'`, fixed `/products/{id}` paths, `nameKey`, `statusKey`, `summaryKey`, `publication`, `approval`), the two unpublished identities, path/publication helpers, and the shared `Approval`/`EvidenceRecord` types used by page models. The catalog `publication` is the owner-published flag; it must agree with the derived aggregate in T017.
-- [ ] T005 Create `src/entities/product/model/catalog.test.ts` asserting exactly two unique identities, exact `/products/walday` and `/products/walplay` paths, unpublished guard behavior, published-sibling selection, and no landing/sibling link while `publication === 'unpublished'`.
-- [ ] T006 Create the product entity public API in `src/entities/product/index.ts`, exporting only the catalog types and helpers used by pages.
-- [ ] T007 [P] Move `src/pages/home/ui/sections/SiteHeader.tsx` to `src/widgets/site-chrome/ui/SiteHeader.tsx`, updating imports without changing markup, destinations, or behavior.
-- [ ] T008 [P] Move `src/pages/home/ui/sections/SiteFooter.tsx` and `src/pages/home/ui/sections/SiteFooter.test.tsx` to `src/widgets/site-chrome/ui/SiteFooter.tsx` and `src/widgets/site-chrome/ui/SiteFooter.test.tsx`, updating imports without changing behavior.
-- [ ] T009 [P] Extract the home page skip link from `src/pages/home/ui/HomePage.tsx` into `src/widgets/site-chrome/ui/SkipLink.tsx` with the same label key, focus classes, and `#main-content` target.
-- [ ] T010 [P] Create `src/widgets/site-chrome/model/chrome-navigation.ts` with a `homePath`-aware registry (`''` on home, `'/'` elsewhere) for brand, header, and footer-explore destinations as `#section` or `/#section`; footer-connect destinations remain approved contact links (external or approved internal), not generated fragments. Do not add destinations.
-- [ ] T011 Create `src/widgets/site-chrome/model/chrome-navigation.test.ts` asserting the five header destinations in order, home vs product hrefs, brand `#top` on home and `/#top` on product/not-found pages, footer groups, and that every product-page section target is a `/#section` path.
-- [ ] T012 Create the widget public API in `src/widgets/site-chrome/index.ts` and refactor `src/pages/home/ui/HomePage.tsx` to import `SiteHeader`, `SiteFooter`, `SkipLink`, and the chrome registry; delete the old page-scoped chrome files. Retire the brand/header/footer destinations from `src/pages/home/model/navigation.ts` (or re-export the chrome registry) so global destinations have one source; keep only home-scoped hero/contact targets there, update `navigation.test.ts` and `navigation-links.contract.test.tsx`, and keep all existing home tests green.
-- [ ] T013 [P] Extend `src/shared/config/site.ts` with key-based `PageMetadata`/`PageMetadataRecord` types (including an `approvalReference` required when approved), a per-page metadata resolver, a page-path canonical helper that returns `null` while `siteConfig.baseUrl` is `null`, and an alternates helper that returns nothing unless an approved distinct-Spanish-URL strategy exists. Never construct a `/es` URL from the in-memory locale toggle; replace the existing `/es` alternate expectation in tests.
-- [ ] T014 Update `src/shared/i18n/locale.tsx` and `src/shared/i18n/locale.test.tsx` so `LocaleProvider` accepts the active page metadata, applies it on mount and every locale change, emits one page-specific canonical when an approved base URL exists, emits `hreflang` only when an approved distinct-Spanish-URL strategy exists, and never emits canonical or `hreflang` while the base URL is `null`. Tests must cover both branches and must assert that no `/es` URL is constructed from the locale toggle.
-- [ ] T015 [P] Add structural `product` and `notFound` keys to `src/shared/i18n/en.ts` for region headings, back link, capability states, link kinds, sibling label, and not-found copy. Do not author Spanish text in `src/shared/i18n/es.ts` until the owner approves those structural labels; until then they fall back to English. Add assertions in `src/shared/i18n/messages.test.ts` for key presence, English fallback, and no raw-key rendering, and record the structural label set in the product content approval records with an owner-approval note for any later Spanish label keys.
-- [ ] T016 [P] Create `src/pages/product/model/regions.ts` with the ordered 1–10 `TemplateRegion` contract, heading levels, required/conditional flags, and presence derivation from approved content; add `src/pages/product/model/regions.test.ts` asserting exact order, one H1, H2 region headings, and no skipped levels.
-- [ ] T017 [P] Create `src/pages/product/model/publication.ts` reusing the shared `Approval`/`EvidenceRecord` types from `entities/product` (do not redeclare them), with the minimum publishable set check and a derived publication aggregate whose inputs include design approval, final shared chrome, approved base URL and share metadata, and owner sign-off. Add `src/pages/product/model/publication.test.ts` asserting false while any minimum-set or rendered record is pending, false while any Section 13 gate is missing, true only when every gate is present, and agreement between the catalog's `publication` flag and the derived aggregate.
-- [ ] T018 Update `src/app/App.tsx`, `src/main.tsx`, and `src/app/App.test.tsx` so `App` accepts `{ page, metadata }`, keeps `LocaleProvider` as the single metadata applier, and still renders exactly one `banner`, `main`, `contentinfo`, and H1 for the home page.
-- [ ] T019 Update `src/test/render.tsx` so `renderWithProviders` accepts an optional page metadata record and optional `LocaleProvider` props, allowing product tests to exercise the same metadata path as production entries without duplicating provider logic.
+- [X] T004 [P] Create `src/entities/product/model/catalog.ts` with the `ProductIdentity` type (`id: 'walday' | 'walplay'`, fixed `/products/{id}` paths, `nameKey`, `statusKey`, `summaryKey`, `publication`, `approval`), the two unpublished identities, path/publication helpers, and the shared `Approval`/`EvidenceRecord` types used by page models. The catalog `publication` is the owner-published flag; it must agree with the derived aggregate in T017.
+- [X] T005 Create `src/entities/product/model/catalog.test.ts` asserting exactly two unique identities, exact `/products/walday` and `/products/walplay` paths, unpublished guard behavior, published-sibling selection, and no landing/sibling link while `publication === 'unpublished'`.
+- [X] T006 Create the product entity public API in `src/entities/product/index.ts`, exporting only the catalog types and helpers used by pages.
+- [X] T007 [P] Move `src/pages/home/ui/sections/SiteHeader.tsx` to `src/widgets/site-chrome/ui/SiteHeader.tsx`, updating imports without changing markup, destinations, or behavior.
+- [X] T008 [P] Move `src/pages/home/ui/sections/SiteFooter.tsx` and `src/pages/home/ui/sections/SiteFooter.test.tsx` to `src/widgets/site-chrome/ui/SiteFooter.tsx` and `src/widgets/site-chrome/ui/SiteFooter.test.tsx`, updating imports without changing behavior.
+- [X] T009 [P] Extract the home page skip link from `src/pages/home/ui/HomePage.tsx` into `src/widgets/site-chrome/ui/SkipLink.tsx` with the same label key, focus classes, and `#main-content` target.
+- [X] T010 [P] Create `src/widgets/site-chrome/model/chrome-navigation.ts` with a `homePath`-aware registry (`''` on home, `'/'` elsewhere) for brand, header, and footer-explore destinations as `#section` or `/#section`; footer-connect destinations remain approved contact links (external or approved internal), not generated fragments. Do not add destinations.
+- [X] T011 Create `src/widgets/site-chrome/model/chrome-navigation.test.ts` asserting the five header destinations in order, home vs product hrefs, brand `#top` on home and `/#top` on product/not-found pages, footer groups, and that every product-page section target is a `/#section` path.
+- [X] T012 Create the widget public API in `src/widgets/site-chrome/index.ts` and refactor `src/pages/home/ui/HomePage.tsx` to import `SiteHeader`, `SiteFooter`, `SkipLink`, and the chrome registry; delete the old page-scoped chrome files. Retire the brand/header/footer destinations from `src/pages/home/model/navigation.ts` (or re-export the chrome registry) so global destinations have one source; keep only home-scoped hero/contact targets there, update `navigation.test.ts` and `navigation-links.contract.test.tsx`, and keep all existing home tests green.
+- [X] T013 [P] Extend `src/shared/config/site.ts` with key-based `PageMetadata`/`PageMetadataRecord` types (including an `approvalReference` required when approved), a per-page metadata resolver, a page-path canonical helper that returns `null` while `siteConfig.baseUrl` is `null`, and an alternates helper that returns nothing unless an approved distinct-Spanish-URL strategy exists. Never construct a `/es` URL from the in-memory locale toggle; replace the existing `/es` alternate expectation in tests.
+- [X] T014 Update `src/shared/i18n/locale.tsx` and `src/shared/i18n/locale.test.tsx` so `LocaleProvider` accepts the active page metadata, applies it on mount and every locale change, emits one page-specific canonical when an approved base URL exists, emits `hreflang` only when an approved distinct-Spanish-URL strategy exists, and never emits canonical or `hreflang` while the base URL is `null`. Tests must cover both branches and must assert that no `/es` URL is constructed from the locale toggle.
+- [X] T015 [P] Add structural `product` and `notFound` keys to `src/shared/i18n/en.ts` for region headings, back link, capability states, link kinds, sibling label, and not-found copy. Do not author Spanish text in `src/shared/i18n/es.ts` until the owner approves those structural labels; until then they fall back to English. Add assertions in `src/shared/i18n/messages.test.ts` for key presence, English fallback, and no raw-key rendering, and record the structural label set in the product content approval records with an owner-approval note for any later Spanish label keys.
+- [X] T016 [P] Create `src/pages/product/model/regions.ts` with the ordered 1–10 `TemplateRegion` contract, heading levels, required/conditional flags, and presence derivation from approved content; add `src/pages/product/model/regions.test.ts` asserting exact order, one H1, H2 region headings, and no skipped levels.
+- [X] T017 [P] Create `src/pages/product/model/publication.ts` reusing the shared `Approval`/`EvidenceRecord` types from `entities/product` (do not redeclare them), with the minimum publishable set check and a derived publication aggregate whose inputs include design approval, final shared chrome, approved base URL and share metadata, and owner sign-off. Add `src/pages/product/model/publication.test.ts` asserting false while any minimum-set or rendered record is pending, false while any Section 13 gate is missing, true only when every gate is present, and agreement between the catalog's `publication` flag and the derived aggregate.
+- [X] T018 Update `src/app/App.tsx`, `src/main.tsx`, and `src/app/App.test.tsx` so `App` accepts `{ page, metadata }`, keeps `LocaleProvider` as the single metadata applier, and still renders exactly one `banner`, `main`, `contentinfo`, and H1 for the home page.
+- [X] T019 Update `src/test/render.tsx` so `renderWithProviders` accepts an optional page metadata record and optional `LocaleProvider` props, allowing product tests to exercise the same metadata path as production entries without duplicating provider logic.
 
 **Checkpoint**: Foundation ready — shared chrome, identity, metadata, and contracts exist.
 
@@ -92,24 +92,24 @@ placeholder; load the built product URL directly and confirm the same page rende
 
 ### Models and Fixtures for User Story 1
 
-- [ ] T020 [US1] Create `src/pages/product/model/content.ts` with `ProductDetailContent` records for Walday and Walplay, all fields pending (`problem`, `audience`, `overview`, empty `capabilities`/`technical`/`process`/`links`, `media: null`, pending `metadata`), and a non-empty approval note per pending record.
-- [ ] T021 [US1] Create test-only approved Walday and Walplay fixtures in `src/test/fixtures/products.ts`, including problem, status, description, overview, capabilities, technical, process, links, media, metadata, and evidence; export helpers only for tests.
+- [X] T020 [US1] Create `src/pages/product/model/content.ts` with `ProductDetailContent` records for Walday and Walplay, all fields pending (`problem`, `audience`, `overview`, empty `capabilities`/`technical`/`process`/`links`, `media: null`, pending `metadata`), and a non-empty approval note per pending record.
+- [X] T021 [US1] Create test-only approved Walday and Walplay fixtures in `src/test/fixtures/products.ts`, including problem, status, description, overview, capabilities, technical, process, links, media, metadata, and evidence; export helpers only for tests.
 
 ### Tests for User Story 1
 
-- [ ] T022 [P] [US1] Write `src/pages/product/model/presenters.test.ts` covering approved introduction fields, shared status-key resolution, `null` audience omission, pending records producing no final copy, no raw translation key, and media presenter behavior (one approved visual maximum, unapproved visual dropped, decorative role preserved).
-- [ ] T023 [P] [US1] Write `src/pages/product/ui/sections/ProductHero.test.tsx` asserting one H1 with the product name, textual status beside it, one-sentence description, problem statement, no audience placeholder when absent, no invented mark, and media behavior: exactly one optional approved visual with accurate alt/caption, a decorative visual hidden from assistive technology, and no media in other regions.
-- [ ] T024 [P] [US1] Write `src/pages/product/ui/ProductPage.test.tsx` asserting one `banner`, `main`, `contentinfo`, and H1, the introduction inside `main`, and identical composition for both product fixtures.
+- [X] T022 [P] [US1] Write `src/pages/product/model/presenters.test.ts` covering approved introduction fields, shared status-key resolution, `null` audience omission, pending records producing no final copy, no raw translation key, and media presenter behavior (one approved visual maximum, unapproved visual dropped, decorative role preserved).
+- [X] T023 [P] [US1] Write `src/pages/product/ui/sections/ProductHero.test.tsx` asserting one H1 with the product name, textual status beside it, one-sentence description, problem statement, no audience placeholder when absent, no invented mark, and media behavior: exactly one optional approved visual with accurate alt/caption, a decorative visual hidden from assistive technology, and no media in other regions.
+- [X] T024 [P] [US1] Write `src/pages/product/ui/ProductPage.test.tsx` asserting one `banner`, `main`, `contentinfo`, and H1, the introduction inside `main`, and identical composition for both product fixtures.
 
 ### Implementation for User Story 1
 
-- [ ] T025 [US1] Implement approved-only introduction presenters in `src/pages/product/model/presenters.ts` for name, status, description, problem, and optional audience, resolving keys through the active catalogue and dropping any unapproved field.
-- [ ] T026 [US1] Implement `src/pages/product/ui/sections/ProductHero.tsx` with the product H1, `StatusTag`, description, problem, optional audience, and at most one approved visual with accurate alt/caption handling.
-- [ ] T027 [US1] Implement `src/pages/product/ui/ProductPage.tsx` composing `SiteHeader`, one `main` with `ProductHero`, and `SiteFooter`, and export it from `src/pages/product/index.ts`.
-- [ ] T028 [US1] After ADR 0002 acceptance, add `src/entries/product-walday.tsx`, `src/entries/product-walplay.tsx`, `products/walday/index.html`, and `products/walplay/index.html`; each HTML has one title, the brand fallback, and `<meta name="robots" content="noindex">`, and loads exactly one entry module.
-- [ ] T029 [US1] After ADR 0002 acceptance, set `appType: 'mpa'` and explicit `build.rollupOptions.input` for `index.html` and both product HTML files in `vite.config.ts`; exclude `src/entries/**` from coverage in `vitest.config.ts`.
-- [ ] T030 [US1] After ADR 0002 acceptance, add `src/test/routing.contract.test.ts` asserting each product HTML maps to the matching catalog id/path, one entry module per HTML, both Vite inputs, `noindex` while unpublished, one title, no description/canonical/share tags, and no `window.location.pathname` page selection.
-- [ ] T031 [US1] After ADR 0002 acceptance, wire each product's `PageMetadataRecord` through its entry and `App` in `src/entries/product-walday.tsx`, `src/entries/product-walplay.tsx`, and `src/app/App.tsx`; extend `src/test/document.test.ts` for one title, description only when approved, no description while pending, one page-specific canonical from an approved base URL, approved share metadata, no duplicate tags on locale change, no canonical/`hreflang` while `baseUrl` is `null`, and no `/es` URL unless a distinct-Spanish-URL strategy is approved.
+- [X] T025 [US1] Implement approved-only introduction presenters in `src/pages/product/model/presenters.ts` for name, status, description, problem, and optional audience, resolving keys through the active catalogue and dropping any unapproved field.
+- [X] T026 [US1] Implement `src/pages/product/ui/sections/ProductHero.tsx` with the product H1, `StatusTag`, description, problem, optional audience, and at most one approved visual with accurate alt/caption handling.
+- [X] T027 [US1] Implement `src/pages/product/ui/ProductPage.tsx` composing `SiteHeader`, one `main` with `ProductHero`, and `SiteFooter`, and export it from `src/pages/product/index.ts`.
+- [X] T028 [US1] After ADR 0002 acceptance, add `src/entries/product-walday.tsx`, `src/entries/product-walplay.tsx`, `products/walday/index.html`, and `products/walplay/index.html`; each HTML has one title, the brand fallback, and `<meta name="robots" content="noindex">`, and loads exactly one entry module.
+- [X] T029 [US1] After ADR 0002 acceptance, set `appType: 'mpa'` and explicit `build.rollupOptions.input` for `index.html` and both product HTML files in `vite.config.ts`; exclude `src/entries/**` from coverage in `vitest.config.ts`.
+- [X] T030 [US1] After ADR 0002 acceptance, add `src/test/routing.contract.test.ts` asserting each product HTML maps to the matching catalog id/path, one entry module per HTML, both Vite inputs, `noindex` while unpublished, one title, no description/canonical/share tags, and no `window.location.pathname` page selection.
+- [X] T031 [US1] After ADR 0002 acceptance, wire each product's `PageMetadataRecord` through its entry and `App` in `src/entries/product-walday.tsx`, `src/entries/product-walplay.tsx`, and `src/app/App.tsx`; extend `src/test/document.test.ts` for one title, description only when approved, no description while pending, one page-specific canonical from an approved base URL, approved share metadata, no duplicate tags on locale change, no canonical/`hreflang` while `baseUrl` is `null`, and no `/es` URL unless a distinct-Spanish-URL strategy is approved.
 
 **Checkpoint**: US1 works independently and is the MVP scope.
 
@@ -126,16 +126,16 @@ without evidence is dropped; removing overview or capabilities removes the entir
 
 ### Tests for User Story 2
 
-- [ ] T032 [P] [US2] Extend `src/pages/product/model/presenters.test.ts` for approved overview resolution, capability grouping by state, evidence-less claim rejection, unapproved claim rejection, and empty-result omission.
-- [ ] T033 [P] [US2] Write `src/pages/product/ui/sections/ProductOverview.test.tsx` and `src/pages/product/ui/sections/ProductFeatures.test.tsx` asserting H2 headings, H3 item titles, textual state labels, structural separation of implemented vs planned/in-progress, and no wrapper when input is absent.
+- [X] T032 [P] [US2] Extend `src/pages/product/model/presenters.test.ts` for approved overview resolution, capability grouping by state, evidence-less claim rejection, unapproved claim rejection, and empty-result omission.
+- [X] T033 [P] [US2] Write `src/pages/product/ui/sections/ProductOverview.test.tsx` and `src/pages/product/ui/sections/ProductFeatures.test.tsx` asserting H2 headings, H3 item titles, textual state labels, structural separation of implemented vs planned/in-progress, and no wrapper when input is absent.
 
 ### Implementation for User Story 2
 
-- [ ] T034 [US2] Extend `src/pages/product/model/content.ts` with pending overview records and pending `CapabilityClaim[]` entries for Walday and Walplay, including stable ids, state, title/description keys, evidence ids (nullable while pending), and approval notes. An approved claim requires a non-null, resolving evidence id.
-- [ ] T035 [US2] Extend `src/pages/product/model/presenters.ts` with approved-only overview and capability view models that drop unapproved or unrepresentable entries and group by `implemented | in-progress | planned`.
-- [ ] T036 [P] [US2] Implement `src/pages/product/ui/sections/ProductOverview.tsx` reusing `SectionShell` and `SectionHeader` with an H2 and the approved overview copy only.
-- [ ] T037 [P] [US2] Implement `src/pages/product/ui/sections/ProductFeatures.tsx` reusing `CapabilityCard`/`StatusTag`, rendering implemented and planned/in-progress groups separately with explicit text states.
-- [ ] T038 [US2] Integrate Overview (order 3) and Features (order 4) into `src/pages/product/ui/ProductPage.tsx`; extend `src/pages/product/ui/ProductPage.test.tsx` for region order, both products sharing the composition, and omission leaving no heading or wrapper.
+- [X] T034 [US2] Extend `src/pages/product/model/content.ts` with pending overview records and pending `CapabilityClaim[]` entries for Walday and Walplay, including stable ids, state, title/description keys, evidence ids (nullable while pending), and approval notes. An approved claim requires a non-null, resolving evidence id.
+- [X] T035 [US2] Extend `src/pages/product/model/presenters.ts` with approved-only overview and capability view models that drop unapproved or unrepresentable entries and group by `implemented | in-progress | planned`.
+- [X] T036 [P] [US2] Implement `src/pages/product/ui/sections/ProductOverview.tsx` reusing `SectionShell` and `SectionHeader` with an H2 and the approved overview copy only.
+- [X] T037 [P] [US2] Implement `src/pages/product/ui/sections/ProductFeatures.tsx` reusing `CapabilityCard`/`StatusTag`, rendering implemented and planned/in-progress groups separately with explicit text states.
+- [X] T038 [US2] Integrate Overview (order 3) and Features (order 4) into `src/pages/product/ui/ProductPage.tsx`; extend `src/pages/product/ui/ProductPage.test.tsx` for region order, both products sharing the composition, and omission leaving no heading or wrapper.
 
 **Checkpoint**: US1 and US2 work independently and together.
 
@@ -152,16 +152,16 @@ empty container.
 
 ### Tests for User Story 3
 
-- [ ] T039 [P] [US3] Extend `src/pages/product/model/presenters.test.ts` for approved-only technical records grouped by `stack | architecture | challenge`, approved process records with real artifact links, evidence rejection, and empty-result omission.
-- [ ] T040 [P] [US3] Write `src/pages/product/ui/sections/ProductTechnical.test.tsx` and `src/pages/product/ui/sections/ProductProcess.test.tsx` asserting H2 region headings, H3 item titles, shared tag treatment for technologies, no secret/private configuration text, and no wrapper when absent.
+- [X] T039 [P] [US3] Extend `src/pages/product/model/presenters.test.ts` for approved-only technical records grouped by `stack | architecture | challenge`, approved process records with real artifact links, evidence rejection, and empty-result omission.
+- [X] T040 [P] [US3] Write `src/pages/product/ui/sections/ProductTechnical.test.tsx` and `src/pages/product/ui/sections/ProductProcess.test.tsx` asserting H2 region headings, H3 item titles, shared tag treatment for technologies, no secret/private configuration text, and no wrapper when absent.
 
 ### Implementation for User Story 3
 
-- [ ] T041 [US3] Extend `src/pages/product/model/content.ts` with pending `TechnicalRecord[]` and `ProcessRecord[]` for both products, including ids, kinds, keys, evidence ids (nullable while pending), artifact link ids where applicable, and approval notes. An approved record requires a non-null, resolving evidence id.
-- [ ] T042 [US3] Extend `src/pages/product/model/presenters.ts` with approved-only technical and process view models, dropping records without approval or evidence and exposing stack/architecture/challenge groups.
-- [ ] T043 [P] [US3] Implement `src/pages/product/ui/sections/ProductTechnical.tsx` rendering stack tags and documented architecture/challenge records with no inferred technologies.
-- [ ] T044 [P] [US3] Implement `src/pages/product/ui/sections/ProductProcess.tsx` rendering approved process records and linking only to existing approved artifact `ProjectLink` records.
-- [ ] T045 [US3] Integrate Technical (order 5) and Process (order 6) into `src/pages/product/ui/ProductPage.tsx`; extend `src/pages/product/ui/ProductPage.test.tsx` for order and clean omission.
+- [X] T041 [US3] Extend `src/pages/product/model/content.ts` with pending `TechnicalRecord[]` and `ProcessRecord[]` for both products, including ids, kinds, keys, evidence ids (nullable while pending), artifact link ids where applicable, and approval notes. An approved record requires a non-null, resolving evidence id.
+- [X] T042 [US3] Extend `src/pages/product/model/presenters.ts` with approved-only technical and process view models, dropping records without approval or evidence and exposing stack/architecture/challenge groups.
+- [X] T043 [P] [US3] Implement `src/pages/product/ui/sections/ProductTechnical.tsx` rendering stack tags and documented architecture/challenge records with no inferred technologies.
+- [X] T044 [P] [US3] Implement `src/pages/product/ui/sections/ProductProcess.tsx` rendering approved process records and linking only to existing approved artifact `ProjectLink` records.
+- [X] T045 [US3] Integrate Technical (order 5) and Process (order 6) into `src/pages/product/ui/ProductPage.tsx`; extend `src/pages/product/ui/ProductPage.test.tsx` for order and clean omission.
 
 **Checkpoint**: US3 adds technical depth without changing US1/US2 behavior.
 
@@ -178,15 +178,15 @@ whole region when no link is approved.
 
 ### Tests for User Story 4
 
-- [ ] T046 [P] [US4] Extend `src/pages/product/model/presenters.test.ts` for link-kind labels, source vs live distinction, external/new-context flags, unapproved or unverified link rejection, and empty-result omission.
-- [ ] T047 [P] [US4] Write `src/pages/product/ui/sections/ProductLinks.test.tsx` asserting H2 heading, one labeled action per approved link, `rel="noopener noreferrer"` for new-context links, no disabled/demo substitute, and no wrapper when absent.
+- [X] T046 [P] [US4] Extend `src/pages/product/model/presenters.test.ts` for link-kind labels, source vs live distinction, external/new-context flags, unapproved or unverified link rejection, and empty-result omission.
+- [X] T047 [P] [US4] Write `src/pages/product/ui/sections/ProductLinks.test.tsx` asserting H2 heading, one labeled action per approved link, `rel="noopener noreferrer"` for new-context links, no disabled/demo substitute, and no wrapper when absent.
 
 ### Implementation for User Story 4
 
-- [ ] T048 [US4] Extend `src/pages/product/model/content.ts` with pending `ProjectLink[]` for both products, including kind, meaningful label key, approved href only when supplied (nullable while pending), external/new-context flags, last-verified date (nullable while pending), and approval notes. An approved link requires a non-null href and last-verified date.
-- [ ] T049 [US4] Extend `src/pages/product/model/presenters.ts` with approved-only link view models that expose kind labels and route external links through the existing safe-link contract.
-- [ ] T050 [US4] Implement `src/pages/product/ui/sections/ProductLinks.tsx` using `ButtonLink` and the localized new-context suffix, with no fabricated or disabled action.
-- [ ] T051 [US4] Integrate Project Links (order 7) into `src/pages/product/ui/ProductPage.tsx`; extend `src/pages/product/ui/ProductPage.test.tsx` for order, omission, and no demo action when only source exists.
+- [X] T048 [US4] Extend `src/pages/product/model/content.ts` with pending `ProjectLink[]` for both products, including kind, meaningful label key, approved href only when supplied (nullable while pending), external/new-context flags, last-verified date (nullable while pending), and approval notes. An approved link requires a non-null href and last-verified date.
+- [X] T049 [US4] Extend `src/pages/product/model/presenters.ts` with approved-only link view models that expose kind labels and route external links through the existing safe-link contract.
+- [X] T050 [US4] Implement `src/pages/product/ui/sections/ProductLinks.tsx` using `ButtonLink` and the localized new-context suffix, with no fabricated or disabled action.
+- [X] T051 [US4] Integrate Project Links (order 7) into `src/pages/product/ui/ProductPage.tsx`; extend `src/pages/product/ui/ProductPage.test.tsx` for order, omission, and no demo action when only source exists.
 
 **Checkpoint**: US4 adds real destinations without changing earlier stories.
 
@@ -203,21 +203,21 @@ published, and open an unknown URL to the not-found page with a working return l
 
 ### Tests for User Story 5
 
-- [ ] T052 [P] [US5] Extend `src/test/navigation-links.contract.test.tsx` for product-page chrome hrefs (`/#section`), brand `/#top`, back link `/#ecosystem` as the first interactive element in `main`, sibling only when published, accessible names, and that every product-page `/#section` href resolves to an existing landing-page section.
-- [ ] T053 [P] [US5] Write `src/pages/not-found/ui/NotFoundPage.test.tsx` asserting one H1, shared header/footer, a link back to `/`, no product shell, and that the 404 entry is a not-found page rather than a product page.
-- [ ] T054 [P] [US5] Extend `src/pages/home/model/content.test.ts` and create `src/pages/home/model/presenters.test.ts` for landing card link activation derived from `entities/product`, unpublished cards rendering no link or disabled substitute, and status parity with the detail source. The presenters test file does not exist yet.
+- [X] T052 [P] [US5] Extend `src/test/navigation-links.contract.test.tsx` for product-page chrome hrefs (`/#section`), brand `/#top`, back link `/#ecosystem` as the first interactive element in `main`, sibling only when published, accessible names, and that every product-page `/#section` href resolves to an existing landing-page section.
+- [X] T053 [P] [US5] Write `src/pages/not-found/ui/NotFoundPage.test.tsx` asserting one H1, shared header/footer, a link back to `/`, no product shell, and that the 404 entry is a not-found page rather than a product page.
+- [X] T054 [P] [US5] Extend `src/pages/home/model/content.test.ts` and create `src/pages/home/model/presenters.test.ts` for landing card link activation derived from `entities/product`, unpublished cards rendering no link or disabled substitute, and status parity with the detail source. The presenters test file does not exist yet.
 
 ### Implementation for User Story 5
 
-- [ ] T055 [US5] Add the back link to `/#ecosystem` in `src/pages/product/ui/sections/ProductHero.tsx` as the first interactive element inside `main`, with a meaningful accessible name from the product catalogue.
-- [ ] T056 [US5] Create `src/pages/product/ui/sections/ProductSiblingNav.tsx` rendering an H2 region with a keyboard-operable link to the other product only when that sibling is `published`.
-- [ ] T057 [US5] Integrate Sibling navigation (order 9) into `src/pages/product/ui/ProductPage.tsx`; extend `src/pages/product/ui/ProductPage.test.tsx` for published-sibling presence and unpublished-sibling absence with no leftover wrapper.
-- [ ] T058 [US5] Update `src/pages/home/model/content.ts` and `src/pages/home/model/presenters.ts` so landing product cards derive name, status, path, and detail-link activation from `src/entities/product/model/catalog.ts`; reuse the shared `Approval` type rather than maintaining a duplicate shape; keep landing copy and existing destinations unchanged.
-- [ ] T059 [US5] Implement `src/pages/not-found/ui/NotFoundPage.tsx` and `src/pages/not-found/index.ts` using shared chrome, one H1, and a link back to `/`.
-- [ ] T060 [US5] After ADR 0002 acceptance, add `src/entries/not-found.tsx` and `404.html` with one title, a root entry module, and the same noindex-safe static head rules.
-- [ ] T061 [US5] After ADR 0002 acceptance, extend `vite.config.ts` inputs and `src/test/routing.contract.test.ts` to include `404.html` and the not-found entry. Assert that `404.html` is a real not-found entry, not a product shell, and that an unpublished product HTML is `noindex` and unlinked. Do not claim unknown-path delivery from a static test; record host 404 delivery as DEF-03 manual release evidence.
-- [ ] T062 [US5] Extend `src/test/accessibility.test.tsx` to run axe over the home page, both approved product fixtures, and the not-found page; keep `color-contrast` disabled in jsdom and document that manual contrast verification is still required.
-- [ ] T063 [US5] Extend `src/test/copy.contract.test.ts`, `src/test/styles.contract.test.ts`, `src/test/target-size.contract.test.ts`, and add fixture-isolation assertions so production modules never import `src/test/fixtures/products.ts`, no literal catalogue copy is hardcoded, no raw visual values or fixed heights are added, and new standalone links meet the target token.
+- [X] T055 [US5] Add the back link to `/#ecosystem` in `src/pages/product/ui/sections/ProductHero.tsx` as the first interactive element inside `main`, with a meaningful accessible name from the product catalogue.
+- [X] T056 [US5] Create `src/pages/product/ui/sections/ProductSiblingNav.tsx` rendering an H2 region with a keyboard-operable link to the other product only when that sibling is `published`.
+- [X] T057 [US5] Integrate Sibling navigation (order 9) into `src/pages/product/ui/ProductPage.tsx`; extend `src/pages/product/ui/ProductPage.test.tsx` for published-sibling presence and unpublished-sibling absence with no leftover wrapper.
+- [X] T058 [US5] Update `src/pages/home/model/content.ts` and `src/pages/home/model/presenters.ts` so landing product cards derive name, status, path, and detail-link activation from `src/entities/product/model/catalog.ts`; reuse the shared `Approval` type rather than maintaining a duplicate shape; keep landing copy and existing destinations unchanged.
+- [X] T059 [US5] Implement `src/pages/not-found/ui/NotFoundPage.tsx` and `src/pages/not-found/index.ts` using shared chrome, one H1, and a link back to `/`.
+- [X] T060 [US5] After ADR 0002 acceptance, add `src/entries/not-found.tsx` and `404.html` with one title, a root entry module, and the same noindex-safe static head rules.
+- [X] T061 [US5] After ADR 0002 acceptance, extend `vite.config.ts` inputs and `src/test/routing.contract.test.ts` to include `404.html` and the not-found entry. Assert that `404.html` is a real not-found entry, not a product shell, and that an unpublished product HTML is `noindex` and unlinked. Do not claim unknown-path delivery from a static test; record host 404 delivery as DEF-03 manual release evidence.
+- [X] T062 [US5] Extend `src/test/accessibility.test.tsx` to run axe over the home page, both approved product fixtures, and the not-found page; keep `color-contrast` disabled in jsdom and document that manual contrast verification is still required.
+- [X] T063 [US5] Extend `src/test/copy.contract.test.ts`, `src/test/styles.contract.test.ts`, `src/test/target-size.contract.test.ts`, and add fixture-isolation assertions so production modules never import `src/test/fixtures/products.ts`, no literal catalogue copy is hardcoded, no raw visual values or fixed heights are added, and new standalone links meet the target token.
 
 **Checkpoint**: All five user stories are independently functional and navigable.
 
@@ -228,17 +228,17 @@ published, and open an unknown URL to the not-found page with a working return l
 **Purpose**: Run the canonical gates, validate manually, and record real release evidence without
 claiming publication.
 
-- [ ] T064 Run `npm run lint` from `package.json` and fix every reported issue without disabling rules.
-- [ ] T065 Run `npm run format:check` from `package.json` and fix formatting with the configured Prettier setup.
-- [ ] T066 Run `npm run typecheck` from `package.json` and resolve every strict-mode error without adding `any`.
-- [ ] T067 Run `npm run test` from `package.json` and confirm zero unexpected console output, zero unhandled rejections, and unchanged 80 % coverage thresholds.
-- [ ] T068 Run `npm run build` from `package.json` and inspect `dist/` for `index.html`, both product documents, `404.html`, and correct entry asset paths.
-- [ ] T069 Validate layout at 375, 768, 1024, 1280, and 1440 px using `npm run dev` or `npm run build` with `npx vite preview` (the repository has no `preview` npm script); record actual captures or leave an explicit placeholder in the PR evidence. Do not describe Proposed layouts as verified reference designs.
-- [ ] T070 Perform the manual keyboard, focus, 200 % text, reduced-motion, landmark, and contrast checks from `specs/003-product-detail-pages/quickstart.md`; record results and any unsupported check.
-- [ ] T071 Verify against the `specs/003-product-detail-pages/quickstart.md` release checklist that unpublished products expose `noindex`, no landing link, no sibling link, no canonical, and no share metadata; document every remaining Section 13 release blocker and do not publish.
-- [ ] T072 Confirm `package.json` has no new dependency, `docs/adr/0002-static-multi-page-routing.md` records its acceptance state, and no placeholder copy, asset, link, or "coming soon" panel remains in any release-rendered output or shipped asset. Pending approval records in `src/pages/product/` are intentional construction state and must remain unpublished, not be deleted to make this check pass.
-- [ ] T073 Record the Principle IX release check: perform Lighthouse or an equivalent measurement against the built preview (`npx vite preview`), or record the hosting/DEF-19 blocker that prevents it. Do not add a tool, CI gate, or dependency without approval, and do not report an unperformed result.
-- [ ] T074 Record the DEF-01/DEF-02 indexability decision and evidence for both product URLs, or record that the decision and evidence are still blocked. AC-049 and SC-007 remain unmet until this record exists; do not claim indexability from static HTML alone.
+- [X] T064 Run `npm run lint` from `package.json` and fix every reported issue without disabling rules.
+- [X] T065 Run `npm run format:check` from `package.json` and fix formatting with the configured Prettier setup.
+- [X] T066 Run `npm run typecheck` from `package.json` and resolve every strict-mode error without adding `any`.
+- [X] T067 Run `npm run test` from `package.json` and confirm zero unexpected console output, zero unhandled rejections, and unchanged 80 % coverage thresholds.
+- [X] T068 Run `npm run build` from `package.json` and inspect `dist/` for `index.html`, both product documents, `404.html`, and correct entry asset paths.
+- [X] T069 Validate layout at 375, 768, 1024, 1280, and 1440 px using `npm run dev` or `npm run build` with `npx vite preview` (the repository has no `preview` npm script); record actual captures or leave an explicit placeholder in the PR evidence. Do not describe Proposed layouts as verified reference designs.
+- [X] T070 Perform the manual keyboard, focus, 200 % text, reduced-motion, landmark, and contrast checks from `specs/003-product-detail-pages/quickstart.md`; record results and any unsupported check.
+- [X] T071 Verify against the `specs/003-product-detail-pages/quickstart.md` release checklist that unpublished products expose `noindex`, no landing link, no sibling link, no canonical, and no share metadata; document every remaining Section 13 release blocker and do not publish.
+- [X] T072 Confirm `package.json` has no new dependency, `docs/adr/0002-static-multi-page-routing.md` records its acceptance state, and no placeholder copy, asset, link, or "coming soon" panel remains in any release-rendered output or shipped asset. Pending approval records in `src/pages/product/` are intentional construction state and must remain unpublished, not be deleted to make this check pass.
+- [X] T073 Record the Principle IX release check: perform Lighthouse or an equivalent measurement against the built preview (`npx vite preview`), or record the hosting/DEF-19 blocker that prevents it. Do not add a tool, CI gate, or dependency without approval, and do not report an unperformed result.
+- [X] T074 Record the DEF-01/DEF-02 indexability decision and evidence for both product URLs, or record that the decision and evidence are still blocked. AC-049 and SC-007 remain unmet until this record exists; do not claim indexability from static HTML alone.
 - [ ] T075 At publication time only, update each product HTML head together with its `PageMetadataRecord`: remove `noindex`, add the approved title, description, share metadata, and page-specific canonical when the base URL is approved, and verify the static head matches the runtime head. This task remains blocked by content, base-URL, share-metadata, and owner-sign-off gates; it is not part of construction.
 
 ---

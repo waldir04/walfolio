@@ -9,10 +9,16 @@ import {
   type ReactNode,
 } from 'react';
 
-import { applyDocumentMetadata } from '@/shared/config/site';
+import {
+  applyDocumentMetadata,
+  pageMetadata,
+  siteConfig,
+  type PageMetadata,
+  type SpanishUrlStrategy,
+} from '@/shared/config/site';
 
 import { resolveMessages } from './es';
-import type { Locale, Messages } from './messages';
+import type { DeepPartialMessages, Locale, Messages } from './messages';
 
 type LocaleContextValue = {
   readonly locale: Locale;
@@ -22,26 +28,38 @@ type LocaleContextValue = {
 
 const LocaleContext = createContext<LocaleContextValue | null>(null);
 
+const EMPTY_OVERRIDES: DeepPartialMessages<Messages> = {};
+
 export type LocaleProviderProps = {
   readonly children: ReactNode;
   readonly initialLocale?: Locale;
+  /** The active page's metadata; the provider applies it on mount and every locale change. */
+  readonly metadata?: PageMetadata;
+  readonly baseUrl?: string | null;
+  readonly spanishUrlStrategy?: SpanishUrlStrategy;
+  /** Test-only catalogue overrides (approved fixtures). Production never supplies this. */
+  readonly overrides?: DeepPartialMessages<Messages>;
 };
 
 /**
  * Holds the active locale in memory (default `en`). It changes no URL, persists nothing, and
- * selects no router; switching only re-resolves the catalogue and document metadata.
+ * selects no router; switching only re-resolves the catalogue and the active page metadata.
  */
 export const LocaleProvider = ({
   children,
   initialLocale = 'en',
+  metadata = pageMetadata.home,
+  baseUrl = siteConfig.baseUrl,
+  spanishUrlStrategy = null,
+  overrides = EMPTY_OVERRIDES,
 }: LocaleProviderProps): ReactElement => {
   const [locale, setLocaleState] = useState<Locale>(initialLocale);
-  const messages = useMemo(() => resolveMessages(locale), [locale]);
+  const messages = useMemo(() => resolveMessages(locale, overrides), [locale, overrides]);
   const setLocale = useCallback((next: Locale) => setLocaleState(next), []);
 
   useEffect(() => {
-    applyDocumentMetadata(locale, messages);
-  }, [locale, messages]);
+    applyDocumentMetadata(locale, messages, metadata, { baseUrl, spanishUrlStrategy });
+  }, [locale, messages, metadata, baseUrl, spanishUrlStrategy]);
 
   const value = useMemo<LocaleContextValue>(
     () => ({ locale, setLocale, messages }),

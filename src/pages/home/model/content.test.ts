@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { getDetailHref, getProduct, products } from '@/entities/product';
+
 import {
   capabilityEntries,
   capabilityCountInRange,
@@ -105,6 +107,19 @@ describe('content records', () => {
 
   it('is never release-ready while real content, assets, and the base URL are pending', () => {
     expect(releaseReady).toBe(false);
+  });
+
+  it('derives product name, status, and detail activation from the shared catalog', () => {
+    for (const entry of productEntries) {
+      const product = getProduct(entry.id === 'walday' ? 'walday' : 'walplay');
+
+      expect(entry.nameKey).toBe(product.nameKey);
+      expect(entry.statusKey).toBe(product.statusKey);
+      expect(entry.detailHref).toBe(getDetailHref(product));
+      expect(entry.detailHref).toBeNull();
+    }
+
+    expect(products.every((product) => product.publication === 'unpublished')).toBe(true);
   });
 });
 

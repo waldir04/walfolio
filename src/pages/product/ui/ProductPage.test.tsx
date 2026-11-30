@@ -1,0 +1,154 @@
+import { screen, within } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+
+import type { ProductIdentity } from '@/entities/product';
+import { getMessage } from '@/shared/i18n/messages';
+import { resolveMessages } from '@/shared/i18n/es';
+import { renderWithProviders } from '@/test/render';
+
+import { ProductPage } from './ProductPage';
+
+import {
+  approvedEvidence,
+  publishedCatalog,
+  waldayContentFixture,
+  waldayProductFixture,
+  walplayContentFixture,
+  walplayProductFixture,
+} from '@/test/fixtures/products';
+
+const messages = resolveMessages('en');
+
+const sectionIds = (container: HTMLElement): string[] => {
+  const main = container.querySelector('main');
+
+  if (main === null) {
+    throw new Error('Expected a main landmark');
+  }
+
+  return Array.from(main.querySelectorAll(':scope > section')).map((section) => section.id);
+};
+
+const renderWalday = (catalog?: readonly ProductIdentity[]) =>
+  renderWithProviders(
+    <ProductPage
+      productId="walday"
+      product={waldayProductFixture}
+      content={waldayContentFixture}
+      evidence={approvedEvidence}
+      {...(catalog === undefined ? {} : { catalog })}
+    />,
+  );
+
+describe('ProductPage', () => {
+  it.each([
+    ['walday', waldayProductFixture, waldayContentFixture],
+    ['walplay', walplayProductFixture, walplayContentFixture],
+  ] as const)('renders one banner, main, contentinfo, and H1 for %s', (_id, product, content) => {
+    const { container } = renderWithProviders(
+      <ProductPage
+        product={product}
+        content={content}
+        evidence={approvedEvidence}
+        productId={product.id}
+      />,
+    );
+
+    expect(screen.getAllByRole('banner')).toHaveLength(1);
+    expect(screen.getAllByRole('main')).toHaveLength(1);
+    expect(screen.getAllByRole('contentinfo')).toHaveLength(1);
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(container.querySelector('#introduction')).not.toBeNull();
+    expect(container.querySelector('main #introduction')).not.toBeNull();
+  });
+
+  it('composes the approved regions in order for both products', () => {
+    const walday = renderWalday();
+    expect(sectionIds(walday.container)).toEqual([
+      'introduction',
+      'overview',
+      'features',
+      'technical',
+      'process',
+      'links',
+    ]);
+    walday.unmount();
+
+    const walplay = renderWithProviders(
+      <ProductPage
+        productId="walplay"
+        product={walplayProductFixture}
+        content={walplayContentFixture}
+        evidence={approvedEvidence}
+      />,
+    );
+    expect(sectionIds(walplay.container)).toEqual([
+      'introduction',
+      'features',
+      'technical',
+      'process',
+      'links',
+    ]);
+  });
+
+  it('keeps heading levels sequential inside the page', () => {
+    renderWalday();
+
+    const levels = Array.from(screen.getByRole('main').querySelectorAll('h1, h2, h3')).map(
+      (heading) => Number(heading.tagName[1]),
+    );
+
+    expect(levels[0]).toBe(1);
+    levels.forEach((level, index) => {
+      if (index > 0) {
+        expect(level - (levels[index - 1] ?? 0)).toBeLessThanOrEqual(1);
+      }
+    });
+  });
+
+  it('omits every conditional region and heading when only pending content exists', () => {
+    const { container } = renderWithProviders(<ProductPage productId="walday" />);
+
+    expect(sectionIds(container)).toEqual(['introduction']);
+    expect(within(screen.getByRole('main')).queryAllByRole('heading', { level: 2 })).toEqual([]);
+    expect(within(screen.getByRole('main')).queryByText(/pending owner approval/i)).toBeNull();
+  });
+
+  it('renders sibling navigation only when the sibling is published', () => {
+    const published = renderWalday(publishedCatalog);
+    const sibling = published.container.querySelector('#sibling');
+
+    expect(sibling).not.toBeNull();
+    expect(sectionIds(published.container).at(-1)).toBe('sibling');
+
+    if (sibling !== null) {
+      expect(
+        within(sibling as HTMLElement).getByRole('link', {
+          name: getMessage(messages, 'ecosystem.products.walplay.name'),
+        }),
+      ).toHaveAttribute('href', '/products/walplay');
+    }
+
+    published.unmount();
+
+    const unpublished = renderWalday();
+    expect(unpublished.container.querySelector('#sibling')).toBeNull();
+  });
+
+  it('renders no demo action when only a source link is approved', () => {
+    const { container } = renderWalday();
+    const links = container.querySelector('#links');
+
+    expect(links).not.toBeNull();
+
+    if (links !== null) {
+      const scope = within(links as HTMLElement);
+      expect(scope.getByRole('link', { name: /Source code/ })).toHaveAttribute(
+        'href',
+        'https://example.test/walday/source',
+      );
+      expect(scope.queryByText(getMessage(messages, 'product.linkKinds.demo'))).toBeNull();
+      expect(scope.queryAllByRole('link')).toHaveLength(1);
+    }
+  });
+});

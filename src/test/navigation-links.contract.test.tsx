@@ -2,8 +2,17 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { App } from '@/app/App';
+import { ProductPage } from '@/pages/product';
 import { navigation, type NavigationTarget } from '@/pages/home/model/navigation';
 import { contentSectionIds } from '@/pages/home/model/sections';
+import { pageMetadata } from '@/shared/config/site';
+
+import {
+  approvedEvidence,
+  publishedCatalog,
+  waldayContentFixture,
+  waldayProductFixture,
+} from '@/test/fixtures/products';
 
 const registryTargets: readonly NavigationTarget[] = [
   navigation.brand,
@@ -79,6 +88,88 @@ describe('navigation link contract', () => {
 
   it('adds rel safety to any new-context external link', () => {
     const { container } = render(<App />);
+
+    for (const anchor of Array.from(container.querySelectorAll<HTMLAnchorElement>('a[target]'))) {
+      expect(anchor.getAttribute('rel')).toBe('noopener noreferrer');
+    }
+  });
+});
+
+describe('product page navigation contract', () => {
+  const renderProduct = (catalog?: typeof publishedCatalog) =>
+    render(
+      <App
+        page={
+          <ProductPage
+            productId="walday"
+            product={waldayProductFixture}
+            content={waldayContentFixture}
+            evidence={approvedEvidence}
+            {...(catalog === undefined ? {} : { catalog })}
+          />
+        }
+        metadata={pageMetadata.walday}
+      />,
+    );
+
+  it('uses /#section chrome hrefs and the landing brand on a product page', () => {
+    renderProduct();
+
+    const nav = screen.getByRole('navigation', { name: 'Primary' });
+    const hrefs = Array.from(nav.querySelectorAll<HTMLAnchorElement>('a[href]')).map((anchor) =>
+      anchor.getAttribute('href'),
+    );
+
+    expect(hrefs).toEqual([
+      '/#top',
+      '/#about',
+      '/#skills',
+      '/#experience',
+      '/#ecosystem',
+      '/#contact',
+      '/#contact',
+    ]);
+  });
+
+  it('resolves every /#section href to an existing landing section', () => {
+    const { container } = renderProduct();
+
+    const sectionHrefs = Array.from(container.querySelectorAll<HTMLAnchorElement>('a[href^="/#"]'))
+      .map((anchor) => (anchor.getAttribute('href') ?? '').slice(2))
+      .filter((id) => id.length > 0);
+
+    expect(sectionHrefs.length).toBeGreaterThan(0);
+
+    for (const id of sectionHrefs) {
+      expect(contentSectionIds, `missing landing section #${id}`).toContain(id);
+    }
+  });
+
+  it('makes the back link the first interactive element inside main', () => {
+    renderProduct();
+
+    const main = screen.getByRole('main');
+    const firstLink = main.querySelector('a[href]');
+
+    expect(firstLink).toHaveAttribute('href', '/#ecosystem');
+    expect(firstLink?.textContent).toBe('Back to Wal Ecosystem');
+  });
+
+  it('names the sibling link only when the sibling is published', () => {
+    const unpublished = renderProduct();
+
+    expect(unpublished.container.querySelector('#sibling')).toBeNull();
+    unpublished.unmount();
+
+    const published = renderProduct(publishedCatalog);
+    const siblingLink = published.container.querySelector('#sibling a[href]');
+
+    expect(siblingLink).toHaveAttribute('href', '/products/walplay');
+    expect(siblingLink?.textContent).toBe('Walplay');
+  });
+
+  it('adds rel safety to every new-context product link', () => {
+    const { container } = renderProduct();
 
     for (const anchor of Array.from(container.querySelectorAll<HTMLAnchorElement>('a[target]'))) {
       expect(anchor.getAttribute('rel')).toBe('noopener noreferrer');

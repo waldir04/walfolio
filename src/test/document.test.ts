@@ -1,16 +1,39 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import { en } from '@/shared/i18n/en';
 import { resolveMessages } from '@/shared/i18n/es';
+import { getMessage } from '@/shared/i18n/messages';
 import {
   applyDocumentMetadata,
   buildCanonicalLink,
   buildLanguageAlternates,
+  pageMetadata,
   siteConfig,
+  type ApprovedPageMetadata,
 } from '@/shared/config/site';
 
 import indexHtml from '../../index.html?raw';
 import appSource from '../app/App.tsx?raw';
+
+const approvedMetadata: ApprovedPageMetadata = {
+  titleKey: 'meta.title',
+  descriptionKey: 'product.overviewHeading',
+  share: {
+    titleKey: 'meta.title',
+    descriptionKey: 'product.overviewHeading',
+    image: null,
+  },
+  status: 'approved',
+  approvalReference: 'OQ-15 approved',
+  path: '/products/walday',
+  robots: 'noindex',
+};
+
+const approvedBaseUrl = 'https://walfolio.example.test';
+
+beforeEach(() => {
+  document.head.innerHTML = '';
+});
 
 describe('index.html', () => {
   it('declares English as the document language', () => {
@@ -50,28 +73,36 @@ describe('index.html', () => {
   });
 });
 
-describe('metadata guard', () => {
-  it('emits no canonical and no hreflang while the base URL is unapproved', () => {
+describe('base-URL and alternate guards', () => {
+  it('emits no canonical or alternate while the base URL is unapproved', () => {
     expect(siteConfig.baseUrl).toBeNull();
-    expect(buildCanonicalLink(siteConfig.baseUrl)).toBeNull();
-    expect(buildLanguageAlternates(siteConfig.baseUrl, true)).toEqual([]);
+    expect(buildCanonicalLink(siteConfig.baseUrl, '/products/walday')).toBeNull();
+    expect(buildLanguageAlternates(siteConfig.baseUrl, '/products/walday', null)).toEqual([]);
+    expect(
+      buildLanguageAlternates(siteConfig.baseUrl, '/products/walday', { esPath: '/es' }),
+    ).toEqual([]);
   });
 
-  it('derives exactly one canonical and matching alternates from an approved base URL', () => {
-    const baseUrl = 'https://walfolio.example.test';
-
-    expect(buildCanonicalLink(baseUrl)).toBe(baseUrl);
-    expect(buildLanguageAlternates(baseUrl, true)).toEqual([
-      { hreflang: 'en', href: baseUrl },
-      { hreflang: 'es', href: `${baseUrl}/es` },
+  it('derives one page-specific canonical and alternates only from approved inputs', () => {
+    expect(buildCanonicalLink(approvedBaseUrl, '/products/walday')).toBe(
+      `${approvedBaseUrl}/products/walday`,
+    );
+    expect(buildCanonicalLink(approvedBaseUrl, '/')).toBe(`${approvedBaseUrl}/`);
+    expect(buildLanguageAlternates(approvedBaseUrl, '/products/walday', null)).toEqual([]);
+    expect(
+      buildLanguageAlternates(approvedBaseUrl, '/products/walday', { esPath: '/es/' }),
+    ).toEqual([
+      { hreflang: 'en', href: `${approvedBaseUrl}/products/walday` },
+      { hreflang: 'es', href: `${approvedBaseUrl}/es/` },
     ]);
-    expect(buildLanguageAlternates(baseUrl, false)).toEqual([]);
   });
+});
 
-  it('applies the active locale title, omits a pending description, and never adds canonical', () => {
+describe('pending page metadata', () => {
+  it('uses the brand fallback title, omits description/share/canonical/hreflang, and noindexes a product', () => {
     const messages = resolveMessages('en');
 
-    const applied = applyDocumentMetadata('en', messages);
+    const applied = applyDocumentMetadata('en', messages, pageMetadata.walday);
 
     expect(applied.lang).toBe('en');
     expect(applied.title).toBe(en.meta.title);
@@ -81,58 +112,96 @@ describe('metadata guard', () => {
     expect(document.head.querySelector('meta[name="description"]')).toBeNull();
     expect(document.head.querySelector('link[rel="canonical"]')).toBeNull();
     expect(document.head.querySelector('link[rel="alternate"][hreflang]')).toBeNull();
+    expect(document.head.querySelector('meta[property^="og:"]')).toBeNull();
+    expect(document.head.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe(
+      'noindex',
+    );
   });
 
-  it('updates lang on switch without adding canonical or hreflang', () => {
-    const spanish = resolveMessages('es');
+  it('keeps the home page indexable and free of canonical while the base URL is null', () => {
+    applyDocumentMetadata('es', resolveMessages('es'), pageMetadata.home);
 
-    const applied = applyDocumentMetadata('es', spanish);
-
-    expect(applied.lang).toBe('es');
     expect(document.documentElement.lang).toBe('es');
-    expect(document.head.querySelector('link[rel="alternate"][hreflang]')).toBeNull();
+    expect(document.head.querySelector('meta[name="robots"]')).toBeNull();
     expect(document.head.querySelector('link[rel="canonical"]')).toBeNull();
+    expect(document.head.querySelector('link[rel="alternate"][hreflang]')).toBeNull();
+  });
+
+  it('never constructs a /es URL from the locale toggle', () => {
+    applyDocumentMetadata('es', resolveMessages('es'), pageMetadata.walplay, {
+      baseUrl: approvedBaseUrl,
+    });
+
+    const alternates = Array.from(
+      document.head.querySelectorAll<HTMLLinkElement>('link[rel="alternate"][hreflang]'),
+    );
+    expect(alternates).toEqual([]);
+    expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
+      `${approvedBaseUrl}/products/walplay`,
+    );
   });
 });
 
 describe('approved metadata fixture', () => {
-  const approvedMetadata = {
-    title: 'Walfolio — Professional Portfolio',
-    description: 'An owner-approved description.',
-    share: {
-      title: 'Walfolio',
-      description: 'An owner-approved share description.',
-      image: null,
-    },
-    status: 'approved' as const,
-  };
+  it('applies one description, approved share tags, noindex, and one page-specific canonical', () => {
+    const messages = resolveMessages('en');
 
-  it('applies exactly one description and share metadata when approved', () => {
-    applyDocumentMetadata('en', resolveMessages('en'), approvedMetadata);
+    applyDocumentMetadata('en', messages, approvedMetadata, { baseUrl: approvedBaseUrl });
 
     const descriptions = document.head.querySelectorAll('meta[name="description"]');
     expect(descriptions).toHaveLength(1);
-    expect(descriptions[0]).toHaveAttribute('content', approvedMetadata.description);
+    expect(descriptions[0]).toHaveAttribute(
+      'content',
+      getMessage(messages, 'product.overviewHeading'),
+    );
     expect(document.head.querySelector('meta[property="og:title"]')?.getAttribute('content')).toBe(
-      'Walfolio',
+      en.meta.title,
     );
     expect(document.head.querySelector('meta[property="og:image"]')).toBeNull();
-    expect(document.head.querySelector('link[rel="canonical"]')).toBeNull();
+    expect(document.head.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe(
+      'noindex',
+    );
+    expect(document.head.querySelectorAll('link[rel="canonical"]')).toHaveLength(1);
+    expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
+      `${approvedBaseUrl}/products/walday`,
+    );
     expect(document.head.querySelector('link[rel="alternate"][hreflang]')).toBeNull();
   });
 
   it('updates existing metadata without duplicating it on a locale switch', () => {
+    const share = approvedMetadata.share;
+
+    if (share === null) {
+      throw new Error('Expected approved share metadata');
+    }
+
     const withImage = {
       ...approvedMetadata,
-      share: { ...approvedMetadata.share, image: 'https://walfolio.example.test/share.png' },
+      share: { ...share, image: `${approvedBaseUrl}/share.png` },
     };
 
-    applyDocumentMetadata('es', resolveMessages('es'), withImage);
+    applyDocumentMetadata('en', resolveMessages('en'), withImage, { baseUrl: approvedBaseUrl });
+    applyDocumentMetadata('es', resolveMessages('es'), withImage, { baseUrl: approvedBaseUrl });
 
     expect(document.head.querySelectorAll('meta[name="description"]')).toHaveLength(1);
     expect(document.head.querySelector('meta[property="og:image"]')?.getAttribute('content')).toBe(
-      'https://walfolio.example.test/share.png',
+      `${approvedBaseUrl}/share.png`,
     );
+    expect(document.head.querySelectorAll('link[rel="canonical"]')).toHaveLength(1);
     expect(document.documentElement.lang).toBe('es');
+  });
+
+  it('emits alternates only with an approved distinct-Spanish-URL strategy', () => {
+    applyDocumentMetadata('es', resolveMessages('es'), approvedMetadata, {
+      baseUrl: approvedBaseUrl,
+      spanishUrlStrategy: { esPath: '/es/' },
+    });
+
+    const alternates = Array.from(
+      document.head.querySelectorAll<HTMLLinkElement>('link[rel="alternate"][hreflang]'),
+    );
+    expect(alternates).toHaveLength(2);
+    expect(alternates.map((link) => link.getAttribute('hreflang'))).toEqual(['en', 'es']);
+    expect(alternates[1]?.getAttribute('href')).toBe(`${approvedBaseUrl}/es/`);
   });
 });

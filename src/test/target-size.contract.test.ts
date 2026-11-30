@@ -15,10 +15,11 @@ const source = (suffix: string): string => {
 const targetSources = [
   'shared/ui/ButtonLink.tsx',
   'features/site-navigation/ui/MobileNav.tsx',
-  'pages/home/ui/sections/SiteHeader.tsx',
-  'pages/home/ui/sections/SiteFooter.tsx',
+  'widgets/site-chrome/ui/SiteHeader.tsx',
+  'widgets/site-chrome/ui/SiteFooter.tsx',
   'features/language-switcher/ui/LanguageSwitcher.tsx',
   'shared/ui/ProductCard.tsx',
+  'pages/product/ui/sections/ProductHero.tsx',
 ];
 
 describe('target-size contract', () => {

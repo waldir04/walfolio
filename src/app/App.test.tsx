@@ -12,4 +12,11 @@ describe('App', () => {
     expect(screen.getAllByRole('contentinfo')).toHaveLength(1);
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
   });
+
+  it('applies the supplied page metadata through the single provider', () => {
+    render(<App />);
+
+    expect(document.title).toBe('Walfolio');
+    expect(document.head.querySelector('link[rel="canonical"]')).toBeNull();
+  });
 });

@@ -2,7 +2,15 @@ import type { TranslationKey } from '@/shared/i18n/messages';
 
 /** Every ordered region of the landing page, including the header and footer landmarks. */
 export type SectionId =
-  'header' | 'top' | 'skills' | 'about' | 'experience' | 'ecosystem' | 'contact' | 'footer';
+  | 'header'
+  | 'top'
+  | 'skills'
+  | 'about'
+  | 'experience'
+  | 'ecosystem'
+  | 'video'
+  | 'contact'
+  | 'footer';
 
 /** Sections that live inside `<main>` and act as fragment destinations. */
 export type ContentSectionId = 'top' | 'skills' | 'about' | 'experience' | 'ecosystem' | 'contact';
@@ -12,9 +20,9 @@ export type TopBoundary = 'straight' | 'diagonal';
 
 export type PageSection = {
   readonly id: SectionId;
-  readonly order: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+  readonly order: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
   readonly headingLevel: 1 | 2 | null;
-  readonly headingKey: TranslationKey;
+  readonly headingKey: TranslationKey | null;
   readonly navLabelKey: TranslationKey | null;
   readonly surface: Surface;
   readonly topBoundary: TopBoundary;
@@ -22,10 +30,11 @@ export type PageSection = {
 };
 
 /**
- * The eight sections in the owner-confirmed order (ADR D-002). Only Hero carries the level-1
- * heading; content sections are level 2; `header`/`footer` are landmarks, never fragment
- * destinations. The fragment ids are `top`, `skills`, `about`, `experience`, `ecosystem`,
- * `contact`.
+ * The nine ordered regions in the owner-confirmed order (ADR D-002, D-004). Only Hero carries the
+ * level-1 heading; content sections are level 2; `header`/`footer` are landmarks, never fragment
+ * destinations. The conditional `video` region sits between Ecosystem and Contact, has no
+ * navigation entry, and is not a fragment destination, so omission leaves no anchor. The fragment
+ * ids are `top`, `skills`, `about`, `experience`, `ecosystem`, `contact`.
  */
 export const pageSections: readonly PageSection[] = [
   {
@@ -89,8 +98,18 @@ export const pageSections: readonly PageSection[] = [
     releaseBlockedBy: ['OQ-05', 'OQ-12'],
   },
   {
-    id: 'contact',
+    id: 'video',
     order: 7,
+    headingLevel: 2,
+    headingKey: null,
+    navLabelKey: null,
+    surface: 'light',
+    topBoundary: 'straight',
+    releaseBlockedBy: ['D-003', 'D-006'],
+  },
+  {
+    id: 'contact',
+    order: 8,
     headingLevel: 2,
     headingKey: 'contact.heading',
     navLabelKey: 'header.nav.contact',
@@ -100,7 +119,7 @@ export const pageSections: readonly PageSection[] = [
   },
   {
     id: 'footer',
-    order: 8,
+    order: 9,
     headingLevel: null,
     headingKey: 'footer.heading',
     navLabelKey: null,

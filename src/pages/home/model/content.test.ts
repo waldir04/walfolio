@@ -181,13 +181,15 @@ describe('release readiness aggregate', () => {
     sectionCount: pageSections.length,
   };
 
-  it('is ready only for a fully approved fixture', () => {
+  it('is ready only for a fully approved fixture with all nine sections', () => {
+    expect(pageSections).toHaveLength(9);
     expect(computeReleaseReady(baseInput)).toBe(true);
   });
 
   it('is false when any record, asset, URL, nav, or section count is unresolved', () => {
     expect(computeReleaseReady({ ...baseInput, baseUrl: null })).toBe(false);
     expect(computeReleaseReady({ ...baseInput, navResolved: false })).toBe(false);
+    expect(computeReleaseReady({ ...baseInput, sectionCount: 8 })).toBe(false);
     expect(computeReleaseReady({ ...baseInput, sectionCount: 7 })).toBe(false);
     expect(
       computeReleaseReady({ ...baseInput, assets: [{ ...approvedAsset, source: 'pending' }] }),

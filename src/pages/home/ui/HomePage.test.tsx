@@ -9,7 +9,7 @@ import { HomePage } from './HomePage';
 const focusableSelector = 'a[href], button, input, select, textarea, [tabindex]';
 
 describe('HomePage', () => {
-  it('renders the eight sections once each in the approved order', () => {
+  it('renders the six content sections once each in the approved order', () => {
     const { container } = renderWithProviders(<HomePage />);
 
     const landmarks: readonly [string, string][] = [
@@ -32,7 +32,7 @@ describe('HomePage', () => {
     });
 
     expect(positions).toEqual([...positions].sort((a, b) => a - b));
-    expect(pageSections).toHaveLength(8);
+    expect(pageSections).toHaveLength(9);
   });
 
   it('exposes one main, one H1, one banner, and one contentinfo', () => {
@@ -73,6 +73,22 @@ describe('HomePage', () => {
     fireEvent.click(screen.getByRole('link', { name: 'Skip to content' }));
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
+  });
+
+  it('omits the video section entirely while its assets and copy are pending', () => {
+    const { container } = renderWithProviders(<HomePage />);
+
+    const ecosystem = document.getElementById('ecosystem');
+    const contact = document.getElementById('contact');
+
+    expect(document.getElementById('video')).toBeNull();
+    expect(document.getElementById('video-heading')).toBeNull();
+    expect(document.getElementById('video-caption-notice')).toBeNull();
+    expect(container.querySelector('video')).toBeNull();
+    expect(container.querySelector('#video [role="group"]')).toBeNull();
+    expect(document.querySelectorAll('a[href="#video"]')).toHaveLength(0);
+    expect(ecosystem?.nextElementSibling).toBe(contact);
+    expect(container.querySelectorAll('main > section')).toHaveLength(6);
   });
 
   it('renders every fragment target and no commerce, form, or extra section', () => {

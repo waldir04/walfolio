@@ -5,6 +5,7 @@ import type { DatePoint, DateRangeEnd } from '@/shared/lib/formatDateRange';
 import { assertValidRange } from '@/shared/lib/formatDateRange';
 
 import type { PageSection } from './sections';
+import { pageSections } from './sections';
 
 export type { Approval, ApprovalStatus };
 export { isApproved };
@@ -399,7 +400,7 @@ export const computeReleaseReady = (input: ReleaseReadinessInput): boolean => {
   const baseUrlApproved = input.baseUrl !== null;
 
   return (
-    input.sectionCount === 8 &&
+    input.sectionCount === pageSections.length &&
     input.navResolved &&
     baseUrlApproved &&
     contentApproved &&
@@ -421,5 +422,5 @@ export const releaseReady: boolean = computeReleaseReady({
   assets,
   baseUrl: null,
   navResolved: true,
-  sectionCount: 8,
+  sectionCount: pageSections.length,
 });

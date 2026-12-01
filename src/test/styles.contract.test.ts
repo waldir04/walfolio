@@ -267,3 +267,41 @@ describe('cross-cutting layout rules', () => {
     }
   });
 });
+
+describe('video introduction sources', () => {
+  const videoSources = (): [string, string][] =>
+    componentSourceEntries().filter(
+      ([path]) =>
+        path.includes('features/video-introductions') ||
+        path.endsWith('pages/home/ui/sections/VideoIntroductionsSection.tsx'),
+    );
+
+  it('covers the new feature components', () => {
+    expect(videoSources().length).toBeGreaterThanOrEqual(3);
+  });
+
+  it('adds no non-essential animation or motion utility', () => {
+    for (const [path, source] of videoSources()) {
+      expect(source, `${path} animates`).not.toMatch(/\b(?:animate|transition|motion)-/);
+    }
+  });
+
+  it('contains no autoplay or repeat attribute', () => {
+    for (const [path, source] of videoSources()) {
+      expect(source, `${path} autoplays`).not.toMatch(/\bautoplay\b|autoPlay/i);
+      expect(source, `${path} repeats`).not.toMatch(/\bloop\b|loop=/i);
+    }
+  });
+
+  it('leaves the existing reduced-motion rule untouched', () => {
+    expect(globalCss).toMatch(/@media \(prefers-reduced-motion:\s*reduce\)/);
+  });
+
+  it('adds no custom key handler or focus trap around native controls', () => {
+    for (const [path, source] of videoSources()) {
+      expect(source, `${path} adds a key handler or trap`).not.toMatch(
+        /onKeyDown|tabIndex|focus-trap/i,
+      );
+    }
+  });
+});

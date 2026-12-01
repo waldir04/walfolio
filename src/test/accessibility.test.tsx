@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { App } from '@/app/App';
 import { NotFoundPage } from '@/pages/not-found';
 import { ProductPage } from '@/pages/product';
+import { VideoIntroductionsSection } from '@/pages/home/ui/sections/VideoIntroductionsSection';
+import { fixtureVideoSectionView } from '@/test/fixtures/videoIntroductions';
 import { renderWithProviders } from '@/test/render';
 import { runAxe } from '@/test/axe';
 
@@ -55,6 +57,24 @@ describe('page accessibility', () => {
     const switcher = screen.getByRole('group', { name: 'Language' });
 
     expect(nav.contains(switcher)).toBe(false);
+  });
+});
+
+describe('video introductions accessibility', () => {
+  it('has no critical or serious axe violations in the published section', async () => {
+    const { container } = renderWithProviders(
+      <VideoIntroductionsSection view={fixtureVideoSectionView} />,
+    );
+
+    const results = await runAxe(container);
+    const criticalOrSerious = results.violations.filter(
+      (violation) => violation.impact === 'critical' || violation.impact === 'serious',
+    );
+
+    expect(criticalOrSerious).toEqual([]);
+    expect(screen.getByRole('group', { name: 'Fixture language group' })).toBeInTheDocument();
+    expect(screen.getAllByRole('button')).toHaveLength(2);
+    expect(screen.getByLabelText('Fixture introduction video — English')).toBeInTheDocument();
   });
 });
 

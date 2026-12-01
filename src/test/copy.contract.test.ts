@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { pendingIntroVideos } from '@/features/video-introductions';
+import { pendingVideoCopy } from '@/features/video-introductions/model/sectionContent';
 import { en } from '@/shared/i18n/en';
 
 import contentSource from '../pages/home/model/content.ts?raw';
@@ -79,6 +81,35 @@ describe('copy contract', () => {
       expect(source, `${path} imports product fixtures`).not.toMatch(
         /test\/fixtures|@\/test\/fixtures/,
       );
+    }
+  });
+
+  it('keeps video fixtures and fake media paths out of production modules', () => {
+    const modules = Object.entries(productionModules).filter(
+      ([path]) => isProductionModule(path) && !path.includes('/fixtures/'),
+    );
+
+    for (const [path, source] of modules) {
+      expect(source, `${path} references a video fixture`).not.toMatch(
+        /fixture-video|fixture-only|src\/test\/fixtures\/videoIntroductions/,
+      );
+    }
+
+    for (const [path, source] of componentSources) {
+      expect(source, `${path} hardcodes an introduction media path`).not.toMatch(
+        /\/media\/introductions\//,
+      );
+    }
+  });
+
+  it('keeps the video copy and future media fields pending in production', () => {
+    expect(pendingVideoCopy.status).toBe('pending');
+    expect(enSource).not.toMatch(/^\s*video\s*:/m);
+    expect(enSource).not.toContain('video.fixture');
+
+    for (const version of [pendingIntroVideos.en, pendingIntroVideos.es]) {
+      expect(version.captionTrack).toBeNull();
+      expect(version.transcript).toBeNull();
     }
   });
 

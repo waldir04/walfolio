@@ -93,7 +93,7 @@ It does **not** define token values; those live only in [`design-system.md`](./d
 | E1 — Responsive one-page portfolio | §6 | Proposed tablet/mobile; desktop verified |
 | E2 — Core sections: Hero, Experience, About, Skills, Wal, Contact | §3, §4, §5 | All present in the Proposed order |
 | E3 — Walday and Walplay detail pages | §7 | Proposed extension; no reference design |
-| E4 — Working contact path | §5.7, §9.7 | Link-based by default; links Open (OI-09) |
+| E4 — Working contact path | §5.7, §9.7 | Direct contact links approved (D-011); destinations and labels Open (OI-09) |
 | E5 — Basic SEO | §9.6 | Semantic structure, metadata, indexable product pages |
 | E6 — Accessibility baseline | §8 | Includes the unresolved teal contrast issue (OI-15) |
 | E7 — Honest presentation | §5, §7.2, §11 | No invented claims, metrics, or availability |
@@ -190,10 +190,10 @@ It does **not** define token values; those live only in [`design-system.md`](./d
 ### 5.7 Contact
 
 - A short personal invitation.
-- At least one working contact route: email, LinkedIn, GitHub, or another approved profile.
-- No contact form by default (OD-02 / OI-09).
+- At least one working contact route: email, LinkedIn, GitHub, or another owner-approved profile.
+- No contact form, backend message handling, external form service, or message storage (OD-02 resolved by D-011 / OI-09).
 - No response-time promises or availability claims unless confirmed.
-- The Contact band can link to a `mailto:` address or an anchor; the final mechanism is Open (OI-09).
+- The Contact band links directly to an approved `mailto:` address, LinkedIn, GitHub, or another owner-approved channel. The mechanism is resolved (D-011); the destinations and labels remain Open (OI-09).
 
 ### 5.8 Footer
 
@@ -418,8 +418,8 @@ This section records considerations, not a technology choice.
 
 ### 9.7 Contact
 
-- Link-based contact is the default (OD-02 / OI-09).
-- A hosted form is a separate decision and must not be implied by the Contact band.
+- Direct contact links only: email (`mailto:`), LinkedIn, GitHub, or another owner-approved channel (OD-02 resolved by D-011).
+- Contact forms, backend message handling, external form services, and message storage are excluded; a form must not be implied by the Contact band (D-011).
 - Do not publish an email address until the owner approves it.
 
 ### 9.8 Analytics
@@ -483,7 +483,7 @@ This section records considerations, not a technology choice.
 - Invented statistics, client logos, testimonials, or product claims.
 - Video Introductions unless the videos exist (self-hosted per OD-03, 2026-11-30); captions/transcripts are future enhancements with their absence disclosed (D-003).
 - Analytics/tracking by default (OD-09 / OI-18).
-- A contact form by default (OD-02 / OI-09).
+- Contact forms, backend message handling, external form services, and message storage (OD-02 resolved by D-011).
 - New visual identities or Wal product colors as replacements for the Airfolio palette.
 
 ---
@@ -502,7 +502,7 @@ This section records considerations, not a technology choice.
 | OI-06 | Open | Experience content and depth | OD-08 | Experience cannot be populated | Owner supplies roles or approved summary |
 | OI-07 | Open | Walday/Walplay status, descriptions, destinations | OD-04 | Product cards/pages cannot be finalized | Use only honest “in development” wording if approved |
 | OI-08 | Open | Selected non-Wal projects | Content | Wal Ecosystem may show only two cards | Omit additional projects until supplied |
-| OI-09 | Open | Contact links and mechanism; footer Connect links | OD-02 | Contact band/footer cannot be finalized | Use link-based contact once links are supplied |
+| OI-09 | Open (mechanism resolved) | Contact destination URLs, labels, and footer Connect links; mechanism resolved to direct links only | OD-02, D-011 | Contact band/footer cannot be finalized until destinations are approved | Owner supplies and approves email, LinkedIn, GitHub, or another approved channel; publish no invented URL or address |
 | OI-10 | Resolved (content pending) | Spanish depth and language switcher | OD-01, D-002, D-010 | Full parity required; switcher shipped per D-002 | Complete and approve EN/ES content before release; fallback is defect-only |
 | OI-11 | Open (Proposed approved) | Video Introductions | OD-03, OD-10, D-005 | Conditional section; layout approved as Proposed, not Airfolio-verified | Implement the approved single-column Proposed layout and validate at supported widths |
 | OI-12 | Open (image pending) | Life Outside Code | D-007, D-008, D-009, OI-13 | Included; EN/ES copy approved; placement and layout approved as Proposed; optional image and alt text pending | Implement the approved placement/layout; supply the optional photograph and alt text |

@@ -45,8 +45,10 @@ release.
    Fallback remains defect handling only. Canonical and language-alternate output remain governed by
    the approved base URL and a distinct Spanish URL strategy.
 7. **Footer and contact** — Footer, contact, legal, and navigation labels MUST be complete in both
-   languages. This decision does not approve any contact destination or mechanism; OD-02 remains
-   open.
+   languages. This decision does not approve any contact destination or mechanism; OD-02 was open
+   at the time of this decision.
+   *Amended 2026-12-01 by D-011:* OD-02 is resolved to direct contact links only. This decision still
+   approves no contact destination; destination URLs and labels remain owner-approved content.
 8. **Product detail pages** — Walday and Walplay MUST present equivalent, complete content in both
    languages. Product status wording MUST match the landing card in the same locale. This decision
    does not supply product facts, evidence, visuals, or links.

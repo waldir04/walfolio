@@ -135,7 +135,7 @@ An approved way to reach the owner. No form.
 | Field | Type | Rules |
 | --- | --- | --- |
 | `id` | stable string | Unique |
-| `kind` | `'email' \| 'profile'` | Contact is link-based (OD-02 default) |
+| `kind` | `'email' \| 'profile'` | Contact is link-based using direct links only (OD-02 resolved by D-011; LinkedIn and GitHub are profiles) |
 | `labelKey` | `TranslationKey` | Meaningful accessible name; never "click here" (FR-060) |
 | `href` | `mailto:` \| approved absolute `https:` URL | Approved destination only (FR-059); no invented address/profile |
 | `external` | boolean | External destinations identifiable (FR-061) |

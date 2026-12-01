@@ -444,10 +444,10 @@ For interaction evidence only, two qualifiers are used:
 **Walfolio use — Keep / adapt**
 
 - Replace marketing copy with a personal contact prompt.
-- Primary action: email or a contact anchor.
-- Secondary action: professional profile or “View experience”.
+- Primary action: an approved email (`mailto:`) or the contact anchor; at least one real approved destination is still required.
+- Secondary action: an approved professional profile or “View experience”.
 - Actual links are **Open** (OI-09).
-- No contact form is assumed (OD-02).
+- Direct contact links only; no contact form, backend message handling, external form service, or message storage (OD-02 resolved by D-011).
 
 ### 8.2 Footer
 

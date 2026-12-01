@@ -1,5 +1,10 @@
 import type { MouseEventHandler, ReactElement } from 'react';
 
+import {
+  pendingIntroVideos,
+  pendingVideoCopy,
+  resolveVideoSection,
+} from '@/features/video-introductions';
 import { useAnchorFocus } from '@/features/site-navigation';
 import { getMessage } from '@/shared/i18n/messages';
 import { useLocale } from '@/shared/i18n/locale';
@@ -33,6 +38,7 @@ import { EcosystemSection } from './sections/EcosystemSection';
 import { ExperienceSection } from './sections/ExperienceSection';
 import { HeroSection } from './sections/HeroSection';
 import { SkillsSection } from './sections/SkillsSection';
+import { VideoIntroductionsSection } from './sections/VideoIntroductionsSection';
 
 const assetView = (ref: AssetRef): AssetView =>
   resolveAssetView(ref, assets) ?? {
@@ -66,6 +72,11 @@ export const HomePage = (): ReactElement => {
   const roles = toRoleViews(roleEntries, messages, locale, assets);
   const products = toProductViews(productEntries, messages, assets);
   const contacts = toContactViews(contactDestinations, messages);
+  const videoSection = resolveVideoSection({
+    record: pendingIntroVideos,
+    copy: pendingVideoCopy,
+    messages,
+  });
 
   const onNavigate: MouseEventHandler<HTMLAnchorElement> = (event) => handleClick(event);
 
@@ -120,6 +131,9 @@ export const HomePage = (): ReactElement => {
           products={products}
           pendingIds={pendingProductIds(productEntries)}
         />
+        {videoSection.status === 'published' ? (
+          <VideoIntroductionsSection view={videoSection.view} />
+        ) : null}
         <ContactSection
           heading={getMessage(messages, 'contact.heading')}
           invitation={null}

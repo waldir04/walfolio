@@ -41,11 +41,11 @@ under `specs/004-bilingual-video-introductions/`.
 **Purpose**: Create the feature slice boundary and shared test instrumentation. No user-facing
 behavior and no asset/copy approval is added here.
 
-- [ ] T001 Create the `src/features/video-introductions/` slice directories (`model/`, `ui/`) and a
+- [X] T001 Create the `src/features/video-introductions/` slice directories (`model/`, `ui/`) and a
       documented public API barrel at `src/features/video-introductions/index.ts` containing only an
       `export {};` placeholder plus a JSDoc note that UI/model exports are added as the slice is
       built. Do not create `public/media/introductions/` or any media asset yet.
-- [ ] T002 [P] Create a reusable IntersectionObserver test double at
+- [X] T002 [P] Create a reusable IntersectionObserver test double at
       `src/test/intersectionObserver.ts` with install, trigger, and restore helpers compatible with
       Vitest, so `useNearViewport`, `VideoPlayer`, and section tests share one controllable stub
       and leak no global state between tests.
@@ -59,7 +59,7 @@ that every story consumes.
 
 **CRITICAL**: No user story work can begin until this phase is complete.
 
-- [ ] T003 Implement the asset model in `src/features/video-introductions/model/introVideos.ts`:
+- [X] T003 Implement the asset model in `src/features/video-introductions/model/introVideos.ts`:
       `Approval` where `approved` requires a non-empty `approvalReference`; `PosterAsset` with its
       own `approval`, positive integer `width`/`height`, `aspectRatio`, and `hasLocalizedText`;
       future-only `CaptionTrack` and `Transcript`; `IntroVideoAsset`; and `IntroVideoRecord` with
@@ -72,7 +72,7 @@ that every story consumes.
       non-empty-video-approval-reference, poster-approval, pending-gate, null-future-field, and
       base-path tests in `src/features/video-introductions/model/introVideos.test.ts`. Include a
       module JSDoc citing D-003–D-006 and ADR 0003.
-- [ ] T004 Implement the copy record types in
+- [X] T004 Implement the copy record types in
       `src/features/video-introductions/model/sectionContent.ts`: `PendingVideoCopy` with null
       `headingKey`, `supportingKey`, `languageGroupKey`, `playerNameKey`, `captionNoticeKey`,
       `errorMessageKey`, `retryLabelKey`, `otherVersionLabelKey`, and `versionLabelPrefixKey`; an
@@ -80,7 +80,7 @@ that every story consumes.
       optional `supportingKey`/`versionLabelPrefixKey`; export `pendingVideoCopy`. Add shape and
       pending-copy tests in `src/features/video-introductions/model/sectionContent.test.ts`. Do not
       add `video.*` keys to `src/shared/i18n/en.ts`.
-- [ ] T005 Create clearly marked approved fixtures at `src/test/fixtures/videoIntroductions.ts`: an
+- [X] T005 Create clearly marked approved fixtures at `src/test/fixtures/videoIntroductions.ts`: an
       `en`/`es` fixture record with ids such as `fixture-video-en`, video and poster approval
       references `fixture-only`, fake site-root paths, positive poster dimensions and aspect ratios,
       D-006 rights notes, and null `captionTrack`/`transcript`; a fixture approved `CaptionTrack`
@@ -89,7 +89,7 @@ that every story consumes.
       fixture-only Spanish overrides for the error-language test.
       Fixtures must never be imported by production modules and must not reference real files
       under `public/`.
-- [ ] T006 Implement the publication resolver `resolveVideoSection({ record, copy, messages })` in
+- [X] T006 Implement the publication resolver `resolveVideoSection({ record, copy, messages })` in
       `src/features/video-introductions/model/sectionContent.ts`. Evaluate omission reasons in this
       order and return the first applicable one: `assets-pending`, `invalid-pair`, `poster-missing`,
       `poster-unapproved`, `rights-missing`, `copy-pending`, `copy-key-missing`,
@@ -104,7 +104,7 @@ that every story consumes.
       cover every omission reason, including an unapproved poster, the approved fixture view,
       placeholder interpolation, and the absence of a shared duration/progress field. Do not expose
       `durationSeconds` in any view.
-- [ ] T007 [P] Implement `useVideoIntroductions({ initialLanguage })` in
+- [X] T007 [P] Implement `useVideoIntroductions({ initialLanguage })` in
       `src/features/video-introductions/model/useVideoIntroductions.ts`. Hold `language`,
       per-language `errors`, and an `attempt` counter; initialize `language` once from the initial
       site locale; make `selectLanguage` a no-op when unchanged; return a `playerKey` of
@@ -114,7 +114,7 @@ that every story consumes.
       tests in `useVideoIntroductions.test.tsx` for locale initialization, manual-choice survival
       after a locale rerender, reselect no-op, language switch key change, per-language error
       isolation, and retry remount.
-- [ ] T008 [P] Implement `useNearViewport` in
+- [X] T008 [P] Implement `useNearViewport` in
       `src/features/video-introductions/ui/useNearViewport.ts`. Return `{ ref, nearViewport }`,
       create an `IntersectionObserver` with a `200px` `rootMargin`, report `true` after the first
       intersection, fail open when the API is unavailable, and disconnect on unmount. Add tests in
@@ -139,7 +139,7 @@ no-op.
 
 ### Implementation for User Story 1
 
-- [ ] T009 [P] [US1] Extend `src/pages/home/model/sections.ts`: add `'video'` to `SectionId`, widen
+- [X] T009 [P] [US1] Extend `src/pages/home/model/sections.ts`: add `'video'` to `SectionId`, widen
       `order` to `1 | … | 9`, allow `headingKey` to be `TranslationKey | null`, insert a `video`
       region at order 7 with `headingLevel: 2`, `headingKey: null`, `navLabelKey: null`,
       `surface: 'light'`, and `topBoundary: 'straight'`, then move Contact to 8 and Footer to 9.
@@ -152,7 +152,7 @@ no-op.
       update `src/pages/home/model/content.test.ts` so the fully approved fixture returns true with
       nine sections and a mismatched count (for example 8 or 7) returns false. `contentSectionIds`
       remains the six content sections.
-- [ ] T010 [P] [US1] Implement `src/features/video-introductions/ui/VideoLanguageControl.tsx` with
+- [X] T010 [P] [US1] Implement `src/features/video-introductions/ui/VideoLanguageControl.tsx` with
       one labelled `role="group"`, exactly two native `<button type="button">` choices in English
       then Español order, visible own-language labels passed from the resolved view,
       `aria-pressed` only on the active choice, and a visible non-color active marker (for example
@@ -160,7 +160,7 @@ no-op.
       player, apply `min-h-(--layout-target-min)` and `min-w-(--layout-target-min)` plus padding,
       and use only existing tokens. Add `VideoLanguageControl.test.tsx` covering names, order,
       pressed state, marker, focus retention, and target classes.
-- [ ] T011 [P] [US1] Implement `src/features/video-introductions/ui/VideoPlayer.tsx` for one
+- [X] T011 [P] [US1] Implement `src/features/video-introductions/ui/VideoPlayer.tsx` for one
       resolved `VideoVersionView`: a frame with the poster's aspect ratio, a neutral token surface,
       media radius/shadow, and a native `<video controls preload="none" width={poster.width}
       height={poster.height} src={videoSrc} aria-label={playerName}>`. The section owns the visible
@@ -173,7 +173,7 @@ no-op.
       observer so the `poster` attribute is absent until `nearViewport` is true. Add
       `VideoPlayer.test.tsx` for native controls, dimensions, accessible name, no `<track>`/caption
       UI when the prop is null, fixture-track rendering when supplied, and no autoplay attributes.
-- [ ] T012 [US1] Implement the page section at
+- [X] T012 [US1] Implement the page section at
       `src/pages/home/ui/sections/VideoIntroductionsSection.tsx` using `SectionShell id="video"`,
       `labelledBy="video-heading"`, `surface="light"`, `topBoundary="straight"`,
       `SectionHeader headingId="video-heading" variant="split"` with the resolved H2/supporting
@@ -185,7 +185,7 @@ no-op.
       stop. Add `VideoIntroductionsSection.test.tsx` for the single H2 with `id="video-heading"`,
       section order, both choices, selected version label, language switch, paused remount, reselect
       no-op, and zero autoplay on load/focus/viewport.
-- [ ] T013 [US1] Finalize `src/features/video-introductions/index.ts` exports for the resolver,
+- [X] T013 [US1] Finalize `src/features/video-introductions/index.ts` exports for the resolver,
       pending records/copy, types, hooks, `VideoLanguageControl`, and `VideoPlayer`. Do not export
       the page section from the feature slice; `VideoIntroductionsSection` stays under
       `src/pages/home/ui/sections/` and imports only the feature public API. Integrate the
@@ -216,7 +216,7 @@ violations.
 
 ### Implementation and Tests for User Story 2
 
-- [ ] T014 [US2] Add the caption-limitation disclosure to
+- [X] T014 [US2] Add the caption-limitation disclosure to
       `src/pages/home/ui/sections/VideoIntroductionsSection.tsx`: one visible localized paragraph
       with `id="video-caption-notice"` below the player, using `view.captionNotice`, and pass
       `captionNoticeId="video-caption-notice"` to `VideoPlayer` so `aria-describedby` associates it
@@ -224,7 +224,7 @@ violations.
       caption toggle, caption status, transcript, or "captions available" claim, and do not add any
       conformance claim. Add section/player tests asserting the visible notice, the accessible
       description, and the absence of caption UI in production.
-- [ ] T015 [US2] Strengthen keyboard and screen-reader tests in
+- [X] T015 [US2] Strengthen keyboard and screen-reader tests in
       `src/features/video-introductions/ui/VideoLanguageControl.test.tsx`,
       `src/features/video-introductions/ui/VideoPlayer.test.tsx`, and
       `src/pages/home/ui/sections/VideoIntroductionsSection.test.tsx`: assert the group's
@@ -234,7 +234,7 @@ violations.
       notice description, the absence of a `<track>`/caption control in production, and the absence
       of key handlers or focus-trap code. Do not add custom keyboard behavior to native buttons or
       native media controls.
-- [ ] T016 [US2] Extend `src/test/accessibility.test.tsx` with an axe run over the composed
+- [X] T016 [US2] Extend `src/test/accessibility.test.tsx` with an axe run over the composed
       `VideoIntroductionsSection` using the approved fixture view and `src/test/axe.ts`, asserting
       no critical or serious violations. Extend `src/test/target-size.contract.test.ts` to include
       `features/video-introductions/ui/VideoLanguageControl.tsx` in the target-token sources,
@@ -265,7 +265,7 @@ for the zero-media-bytes and third-party checks.
 
 ### Tests and Verification for User Story 3
 
-- [ ] T017 [P] [US3] Expand `src/features/video-introductions/ui/VideoPlayer.test.tsx` using T002:
+- [X] T017 [P] [US3] Expand `src/features/video-introductions/ui/VideoPlayer.test.tsx` using T002:
       assert no `poster` attribute before intersection, the resolved poster after intersection,
       `preload="none"`, no `autoplay`/`loop`/`muted`, no `<track>`/`<source>` when
       `captionTrack={null}`, no play call on mount, no shared progress/duration control, and no
@@ -273,7 +273,7 @@ for the zero-media-bytes and third-party checks.
       controls is documented as browser behavior (FR-065), not an authored feature. Keep the
       network-byte and third-party checks for the browser measurement in T026; do not claim an
       in-test network measurement.
-- [ ] T018 [P] [US3] Extend `src/features/video-introductions/model/introVideos.test.ts` with
+- [X] T018 [P] [US3] Extend `src/features/video-introductions/model/introVideos.test.ts` with
       first-party asset contract checks: `toPublicAssetSrc` adds the base prefix once; every
       approved record (none in production yet) resolves to one site-root-relative MP4 path with
       `video/mp4` and no external/third-party URL; every approved poster is `approved`, uses an
@@ -281,7 +281,7 @@ for the zero-media-bytes and third-party checks.
       filesystem existence/non-empty check runs only for approved records and is a no-op while the
       production record is pending; no analytics, tracking, or download endpoint exists. Do not
       invent a numeric file-size budget; oversized poster/media review remains release evidence.
-- [ ] T019 [P] [US3] Extend `src/test/styles.contract.test.ts` so the new
+- [X] T019 [P] [US3] Extend `src/test/styles.contract.test.ts` so the new
       `features/video-introductions` component sources are covered by the existing
       raw-value/no-arbitrary-utility checks and contain no `animate-`/`transition-`/`motion-`
       utility, no `autoplay`, and no `loop`. Confirm the existing global
@@ -307,7 +307,7 @@ the other version usable.
 
 ### Implementation and Tests for User Story 4
 
-- [ ] T020 [US4] Implement runtime error recovery in
+- [X] T020 [US4] Implement runtime error recovery in
       `src/features/video-introductions/ui/VideoPlayer.tsx` and
       `src/pages/home/ui/sections/VideoIntroductionsSection.tsx`: on the native media `error`
       event, replace only the player frame with a `role="alert"` panel containing the localized
@@ -322,13 +322,13 @@ the other version usable.
       `VideoPlayer.test.tsx`/`VideoIntroductionsSection.test.tsx` for the alert, message naming the
       version, retry remount, other-version switch, per-version isolation, notice persistence, no
       spinner/blank state, no replacement image, and authored action target classes.
-- [ ] T021 [P] [US4] Add publication-gate omission integration coverage in
+- [X] T021 [P] [US4] Add publication-gate omission integration coverage in
       `src/pages/home/ui/HomePage.test.tsx`: with `pendingIntroVideos`/`pendingVideoCopy`, assert
       no `#video` element, no `#video-heading`, no video language group, no `<video>`, no notice,
       no empty band, no `#video` navigation entry, and no broken anchor; assert the page rhythm
       closes directly from `#ecosystem` to `#contact` and `main > section` remains 6. Add resolver
       assertions for the remaining omission reasons only if T006 did not already cover them.
-- [ ] T022 [US4] Add error-language and poster-failure tests in
+- [X] T022 [US4] Add error-language and poster-failure tests in
       `src/pages/home/ui/sections/VideoIntroductionsSection.test.tsx` and
       `src/features/video-introductions/ui/VideoPlayer.test.tsx`: with the Spanish interface
       catalogue, the alert copy is in the interface language while the affected version is named
@@ -345,14 +345,14 @@ owner's approved videos, posters, and copy.
 
 **Purpose**: Contract hardening, release documentation, and real quality-gate evidence.
 
-- [ ] T023 [P] Extend `src/test/copy.contract.test.ts` to assert no production module references
+- [X] T023 [P] Extend `src/test/copy.contract.test.ts` to assert no production module references
       `fixture-video`, `fixture-only`, or `src/test/fixtures/videoIntroductions`, no production
       component hardcodes a `/media/introductions/` path outside the asset record, the existing
       Spanish catalogue remains empty of invented copy, and no `video.*` key exists in
       `src/shared/i18n/en.ts` while the copy record is pending. Assert production
       `captionTrack`/`transcript` fields remain `null`. Add no placeholder or invented `video.*`
       copy.
-- [ ] T024 [P] Create `specs/004-bilingual-video-introductions/release-evidence.md` recording the
+- [X] T024 [P] Create `specs/004-bilingual-video-introductions/release-evidence.md` recording the
       governance references (D-003–D-006, ADR 0003), current status (implementation-ready,
       publication blocked), missing videos/posters/approved copy, the known caption limitation, the
       explicit no-WCAG-conformance position, required manual keyboard/screen-reader/reduced-motion/
@@ -360,13 +360,13 @@ owner's approved videos, posters, and copy.
       check, H.264/AAC confirmation, the replacement/re-approval procedure (FR-060), and the
       first-load measurement (zero media bytes, zero third-party requests, poster fetch point).
       Mark every unrun check as not run or blocked; do not invent results.
-- [ ] T025 Run the five canonical scripts defined in `package.json` from the repository root:
+- [X] T025 Run the five canonical scripts defined in `package.json` from the repository root:
       `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run test`, and
       `npm run build`. Fix failures in the affected `src/` or
       `specs/004-bilingual-video-introductions/` files without weakening tests, coverage, or
       warnings. Do not add a dependency or change a quality gate. Report the real pass/fail result
       for each script.
-- [ ] T026 Perform the manual validation in
+- [X] T026 Perform the manual validation in
       `specs/004-bilingual-video-introductions/quickstart.md` sections A–F at 375, 768, 1024, 1280,
       and 1440 px. Record only what was actually observed in
       `specs/004-bilingual-video-introductions/release-evidence.md`; mark publication checks
@@ -375,7 +375,7 @@ owner's approved videos, posters, and copy.
       volume/hardware behavior, and any 44 px native gap as a release defect requiring a decision.
       Any temporary local fixture switch used for layout evidence must be reverted, never committed,
       and its captures labeled Proposed section evidence, never publication evidence.
-- [ ] T027 Review `git status` and the complete diff, including
+- [X] T027 Review `git status` and the complete diff, including
       `specs/004-bilingual-video-introductions/release-evidence.md`, and confirm: no
       `package.json`/lockfile change, no dependency, no token/global-style change, no route or
       storage addition, no analytics, no new governing-document edit beyond the D-002/D-003–D-006

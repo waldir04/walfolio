@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   contentSectionIds,
+  fragmentTargetIds,
   getSection,
   headerNavSectionIds,
   isFragmentTargetId,
@@ -9,9 +10,9 @@ import {
 } from './sections';
 
 describe('page sections', () => {
-  it('defines exactly eight unique sections in order', () => {
-    expect(pageSections).toHaveLength(8);
-    expect(new Set(pageSections.map((section) => section.id)).size).toBe(8);
+  it('defines exactly nine unique sections in order', () => {
+    expect(pageSections).toHaveLength(9);
+    expect(new Set(pageSections.map((section) => section.id)).size).toBe(9);
     expect(pageSections.map((section) => section.id)).toEqual([
       'header',
       'top',
@@ -19,10 +20,33 @@ describe('page sections', () => {
       'about',
       'experience',
       'ecosystem',
+      'video',
       'contact',
       'footer',
     ]);
-    expect(pageSections.map((section) => section.order)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(pageSections.map((section) => section.order)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  });
+
+  it('places the conditional video region between Ecosystem and Contact', () => {
+    const video = getSection('video');
+
+    expect(video).toMatchObject({
+      order: 7,
+      headingLevel: 2,
+      headingKey: null,
+      navLabelKey: null,
+      surface: 'light',
+      topBoundary: 'straight',
+    });
+    expect(getSection('contact')?.order).toBe(8);
+    expect(getSection('footer')?.order).toBe(9);
+  });
+
+  it('excludes the video region from navigation and fragment destinations', () => {
+    expect(headerNavSectionIds).not.toContain('video');
+    expect(contentSectionIds).not.toContain('video');
+    expect(fragmentTargetIds).not.toContain('video');
+    expect(isFragmentTargetId('video')).toBe(false);
   });
 
   it('makes Hero the only level-1 heading and content sections level 2', () => {
@@ -30,7 +54,7 @@ describe('page sections', () => {
     expect(levelOne.map((section) => section.id)).toEqual(['top']);
     expect(
       pageSections.filter((section) => section.headingLevel === 2).map((section) => section.id),
-    ).toEqual(['skills', 'about', 'experience', 'ecosystem', 'contact']);
+    ).toEqual(['skills', 'about', 'experience', 'ecosystem', 'video', 'contact']);
     expect(pageSections.filter((section) => section.headingLevel === null)).toHaveLength(2);
   });
 

@@ -18,6 +18,8 @@ const targetSources = [
   'widgets/site-chrome/ui/SiteHeader.tsx',
   'widgets/site-chrome/ui/SiteFooter.tsx',
   'features/language-switcher/ui/LanguageSwitcher.tsx',
+  'features/video-introductions/ui/VideoLanguageControl.tsx',
+  'features/video-introductions/ui/VideoPlayer.tsx',
   'shared/ui/ProductCard.tsx',
   'pages/product/ui/sections/ProductHero.tsx',
 ];
@@ -41,6 +43,18 @@ describe('target-size contract', () => {
     const switcher = source('features/language-switcher/ui/LanguageSwitcher.tsx');
     expect(switcher).toContain('min-h-(--layout-target-min)');
     expect(switcher).toContain('min-w-(--layout-target-min)');
+  });
+
+  it('meets the target for the video language choices', () => {
+    const control = source('features/video-introductions/ui/VideoLanguageControl.tsx');
+    expect(control).toContain('min-h-(--layout-target-min)');
+    expect(control).toContain('min-w-(--layout-target-min)');
+  });
+
+  it('meets the target for the video recovery actions', () => {
+    const player = source('features/video-introductions/ui/VideoPlayer.tsx');
+    expect(player).toContain('min-h-(--layout-target-min)');
+    expect(player).toContain('min-w-(--layout-target-min)');
   });
 
   it('contains no waiver or suppression for a standalone target failure', () => {

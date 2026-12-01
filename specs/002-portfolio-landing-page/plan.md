@@ -26,7 +26,7 @@ by the spec's content, asset, base-URL, and rendering-strategy open items.
 **Implementation status: READY TO BUILD STRUCTURE — NOT RELEASABLE.** Section composition,
 navigation, accessibility, i18n plumbing and the header switcher, metadata guard, and test
 scaffolding can be implemented against pending content records. Release requires all remaining
-blocking OQ items closed, approved assets and approved Spanish depth (OD-01), a passing release
+blocking OQ items closed, approved assets and full English/Spanish parity content (OD-01 / D-010), a passing release
 checklist, and the deferred rendering decision (DEF-01) for indexability evidence.
 
 ## Technical Context
@@ -69,7 +69,7 @@ section order (Skills before About) because FR-008 mandates it; this divergence 
 not "corrected".
 
 **Scale/Scope**: One page; 8 sections; 5 header anchors; 3–6 capability cards; 1–6 role cards; 2
-Wal products; English complete, Spanish partial with per-key English fallback; roughly 12 shared
+Wal products; English and Spanish complete with full parity, per-key English fallback only as a defect safeguard; roughly 12 shared
 primitives, 8 section components, and 2 interaction features (site navigation and language
 switcher).
 
@@ -85,7 +85,7 @@ switcher).
 | IV. FSD-Lite Architecture and Module Boundaries | `app`/`pages`/`features`/`shared`; downward imports; `@/` alias | **PASS** — `features/site-navigation` (mobile disclosure + anchor focus), `features/language-switcher`, `pages/home` (composition/content), `shared/ui` (primitives), `shared/i18n` (resolver + locale context) |
 | V. Component Design and Function Syntax | Arrow functions; explicit props; presentational components without data access | **PASS** — sections receive typed props from page composition; the two stateful interactions (menu, locale) are isolated in their features |
 | VI. Accessibility as a Requirement | Semantic landmarks, one H1, keyboard operation, focus, targets, reduced motion, no conformance claim | **PASS** — skip link, native disclosure with Escape/focus return, focus transfer to target headings, token-based 44 px targets, manual keyboard verification; no WCAG claim |
-| VII. Internationalization Readiness | Externalized text, descriptive keys, English fallback, `Intl`, locale metadata | **PASS** — typed `en` catalogue, partial `es`, fallback resolver, in-memory locale switcher, `Intl` date formatting; document `lang` and metadata resolve per active locale with approved localized copy or English fallback; no library, no URL change |
+| VII. Internationalization Readiness | Externalized text, descriptive keys, full EN/ES parity, `Intl`, locale metadata | **PASS with content pending** — typed `en` catalogue, `es` catalogue requiring full parity (D-010), fallback resolver as defect handling, in-memory locale switcher, `Intl` date formatting; document `lang` and metadata resolve per active locale with approved localized copy; no library, no URL change |
 | VIII. Testing, Zero-Warning, Coverage | Vitest/RTL, behavior tests, console guard, thresholds enforced | **PASS** — suites defined for structure, navigation, i18n, metadata, a11y; no new test tooling; thresholds unchanged |
 | IX. Performance and Media Efficiency | Minimal deps, media dimensions, lazy loading, font fallback | **PASS** — no new runtime dependency; no web-font loading change (D-005); asset slots declare aspect ratio |
 | X. SEO, Metadata, Semantic Structure | Accurate metadata; no rendering assumption; canonical/alternates rules | **PASS with release blocker** — one title/description/share metadata source per active locale (English fallback, no machine translation), no canonical/`hreflang` while the base URL is `null`, DEF-01 kept open; page is not indexable-proof until DEF-01 resolves |
@@ -178,7 +178,7 @@ src/
 │   │   └── PendingContent.tsx       # clearly marked non-release content marker
 │   ├── i18n/
 │   │   ├── en.ts                    # complete English catalogue (expanded, section-scoped)
-│   │   ├── es.ts                    # partial Spanish catalogue (empty until approved)
+│   │   ├── es.ts                    # Spanish catalogue (full parity required; content pending)
 │   │   ├── locale.tsx               # LocaleProvider + useLocale; in-memory 'en' default
 │   │   ├── locale.test.tsx
 │   │   ├── messages.ts              # locale type, deep partial type, fallback resolver
@@ -222,11 +222,12 @@ Full detail in [research.md](./research.md). Decisions that shape this plan:
 2. **Content honesty is structural**: page-scoped typed records plus an approval manifest; every
    pending record renders through a clearly marked development slot; release requires zero pending
    records/assets. No invented copy, role, metric, or product status.
-3. **Translations without a library**: expanded typed English catalogue, partial Spanish, a
-   deep-fallback resolver that always returns English before a raw key, and `Intl` for dates. The
+3. **Translations without a library**: expanded typed English and Spanish catalogues with full
+   parity required, a deep-fallback resolver that returns English before a raw key only as defect
+   handling, and `Intl` for dates. The
    header language switcher is an owner-approved Proposed addition; it switches in-memory locale
-   without a reload, does not change the URL or select routing, and keeps Spanish depth (OD-01) as
-   a release gate.
+   without a reload, does not change the URL or select routing, and keeps full English/Spanish
+   parity content (D-010) as a release gate.
 4. **Native navigation with managed focus**: `href="#…"` links remain real links; a click/hashchange
    handler moves focus to the destination heading (`tabIndex={-1}`) without hijacking modified
    clicks. The header is non-sticky by owner decision (OQ-08 resolved), which avoids anchor
@@ -278,7 +279,7 @@ are listed in the manifest with the blocking spec item:
 | Page title, description, share copy (EN and ES; Spanish required with the switcher) | OQ-15 | AC-051, AC-054 |
 | Navigation and section labels (both languages) | OQ-16 | AC-003, AC-048 |
 | Language-switcher labels and active-state text | OQ-16 | AC-050 |
-| Spanish content depth and approved Spanish copy | OD-01 (switcher itself confirmed by OQ-04) | AC-048, SC-011 |
+| Full English/Spanish parity content | OD-01 / D-010 (switcher itself confirmed by OQ-04) | AC-048, SC-011 |
 | Wordmark, favicon, portrait, photos, product visuals, icons, share image | OQ-17…OQ-23 | AC-009, AC-015, AC-022, AC-026, AC-033, AC-059 |
 | Canonical base URL | OQ-24 | AC-051, AC-052 |
 | Rendering/indexability evidence | DEF-01 | AC-053 |
@@ -347,7 +348,7 @@ but it does not pretend that owner approval exists. Shipping remains a manual, d
 | Header nav order differs from section order | Follow FR-008 exactly and record the divergence; verify keyboard order is still logical and every target resolves |
 | Sticky header would cover anchors | OQ-08 resolved as non-sticky; no scroll-margin assumption is required |
 | Long Spanish strings or enlarged text break cards | No fixed heights, fluid type, wrapping tests with long fixtures, manual 200% text check |
-| Switcher surfaces partial Spanish | Per-key English fallback is explicit; OD-01 depth and approved ES copy gate release; tests assert fallback and forbid invented Spanish |
+| Switcher surfaces partial Spanish | Per-key English fallback is explicit defect handling; full parity content gates release (D-010); tests assert fallback and forbid invented Spanish |
 | Metadata not localized on switch | Approved EN/ES metadata records resolve per active locale; English fallback; no machine translation; tests assert title/description/share per locale |
 | In-memory locale is not shareable or indexable | Documented; no URL/routing selected (DEF-14) and no SEO claim; Spanish indexability stays blocked by DEF-01 |
 | Diagonal decoration causes overflow or clips focus | Decorative SVG constrained to its section, `aria-hidden`, no focusable content; manual overflow checks at all widths |

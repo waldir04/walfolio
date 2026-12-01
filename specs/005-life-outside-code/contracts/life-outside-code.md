@@ -64,9 +64,10 @@ type LifeImageRecord = {
 - Both heading and body MUST exist and be approved before publication.
 - The English fallback applies only to a missing Spanish key after publication (a defect); it is not
   an approval path.
-- The Spanish catalog MUST contain only these approved `life.*` leaves; no other Spanish is authored
-  while OD-01 is open. When a photograph is approved, `life.imageAlt` is added to both catalogs and
-  the Spanish allow-list test is extended to that leaf; until then the allow-list stays at two keys.
+- The Spanish catalog MUST contain only owner-approved content. The current allow-list covers these
+  approved `life.*` leaves until other sections' Spanish copy is approved under full parity (D-010).
+  When a photograph is approved, `life.imageAlt` is added to both catalogs and the Spanish allow-list
+  test is extended to that leaf; until then the allow-list stays at two keys.
 - The component MUST NOT hardcode user-facing strings.
 - The runtime resolver resolves the active locale only. The both-language publication requirement is
   enforced by the catalog contract test (both `life.heading` and `life.body` must be authored in
@@ -140,4 +141,5 @@ Required tests:
 - Content changes require a new owner approval; the approval reference is updated.
 - A second image, a new layout, a navigation entry, or a different position requires a specification
   amendment and an owner decision record.
-- OD-01 and OD-06 remain open site-wide; this contract makes no parity or conformance claim.
+- OD-01 is resolved to full parity by D-010; OD-06 remains open. This contract makes no conformance
+  claim and does not itself approve any other section's Spanish content.

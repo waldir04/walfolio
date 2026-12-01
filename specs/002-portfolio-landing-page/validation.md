@@ -16,7 +16,7 @@ or owner-supplied content. A green automated suite is **not** release approval.
 | 44 × 44 measurements per element category | **Outstanding** — source contract passes, physical measurement not executed | `src/test/target-size.contract.test.ts` |
 | Contrast verification of documented token pairs | **Outstanding** — manual inspection required | Procedure below |
 | Visual evidence at 1440/1280/1024/768/375 px | **Not captured** — no browser capture was available; no reference image is used as evidence | `evidence/README.md` |
-| Release gate | **NOT PASSED** — owner content, assets, Spanish depth, base URL, and DEF-01 remain open | Audit below |
+| Release gate | **NOT PASSED** — owner content, assets, full English/Spanish parity content, base URL, and DEF-01 remain open | Audit below |
 
 ## Automated gate results
 
@@ -126,7 +126,7 @@ Known implementation deviations to review against the reference:
 | Condition | Status |
 | --- | --- |
 | Open owner decisions closed as applicable (OQ-03, OQ-05, OQ-06, OQ-07, OQ-24) | **Open** |
-| Zero pending content records and assets; approved Spanish depth (OD-01) | **Open** — all records/assets pending; Spanish resource intentionally empty |
+| Zero pending content records and assets; full English/Spanish parity (OD-01 / D-010) | **Open** — all records/assets pending; Spanish resource still incomplete |
 | Approved English and Spanish metadata for the switcher | **Open** (OQ-15/OQ-23) |
 | Every link resolves to an approved destination; product links only for real pages | **PASS** for the current registry; contact/product destinations remain approval-gated |
 | Canonical/alternates follow the base-URL rule; no placeholder domain | **PASS** — `baseUrl: null`, no canonical/hreflang |

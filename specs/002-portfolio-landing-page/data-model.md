@@ -196,8 +196,9 @@ SC-004).
   a reload, updates `documentLanguage`, title/description/share, and locale signals from the
   approved localized record or approved English fallback, and never changes the URL or emits
   canonical/`hreflang` while the base URL is `null` (FR-016, FR-110, FR-112; AC-050).
-- Spanish depth is approved content (OD-01) and gates release; the switcher itself is confirmed,
-  but per-key fallback must not be used to present unapproved Spanish (SC-003, SC-011).
+- Full English/Spanish parity is required content (D-010) and gates release; the switcher itself is
+  confirmed, but per-key fallback must not be used to present unapproved Spanish or to accept a
+  partial locale (SC-003, SC-011).
 
 ## 9. Asset
 
@@ -260,8 +261,8 @@ Not stored; computed by the release checklist/tests from the records above.
 | Content | 0 pending content records; every approved record has a reference |
 | Assets | 0 pending assets; 0 placeholders; share image approved if advertised |
 | Links | 100% registry-resolved; no dead/speculative links; product links only for real pages |
-| i18n | English complete; Spanish fallback verified; no raw keys |
-| Locale switcher | Header switcher toggles without reload; `lang`, title/description/share, and locale signals update per active locale; no URL/`hreflang` change; approved Spanish depth (OD-01) delivered |
+| i18n | English and Spanish complete with full parity; fallback is defect-only; no raw keys |
+| Locale switcher | Header switcher toggles without reload; `lang`, title/description/share, and locale signals update per active locale; no URL/`hreflang` change; complete English and Spanish content (D-010) delivered |
 | Metadata | One title and one approved description per active locale (description absent only while no approved description exists; approved English fallback allowed; no machine translation); canonical/alternates only per base-URL rule |
 | Owner decisions | Remaining open owner decisions (OQ-03, OQ-05, OQ-06, OQ-07 final sign-off, OQ-24) closed as applicable |
 | Rendering | DEF-01 resolved and indexability demonstrated, or release explicitly remains blocked |

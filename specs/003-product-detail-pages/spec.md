@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-30
 
-**Status**: Draft — template implementation may proceed; publication is blocked until owner-supplied content and the shared gates in Section 13 are approved
+**Status**: Draft — template implementation may proceed; publication is blocked until owner-supplied content and the shared gates in Section 13 are approved. OD-01 is resolved to full bilingual parity (D-010), so both product pages require equivalent, owner-approved English and Spanish content.
 
 **Input**: User description: "Create a specification for individual product detail pages for Walday and Walplay within Walfolio, defining a reusable and consistent product-detail experience that communicates each project's purpose, functionality, design, technical decisions, and development process, while preserving Walfolio's Airfolio-derived design system and content integrity."
 
@@ -101,6 +101,10 @@ accessibility behavior may be built and tested with pending records and test-onl
 - Q: Where may approved product screenshots or visuals appear on a detail page, and are they tied to specific capabilities? → A: Only as one optional approved visual in the introduction/hero. No per-capability or per-section media, and no additional media region.
 - Q: Which URL pattern should the two product detail pages use? → A: `/products/walday` and `/products/walplay`; the pattern is `/products/{product}` for the two current products.
 
+### Session 2026-12-01
+
+- Q: What depth of Spanish product content is required? → A: Full bilingual parity from the initial public release (OD-01 resolved by D-010). Each product page must present an equivalent, complete experience in English and Spanish, including status wording, metadata, and sharing content. Both locales require owner-approved copy; per-key English fallback is a defect safeguard only and does not satisfy publication. Natural translations are required; product names, technologies, and proper nouns remain unchanged. No router, distinct Spanish URL, `hreflang`, or i18n library is selected.
+
 ## 2. Evidence, Authority, and Status Vocabulary
 
 ### 2.1 Authoritative sources
@@ -110,6 +114,7 @@ accessibility behavior may be built and tested with pending records and test-onl
 | `.specify/memory/constitution.md` | Engineering standards and non-negotiables | Principles III, VI, VII, VIII, X, XI, XII, XIII, XIV, XV |
 | `AGENTS.md` | Working rules | Spec-only stage, no implementation, no automatic commits, content honesty |
 | `docs/product-overview.md` | Product scope and business rules | Wal ecosystem structure, product maturity, E3, content rules, assumptions A2/A5, OD-01…OD-10 |
+| `docs/decisions/D-010-full-bilingual-parity.md` | Owner decision | Full English/Spanish parity for both product pages, including metadata and sharing content |
 | `docs/design/implementation-decisions.md` | Walfolio adaptation | §7 product-page extension, D8/D9, OI-07, OI-10, OI-13, OI-16, OI-19 |
 | `docs/design/component-inventory.md` | Reusable components | §11 proposed product hero, status badge, content section, contact CTA; project card and tag |
 | `docs/design/design-system.md` | Design tokens | Container, spacing, type, surfaces, tag, focus, breakpoints; no token is redefined here |
@@ -583,7 +588,7 @@ reference; template construction and tests may proceed with proposed layouts.
 - **FR-094**: Language-alternate links MUST be emitted only when Spanish is approved for release, an
   approved absolute base URL exists, and an approved distinct-Spanish-URL strategy exists. The
   in-memory locale toggle does not create distinct URLs, so no `hreflang` is emitted until that
-  strategy is approved; a constructed `/es` path MUST NOT be used (OD-01, DEF-15).
+  strategy is approved; a constructed `/es` path MUST NOT be used (DEF-15; distinct-Spanish-URL decision).
 - **FR-095**: Document title, description, share metadata, and language MUST follow the active
   locale and MUST NOT remain stale after a language switch.
 - **FR-096**: SEO copy MUST match visible page content and MUST NOT be keyword-stuffed or include
@@ -593,18 +598,25 @@ reference; template construction and tests may proceed with proposed layouts.
 
 - **FR-097**: All user-facing product copy MUST be externalized into structured translation
   resources; hardcoded visible copy in components is prohibited.
-- **FR-098**: English MUST be the default and fallback language.
-- **FR-099**: Missing Spanish content MUST degrade predictably to approved English content and MUST
-  NOT render a raw key or empty string.
-- **FR-100**: Spanish product copy MUST be owner-approved; machine translation is prohibited.
-- **FR-101**: Product names and technical proper nouns MUST follow the approved translation policy
-  and remain recognizable to a Spanish-speaking visitor.
+- **FR-098**: English MUST be the default language. Every required English and Spanish content
+  record MUST be present and owner-approved for publication (D-010); English fallback is a defect
+  safeguard only.
+- **FR-099**: Missing Spanish content at runtime MUST degrade predictably to approved English content
+  and MUST NOT render a raw key or empty string. This behavior is a defect safeguard, not an approved
+  partial-Spanish state or a publication path.
+- **FR-100**: English and Spanish product copy MUST be owner-approved; machine translation is
+  prohibited. Translations MUST read naturally rather than literally.
+- **FR-101**: Product names, technologies, and proper nouns MUST remain unchanged across languages;
+  other terminology follows the approved translation policy and remains recognizable to a
+  Spanish-speaking visitor.
 - **FR-102**: When the site exposes a language switcher, it MUST work on product pages without a full
   application reload.
 - **FR-103**: Spanish text expansion MUST NOT break headings, status tags, links, or buttons at any
   supported width.
-- **FR-104**: The depth of Spanish product content MUST follow OD-01 and MUST NOT be assumed to match
-  English before that decision is approved.
+- **FR-104**: Spanish product content MUST provide full parity with English under OD-01 / D-010:
+  equivalent sections, claims, status wording, links, metadata, and interactions in both languages.
+  A reduced Spanish page, an omitted region, or a fallback-dependent release does not satisfy this
+  requirement.
 
 ### 5.12 Publication, content governance, and testing
 
@@ -775,8 +787,8 @@ reference; template construction and tests may proceed with proposed layouts.
   resources.
 - **AC-056**: A missing translation falls back to approved English and never renders a raw key or
   empty string.
-- **AC-057**: Spanish product content follows the approved OD-01 depth and contains no machine
-  translation.
+- **AC-057**: English and Spanish product content provide equivalent experiences under OD-01 / D-010,
+  are owner-approved in both languages, and contain no machine translation.
 - **AC-058**: The language switcher, when present, works on product pages without a full reload.
 - **AC-059**: Automated tests cover the shared template, conditional omission, both products,
   navigation, sibling rules, metadata including the approved canonical/share branch and the
@@ -860,8 +872,8 @@ evidence tasks.
 - **A-006**: Optional regions are content-driven. A missing region is omitted, never filled.
 - **A-007**: Exact status wording remains OD-04. The Product Overview records "In development" as the
   maturity label; no stronger or more specific wording is assumed.
-- **A-008**: English is the default language. Spanish depth for product pages follows OD-01; full
-  parity is not assumed.
+- **A-008**: English is the default language. Full bilingual parity for product pages is required by
+  D-010; both locales require owner-approved content, and fallback is a defect safeguard only.
 - **A-009**: Product-page design is a Proposed extension with no reference design. OI-16 approval and
   the design-document update are required before the expanded Features/Process/Project-Links regions
   are composed for review or shipped; template construction and tests may proceed while they are
@@ -892,7 +904,7 @@ separately per product because the two products must not be assumed to share con
 | --- | --- | --- |
 | SHR-01 | Approve the shared product-page template and its region order, including the added features, process, and project-links regions (OI-16) | No reference design; layout is Proposed |
 | SHR-02 | URL pattern approved 2026-11-30: `/products/{product}` (`/products/walday`, `/products/walplay`) | Resolved; landing links and metadata use these destinations |
-| SHR-03 | Decide Spanish depth for product pages (OD-01), the translation policy for product names, and whether Spanish has distinct URLs (required before `hreflang`) | Determines content model, metadata, and alternate-link strategy |
+| SHR-03 | Spanish depth resolved to full parity (D-010); product names, technologies, and proper nouns remain unchanged. Still open: whether Spanish has distinct URLs (required before `hreflang`) and owner-approved terminology beyond those categories | Determines metadata and alternate-link strategy; content still requires approval |
 | SHR-04 | Approve the absolute production base URL (OQ-24) | Canonical and language-alternate links, and therefore release, are blocked |
 | SHR-05 | Approve share metadata and share images; omission is not a release option | Share metadata may not be invented, and a page cannot release without it |
 | SHR-06 | Approve contact destinations used by the shared footer (OD-02 / OQ-06) | The required contact path and shared-chrome gate block release until finalized |
@@ -943,7 +955,7 @@ separately per product because the two products must not be assumed to share con
 | --- | --- | --- | --- |
 | OQ-01 | Approve product status wording and whether any public destination exists | OD-04, OI-07 | AC-011, AC-012, AC-028–AC-032 |
 | OQ-02 | Approve the shared template and region order, including added regions | OI-16 | All layout acceptance |
-| OQ-03 | Decide Spanish depth for product pages and whether Spanish has distinct URLs | OD-01, OI-10 | AC-052, AC-057, release |
+| OQ-03 | Spanish depth resolved to full parity (D-010); still open: whether Spanish has distinct URLs | OD-01, OI-10, D-010 | AC-052, AC-057, release |
 | OQ-04 | Approve the production base URL | OQ-24, DEF-03 | AC-050, AC-052, release |
 | OQ-05 | Approve contact destinations and footer links | OD-02, OI-09 | Shared footer consistency, AC-004, release |
 | OQ-06 | Confirm publication sequencing for the two products | A-005 | AC-008, AC-003 |
@@ -1018,8 +1030,8 @@ A product page is release-ready only when:
 9. The page passes every acceptance criterion in Section 7, including the canonical quality gates.
 10. Visual evidence has been captured from the running implementation at the supported widths.
 11. No placeholder content remains.
-12. Spanish content follows the approved OD-01 scope, metadata reflects the active locale, and any
-    `hreflang` alternates use an approved distinct-Spanish-URL strategy rather than a constructed
+12. English and Spanish content provide equivalent experiences under D-010, metadata reflects the
+    active locale, and any `hreflang` alternates use an approved distinct-Spanish-URL strategy rather than a constructed
     `/es` path.
 
 The feature as a whole is release-ready only when **both** Walday and Walplay pages meet these

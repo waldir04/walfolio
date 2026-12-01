@@ -5,7 +5,7 @@
 | Status | Accepted (implementation decisions); release items remain open |
 | Date | 2026-11-28 |
 | Owner | Walfolio owner |
-| Related | `specs/002-portfolio-landing-page/spec.md` §9, OD-01, OD-05/OI-02, OI-15, DEF-01, OQ-24 |
+| Related | `specs/002-portfolio-landing-page/spec.md` §9, OD-01, OD-05/OI-02, OI-15, DEF-01, OQ-24, D-010 |
 
 ## Context
 
@@ -32,6 +32,8 @@ rendering strategy.
    fallback, never machine translation), and changes no URL. It selects no router and emits no
    canonical/`hreflang`. Approved Spanish depth (OD-01) and approved Spanish copy still gate
    release; missing keys fall back to English, and no Spanish is invented.
+   *Amended 2026-12-01 by D-010:* OD-01 is resolved to full bilingual parity. Approved English and
+   Spanish copy still gate release; the English fallback is a defect safeguard only.
 5. **Primary button** — implement with the provisional `color.teal-primary-accessible` token
    (`#08837B`, white text ≈4.62:1). `color.teal-primary` remains unchanged. OQ-07 / OI-15 remains
    open for final visual sign-off; no WCAG conformance is claimed.
@@ -51,10 +53,10 @@ rendering strategy.
 
 - Implementation of Phases 1–8 is unblocked; the page remains not releasable.
 - OQ-01, OQ-02, OQ-04, and OQ-08 are resolved. OQ-03, OQ-05, OQ-06, OQ-07 (final sign-off), and
-  OQ-24 remain open, together with content OQ-09–OQ-16, assets OQ-17–OQ-23, Spanish depth (OD-01),
-  and DEF-01.
-- Release still requires zero pending records/assets, approved Spanish depth and copy, approved
-  English and Spanish metadata for the switcher, an approved base URL before canonical/`hreflang`,
+  OQ-24 remain open, together with content OQ-09–OQ-16, assets OQ-17–OQ-23, full bilingual parity
+  content (D-010), and DEF-01.
+- Release still requires zero pending records/assets, approved English and Spanish content, approved
+  metadata and share records for both locales, an approved base URL before canonical/`hreflang`,
   a resolved rendering strategy for indexability evidence, and all five canonical quality gates
   passing.
 - `docs/product-overview.md` and `docs/design/*` are not edited by this ADR. Updating the OD-05,
@@ -76,9 +78,10 @@ replace or reinterpret them.
    handler moves focus to the destination heading with `preventScroll`. Modified, middle, and
    non-primary clicks are left to the browser, and focus is not stolen on initial load
    (Principle VI; FR-011, FR-012).
-3. **Library-free i18n.** A typed English catalogue with a partial Spanish resource resolves per
-   key through a deep-merge fallback; a missing English key throws in development/tests and a raw
-   key or blank is never rendered (Principle VII; FR-105, FR-109).
+3. **Library-free i18n.** A typed English catalogue and a Spanish catalogue requiring full parity
+   (D-010) resolve per key through a deep-merge fallback; a missing English key throws in
+   development/tests and a raw key or blank is never rendered (Principle VII; FR-105, FR-108,
+   FR-109).
 4. **In-memory language switcher.** `shared/i18n/locale.tsx` holds the active locale in React state,
    defaulting to `en`. The header switcher changes no URL, persists nothing, selects no router, and
    updates `lang` plus the active locale's approved metadata or approved English fallback
@@ -98,7 +101,7 @@ replace or reinterpret them.
    claimed; that remains a release blocker.
 
 Still blocking release: OQ-03, OQ-05, OQ-06, OQ-07 final sign-off, OQ-24, content OQ-09–OQ-16,
-assets OQ-17–OQ-23, approved Spanish depth (OD-01), DEF-01, and the manual/visual evidence rows in
+assets OQ-17–OQ-23, approved full-parity English and Spanish content (D-010), DEF-01, and the manual/visual evidence rows in
 `specs/002-portfolio-landing-page/validation.md`.
 
 ## References

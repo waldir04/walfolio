@@ -66,18 +66,20 @@ is shipped.
 
 - All user-facing copy resolves from structured translation resources; no hardcoded visible string
   in components (FR-097/AC-055).
-- English is the default and fallback (FR-098).
-- A missing Spanish key resolves to English; a raw key or blank string is a programming error
-  (FR-099/AC-056).
-- Spanish product copy is owner-approved; machine translation is prohibited (FR-100/AC-057).
-  Structural interface labels follow the same owner-approval rule before Spanish text is authored;
-  until then they fall back to English.
-- Product names and technical proper nouns follow the approved translation policy (FR-101).
+- English is the default; full English and Spanish parity is required for publication (D-010). A
+  missing Spanish key resolves to English only as a defect safeguard; a raw key or blank string is a
+  programming error (FR-098, FR-099/AC-056).
+- English and Spanish product copy is owner-approved; machine translation is prohibited and
+  translations read naturally rather than literally (FR-100/AC-057). Structural interface labels
+  follow the same owner-approval rule in both languages.
+- Product names, technologies, and proper nouns remain unchanged across languages; other terminology
+  follows the approved translation policy (FR-101).
 - The language switcher works on product pages without a full reload and does not change the URL
   (FR-102/AC-058).
 - Spanish text expansion must not break headings, status tags, links, or buttons at any supported
   width (FR-103).
-- Spanish depth follows OD-01 and must not be assumed to equal English (FR-104).
+- Spanish content provides full parity with English under OD-01 / D-010 (FR-104). A reduced page or
+  fallback-dependent release does not satisfy publication.
 
 New interface labels — region headings, back link, capability state labels, link-kind labels, and
 not-found copy — live under a `product`/`notFound` catalogue namespace and are recorded in the

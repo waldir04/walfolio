@@ -10,6 +10,12 @@ description: 'Task list for Bilingual Video Introductions'
 **Prerequisites**: [plan.md](./plan.md), [spec.md](./spec.md), [research.md](./research.md),
 [data-model.md](./data-model.md), [contracts/](./contracts/), [quickstart.md](./quickstart.md)
 
+**Decision alignment (2026-12-01)**: OD-01 is resolved to full bilingual parity by D-010. Completed
+tasks below that treat Spanish copy as optional or English fallback as an accepted publication state
+record work performed before this decision. They do not satisfy D-010. Follow-up approved Spanish
+copy, labels, accessible names, error messages, metadata, and tests are required and remain subject
+to owner review; this documentation task creates no implementation task and authorizes no content.
+
 **Tests**: Required. The constitution and the spec's acceptance criteria require automated coverage
 of the publication gate, language state and playback position, the native player, lazy poster
 loading, error recovery, omission, accessibility, and the existing zero-warning/coverage guard.

@@ -137,7 +137,7 @@ Inter is declared in the style guide. No other typeface appears.
 **Open**
 
 - Exact font weights and variable-font settings require visual calibration (OI-01).
-- Spanish text expansion may require tighter heading max-widths or adjusted line breaks (OI-10).
+- Spanish text expansion under full parity (D-010) may require tighter heading max-widths or adjusted line breaks.
 
 ---
 
@@ -441,11 +441,11 @@ Tags are reusable for project categories, product status labels, and metadata. W
 - Tokens marked **Approx.** or **Proposed** must be validated against the references before being treated as final.
 - New visual patterns not present in the references must be labeled **Proposed** and justified in [`implementation-decisions.md`](./implementation-decisions.md).
 
-**Related open items**
+**Related open items and decisions**
 
 - OI-01 — Figma source/token availability.
 - OI-14 — accessibility target.
 - OI-15 — teal button contrast.
-- OI-10 — Spanish text expansion.
+- D-010 — full bilingual parity and Spanish text expansion.
 
 See the Open Items Register in [`implementation-decisions.md`](./implementation-decisions.md).

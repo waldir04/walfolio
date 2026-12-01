@@ -131,18 +131,25 @@ testing.
 
 ### VII. Internationalization Readiness (NON-NEGOTIABLE)
 
-The architecture MUST support English and Spanish without structural rework.
+The architecture MUST support English and Spanish with full content parity and without structural
+rework.
 
-- English is the default language. Spanish support is prepared from the start.
+- English is the default language. Spanish is required from the initial public release with full
+  content parity.
 - All user-facing text MUST be externalized into structured translation resources. Hardcoded
   user-facing copy in components is prohibited.
 - Translation keys MUST be descriptive and organized by feature or interface area.
-- English is the fallback language. Missing translations MUST degrade predictably.
+- English is the fallback language. Missing translations MUST degrade predictably as a runtime
+  defect safeguard; fallback does not satisfy release parity.
 - Users MUST be able to switch languages without a full application reload when the interface
   exposes a switcher.
 - Dates, numbers, and other locale-sensitive values MUST use `Intl` where applicable.
 - Document metadata and language alternates MUST reflect the active locale.
-- Full Spanish content parity MUST NOT be assumed until the product decision (OD-01) is final.
+- Full English and Spanish content parity is an approved product requirement from the initial
+  public release (OD-01 resolved by D-010). Both locales MUST have complete, owner-approved content
+  before release; machine translation and invented Spanish are prohibited.
+- Full parity does not approve a distinct Spanish URL, rendering strategy, canonical, or `hreflang`
+  architecture. Those remain separate deferred decisions.
 - The i18n library is not approved by this constitution and remains a deferred decision.
 
 ### VIII. Testing, Zero-Warning Policy, and Coverage (NON-NEGOTIABLE)
@@ -481,7 +488,7 @@ as resolved. Rows marked resolved are retained for traceability and no longer bl
 | DEF-01 | Rendering strategy | Deferred until SEO evaluation and architecture decision | Final routes, metadata, post-build validation |
 | DEF-02 | SEO evaluation criteria and tooling | Not defined | DEF-01 |
 | DEF-03 | Hosting, deployment, and preview workflows | Not selected | Security headers, deployment automation |
-| DEF-04 | Depth of Spanish content (OD-01) | EN/ES architecture approved; parity open | Content acceptance per section |
+| DEF-04 | Depth of Spanish content (OD-01) | Resolved 2026-12-01: full English/Spanish parity approved (D-010); both locales require owner-approved content before release | Nothing remains blocked for depth; content approval remains a release gate. Distinct Spanish URL, rendering, canonical, and `hreflang` architecture remain separate open decisions |
 | DEF-05 | Formal accessibility target (OD-06) | Baseline mandatory; no AA claim permitted | Acceptance criteria and audit |
 | DEF-06 | Primary button contrast (OI-15) | Unresolved at approximately 4.1:1 | Final primary button |
 | DEF-07 | Contact mechanism (OD-02) | Direct links approved as default | Forms or third-party services |
@@ -511,4 +518,4 @@ as resolved. Rows marked resolved are retained for traceability and no longer bl
 - The constitution MUST preserve decision status: approved rules are enforceable, while
   `Proposed`, `Approx.`, and `Open` items remain provisional.
 
-**Version**: 1.0.3 | **Ratified**: 2026-11-27 | **Last Amended**: 2026-12-01
+**Version**: 1.1.0 | **Ratified**: 2026-11-27 | **Last Amended**: 2026-12-01

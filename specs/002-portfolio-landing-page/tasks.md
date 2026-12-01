@@ -10,6 +10,12 @@ description: 'Task list for the Main Portfolio Landing Page'
 **Prerequisites**: [plan.md](./plan.md), [spec.md](./spec.md), [research.md](./research.md),
 [data-model.md](./data-model.md), [contracts/](./contracts/), [quickstart.md](./quickstart.md)
 
+**Decision alignment (2026-12-01)**: OD-01 is resolved to full bilingual parity by D-010. Completed
+tasks below that describe an empty or partial Spanish catalogue, or English fallback as an accepted
+release state, record work performed before this decision. They do not satisfy D-010. Follow-up copy,
+metadata, and test work is required and remains subject to owner review; this documentation task
+creates no implementation task and authorizes no content.
+
 **Tests**: Required. FR-121…FR-127 mandate automated coverage of composition, navigation, disclosure,
 external links, translation resolution, language switcher, metadata, accessibility, and zero
 unexpected console output.

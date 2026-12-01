@@ -35,8 +35,8 @@ primitives; no new runtime dependency.
 new bundle dependency; no oversized media; no eager loading of personal media.
 
 **Constraints**: English and Spanish; approved copy only; optional zero-or-one image; no CTA; no
-navigation entry; no motion; no placeholder in published output. OD-01 and OD-06 remain open site-wide,
-so no Spanish parity or WCAG conformance is claimed.
+navigation entry; no motion; no placeholder in published output. Full bilingual parity is required
+site-wide by D-010; OD-06 remains open, so no WCAG conformance is claimed.
 
 **Scale/Scope**: One section on the landing page; two locales; zero or one image.
 
@@ -52,7 +52,7 @@ so no Spanish parity or WCAG conformance is claimed.
 | IV. FSD-Lite Architecture and Module Boundaries | **PASS** — content/gating in `features/life-outside-code`, presentation in `pages/home/ui/sections`, composition in `pages/home`; imports flow downward and the feature exposes one public barrel. |
 | V. Component Design and Function Syntax | **PASS** — arrow-function components, small props, no data fetching in presentational components, logic in the feature resolver. |
 | VI. Accessibility as a Requirement | **PASS** — semantic section, one H2, logical order, alt text for meaningful images, no motion, no color-only meaning; axe plus manual keyboard verification. |
-| VII. Internationalization Readiness | **PASS** — `life.heading` and `life.body` externalized in EN and ES; per-key English fallback retained; no full-parity claim while OD-01 is open. |
+| VII. Internationalization Readiness | **PASS** — `life.heading` and `life.body` externalized in EN and ES; per-key English fallback retained as defect handling; full parity required by D-010. |
 | VIII. Testing, Zero-Warning Policy, and Coverage | **PASS** — resolver, component, composition, contract, and accessibility tests; coverage thresholds unchanged; no unexpected console output. |
 | IX. Performance and Media Efficiency | **PASS** — optional image uses declared aspect ratio, lazy loading, and no new dependency; section is one band below the fold. |
 | X. SEO, Metadata, and Semantic Structure | **PASS** — one H1 unchanged, new H2 in the existing hierarchy, no metadata or routing change. |
@@ -144,8 +144,8 @@ page composes the section conditionally. No new layer, empty folder, or shared c
 - the band surface and the no-new-token constraint;
 - the test strategy and the release-marker exclusion.
 
-No `NEEDS CLARIFICATION` remains: OD-07, D-007, D-008, and D-009 close the product inputs; OD-01 and
-OD-06 are tracked site-wide, not blockers for this feature.
+No `NEEDS CLARIFICATION` remains: OD-07, D-007, D-008, and D-009 close the product inputs; OD-01 is
+resolved to full parity by D-010, and OD-06 is tracked site-wide and is not a blocker for this feature.
 
 ## Phase 1: Design and Contracts
 

@@ -90,7 +90,7 @@ For interaction evidence only, two qualifiers are used:
 - Replace commercial items with anchor navigation: About, Skills, Experience, Wal, Contact.
 - Remove Pages, Cart, and Shop.
 - Keep a Contact CTA in the primary-button slot.
-- Add a language switcher if Spanish is implemented (Proposed; see OI-10).
+- Add the required language switcher for English and Spanish (D-002 / D-010).
 - Add a mobile menu trigger and accessible disclosure behavior (Proposed).
 
 ### 3.2 Logo / Wordmark
@@ -624,9 +624,9 @@ are not verified reference designs (OI-16 remains Open; SHR-01/SHR-08 approval r
 **Structure**
 
 - A compact control in the header, visually consistent with the nav.
-- Placement and behavior depend on OD-01.
+- Placement and behavior are set by D-002; both locales are required by D-010.
 
-**Status**: Proposed; not present in the reference. Requires accessible disclosure/link behavior and layout testing.
+**Status**: Required; not present in the reference. Requires accessible disclosure/link behavior and layout testing.
 
 ---
 
@@ -643,7 +643,7 @@ are not verified reference designs (OI-16 remains Open; SHR-01/SHR-08 approval r
 | FAQ expand/collapse | Apparent | Omitted |
 | Newsletter submission | Not shown | Out of scope |
 | Mobile menu | Not in reference | Proposed |
-| Language switcher | Not in reference | Proposed if Spanish ships |
+| Language switcher | Not in reference | Required (D-002 / D-010) |
 
 **Rule**: do not describe any apparent interaction as verified behavior.
 

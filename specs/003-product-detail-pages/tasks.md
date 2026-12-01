@@ -9,6 +9,13 @@ description: "Task list for Wal Product Detail Pages"
 
 **Prerequisites**: `plan.md`, `spec.md`, `research.md`, `data-model.md`, `contracts/`, `quickstart.md`
 
+**Decision alignment (2026-12-01)**: OD-01 is resolved to full bilingual parity by D-010. Completed
+tasks below that allow English-only product copy, defer Spanish labels, or treat fallback as an
+accepted publication state record work performed before this decision. They do not satisfy D-010.
+Follow-up product copy, structural-label translation, metadata, and test work is required and
+remains subject to owner review; this documentation task creates no implementation task and
+authorizes no content.
+
 **Tests**: Included because FR-108 requires automated coverage of the template, omission, both products, navigation, sibling rules, metadata (including the approved canonical/share branch and base-URL/locale-URL guards), i18n fallback, link safety, content-state separation, and the single introduction visual's alt/caption/decorative behavior.
 
 **Organization**: Tasks are grouped by user story. Each story is an independently testable increment.

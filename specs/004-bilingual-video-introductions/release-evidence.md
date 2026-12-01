@@ -12,6 +12,7 @@ run is not publication approval, and no result below is a WCAG or availability c
 - D-004: the section sits between Wal Ecosystem and Contact and has no navigation entry.
 - D-005: the video-section layout is Proposed, not an Airfolio-verified reference.
 - D-006: owner-produced recordings and posters, all rights reserved.
+- D-010: full bilingual parity; all section copy and labels require approved English and Spanish.
 - ADR 0003: one self-hosted MP4 per language (H.264/AAC) with no fallback source.
 
 ## 2. Current publication gate
@@ -22,7 +23,7 @@ run is not publication approval, and no result below is a WCAG or availability c
 | Spanish MP4 (`public/media/introductions/introduction-es.mp4`) | **Blocked — missing** | No file is present under `public/media/introductions/`. |
 | English poster | **Blocked — missing** | No poster file or approved poster record. |
 | Spanish poster | **Blocked — missing** | No poster file or approved poster record. |
-| Approved English/Spanish copy (`video.*` keys) | **Blocked — pending** | `pendingVideoCopy` has null keys; `src/shared/i18n/en.ts` contains no `video` key. |
+| Approved English/Spanish copy (`video.*` keys) | **Blocked — pending** | `pendingVideoCopy` has null keys; `src/shared/i18n/en.ts` contains no `video` key. Full EN/ES parity is required (D-010). |
 | Production asset record approval | **Blocked — pending** | `pendingIntroVideos` keeps both versions pending with null sources and posters. |
 | Owner approval of D-003–D-006 / ADR 0003 | **Blocked — release process** | Decisions are recorded; the Feature 004 governing-document amendments still require the documented approval and commit path. |
 | Hosting MIME configuration (`video/mp4`, poster MIME) | **Not run — blocked** | Hosting is undecided (DEF-03); no host was available to verify. |

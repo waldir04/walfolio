@@ -5,7 +5,7 @@
 | Status | Accepted (owner decision) |
 | Date | 2026-12-01 |
 | Owner | Walfolio owner |
-| Related | `specs/005-life-outside-code/spec.md`, OD-07, OD-01, OD-06, OI-12, OI-13, D-002, D-004 |
+| Related | `specs/005-life-outside-code/spec.md`, OD-07, OD-01, OD-06, OI-12, OI-13, D-002, D-004, D-010 |
 
 ## Context
 
@@ -56,8 +56,9 @@ English and Spanish copy recorded below.
   amended; the section is no longer deferred for missing content.
 - Content approval is complete for this section. Image selection is a separately tracked pending item
   and does not block content approval (Spec 005 OQ-04; OI-13).
-- OD-01 (site-wide Spanish depth) remains open. This decision approves Spanish copy for this section
-  only; it does not decide site-wide parity or depth, and no parity claim is made.
+- OD-01 (site-wide Spanish depth) was open when this decision was recorded. *Amended 2026-12-01 by
+  D-010:* OD-01 is resolved to full bilingual parity. This decision's Spanish copy remains approved
+  and forms part of that parity; it approves no other section's content.
 - OD-06 (accessibility conformance target) remains open; the E6 baseline applies and no WCAG
   conformance level is claimed.
 - Planning and implementation remain gated until the placement decision and layout approval are

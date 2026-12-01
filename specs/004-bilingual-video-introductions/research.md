@@ -196,8 +196,9 @@ use a single `{language}` placeholder resolved with the version's own-language l
 time. Error and interface copy follow the active site locale; the affected version is named with its
 own-language label. No generated or machine-translated text is authored.
 
-**Rationale**: Principle VII requires externalized text, descriptive keys, English fallback, and no
-hardcoded copy. The spec forbids inventing labels before approval. A pending copy record keeps the
+**Rationale**: Principle VII requires externalized text, descriptive keys, full English/Spanish
+parity (D-010), a fallback only as defect handling, and no hardcoded copy. The spec forbids inventing
+labels before approval. A pending copy record keeps the
 implementation ready without violating either rule. Placeholder interpolation is a few lines in the
 feature resolver; it is not a general i18n library and does not resolve DEF-15.
 

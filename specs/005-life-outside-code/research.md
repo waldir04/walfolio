@@ -3,8 +3,8 @@
 **Feature**: `specs/005-life-outside-code` | **Date**: 2026-12-01
 
 All product inputs are resolved: OD-07 is closed by D-007, placement by D-008, and layout by D-009.
-OD-01 and OD-06 remain open site-wide and are treated as constraints, not blockers. No
-`NEEDS CLARIFICATION` remains.
+OD-01 is resolved to full parity by D-010; OD-06 remains open site-wide and is treated as a
+constraint, not a blocker. No `NEEDS CLARIFICATION` remains.
 
 ## Decisions
 
@@ -51,7 +51,7 @@ rejects any other authored Spanish.
 
 **Rationale**: The previous contract encoded "no Spanish before approval". D-007 is an approval, but
 only for this section. A narrow allow-list preserves the guardrail (Principles VII, XI) without
-authoring Spanish ahead of OD-01.
+authoring Spanish ahead of section approval.
 
 **Alternatives considered**: Delete the contract (rejected: loses the guardrail); place Spanish in a
 test fixture (rejected: not externalized and not published).
@@ -153,5 +153,5 @@ contract, and axe.
 - OQ-04 / OI-12 / OI-13: optional photograph, rights, and alt text when a file is supplied.
 - OQ-10: third-party consent applies only if the selected photograph shows an identifiable person
   other than the owner.
-- OD-01: site-wide Spanish depth; this section's Spanish copy is approved for its own content.
+- OD-01: resolved to full parity by D-010; this section's Spanish copy is approved for its own content.
 - OD-06: accessibility conformance target; E6 baseline applies.

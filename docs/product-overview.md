@@ -139,7 +139,7 @@ Until that analysis exists, this document describes **Walfolio's intended sectio
 | 4 | Skills and Capabilities | Confirmed | Proposed | Make technical breadth legible | Technical skills, frontend expertise, development practices |
 | 5 | Wal Ecosystem | Confirmed | Proposed | Showcase products being built | Ecosystem introduction, product cards, product status, links to detail pages |
 | 6 | Video Introductions | Proposed | Conditional | Human, spoken introduction | Spanish introduction, English introduction; captions and transcripts are future enhancements, with the limitation disclosed at launch (D-003) |
-| 7 | Life Outside Code | Proposed | Proposed | Add personality and memorability | Personal interests; a small feature on the cat, Zelda |
+| 7 | Life Outside Code | Confirmed | Proposed | Add personality and memorability | Owner-approved note about Zelda (D-007); one optional photograph |
 | 8 | Contact | Confirmed | Proposed | Convert interest into contact | Professional contact information, professional and social links |
 
 How to read the status columns:
@@ -155,7 +155,11 @@ Notes:
   owner-approved videos exist at build time, and it is dropped rather than stubbed if they do not
   (OD-10). Captions and transcripts are future enhancements and do not block publication; the
   absence of captions is disclosed as a known accessibility limitation (D-003).
-- **Life Outside Code** (row 7) is proposed in both content and structure: it depends on the owner's approval of personal content and imagery (OD-07).
+- **Life Outside Code** (row 7) is included in the MVP by D-007 (2026-12-01) and placed after Video
+  Introductions and before Contact by D-008. The English and Spanish heading and note are
+  owner-approved. The compact split layout is approved as a Proposed extension, not Airfolio-verified
+  (D-009). One photograph of Zelda is optional and not yet selected; the section may ship without it.
+  No navigation entry is added.
 
 ---
 
@@ -225,8 +229,11 @@ The MVP is complete when all of the following are true:
 ### Conditional
 
 - **C1 — Bilingual video introductions** (site section 6, Video Introductions), shipped when the owner-approved English and Spanish videos are available; captions and transcripts are future enhancements and do not block publication (D-003).
-- **C2 — Life Outside Code** (site section 7), shipped only if the personal content and imagery are approved by the owner.
 - **C3 — Additional Wal product entries**, only if a third product reaches a state where an honest page can be written.
+
+### Included by owner decision
+
+- **C2 — Life Outside Code** (site section 7), included in the MVP by D-007 (2026-12-01). The English and Spanish heading and note are owner-approved. One photograph of Zelda is optional and not yet selected; the section may publish without it. The position is recorded by D-008 (after Video Introductions and before Contact; after Wal Ecosystem when Video Introductions is omitted). The compact split layout is approved as a Proposed extension by D-009 and is not Airfolio-verified.
 
 ### Deferred
 
@@ -311,7 +318,7 @@ How these principles are technically satisfied is defined in `constitution.md` a
 
 ## 14. Open Decisions
 
-**Open** — no assumption should be made about any of these. Each is listed with its impact so it can be closed before the relevant specification work begins.
+**Open and resolved** — no assumption should be made about any entry still open. Resolved entries are retained for traceability, and each entry is listed with its impact so it can be closed before the relevant specification work begins.
 
 | ID | Decision | Options | Blocks |
 | --- | --- | --- | --- |
@@ -321,7 +328,7 @@ How these principles are technically satisfied is defined in `constitution.md` a
 | **OD-04** | Walday and Walplay status wording | Exact status label and description per product; whether any public destination exists to link to | Ecosystem section copy and both product pages |
 | **OD-05** | Airfolio section mapping | Which template sections are kept, adapted, added, or omitted, and in what order | Design analysis phase; final section order and layout |
 | **OD-06** | Accessibility conformance target | Whether a formal conformance level is adopted and whether it is externally audited | E6 acceptance criteria |
-| **OD-07** | Inclusion of "Life Outside Code" | (a) In MVP; (b) deferred until personal content is ready; (c) omitted | Conditional item C2 |
+| **OD-07** | Inclusion of "Life Outside Code" | **Resolved 2026-12-01**: (a) in MVP; see D-007 | Conditional item C2 (now included) |
 | **OD-08** | Depth of experience and skills content | Per-role detailed history versus a summarized senior-level narrative | Site sections 2 and 4 (Professional Experience, Skills and Capabilities) |
 | **OD-09** | Measurement | Whether any analytics or success measurement is permitted at all; if permitted, which signals are acceptable and whether a third-party service is involved | Privacy posture; E5 and Section 9; the deferred analytics item in Section 10 |
 | **OD-10** | Availability of introduction videos | Which language versions exist; the owner committed to both English and Spanish on 2026-11-30. Captions (WebVTT) and transcripts are future enhancements and do not gate publication (D-003) | Conditional item C1 |

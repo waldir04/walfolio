@@ -234,7 +234,8 @@ A named, ordered page region with a presence rule.
 ## 11. LocalizedCopy and PageMetadataRecord
 
 **LocalizedCopy**: an approved `TranslationKey` for copy, resolved through the active catalogue with
-English fallback. No machine translation (FR-100).
+full English/Spanish parity required for publication (D-010); English fallback is defect handling
+only. No machine translation (FR-100).
 
 **PageMetadataRecord**
 

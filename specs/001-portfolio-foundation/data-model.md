@@ -105,7 +105,7 @@ and the constitution's Deferred Decisions Register. No storage.
 | D-001 Node.js version | Resolved 2026-11-28 — Node.js 26 LTS | — | Pin `26` in `.nvmrc`; generate the lockfile on Node.js 26 |
 | D-002 Rendering strategy | Open | Final routes/metadata | Vite development/build only; no rendering claim |
 | D-003 Router | Open | Navigation architecture | No router |
-| D-004 i18n library/Spanish | Open | Translation runtime/switcher | English resource only |
+| D-004 i18n library/Spanish | Open for the i18n library; foundation Spanish is out of scope; product depth resolved by D-010 | Translation runtime/switcher | English resource only in this foundation |
 | D-005 Inter assets/licensing | Open | Final typography | Documented fallback, no asset |
 | D-006 Teal contrast | Open | Text-bearing primary action | Token documented; action absent |
 | D-007 axe-core tooling | Resolved 2026-11-28 | — | Assertions implemented |
@@ -135,7 +135,8 @@ The structured English text store that keeps user-facing copy out of components.
   the confirmed Walfolio name, is not component copy, and is replaced when D-002 is resolved.
 - Keys are descriptive and namespaced; the fallback locale is English.
 - Exactly one H1 string exists for the shell, using the confirmed Walfolio name.
-- No Spanish content, switcher, or i18n dependency is introduced.
+- No Spanish content, switcher, or i18n dependency is introduced in this foundation; product-level
+  full parity is required by D-010.
 
 **Layout**:
 

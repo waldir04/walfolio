@@ -150,7 +150,7 @@ A product page is release-ready only when:
 - [ ] All Section 7 acceptance criteria pass, including quality gates.
 - [ ] Visual evidence is captured from the running build at the supported widths.
 - [ ] No placeholder copy, image, link, or panel remains.
-- [ ] Spanish content follows OD-01; metadata reflects the active locale.
+- [ ] English and Spanish content provide full parity (D-010); metadata reflects the active locale.
 - [ ] The unpublished `noindex` guard is removed only for products that are actually published.
 - [ ] Lighthouse or equivalent measurement is recorded, or its hosting/DEF-19 blocker is documented.
 - [ ] DEF-01/DEF-02 indexability evidence exists, or its blocker is documented; AC-049 and SC-007

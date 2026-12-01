@@ -5,7 +5,8 @@
 Metadata is authored once in `index.html` for the default locale and validated against
 `src/shared/config/site.ts` and the approval manifest; the active locale's approved record is
 applied from the same source at runtime, with no second metadata source. It must never promise
-more than the page shows.
+more than the page shows. Full bilingual parity (D-010) requires approved English and Spanish
+records for every metadata and sharing field before release; fallback is defect handling only.
 
 ## Required head
 
@@ -17,7 +18,7 @@ more than the page shows.
 | Viewport | Present; no zoom prevention |
 | Share metadata | Share title/description and image **only when approved** (OQ-15, OQ-23), resolved for the active locale with the approved English share record as fallback; share image only from an approved asset (FR-116) |
 | Canonical | At most one; only while an approved absolute base URL exists (OQ-24; FR-117) |
-| Language alternates | Only when Spanish is implemented and approved for release **and** an approved absolute base URL exists (FR-112, AC-052) |
+| Language alternates | Only when full Spanish parity is approved for release **and** an approved absolute base URL exists (FR-112, AC-052; D-010) |
 | Language switcher | Updates `lang` and the active locale's approved title/description/share (English fallback, never machine translation); adds no canonical or `hreflang` while `baseUrl` is `null` (FR-016, FR-110; AC-050) |
 | Structured data | Not required; if ever added, must be accurate and approved |
 

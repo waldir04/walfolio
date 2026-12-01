@@ -24,7 +24,7 @@ deliberately **not** resolved because governance forbids resolving them:
 | Router (DEF-14) | Deferred | Native fragments on a single page; no router |
 | i18n library (DEF-15) | Deferred | Typed catalogue + fallback resolver; no library |
 | SSG tool (DEF-16), hosting (DEF-03) | Deferred | No build or deployment change |
-| Missing content/assets and remaining decisions (OQ-03, OQ-05, OQ-06, OQ-07 final sign-off, OQ-24, OD-01, DEF-01) | Open | Typed pending records + release gate; never fabricated |
+| Missing content/assets and remaining decisions (OQ-03, OQ-05, OQ-06, OQ-07 final sign-off, OQ-24, full EN/ES parity content, DEF-01) | Open | Typed pending records + release gate; never fabricated |
 
 ---
 
@@ -132,8 +132,9 @@ falls back per key to English, and an assertion that a missing English key is a 
 **Rationale**: The required behavior is per-key fallback, no raw keys, one page structure, an
 owner-approved switcher without a reload, and locale-sensitive dates. A typed record, a resolver,
 and a minimal React context deliver exactly that with no runtime dependency and no loading
-infrastructure. Spanish depth (OD-01) remains a release gate, so the switcher shows approved
-Spanish with English fallback and never invents content. The switcher selects no router and emits
+infrastructure. Full English/Spanish parity (D-010) remains a release gate, so the switcher shows
+complete approved content in each locale, with English fallback only as a defect safeguard, and
+never invents content. The switcher selects no router and emits
 no `hreflang` without an approved base URL.
 
 **Alternatives considered**:
@@ -215,8 +216,8 @@ which is the correct state model. A controlled button gives full keyboard contro
 **Decision**: Keep one metadata source in `index.html` for the default locale: one `<title>`, one
 description, share title/description/image once approved, and no canonical/`hreflang` while
 `src/shared/config/site.ts` has `baseUrl: null`. The active locale's approved record resolves from
-the `meta` catalogue (Spanish when approved, otherwise the approved English fallback, never machine
-translation) and is applied at runtime. A document test parses `index.html?raw` and fails if a
+the `meta` catalogue (approved Spanish required for release; English fallback only as a runtime
+defect safeguard, never machine translation) and is applied at runtime. A document test parses `index.html?raw` and fails if a
 canonical or alternate link appears while `baseUrl` is `null`, or if more than one title or
 description exists. Share metadata is omitted until approved copy/image exists (OQ-15/OQ-23).
 Document `lang` reflects the active locale (`en` default, `es` after switching); the switcher

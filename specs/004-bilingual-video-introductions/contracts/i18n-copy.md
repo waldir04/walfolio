@@ -38,8 +38,9 @@ Rules:
   other placeholder syntax is introduced.
 - A missing or blank key is a programming error for an approved record; the resolver returns
   `omitted` rather than rendering a raw key or empty string.
-- Spanish overrides are added only when approved. Any missing Spanish key falls back to English per
-  the existing resolver; no Spanish text is machine-translated or invented.
+- Spanish overrides are required for publication under full bilingual parity (D-010) and are added
+  only when approved. Any missing Spanish key falls back to English per the existing resolver only as
+  a defect safeguard; no Spanish text is machine-translated or invented.
 - The MVP has no caption, transcript, or download labels; do not reserve UI for them.
 
 ## 3. Language behavior
@@ -71,7 +72,8 @@ The production copy record is a discriminated `pending | approved` record (see `
 
 - A non-empty approval reference.
 - Every required key present in English.
-- Approved Spanish overrides or an explicit English fallback decision.
+- Every required key present in approved, naturally written Spanish under full parity (D-010); an
+  English fallback is a defect safeguard, not an accepted substitute.
 - A passing copy contract and catalogue resolution test.
 
 ## 5. Honesty and claims

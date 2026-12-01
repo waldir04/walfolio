@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-01
 
-**Status**: Draft — included; content approved (D-007); placement recorded (D-008); layout approved as Proposed (D-009). Only the optional photograph and its alt text remain pending; they do not block planning. OD-01 and OD-06 remain open site-wide, so no Spanish parity or WCAG conformance is claimed. Nothing in this document authorizes implementation.
+**Status**: Draft — included; content approved (D-007); placement recorded (D-008); layout approved as Proposed (D-009). Only the optional photograph and its alt text remain pending; they do not block planning. OD-01 is resolved to full bilingual parity (D-010); OD-06 remains open, so no WCAG conformance is claimed. Nothing in this document authorizes implementation.
 
 **Input**: User description: "Create a specification for an optional personal section called 'Life Outside Code' in Walfolio: a small, optional section that adds personality to the portfolio while preserving its professional tone and visual consistency. One possible element is Zelda, the owner's cat. Use only owner-approved personal content and imagery, invented hobbies/stories/traits are prohibited, and the section must be visually secondary to professional content and easy to omit."
 
@@ -49,8 +49,7 @@ Ecosystem, or Contact.
 - Generated, synthetic, or AI-produced photographs, or stock images presented as personal.
 - New animations, parallax, carousels, hover galleries, or decorative effects.
 - Precise location details, addresses, schedules, or other sensitive personal information.
-- Languages other than English and Spanish, and any claim that Spanish content parity is decided
-  (OD-01 remains open).
+- Languages other than English and Spanish. Full Spanish parity is required site-wide by D-010.
 - Any new runtime dependency, icon set, image library, or animation library.
 
 ### 1.3 Relationship to the implemented landing page
@@ -80,7 +79,8 @@ included, placed after Video Introductions and before Contact, with an approved 
 - The compact split layout is approved as a Proposed extension, not Airfolio-verified (D-009).
 - One photograph is optional and not yet selected; the section may publish without it. English and
   Spanish alternative text will follow the selected photograph.
-- OD-01 remains open site-wide; this section's Spanish copy is approved for its own content only.
+- Full Spanish parity is required site-wide by D-010; this section's English and Spanish copy is
+  approved (D-007).
 - OD-06 remains open site-wide; the E6 baseline applies and no conformance is claimed.
 
 This specification is decision-complete for planning. Implementation remains subject to the
@@ -107,7 +107,7 @@ catalog, never hardcoded.
 
 ### Session 2026-12-01
 
-- Q: ¿Debe exigir el gate de publicación la copia aprobada en inglés Y en español, o puede publicarse la sección solo con inglés aprobado usando el respaldo de idioma? → A: Exigir EN y ES: la publicación requiere copia aprobada en ambos idiomas; el fallback al inglés es solo una salvaguarda ante defectos y nunca una vía de aprobación (si OD-01 se decide como español reducido, el gate se modifica con una decisión registrada).
+- Q: ¿Debe exigir el gate de publicación la copia aprobada en inglés Y en español, o puede publicarse la sección solo con inglés aprobado usando el respaldo de idioma? → A: Exigir EN y ES: la publicación requiere copia aprobada en ambos idiomas; el fallback al inglés es solo una salvaguarda ante defectos y nunca una vía de aprobación; OD-01 está resuelto como paridad total por D-010.
 - Q: ¿Cuántas imágenes aprobadas puede mostrar la sección como máximo? → A: Una sola: cero o una imagen; una segunda imagen queda fuera de alcance y exige una enmienda de la especificación.
 - Q: ¿Debe FR-008 tratar la posición "después de Video Introductions y antes de Contact" como requisito normativo por defecto, o solo como candidata hasta que exista una decisión registrada? → A: Solo decisión registrada: FR-008 exige la posición de una decisión del owner; la propuesta de §7 es candidata, no requisito, y sin decisión la sección no se renderiza.
 - Q: ¿Deben las imágenes aprobadas evitar a terceros identificables salvo consentimiento documentado? → A: Terceros con consentimiento: solo pueden aparecer con consentimiento registrado por persona en el asset record, además de los derechos del asset.
@@ -122,6 +122,7 @@ catalog, never hardcoded.
 | --- | --- | --- |
 | `.specify/memory/constitution.md` | Engineering standards and decision discipline | Principles I–XV; especially design fidelity and token governance, accessibility, i18n readiness, honest content, privacy/static boundary, dependency governance, performance/media, testing, and documentation |
 | `docs/product-overview.md` | Product scope | §2 (interests and personality are confirmed content intent), §5 (peers audience, Proposed), §7 row 7 (Life Outside Code, content confirmed/included), §10 C2 (included by D-007), §14 OD-01/OD-05/OD-07 |
+| `docs/decisions/D-010-full-bilingual-parity.md` | Owner decision | Full English/Spanish parity (OD-01 resolved); this section's approved copy remains in force |
 | `docs/design/design-system.md` | Design tokens | Token names and statuses; no token values are redefined here |
 | `docs/design/implementation-decisions.md` | Walfolio adaptation | §3 proposed order, §4 inclusion mapping, §6 responsive proposals, §9.3 image rules, §10 asset requirements, OI-12, OI-13, OI-19 |
 | `docs/design/component-inventory.md` | Reusable components | Section headers, media/content split, tag pill, footer link groups; no personal-gallery component exists |
@@ -168,7 +169,7 @@ is invented: the approved note in §1.5 is the only personal content authorized.
 | Navigation decision | Whether the section appears in header/footer navigation | Recorded: no entry (D-007) | **Satisfied** |
 | Layout approval | Recorded approval of a Proposed extension layout | Approved as Proposed (D-009); not Airfolio-verified | **Satisfied** |
 | Privacy boundary | Owner confirms what personal facts may be public | Approved facts recorded in D-007 (adoption day, age at adoption) | **Satisfied for the approved facts** |
-| Spanish depth | OD-01 depth and section labels | ES copy for this section approved (D-007); OD-01 open site-wide | **Satisfied for this section; OD-01 remains open site-wide** |
+| Spanish depth | OD-01 depth and section labels | ES copy for this section approved (D-007); OD-01 resolved to full parity (D-010) | **Satisfied for this section; full parity required site-wide** |
 | Accessibility target | OD-06 | Open site-wide; E6 baseline applies; no conformance claim | **E6 baseline required at release** |
 | Spec 002 implemented and merged | Landing-page architecture present | Implemented on `develop` (commit `00459a8`, PR #7) | **Satisfied** |
 
@@ -213,8 +214,8 @@ Publication MUST NOT begin until all of the following are true:
 1. OD-07 is decided as include, and the decision is recorded (D-007 satisfies this item).
 2. The owner supplies and approves the final English and Spanish copy: section heading and body,
    with no invented facts. Both languages are required; the English fallback is not an approval path
-   and cannot satisfy this gate. D-007 satisfies this item. If OD-01 is later decided as a reduced
-   Spanish experience, this gate is amended through a recorded decision.
+   and cannot satisfy this gate. D-007 satisfies this item. OD-01 is resolved to full parity by
+   D-010, so this gate remains required.
 3. The owner explicitly approves every personal detail made public, including whether Zelda is named
    or shown, and confirms no sensitive or precise-location information is included. D-007 satisfies
    this item for the approved facts.
@@ -232,8 +233,8 @@ Publication MUST NOT begin until all of the following are true:
    D-009 satisfies this item.
 7. The header/footer navigation decision is recorded; D-007 records no entry, so the section MUST NOT
    appear in navigation.
-8. English and Spanish labels are approved and complete in the message catalog; no parity claim is
-   made beyond OD-01. D-007 approves the copy for this section only; site-wide OD-01 remains open.
+8. English and Spanish labels are approved and complete in the message catalog, consistent with full
+   parity (D-010). D-007 approves this section's copy; other sections remain content-gated.
 9. Visual validation at desktop, tablet, and mobile widths is planned and records the section as
    secondary to professional content.
 10. The section's omission path is verified: a content record that does not resolve to `published`
@@ -534,7 +535,8 @@ suite remain correct.
   resolver resolves the active locale only; the both-language requirement is verified by the catalog
   contract tests (T026) rather than inferred from fallback output.
 - **FR-058**: The Spanish version MUST be owner-approved; machine translation MUST NOT be published.
-- **FR-059**: The section MUST NOT imply full Spanish content parity; OD-01 remains open.
+- **FR-059**: The section MUST present its approved English and Spanish copy under full parity (D-010)
+  and MUST NOT imply parity for other sections whose content is not approved.
 - **FR-060**: Switching the site language MUST update the section without requiring a full reload, in
   line with the existing language switcher behavior.
 
@@ -714,7 +716,7 @@ entries are the remaining blockers.
 - Generated, synthetic, or AI-produced personal images; stock imagery presented as personal.
 - New hobbies, stories, interests, traits, or biography invented to fill the section.
 - Precise location, address, schedule, family, workplace, or other sensitive details.
-- Additional languages beyond English and Spanish; full Spanish parity (OD-01).
+- Additional languages beyond English and Spanish. Full Spanish parity is required, not out of scope (D-010).
 - New visual identity, decorative motion, galleries, carousels, or animation libraries.
 - Changes to the Hero, About Me, Experience, Wal Ecosystem, Contact, header, footer, or navigation
   beyond an approved optional anchor decision.
@@ -745,8 +747,8 @@ entries are the remaining blockers.
   introduced.
 - The formal accessibility target remains open (OD-06) and the E6 baseline is the working
   expectation; no conformance is claimed.
-- Spanish depth remains open site-wide (OD-01); the Spanish copy for this section is approved, but
-  nothing here claims full Spanish parity.
+- Full Spanish parity is required site-wide by D-010; the English and Spanish copy for this section is
+  approved, and other sections remain content-gated.
 - The section can be removed without a redirect, migration, or data cleanup because it owns no route
   or persistent state.
 - If the optional photograph is never supplied, the section still publishes with approved copy; if the
@@ -772,8 +774,8 @@ additional release checks, not replacements for the Success Criteria.
 
 ## Dependencies
 
-- **Owner decisions**: OD-07 is resolved as include (D-007); OD-01 remains open site-wide; OD-06
-  remains open as a site-wide decision with no formal target adopted here.
+- **Owner decisions**: OD-07 is resolved as include (D-007); OD-01 is resolved to full parity (D-010);
+  OD-06 remains open as a site-wide decision with no formal target adopted here.
 - **Owner inputs**: EN/ES copy is approved (D-007); navigation is decided as no entry; the privacy
   boundary is recorded for the approved facts; word limit 70 applies; placement (D-008) and layout
   (D-009) are resolved. Still pending: the optional image with rights, alt text, and any required

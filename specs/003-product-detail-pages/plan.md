@@ -57,7 +57,7 @@ lazy-loaded with declared aspect ratio; no fixed heights; no new media library.
 token values. One H1 per page, region H2s, capability H3s. Shared chrome destinations must resolve
 to `/#section` from product pages (FR-059). Canonical and `hreflang` remain prohibited while
 `siteConfig.baseUrl` is `null` (OQ-24); `hreflang` additionally requires an approved distinct-Spanish
-URL strategy, and the in-memory locale toggle must not construct a `/es` path (OD-01, DEF-15).
+URL strategy, and the in-memory locale toggle must not construct a `/es` path (DEF-15; distinct-Spanish-URL decision).
 Product pages must not be linked or indexed until their minimum publishable content set is approved
 (FR-105); unpublished HTML carries `noindex` and no landing link. No video is published in this
 feature; FR-070/FR-071/AC-067 are conditional and recorded as not applicable, not as untested.
@@ -99,7 +99,7 @@ owner-gated prerequisites below block implementation of their specific areas, an
 | SHR-01/SHR-08 design-document update (expanded Proposed regions) | Rendering the Features/Process/Project-Links regions in the production composition | Owner + design docs update |
 | SHR-04/SHR-05/SHR-06 base URL, share metadata, contact destinations; distinct-Spanish-URL decision | Canonical, `hreflang`, share tags, footer finalization, release | Owner |
 | WLD-01…13 / WLP-01…13 content | Each product's publication, landing link, indexing | Owner |
-| OD-04 status wording; OD-01 Spanish depth | Status parity and Spanish content | Owner |
+| OD-04 status wording; OD-01 full parity content (D-010) | Status parity and complete English/Spanish content | Owner |
 | DEF-01 indexability evidence | AC-049 and release | Owner/architecture |
 
 ## Project Structure

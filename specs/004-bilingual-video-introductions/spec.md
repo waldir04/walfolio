@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-30
 
-**Status**: Draft — planning and implementation may proceed; publication is blocked on owner-approved video assets, posters, approved copy, and visual/manual evidence. Placement (D-004), layout (D-005), rights (D-006), and media format (ADR 0003) are decided; captions and transcripts are deferred future enhancements (D-003).
+**Status**: Draft — planning and implementation may proceed; publication is blocked on owner-approved video assets, posters, approved copy, and visual/manual evidence. Placement (D-004), layout (D-005), rights (D-006), media format (ADR 0003), and full bilingual parity (D-010) are decided; captions and transcripts are deferred future enhancements (D-003).
 
 **Input**: User description: "Create a specification for a bilingual video introduction section in Walfolio: an accessible, responsive, and visually consistent section presenting an English and a Spanish introduction supplied by the owner, without autoplay, invented content, analytics, a backend, or an unapproved third-party video service."
 
@@ -88,9 +88,13 @@ decisions and so publication can start only against approved assets.
 - Q: Where should the video introductions appear in the landing-page order, and should the section be added to the site navigation? (VOQ-07) → A: After Wal Ecosystem and before Contact, with no header or footer navigation entry; D-002 is amended by decision record D-004.
 - Q: Which layout should the video section use on desktop, given that no reference design exists for it? (VOQ-08 / OI-11) → A: Single column: section heading and short intro copy, language choices above the player, player in the primary content column, limitation notice below; stacks on mobile; approved as a Proposed extension, not Airfolio-verified.
 - Q: Who owns the introduction videos and posters, and is any third-party credit required? (VOQ-10 / OI-13) → A: The owner produced and owns all videos and posters; no third-party credit is required; the asset record states owner-produced, all rights reserved.
-- Q: Should the video section wait for the site-wide Spanish-depth decision (OD-01), or ship in both site languages using approved labels and the existing English fallback? (VOQ-09) → A: Ship in both site languages with approved labels and the existing English fallback; OD-01 remains a site-wide content decision and does not block this feature.
+- Q: Should the video section wait for the site-wide Spanish-depth decision (OD-01), or ship in both site languages using approved labels and the existing English fallback? (VOQ-09) → A: Ship in both site languages with approved labels and the existing English fallback. Spanish depth was site-wide and open at this session; it is now resolved to full parity by D-010, so all section labels require approved Spanish and fallback is defect-only.
 - Q: Should this feature adopt a formal WCAG conformance target, given that captions are deferred and the teal contrast issue (OI-15) is still open? (VOQ-12 / OD-06) → A: No formal target for this feature; work to the E6 baseline and make no WCAG conformance claim; OD-06 remains a site-wide open decision.
 - Q: Which media format should the self-hosted videos use? → A: One MP4 per language using H.264/AAC, with no fallback source required while MP4 remains supported (ADR 0003).
+
+### Session 2026-12-01
+
+- Q: What depth of Spanish does the video section require? → A: Full bilingual parity (OD-01 resolved by D-010). All section copy, labels, accessible names, error messages, and the caption-limitation notice must be owner-approved in both site languages, alongside the already-required English and Spanish videos and posters. Per-key English fallback is a defect safeguard only and does not satisfy publication. No third language, i18n library, router, or URL change is introduced.
 
 ## 2. Evidence, Authority, and Precondition Audit
 
@@ -110,6 +114,7 @@ decisions and so publication can start only against approved assets.
 | `docs/decisions/D-004-video-section-placement.md` | Owner decisions | Video section after Wal Ecosystem and before Contact; no header or footer navigation entry |
 | `docs/decisions/D-005-video-section-layout.md` | Owner decisions | Single-column Proposed layout; language choices above the player; limitation notice below; not Airfolio-verified |
 | `docs/decisions/D-006-video-media-rights.md` | Owner decisions | Owner-produced videos and posters; all rights reserved; no third-party credit |
+| `docs/decisions/D-010-full-bilingual-parity.md` | Owner decision | Full English/Spanish parity for all section copy and labels (OD-01 resolved) |
 | `docs/adr/0003-video-media-format.md` | Media format | One MP4 per language, H.264/AAC; no fallback source required while supported |
 | `docs/adr/0002-static-multi-page-routing.md` | Routing/static architecture | Static build context; no router implication for a same-page section |
 
@@ -129,7 +134,7 @@ decisions and so publication can start only against approved assets.
 | Section placement and order | Owner decision on adding a section to the D-002 order | **Decided 2026-11-30 (D-004): after Wal Ecosystem, before Contact; no navigation entry**; D-002/design amendments drafted in the working tree | **Resolved — decision recorded; commit/approval of the amendments remains a release item** |
 | Approved visual layout | Approved Proposed extension pattern | **Approved 2026-11-30 (D-005): single-column Proposed layout**; no Airfolio reference | **Resolved — approved as Proposed; not Airfolio-verified** |
 | Asset rights and credits | Recorded rights position and any required credit | **Decided 2026-11-30 (D-006): owner-produced; all rights reserved; no third-party credit** | **Resolved** |
-| Site Spanish depth and media language default | OD-01 decision | **Resolved for this feature 2026-11-30**: both site languages, approved labels, English fallback; OD-01 remains site-wide | **Resolved — no video dependency** |
+| Site Spanish depth and media language default | OD-01 decision | **Resolved 2026-12-01 (D-010): full bilingual parity**; all section copy and labels approved in both languages; English fallback is defect-only | **Resolved — video dependency unchanged** |
 | Accessibility target | OD-06 decision | **Decided 2026-11-30 for this feature**: no formal target; E6 baseline applies; no conformance claim; OD-06 remains site-wide | **Resolved — no conformance claim** |
 | Spec 002 implemented and merged | Presence of the landing-page architecture | Present on `develop` (implementation commit `00459a8`, PR #7; specification commit `544e04e`, PR #6); Spec 002 release items remain open | **Satisfied structurally** |
 
@@ -361,8 +366,8 @@ alternative.
 - **FR-010**: The language choices MUST be keyboard operable, expose the selected state
   programmatically, and indicate selection by more than color alone.
 - **FR-011**: On page load, the initially selected version MUST match the site's active locale when
-  that locale is English or Spanish; otherwise English is the default, unless the owner approves a
-  different default under OD-01. A manual language choice MUST hold for the current page view only,
+  that locale is English or Spanish; otherwise English is the default, and no alternative default is
+  approved. A manual language choice MUST hold for the current page view only,
   MUST NOT be persisted in browser storage, MUST NOT be overridden by a later site-language change,
   and MUST be re-initialized from the active locale on reload.
 - **FR-012**: Changing the language MUST present the matching version at its beginning, paused, MUST
@@ -689,7 +694,7 @@ Relevant tokens (names only; values and statuses live in `design-system.md`): `t
 | VOQ-06 | Supply and approve one poster per language, with rights and any credit | **Committed 2026-11-30**: owner-supplied, text-free, aspect-matched; files not yet delivered | Publication until delivered; visual evidence |
 | VOQ-07 | Approve adding the section to the D-002 landing-page order and update the ADR/design documents (OD-05 / OI-02) | **Decided 2026-11-30 (D-004): after Wal Ecosystem and before Contact, no navigation entry**; documentation amendments drafted in the working tree | No longer blocks; amendment commit/approval pending |
 | VOQ-08 | Approve the Proposed video-section layout and responsive behavior (OI-11) | **Decided 2026-11-30 (D-005): single-column Proposed layout**; not Airfolio-verified; visual validation pending | No longer blocks; validation at supported widths remains release evidence |
-| VOQ-09 | Resolve Spanish depth and the relationship between site locale and media default (OD-01) | **Decided 2026-11-30 for this feature**: ship in both site languages with approved labels and English fallback; OD-01 remains a site-wide content decision | No longer blocks publication |
+| VOQ-09 | Resolve Spanish depth and the relationship between site locale and media default (OD-01) | **Decided 2026-12-01 (D-010): full bilingual parity**; all section copy and labels approved in both site languages; English fallback is defect-only | No longer blocks the decision; approved EN/ES copy still gates publication |
 | VOQ-10 | Confirm asset rights, credits, and publication approval (OI-13) | **Decided 2026-11-30 (D-006): owner-produced, all rights reserved, no third-party credit** | No longer blocks publication |
 | VOQ-11 | External-host privacy, security-header, and consent implications (DEF-03) | **Not applicable**: self-hosted decision; relevant only if OD-03 is reopened | Nothing in the current path |
 | VOQ-12 | Decide the formal accessibility target (OD-06) | **Decided 2026-11-30 for this feature**: no formal target; E6 baseline; no conformance claim; OD-06 remains site-wide | No longer blocks; no claim is permitted |
@@ -738,9 +743,9 @@ each requires owner approval or an updated decision record.
 - The section offers no download feature; browser-level saving of self-hosted files cannot be
   prevented and is not treated as a feature violation.
 - Video length is not displayed; measured duration is metadata only.
-- The video section ships in both site interface languages with approved labels; missing Spanish
-  labels fall back to English under the constitution, and no Spanish text is invented. OD-01 remains
-  a site-wide content decision and does not block this feature.
+- The video section ships in both site interface languages with complete, owner-approved labels as
+  required by full bilingual parity (D-010); missing Spanish labels fall back to English only as a
+  runtime defect safeguard, and no Spanish text is invented.
 - The media is delivered as one MP4 per language using H.264/AAC (ADR 0003), and the target browsers
   and player support it.
 - The videos and posters are owner-produced with all rights reserved and no third-party credit
@@ -864,8 +869,9 @@ and apply at the supported widths.
   drafted in the working tree, which still requires commit/approval.
 - Layout decision D-005 (2026-11-30); OI-11 visual validation at the supported widths remains
   release evidence.
-- OD-01 remains a site-wide Spanish-depth decision. This feature ships in both site languages with
-  approved labels and English fallback, so OD-01 does not block it.
+- OD-01 is resolved to full bilingual parity by D-010. The section requires complete, owner-approved
+  copy, labels, error messages, and accessible names in both site languages; English fallback is
+  defect-only.
 - Approved English and Spanish labels, error messages, and accessible names.
 - The implemented Spec 002 landing page, including its language context, tokens, focus behavior,
   reduced-motion behavior, and quality scripts.

@@ -97,7 +97,7 @@ It does **not** define token values; those live only in [`design-system.md`](./d
 | E5 — Basic SEO | §9.6 | Semantic structure, metadata, indexable product pages |
 | E6 — Accessibility baseline | §8 | Includes the unresolved teal contrast issue (OI-15) |
 | E7 — Honest presentation | §5, §7.2, §11 | No invented claims, metrics, or availability |
-| E8 — English/Spanish support | §9.5 | Depth and switcher Open (OD-01 / OI-10) |
+| E8 — Full bilingual parity | §9.5 | Resolved: full parity and switcher required (OD-01 / D-010; D-002) |
 | C1 — Video introductions | OI-11 | Awaiting owner videos; placement confirmed by D-004; captions/transcripts future (D-003) |
 | C2 — Life Outside Code | OI-12, OI-13 | Included by D-007; placement by D-008; layout approved as Proposed by D-009; optional image pending |
 | C3 — Additional Wal products | §5.6 | Grid accepts future entries without redesign |
@@ -116,7 +116,7 @@ It does **not** define token values; those live only in [`design-system.md`](./d
 
 | Airfolio section | Walfolio section | Action | What changes | Dependencies |
 | --- | --- | --- | --- | --- |
-| Header / navigation | Header | **Adapt** | Remove Pages dropdown, Cart, Shop; add anchor nav; keep Contact CTA; add language switcher if approved | OI-09, OI-10 |
+| Header / navigation | Header | **Adapt** | Remove Pages dropdown, Cart, Shop; add anchor nav; keep Contact CTA; add the required language switcher (D-002 / D-010) | OI-09 |
 | Hero | Hero | **Reuse + adapt** | Replace heading, eyebrow, body, CTAs, portrait; keep split layout, brush, shapes | OI-03, OI-13 |
 | Trust strip | — | **Omit unless verified** | No unverified company logos or claims | OI-17 |
 | Services | Skills & Capabilities | **Adapt** | Reframe from services to capabilities; four cards; remove sales language | OI-04, OI-13 |
@@ -142,7 +142,7 @@ It does **not** define token values; those live only in [`design-system.md`](./d
 
 - Short navigation labels: About, Skills, Experience, Wal, Contact.
 - Contact CTA label and destination.
-- Language switcher if Spanish is in scope (OI-10).
+- Language switcher in both locales (D-002 / D-010).
 - Mobile menu behavior.
 
 ### 5.2 Hero
@@ -401,10 +401,11 @@ This section records considerations, not a technology choice.
 
 ### 9.5 Internationalization
 
-- English is the default; Spanish support is confirmed, depth is Open (OD-01 / OI-10).
-- The reference has no language switcher; its placement is a Proposed header addition.
-- Product pages need a language strategy consistent with the homepage.
+- English is the default; Spanish requires full content parity from the initial public release (OD-01 / D-010). Both locales are owner-approved; per-key English fallback is a defect safeguard, not a release path.
+- The reference has no language switcher; its placement is a Proposed header addition and the switcher itself is required (D-002).
+- Product pages provide the same complete experience in both languages, including status wording, metadata, and sharing content.
 - Avoid text baked into images where translation is required.
+- Metadata, SEO, and social sharing content require approved English and Spanish records.
 
 ### 9.6 SEO
 
@@ -412,7 +413,7 @@ This section records considerations, not a technology choice.
 - Open Graph and share metadata.
 - Semantic document structure.
 - One indexable page per published product.
-- Canonical URLs and language alternates when Spanish is implemented.
+- Canonical URLs and language alternates only under the approved base-URL and distinct-Spanish-URL rules; full Spanish parity is required (D-010).
 - No keyword stuffing or invented claims.
 
 ### 9.7 Contact
@@ -502,7 +503,7 @@ This section records considerations, not a technology choice.
 | OI-07 | Open | Walday/Walplay status, descriptions, destinations | OD-04 | Product cards/pages cannot be finalized | Use only honest “in development” wording if approved |
 | OI-08 | Open | Selected non-Wal projects | Content | Wal Ecosystem may show only two cards | Omit additional projects until supplied |
 | OI-09 | Open | Contact links and mechanism; footer Connect links | OD-02 | Contact band/footer cannot be finalized | Use link-based contact once links are supplied |
-| OI-10 | Open | Spanish depth and language switcher | OD-01 | Content model and header layout are affected | English-first until decided |
+| OI-10 | Resolved (content pending) | Spanish depth and language switcher | OD-01, D-002, D-010 | Full parity required; switcher shipped per D-002 | Complete and approve EN/ES content before release; fallback is defect-only |
 | OI-11 | Open (Proposed approved) | Video Introductions | OD-03, OD-10, D-005 | Conditional section; layout approved as Proposed, not Airfolio-verified | Implement the approved single-column Proposed layout and validate at supported widths |
 | OI-12 | Open (image pending) | Life Outside Code | D-007, D-008, D-009, OI-13 | Included; EN/ES copy approved; placement and layout approved as Proposed; optional image and alt text pending | Implement the approved placement/layout; supply the optional photograph and alt text |
 | OI-13 | Open | Asset availability and rights | Assets | Hero, About, Experience, Wal, logo, icons, and font files cannot be final; the Life Outside Code photograph and its alt text are pending; video and poster rights are resolved (D-006) | Owner supplies assets; use only clearly marked development placeholders |

@@ -143,9 +143,10 @@ type ApprovedVideoCopy = {
 type VideoSectionCopy = PendingVideoCopy | ApprovedVideoCopy;
 ```
 
-Invariant: an approved record must reference catalogue keys that resolve in English and fall back
-predictably in Spanish. Keys are added to `src/shared/i18n/en.ts` only in the same approved change;
-the pending record references no catalogue key.
+Invariant: an approved record must reference catalogue keys that resolve in English and Spanish under
+full bilingual parity (D-010); a missing Spanish key is a defect and falls back to English only as a
+safeguard. Keys are added to `src/shared/i18n/en.ts` and their approved Spanish overrides to
+`src/shared/i18n/es.ts` in the same approved change; the pending record references no catalogue key.
 
 ### `VideoSectionView` (resolved, renderable)
 

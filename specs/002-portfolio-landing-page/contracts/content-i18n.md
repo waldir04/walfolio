@@ -57,8 +57,9 @@ copy or assets.
   `about`, `experience`, `ecosystem`, `contact`, `footer`, `common`, `meta`. The `common` area
   holds the language-switcher labels and active-state text; `meta` holds the per-locale
   title/description/share copy.
-- English is complete and default. Spanish is a deep partial keyed identically; missing Spanish
-  keys fall back to English per key (FR-105, FR-109).
+- English is complete and default. Spanish is keyed identically and MUST be complete for release
+  under full bilingual parity (D-010); missing Spanish keys fall back to English per key only as a
+  runtime defect safeguard (FR-105, FR-108, FR-109).
 - Resolve every string through the resolver; a missing English key is a programming error surfaced
   in development/tests, never a raw key or blank on screen (FR-109, AC-048).
 - Render both locales from the same components and structure; no duplicated page (FR-107,
@@ -66,8 +67,9 @@ copy or assets.
 - Render the header language switcher at every supported width, outside the primary `<nav>` and
   outside the collapsed mobile menu. It switches locale in memory without a full reload, indicates
   the active language programmatically and visually, and updates document `lang`, title,
-  description, share metadata, and locale signals from the active locale's approved record or the
-  approved English fallback (FR-016, FR-110, AC-050).
+  description, share metadata, and locale signals from the active locale's approved record. The
+  approved English fallback is a defect safeguard only; both locale records are required for release
+  (FR-016, FR-110, AC-050; D-010).
 - Set the document `lang` to the active locale (`en` by default, `es` after switching) (FR-105,
   AC-047).
 - Use `Intl.DateTimeFormat` for date ranges and `Intl` for any other locale-sensitive value
@@ -94,7 +96,7 @@ copy or assets.
 | Content `pending` | Clearly marked development marker (or omitted optional field) | Blocked |
 | Asset `pending` | Marked slot with declared aspect ratio; no `<img>`, stock, AI, or fabricated visual | Blocked |
 | Asset `approved` | Rendered with dimensions/aspect ratio; lazy below the fold | Allowed |
-| Spanish partial | Available ES keys render Spanish; missing keys fall back to English per key; no invented Spanish | Blocked until OD-01 depth and approved ES copy exist |
+| Spanish partial | Available ES keys render Spanish; missing keys fall back to English per key as a defect; no invented Spanish | Blocked until full parity and approved ES copy exist (D-010) |
 | Metadata copy pending | Static fallback title retained and recorded; no invented description/share claims | Blocked |
 
 - The text wordmark "Walfolio" is an honest fallback until OQ-17; it is not a fabricated logo.
@@ -128,6 +130,6 @@ Manual:
   active language, updates `lang`, title/description/share, and leaves the page structure unchanged.
 - Confirm metadata uses approved Spanish copy or the approved English fallback; no machine
   translation appears.
-- Confirm Spanish is approved to the OD-01 depth before release; per-key fallback must not be used
-  to present unapproved Spanish.
+- Confirm full English and Spanish parity is approved before release (D-010); per-key fallback must
+  not be used to present unapproved Spanish or to accept a partial locale.
 - Confirm Spanish expansion does not clip at the validated widths.

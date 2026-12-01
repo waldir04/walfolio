@@ -158,8 +158,8 @@ be claimed.
 Do not release until all of the following are true and recorded:
 
 - [ ] Remaining open owner decisions are closed as applicable (OQ-03, OQ-05, OQ-06, OQ-07 final
-      sign-off, OQ-24); OQ-01, OQ-02, OQ-04, and OQ-08 are resolved. Approved Spanish depth (OD-01)
-      and OQ-09…OQ-23 content/assets are delivered.
+      sign-off, OQ-24); OQ-01, OQ-02, OQ-04, and OQ-08 are resolved. Full English/Spanish parity
+      content (OD-01 / D-010) and OQ-09…OQ-23 content/assets are delivered.
 - [ ] Zero pending content records and zero pending assets; zero placeholders; the language switcher
       works without a reload and shows no invented Spanish.
 - [ ] Approved English and Spanish metadata exist for the switcher; metadata uses approved localized

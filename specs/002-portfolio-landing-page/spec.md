@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-28
 
-**Status**: Draft — content-dependent; owner decisions and content inputs remain open
+**Status**: Draft — content-dependent; OD-01 resolved to full bilingual parity (D-010); owner content and assets remain open
 
 **Input**: User description: "Create a specification for the complete main Walfolio landing page: header, hero, skills and capabilities, about me, professional experience, Wal ecosystem, contact, and footer, faithfully adapting the Airfolio reference for Waldir's personal developer portfolio, responsive and accessible, with English/Spanish readiness."
 
@@ -24,7 +24,8 @@ commercial site for the Wal products.
 
 - One complete landing page containing the eight approved sections in a documented order.
 - Personal brand, in-page navigation, and a clear path to contact.
-- Content structured so English and Spanish can both be served from one page implementation.
+- Content structured so English and Spanish are both served from one page implementation with
+  equivalent, owner-approved content (D-010).
 - Desktop visual fidelity to the verified Airfolio exports, with documented responsive
   adaptations for tablet and mobile.
 - Accessible, keyboard-operable behavior for every interactive element on the page.
@@ -57,8 +58,12 @@ tooling, or deferred decisions.
 - Q: Does the 44 × 44 px minimum target area apply to every link, including inline paragraph links, or only to controls and standalone links? → A: Apply 44 × 44 CSS px to the effective area of controls and standalone links (header/nav, buttons, cards, footer link lists, contact actions); explicitly exempt links inside running text; measure activated area including padding; never waive a standalone-gate failure.
 - Q: Which sections must the page's primary navigation reach? → A: Only the five content sections (About Me, Skills & Capabilities, Professional Experience, Wal Ecosystem, Contact); the brand link returns to the top/Hero; the Footer is reached by scrolling and may carry its own Explore group; no further navigation entry without owner approval.
 - Q: How many capability cards and experience role cards must each section support without a layout redesign? → A: Counts follow approved content: 3–6 capability groups and every approved role (1–6 expected), with the reference counts as visual baselines only; no empty, duplicated, or invented cards; above those ranges requires an approved layout adaptation.
-- Q: Should the language switcher ship on this page? → A: Yes. It ships in the header at every supported width, labeled and keyboard operable, indicates the active language, and switches without a full reload. Spanish content depth (OD-01) and approved Spanish copy still gate release; missing keys fall back to English; and no `hreflang` is emitted while no approved base URL exists (OQ-24).
+- Q: Should the language switcher ship on this page? → A: Yes. It ships in the header at every supported width, labeled and keyboard operable, indicates the active language, and switches without a full reload. Spanish content depth was still open at this session; it is now resolved to full parity by D-010, so approved copy in both languages gates release. Missing keys fall back to English only as a runtime defect safeguard, and no `hreflang` is emitted while no approved base URL exists (OQ-24).
 - Q: With the switcher shipping, how should document metadata follow the active locale? → A: Use the active locale's approved metadata: update `lang` and approved locale-bearing tags on switch; use approved localized title/description/share values when they exist, otherwise fall back to the approved English record without machine translation; no canonical or `hreflang` until an approved base URL exists; release requires approved Spanish metadata for the enabled scope.
+
+### Session 2026-12-01
+
+- Q: What depth of Spanish experience is required? → A: Full bilingual parity from the initial public release across every section, navigation and language switcher, metadata/SEO/social sharing, and footer/contact content (OD-01 resolved by D-010). Translations must read naturally rather than literally; product names, technologies, and proper nouns remain unchanged. Both language versions must be owner-approved; per-key English fallback is a defect safeguard only, not an approval or release path. No router, distinct Spanish URL, `hreflang`, or i18n library is selected by this decision.
 
 ## 2. Evidence, Authority, and Section-Order Validation
 
@@ -254,28 +259,29 @@ overflow, focus visibility, menu operation, and meaningful image alternatives.
 
 ### User Story 5 - Read the page in the intended language and find it via search or sharing (Priority: P5)
 
-A visitor can read the page in English, and the architecture is ready for Spanish without a
-duplicated page implementation. A visitor who shares or searches for the page sees accurate,
-non-invented titles and descriptions.
+A visitor can read the page in English or Spanish with equivalent content and without a duplicated
+page implementation. A visitor who shares or searches for the page sees accurate, non-invented
+titles and descriptions in the active locale.
 
-**Why this priority**: Bilingual intent and basic SEO are confirmed MVP scope, but Spanish depth
-and the rendering strategy remain open decisions. The page must be prepared without pre-empting
-those decisions.
+**Why this priority**: Full bilingual parity and basic SEO are confirmed MVP scope (D-010); the
+rendering strategy remains an open decision. Both locales must be complete without pre-empting that
+decision.
 
-**Independent Test**: Load the page with English content, confirm every visible string resolves
-from translation resources, confirm document language and metadata, and simulate a Spanish
-resource set to verify fallback behavior without a second page implementation.
+**Independent Test**: Load the page in English and Spanish, confirm every visible string resolves
+from translation resources, confirm the same sections and claims are present in both locales, and
+confirm document language and metadata switch without a second page implementation.
 
 **Acceptance Scenarios**:
 
 1. **Given** the page loads, **When** its user-facing text is inspected, **Then** no component
    contains hardcoded copy and all strings resolve from structured translation resources.
-2. **Given** a Spanish resource set exists, **When** the visitor uses the header language switcher,
-   **Then** the page presents Spanish where translations exist, falls back to English where they do
-   not, and does not reload the whole application.
+2. **Given** the owner-approved English and Spanish resources exist, **When** the visitor uses the
+   header language switcher, **Then** the page presents the complete approved content in the
+   selected language without a full application reload. A missing key is a defect, not an approved
+   partial-Spanish state.
 3. **Given** the page is shared or indexed, **When** its metadata is inspected, **Then** there is
-   one accurate title, one accurate description, share metadata, and localized metadata reflecting
-   the active locale, with language alternates only when approved and a base URL exists.
+   one accurate title, one accurate description, and share metadata for each locale reflecting the
+   active locale, with language alternates only when approved and a base URL exists.
 4. **Given** the approved rendering approach, **When** the page is fetched without client
    enhancement, **Then** it remains indexable and its primary content is present.
 
@@ -293,11 +299,12 @@ resource set to verify fallback behavior without a second page implementation.
 - **Missing contact destinations**: If no contact link is approved, the contact section must not
   fabricate an address or profile; release is blocked until a route is approved.
 - **Product pages not yet built**: The ecosystem section must not emit links that lead nowhere.
-- **Missing translation**: A key has no Spanish value. English is shown; a raw key or blank space
-  must never render.
-- **Switcher with pending Spanish**: Selecting Spanish while translations are unapproved shows
-  available approved Spanish plus English fallback, never invented Spanish; a release build
-  requires approved Spanish depth (OD-01).
+- **Missing translation**: A key has no value in the active locale. The prescribed English fallback
+  is shown as a runtime defect safeguard; a raw key or blank space must never render, and the defect
+  blocks release rather than establishing an approved partial experience.
+- **Switcher with pending Spanish**: Selecting Spanish while any required translation is unapproved
+  is a release blocker. The runtime may show available approved Spanish plus the English fallback
+  without inventing Spanish, but that state is a defect, not a publication state (D-010).
 - **Long Spanish or long organization names**: Text expansion must wrap without clipping, overlap,
   or horizontal overflow, and cards must not use fixed heights.
 - **Assets unavailable or failing to load**: Content, headings, and navigation must remain intact
@@ -359,10 +366,10 @@ resource set to verify fallback behavior without a second page implementation.
 - **FR-016**: The header MUST include a language switcher for English and Spanish, visible at every
   supported width and not hidden inside the collapsed mobile menu. It MUST be labeled, keyboard
   operable, indicate the active language programmatically and visually, and switch the page without
-  a full reload. It is a Proposed addition, absent from the reference. Spanish content depth
-  (OD-01) and approved Spanish copy still gate release (see FR-108, FR-110). While Spanish content
-  is pending, the switcher shows approved English fallback and MUST NOT present invented Spanish
-  (FR-109).
+  a full reload. It is a Proposed addition, absent from the reference. Full bilingual parity
+  (OD-01 / D-010) and approved copy in both languages still gate release (see FR-108, FR-110).
+  While content is pending, the switcher MUST NOT present invented Spanish; an English fallback is
+  a defect safeguard only and does not satisfy release (FR-109).
 - **FR-017**: A bypass mechanism (skip link) MUST be the first focusable element and MUST target
   the main content.
 - **FR-018**: The header MUST NOT overlap or obscure the top of the hero or the destination of any
@@ -605,18 +612,25 @@ resource set to verify fallback behavior without a second page implementation.
 
 ### 4.14 Internationalization
 
+Full bilingual parity is required by D-010. The fallback rules below remain as runtime defect
+handling and do not permit a partial Spanish release.
+
 - **FR-105**: English MUST be the default language, and the document language MUST reflect the
   active locale.
 - **FR-106**: All user-facing page text MUST be externalized into structured translation resources
   organized by section/interface area; hardcoded component copy is prohibited.
 - **FR-107**: The page MUST use one content structure for both languages; duplicating the page
   implementation per language is prohibited.
-- **FR-108**: Spanish MUST be prepared so translations can be added without structural rework;
-  content depth in Spanish remains OD-01 and MUST NOT be assumed to reach full parity.
-- **FR-109**: When a translation is missing, the page MUST fall back to English predictably and
-  MUST NOT render a raw key, an empty element, or a mixed-language fragment. A mixed-language
-  fragment is a single string or label that mixes languages or is half-translated; falling back a
-  whole key to its complete English string is the required behavior and is not such a fragment.
+- **FR-108**: English and Spanish MUST provide equivalent experiences. Every required section,
+  navigation label, status, action, metadata value, and social sharing value MUST have owner-approved
+  copy in both languages (OD-01 / D-010). Translations MUST read naturally rather than literally;
+  product names, technologies, and proper nouns remain unchanged. Machine translation and invented
+  Spanish are prohibited.
+- **FR-109**: When a translation is missing at runtime, the page MUST fall back to English
+  predictably and MUST NOT render a raw key, an empty element, or a mixed-language fragment. A
+  mixed-language fragment is a single string or label that mixes languages or is half-translated;
+  falling back a whole key to its complete English string is the required behavior and is not such
+  a fragment. This fallback is a defect safeguard only and never satisfies FR-108 or release.
 - **FR-110**: The language switcher MUST switch the page without a full application reload and MUST
   update document language, title, description, share metadata, and locale signals. On switch, the
   document `lang` and approved locale-bearing metadata MUST reflect the active locale; approved
@@ -638,10 +652,12 @@ resource set to verify fallback behavior without a second page implementation.
 
 - **FR-115**: The page MUST have one accurate, page-specific title and one accurate description
   per active locale, describing Waldir's professional portfolio without keyword stuffing or
-  invented claims. When approved localized metadata is absent, the approved English record is used
-  as fallback; machine translation is prohibited.
+  invented claims. Approved English and Spanish metadata records are required for release (D-010);
+  the approved English record may be used at runtime only as a defect fallback. Machine translation
+  is prohibited.
 - **FR-116**: The page MUST expose share metadata (including a share title, description, and image
-  where an approved asset exists) consistent with the visible content.
+  where an approved asset exists) for each locale, consistent with the visible content; both locale
+  records are required for release (D-010).
 - **FR-117**: The page MUST emit at most one canonical destination, derived from a single
   owner-approved absolute base URL, and MUST NOT emit conflicting canonical or duplicate-content
   signals. While no approved base URL exists, no canonical link MAY be emitted and release remains
@@ -872,21 +888,22 @@ decision; the dependency is named.
 ### 7.10 Language and Metadata
 
 - **AC-047**: The document language matches the active locale, and English is the default.
-- **AC-048**: All user-facing text is externalized; a missing translation falls back to English and
-  never renders a key, blank, or mixed-language fragment.
-- **AC-049**: One page structure serves both languages; no duplicated page implementation exists.
+- **AC-048**: All user-facing text is externalized; eligible English and Spanish text is complete,
+  and a missing translation falls back to English only as a defect safeguard, never rendering a key,
+  blank, or mixed-language fragment.
+- **AC-049**: One page structure serves both languages with equivalent content; no duplicated page
+  implementation exists.
 - **AC-050**: The header language switcher is labeled, keyboard operable, indicates the active
   language programmatically and visually, and switches the page without a full reload; document
   `lang`, title, description, share metadata, and locale signals update, and no `hreflang` is
   emitted while the base URL is unapproved.
 - **AC-051**: The page exposes one accurate title, description, and share metadata for the active
-  locale, and at most one canonical derived from the approved absolute base URL; approved localized
-  metadata is used when available, otherwise the approved English record, never machine translation;
-  no canonical and no `hreflang` appears while that base URL is unapproved, and no placeholder
-  domain is used.
-- **AC-052**: Language alternates are present only when Spanish is implemented and approved for
-  release AND an approved absolute base URL exists; all emitted metadata reflects the active
-  locale.
+  locale, and at most one canonical derived from the approved absolute base URL. Release requires
+  approved English and Spanish metadata records (D-010); English fallback is defect handling only,
+  never machine translation. No canonical and no `hreflang` appears while that base URL is
+  unapproved, and no placeholder domain is used.
+- **AC-052**: Language alternates are present only when full Spanish parity is approved for release
+  AND an approved absolute base URL exists; all emitted metadata reflects the active locale.
 - **AC-053**: The page is indexable under the approved rendering approach; this specification
   asserts no rendering strategy and treats DEF-01 as open.
 - **AC-054**: Metadata contains no invented feature, product, or availability claim.
@@ -920,8 +937,8 @@ decision; the dependency is named.
 - **A-006**: Walday and Walplay detail pages are internal Walfolio pages that may be delivered
   after this specification; the landing page must not link to them before they exist.
 - **A-007**: English is the default language; the header language switcher ships on this page by
-  owner decision. Spanish content depth remains OD-01 and gates release, with per-key English
-  fallback.
+  owner decision. Full bilingual parity is required by D-010 and gates release. Per-key English
+  fallback is a defect safeguard, not an approved partial-Spanish state.
 - **A-008**: No analytics, tracking, backend, CMS, or third-party marketing service is introduced.
 - **A-009**: The canonical quality gates and the existing CI/hook configuration remain in force
   and are not redefined by this specification.
@@ -946,8 +963,9 @@ decision; the dependency is named.
 Everything below blocks at least one acceptance criterion except rows explicitly marked resolved.
 Resolved rows are retained for traceability and no longer block their original criterion: OQ-01,
 OQ-02, OQ-04, and OQ-08 are resolved; OQ-07 is approved for implementation with final visual
-sign-off still open; approved Spanish depth (OD-01) still blocks release. Nothing here may be
-resolved by implementation convenience.
+sign-off still open; OD-01 is resolved to full parity (D-010), but the approved English and Spanish
+content needed to satisfy it still blocks release. Nothing here may be resolved by implementation
+convenience.
 
 ### 9.1 Owner decisions
 
@@ -956,7 +974,7 @@ resolved by implementation convenience.
 | OQ-01 | **Resolved 2026-11-28** — order confirmed as Header → Hero → Skills & Capabilities → About Me → Professional Experience → Wal Ecosystem → Contact → Footer. Per-section compositions remain Proposed | OD-05, OI-02 | visual validation only |
 | OQ-02 | **Resolved 2026-11-28** — every approved role (1–6) renders as a detailed card list; no summary-only substitute | OD-08, OI-06 | AC-018, AC-021 (approved content still required) |
 | OQ-03 | Confirm the approved capability groups (3–6) and their wording | OI-04 | AC-012 |
-| OQ-04 | **Resolved 2026-11-28** — the header language switcher ships on this page. Spanish content depth and the approved Spanish copy remain OD-01 and gate release | OD-01, OI-10 | release (OD-01 depth) |
+| OQ-04 | **Resolved 2026-11-28** — the header language switcher ships on this page. OD-01 is resolved to full parity by D-010; approved copy in both languages gates release | OD-01, OI-10, D-010 | release (full parity content) |
 | OQ-05 | Approve exact Walday and Walplay status wording and whether any public destination exists to link to | OD-04, DEF-10, DEF-12 | AC-023–AC-025 |
 | OQ-06 | Approve the contact mechanisms and footer Connect destinations (email address, professional/social profiles) | OD-02, OI-09, DEF-07 | AC-028, AC-030, AC-033 |
 | OQ-07 | **Implementation approved 2026-11-28** — use the provisional darker teal token. The final visual treatment remains open: approve the provisional token, a large-text label with the reference teal, or a documented exception | OI-15, DEF-06, OD-06 | AC-060, final visual sign-off |
@@ -973,8 +991,8 @@ resolved by implementation convenience.
 | OQ-12 | Approved Walday and Walplay one-sentence descriptions | Wal Ecosystem | AC-023 |
 | OQ-13 | Approved contact invitation and Contact/Footer link labels | Contact, Footer | AC-028, AC-031 |
 | OQ-14 | Approved footer short line and legal/copyright wording, if any | Footer | AC-032, AC-033 |
-| OQ-15 | Page title, meta description, and share copy in English and Spanish (Spanish required before release with the switcher) | Metadata | AC-051, AC-054 |
-| OQ-16 | Navigation, language-switcher, and section labels in both languages | Header, all sections | AC-003, AC-050 |
+| OQ-15 | Page title, meta description, and share copy in English and Spanish (both required before release by D-010) | Metadata | AC-051, AC-054 |
+| OQ-16 | Navigation, language-switcher, and section labels in both languages (full parity required by D-010) | Header, all sections | AC-003, AC-050 |
 
 ### 9.3 Missing assets and rights
 
@@ -1015,7 +1033,8 @@ resolved by implementation convenience.
 - Approved content records for every section (OQ-09–OQ-16), including language-switcher labels.
 - Approved assets and rights (OQ-17–OQ-23).
 - Remaining owner decisions: OQ-03, OQ-05, OQ-06, OQ-07 final visual sign-off, and OQ-24. OQ-01,
-  OQ-02, OQ-04, and OQ-08 are resolved; approved Spanish depth (OD-01) remains required for release.
+  OQ-02, OQ-04, and OQ-08 are resolved; OD-01 is resolved to full parity (D-010), and approved
+  English and Spanish content remains required for release.
 - Foundation tokens and primitives from Spec 001, including the shared focus and reduced-motion
   behavior.
 - Product detail destination approval before any product card link is activated.
@@ -1026,7 +1045,7 @@ resolved by implementation convenience.
 ## 12. Release Readiness
 
 The page is release-ready only when every acceptance criterion in Section 7 is satisfied, every
-blocking open question in Section 9 is resolved with owner approval, the approved Spanish content
-depth (OD-01) and localized metadata are delivered for the switcher, zero placeholders remain, the
+blocking open question in Section 9 is resolved with owner approval, the owner-approved English and
+Spanish content and localized metadata required by D-010 are delivered, zero placeholders remain, the
 desktop page has been visually validated against the reference, and all canonical quality gates
 pass. Sections with unresolved content must hold release rather than ship with invented content.

@@ -160,6 +160,9 @@ Notes:
   owner-approved. The compact split layout is approved as a Proposed extension, not Airfolio-verified
   (D-009). One photograph of Zelda is optional and not yet selected; the section may ship without it.
   No navigation entry is added.
+- **Bilingual parity** — every section and every product page must provide equivalent English and
+  Spanish experiences in the initial public release (E8 / D-010). Missing content in either language
+  blocks release; the per-key English fallback is a defect safeguard only.
 
 ---
 
@@ -224,7 +227,7 @@ The MVP is complete when all of the following are true:
 - **E5 — Basic SEO**: meaningful page titles, descriptions, shareable link metadata, semantic document structure, and one indexable page per published product.
 - **E6 — Accessibility baseline**: keyboard-operable navigation and controls, sufficient color contrast, alternative text for imagery, visible focus states, correct heading structure, and captions on published video where they are supplied. The video introductions ship without captions as a disclosed known limitation (D-003), and no WCAG conformance is claimed meanwhile. These practices are the working expectation; no formal conformance level is confirmed (OD-06).
 - **E7 — Honest presentation**: every claim about experience, skills, and product status is accurate, and no unfinished capability is implied to be available.
-- **E8 — Language support**: supporting both English and Spanish is a **confirmed product intention**. What remains undecided is the **depth** of the Spanish experience — full content parity versus a reduced experience — recorded as **OD-01**. How much Spanish content each section carries follows that decision; this item does not by itself require parity in every section.
+- **E8 — Full bilingual parity**: English and Spanish MUST provide equivalent experiences in the initial public release, covering the landing page, both Wal product detail pages, the video introductions, navigation and the language switcher, metadata, SEO and social sharing content, and the footer and contact sections. The owner resolved **OD-01** as full content parity (D-010). Both language versions MUST be owner-approved before release; per-key English fallback is a defect safeguard, not an approval or release path.
 
 ### Conditional
 
@@ -253,6 +256,7 @@ Because no numeric targets are permitted, readiness is assessed qualitatively:
 - A first-time visitor can state who Waldir is and what he does after reading the Hero and one adjacent section.
 - A recruiter can reach a contact action without searching.
 - Both Wal product pages accurately describe an unfinished product without overstating it.
+- Both language versions present equivalent content, navigation, metadata, and sharing information; neither locale is a reduced experience.
 - The rendered site can be compared side by side with the design reference and defended in a visual review.
 - Every required section is populated — no placeholder marketing copy, no lorem ipsum, no "coming soon" panels standing in for missing content.
 
@@ -292,7 +296,7 @@ Any addition to this list requires explicit owner approval and should be recorde
 4. **Performance** — pages load quickly on ordinary connections and devices; heavy media is used only where it earns its cost.
 5. **Maintainability** — content and structure can be updated by one person without specialist knowledge or ceremony.
 6. **Honest presentation** — no inflated titles, invented achievements, or implied product availability. Accuracy outranks impressiveness.
-7. **Consistent bilingual experience** — English and Spanish are both confirmed as intended experiences, not an afterthought bolted on at the end. The depth of the Spanish experience is set by OD-01.
+7. **Full bilingual experience** — English and Spanish provide equivalent, natural-reading experiences from the initial release, not a primary language with a reduced translation. Full parity is an owner decision (OD-01 / D-010).
 8. **Simple navigation** — a visitor always knows where they are and how to move or make contact.
 9. **Reusable product structure** — adding a Wal product is a content exercise, never a redesign.
 10. **The site is the proof** — because the portfolio claims frontend skill, its own quality is part of the product, not a separate concern.
@@ -305,7 +309,7 @@ How these principles are technically satisfied is defined in `constitution.md` a
 
 **Proposed** — defaults carried in this document. Each is falsifiable; if any is wrong, the affected section must be revised.
 
-- **A1** — English is the primary language of this document and the default site experience; Spanish is supported. Supporting both languages is confirmed; the depth of Spanish content is not, and follows OD-01.
+- **A1** — English is the primary language of this document and the default site experience; Spanish is supported with full content parity from the initial public release (OD-01 / D-010). Both locales require owner-approved content.
 - **A2** — Walday and Walplay detail pages are internal pages of Walfolio. No external product URLs are assumed to exist.
 - **A3** — Contact is link-based (email and professional/social profiles) by default, and no contact form is assumed. This is a proposed default, not a requirement; the mechanism is OD-02.
 - **A4** — All copy, photography, video, and personal imagery are supplied by the owner; any future captions or transcripts are owner-supplied or owner-approved. They are content dependencies, not deliverables of this document.
@@ -322,7 +326,7 @@ How these principles are technically satisfied is defined in `constitution.md` a
 
 | ID | Decision | Options | Blocks |
 | --- | --- | --- | --- |
-| **OD-01** | Depth of the Spanish experience | Bilingual support is already confirmed; the open question is how far Spanish content goes: (a) full content parity in both languages; (b) English-first site with a reduced Spanish experience plus Spanish media; (c) Spanish limited to the video introductions only | All section content models; the language requirement in the specification |
+| **OD-01** | Depth of the Spanish experience | **Resolved 2026-12-01**: (a) full content parity in both languages across the landing page, product detail pages, video introductions, navigation, metadata/SEO/social sharing, and footer/contact; translations natural rather than literal; product names, technologies, and proper nouns unchanged (D-010) | All section content models; release gate |
 | **OD-02** | Contact mechanism | (a) Links only — email plus professional/social profiles; (b) links plus a third-party hosted form | Contact section scope; the contact-form question left open in Section 11 |
 | **OD-03** | Video hosting | **Resolved 2026-11-30**: (b) self-hosted files served from the site's own static hosting; no external platform embed | Conditional item C1; privacy and performance trade-offs |
 | **OD-04** | Walday and Walplay status wording | Exact status label and description per product; whether any public destination exists to link to | Ecosystem section copy and both product pages |

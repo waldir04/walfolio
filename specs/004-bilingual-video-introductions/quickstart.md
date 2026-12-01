@@ -13,7 +13,8 @@ implementation manual; implementation details belong in `tasks.md` and the code.
 - Dependencies installed from the committed lockfile.
 - Branch `feat/004-bilingual-video-introductions`.
 - For **publication** validation: owner-approved `introduction-en.mp4`, `introduction-es.mp4`, and
-  the two posters under `public/media/introductions/`, plus approved copy and updated records.
+  the two posters under `public/media/introductions/`, plus approved English and Spanish copy
+  (full parity, D-010) and updated records.
 - For **implementation** validation before delivery: the pending records intentionally omit the
   section, and component tests use fixtures. A temporary local fixture switch may be used for visual
   evidence; it must be reverted and never submitted or deployed.

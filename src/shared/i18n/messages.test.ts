@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { getMessage, mergeMessages, type DeepPartialMessages, type Messages } from './messages';
-import { englishMessages, resolveMessages } from './es';
+import { englishMessages, es, resolveMessages } from './es';
 
 const spanishFixture: DeepPartialMessages<Messages> = {
   hero: { headline: 'Waldir — portafolio' },
@@ -75,6 +75,45 @@ describe('message resolver', () => {
     expect(english.product.capabilityStates['in-progress']).toBe('In Progress');
     expect(english.product.linkKinds.source).toBe('Source code');
     expect(english.notFound.backToPortfolio).toBe('Back to the portfolio');
+  });
+
+  it('resolves the approved life copy in English and Spanish', () => {
+    const english = resolveMessages('en').life;
+    const spanish = resolveMessages('es').life;
+
+    expect(english.heading).toBe('Life Outside Code');
+    expect(english.body).toBe(
+      "Meet Zelda, my little companion. I adopted her on September 19, when she was just three months old. Since then, she's become part of my everyday life, bringing curiosity, playful moments, and plenty of personality to my days.",
+    );
+    expect(spanish.heading).toBe('La vida fuera del código');
+    expect(spanish.body).toBe(
+      'Ella es Zelda, mi pequeña compañera. La adopté el 19 de septiembre, cuando tenía apenas tres meses. Desde entonces, se ha convertido en parte de mi día a día, llenándolo de curiosidad, momentos divertidos y mucha personalidad.',
+    );
+  });
+
+  it('authors both approved life keys in Spanish rather than relying on fallback', () => {
+    expect(es.life?.heading).toBe('La vida fuera del código');
+    expect(es.life?.body).toBe(
+      'Ella es Zelda, mi pequeña compañera. La adopté el 19 de septiembre, cuando tenía apenas tres meses. Desde entonces, se ha convertido en parte de mi día a día, llenándolo de curiosidad, momentos divertidos y mucha personalidad.',
+    );
+  });
+
+  it('falls back to English only for a missing or blank Spanish life body defect', () => {
+    const missing = mergeMessages(englishMessages, {
+      life: { heading: 'La vida fuera del código' },
+    });
+    const blank = mergeMessages(englishMessages, { life: { body: '   ' } });
+
+    expect(missing.life.body).toBe(englishMessages.life.body);
+    expect(blank.life.body).toBe(englishMessages.life.body);
+  });
+
+  it('keeps each approved life body within the 70-word limit', () => {
+    for (const locale of ['en', 'es'] as const) {
+      const words = resolveMessages(locale).life.body.split(/\s+/).filter(Boolean);
+
+      expect(words.length, `${locale} life body words`).toBeLessThanOrEqual(70);
+    }
   });
 
   it('falls back structural product labels to English until Spanish is approved', () => {

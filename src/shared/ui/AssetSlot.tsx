@@ -23,6 +23,8 @@ export type AssetSlotProps = {
   readonly loading?: 'lazy' | 'eager';
   readonly width?: number;
   readonly height?: number;
+  /** Reports a failed approved-image load so callers can preserve layout without a substitute. */
+  readonly onError?: () => void;
 };
 
 /**
@@ -36,6 +38,7 @@ export const AssetSlot = ({
   loading = 'lazy',
   width,
   height,
+  onError,
 }: AssetSlotProps): ReactElement => {
   const messages = useMessages();
 
@@ -49,6 +52,7 @@ export const AssetSlot = ({
         width={width}
         height={height}
         loading={loading}
+        onError={onError}
         aria-hidden={decorative ? true : undefined}
         style={{ aspectRatio: asset.aspectRatio }}
         className={cx('h-auto w-full rounded-media object-cover', className)}

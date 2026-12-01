@@ -9,6 +9,7 @@ export type SectionId =
   | 'experience'
   | 'ecosystem'
   | 'video'
+  | 'life'
   | 'contact'
   | 'footer';
 
@@ -20,7 +21,7 @@ export type TopBoundary = 'straight' | 'diagonal';
 
 export type PageSection = {
   readonly id: SectionId;
-  readonly order: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+  readonly order: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
   readonly headingLevel: 1 | 2 | null;
   readonly headingKey: TranslationKey | null;
   readonly navLabelKey: TranslationKey | null;
@@ -30,11 +31,12 @@ export type PageSection = {
 };
 
 /**
- * The nine ordered regions in the owner-confirmed order (ADR D-002, D-004). Only Hero carries the
- * level-1 heading; content sections are level 2; `header`/`footer` are landmarks, never fragment
- * destinations. The conditional `video` region sits between Ecosystem and Contact, has no
- * navigation entry, and is not a fragment destination, so omission leaves no anchor. The fragment
- * ids are `top`, `skills`, `about`, `experience`, `ecosystem`, `contact`.
+ * The ten ordered regions in the owner-confirmed order (ADR D-002, D-004, D-008). Only Hero carries
+ * the level-1 heading; content sections are level 2; `header`/`footer` are landmarks, never
+ * fragment destinations. The conditional `video` region and the conditional `life` region sit
+ * between Ecosystem and Contact; neither has a navigation entry or a fragment destination, so
+ * omission leaves no anchor. The fragment ids are `top`, `skills`, `about`, `experience`,
+ * `ecosystem`, `contact`.
  */
 export const pageSections: readonly PageSection[] = [
   {
@@ -108,8 +110,18 @@ export const pageSections: readonly PageSection[] = [
     releaseBlockedBy: ['D-003', 'D-006'],
   },
   {
-    id: 'contact',
+    id: 'life',
     order: 8,
+    headingLevel: 2,
+    headingKey: 'life.heading',
+    navLabelKey: null,
+    surface: 'light',
+    topBoundary: 'straight',
+    releaseBlockedBy: [],
+  },
+  {
+    id: 'contact',
+    order: 9,
     headingLevel: 2,
     headingKey: 'contact.heading',
     navLabelKey: 'header.nav.contact',
@@ -119,7 +131,7 @@ export const pageSections: readonly PageSection[] = [
   },
   {
     id: 'footer',
-    order: 9,
+    order: 10,
     headingLevel: null,
     headingKey: 'footer.heading',
     navLabelKey: null,

@@ -55,6 +55,10 @@ export const en = {
       walplay: { name: 'Walplay' },
     },
   },
+  life: {
+    heading: 'Life Outside Code',
+    body: "Meet Zelda, my little companion. I adopted her on September 19, when she was just three months old. Since then, she's become part of my everyday life, bringing curiosity, playful moments, and plenty of personality to my days.",
+  },
   product: {
     backToEcosystem: 'Back to Wal Ecosystem',
     overviewHeading: 'Overview',

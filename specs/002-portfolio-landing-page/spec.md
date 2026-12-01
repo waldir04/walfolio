@@ -124,7 +124,7 @@ order itself is owner-confirmed above.
 | 4 | About Me | Airfolio About | Proposed | Stat cards removed unless verified facts exist |
 | 5 | Professional Experience | Airfolio Experience | Proposed | Real roles replace placeholders |
 | 6 | Wal Ecosystem | Airfolio Projects | Proposed | Two products, honest status, scalable grid |
-| 7 | Contact | Airfolio pre-footer CTA | Proposed | Link-based contact, no form |
+| 7 | Contact | Airfolio pre-footer CTA | Proposed | Direct contact links, no form (D-011) |
 | 8 | Footer | Airfolio footer | Proposed | Personal navigation and contact only |
 
 Sections present in the reference but omitted here, by owner decision D2, D4, D5, D7: trust
@@ -482,8 +482,9 @@ confirm document language and metadata switch without a second page implementati
 
 - **FR-057**: The contact section MUST present an approved personal invitation and direct
   contact links, using the reference's navy band with inverted filled and outlined actions.
-- **FR-058**: The section MUST NOT contain a contact form, form fields, or any submission
-  mechanism, and MUST NOT depend on a backend or third-party form.
+- **FR-058**: The section MUST NOT contain a contact form, form fields, any submission mechanism,
+  backend message handling, an external form service, or message storage, and MUST NOT depend on a
+  backend or third-party form (OD-02 resolved by D-011).
 - **FR-059**: The section MUST NOT invent an email address, social profile, phone number, or
   response-time promise.
 - **FR-060**: Each contact action MUST lead to an owner-approved destination and MUST be clearly
@@ -932,8 +933,10 @@ decision; the dependency is named.
   visual compositions remain Proposed, and design-document status updates are a separate docs task.
 - **A-004**: The reference is desktop-only; tablet and mobile behavior is a documented proposal
   that cannot be validated against Figma.
-- **A-005**: Contact is link-based by default; no form is needed for this page (OD-02 default,
-  DEF-07).
+- **A-005**: Contact uses direct contact links only — email (`mailto:`), LinkedIn, GitHub, or another
+  owner-approved channel. No contact form, backend message handling, external form service, or
+  message storage is part of this page. OD-02 is resolved by D-011; the destination URLs remain
+  OQ-06 content, and the invitation and link labels remain OQ-13 content.
 - **A-006**: Walday and Walplay detail pages are internal Walfolio pages that may be delivered
   after this specification; the landing page must not link to them before they exist.
 - **A-007**: English is the default language; the header language switcher ships on this page by
@@ -976,7 +979,7 @@ convenience.
 | OQ-03 | Confirm the approved capability groups (3–6) and their wording | OI-04 | AC-012 |
 | OQ-04 | **Resolved 2026-11-28** — the header language switcher ships on this page. OD-01 is resolved to full parity by D-010; approved copy in both languages gates release | OD-01, OI-10, D-010 | release (full parity content) |
 | OQ-05 | Approve exact Walday and Walplay status wording and whether any public destination exists to link to | OD-04, DEF-10, DEF-12 | AC-023–AC-025 |
-| OQ-06 | Approve the contact mechanisms and footer Connect destinations (email address, professional/social profiles) | OD-02, OI-09, DEF-07 | AC-028, AC-030, AC-033 |
+| OQ-06 | Approve the contact destination URLs and the footer Connect destinations (email address, LinkedIn, GitHub, or another owner-approved channel). The mechanism is resolved to direct links only (D-011); the invitation and link labels remain OQ-13 | OD-02, D-011, OI-09, DEF-07 | AC-028, AC-030, AC-033 |
 | OQ-07 | **Implementation approved 2026-11-28** — use the provisional darker teal token. The final visual treatment remains open: approve the provisional token, a large-text label with the reference teal, or a documented exception | OI-15, DEF-06, OD-06 | AC-060, final visual sign-off |
 | OQ-08 | **Resolved 2026-11-28** — the header is non-sticky for this release; no sticky behavior or scroll-margin work is required | OI-01 | none (AC-003/AC-038 satisfied by non-sticky) |
 | OQ-24 | Approve the absolute production base URL used to derive the canonical and language-alternate links. **No URL supplied as of 2026-11-28**; emit no canonical or `hreflang` until approved | DEF-03 | AC-051, AC-052, release |

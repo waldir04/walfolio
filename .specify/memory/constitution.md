@@ -241,8 +241,9 @@ The MVP is a static presentation surface.
   an implementation detail.
 - No analytics, tracking, or monetization script is included by default. Measurement remains a
   product decision (OD-09).
-- Contact defaults to direct links unless the product scope changes. A form is not implied by the
-  current scope (OD-02).
+- Contact uses direct links only — email (`mailto:`), LinkedIn, GitHub, or another owner-approved
+  channel. Contact forms, backend message handling, external form services, and message storage are
+  excluded (OD-02 resolved by D-011).
 - Secrets, credentials, and sensitive environment values MUST NOT be committed or shipped to the
   client.
 - External and untrusted data MUST be validated at the boundary where it is consumed.
@@ -368,9 +369,11 @@ layouts per product.
 
 ### Privacy and Contact Defaults
 
-No analytics or tracking is included by default. Contact is link-based by default. These are
-approved engineering defaults; they do not close the corresponding product decisions, and the
-Product Overview MUST NOT be treated as updated until the owner records the change.
+No analytics or tracking is included by default. Contact uses direct links only — email (`mailto:`),
+LinkedIn, GitHub, or another owner-approved channel — and contact forms, backend message handling,
+external form services, and message storage are excluded (OD-02 resolved by D-011). The analytics
+default does not close OD-09, and the Product Overview MUST NOT be treated as updated for analytics
+until the owner records that change.
 
 ## Development Workflow, Quality Gates, and Definition of Done
 
@@ -491,7 +494,7 @@ as resolved. Rows marked resolved are retained for traceability and no longer bl
 | DEF-04 | Depth of Spanish content (OD-01) | Resolved 2026-12-01: full English/Spanish parity approved (D-010); both locales require owner-approved content before release | Nothing remains blocked for depth; content approval remains a release gate. Distinct Spanish URL, rendering, canonical, and `hreflang` architecture remain separate open decisions |
 | DEF-05 | Formal accessibility target (OD-06) | Baseline mandatory; no AA claim permitted | Acceptance criteria and audit |
 | DEF-06 | Primary button contrast (OI-15) | Unresolved at approximately 4.1:1 | Final primary button |
-| DEF-07 | Contact mechanism (OD-02) | Direct links approved as default | Forms or third-party services |
+| DEF-07 | Contact mechanism (OD-02) | Resolved 2026-12-01: direct contact links only — email (`mailto:`), LinkedIn, GitHub, or another owner-approved channel; no contact form, backend message handling, external form service, or message storage (D-011) | Nothing remains blocked for the mechanism; destination URLs and labels remain content approval (OQ-06 / OQ-05) |
 | DEF-08 | Analytics and measurement (OD-09) | None by default | Tracking and third-party scripts |
 | DEF-09 | Final section order and composition (OD-05) | Proposed | Content and visual validation |
 | DEF-10 | Walday and Walplay status wording (OD-04) | Open | Product cards and pages |
@@ -518,4 +521,4 @@ as resolved. Rows marked resolved are retained for traceability and no longer bl
 - The constitution MUST preserve decision status: approved rules are enforceable, while
   `Proposed`, `Approx.`, and `Open` items remain provisional.
 
-**Version**: 1.1.0 | **Ratified**: 2026-11-27 | **Last Amended**: 2026-12-01
+**Version**: 1.1.1 | **Ratified**: 2026-11-27 | **Last Amended**: 2026-12-01

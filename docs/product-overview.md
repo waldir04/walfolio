@@ -2,7 +2,7 @@
 
 **Document type**: Product definition
 **Status**: Draft
-**Last updated**: 2026-11-25
+**Last updated**: 2026-12-01
 **Owner**: Waldir
 
 ---
@@ -223,7 +223,7 @@ The MVP is complete when all of the following are true:
 - **E1 — Responsive one-page portfolio** served as the primary experience, usable on mobile, tablet, and desktop.
 - **E2 — Core content sections** present and populated with real content: Hero, Professional Experience, About Me, Skills and Capabilities, Wal Ecosystem, Contact. Their final composition and merging follow design analysis (OD-05); content depth follows OD-08.
 - **E3 — Two Wal product detail pages**, one each for Walday and Walplay, reachable from the ecosystem section, describing each product at its true maturity.
-- **E4 — Contact path**: at least one working, verifiable route to reach Waldir. Professional and social profile links are confirmed content; the mechanism (link-based versus a third-party hosted form) is decided under **OD-02**, and no form is implied by this item.
+- **E4 — Contact path**: at least one working, verifiable route to reach Waldir, using direct contact links only: email (`mailto:`), LinkedIn, GitHub, or another channel explicitly approved by the owner. Contact forms, backend message handling, external form services, and message storage are excluded. The owner resolved **OD-02** as direct contact links (D-011). Individual destination URLs and labels remain owner-approved content.
 - **E5 — Basic SEO**: meaningful page titles, descriptions, shareable link metadata, semantic document structure, and one indexable page per published product.
 - **E6 — Accessibility baseline**: keyboard-operable navigation and controls, sufficient color contrast, alternative text for imagery, visible focus states, correct heading structure, and captions on published video where they are supplied. The video introductions ship without captions as a disclosed known limitation (D-003), and no WCAG conformance is claimed meanwhile. These practices are the working expectation; no formal conformance level is confirmed (OD-06).
 - **E7 — Honest presentation**: every claim about experience, skills, and product status is accurate, and no unfinished capability is implied to be available.
@@ -272,14 +272,14 @@ Because no numeric targets are permitted, readiness is assessed qualitatively:
 | Administrative dashboards | Content is authored by one person in the repository; an interface for editing it adds no product value. |
 | Custom backend services and APIs | The initial portfolio is a presentation surface; presenting content does not require a server that this project builds or operates. This is an **MVP scope decision**, not a permanent architectural restriction — a later approved feature that genuinely needs server capability would be a change to this scope, not a workaround smuggled into implementation. |
 | Content management systems | Conflicts with SDD-authored, version-controlled content for this project (see C3 in Section 10). Adopting one would be a scope change, not an implementation detail. |
+| Contact forms and message handling | Resolved by OD-02 / D-011: direct contact links only (email, LinkedIn, GitHub, or another owner-approved channel). No form, backend message handling, external form service, or message storage. |
 | E-commerce, pricing, or checkout | Walfolio is explicitly not a commercial surface for the Wal ecosystem. |
 | Complex interactive features unrelated to presentation | Motion, effects, or interactions that do not serve communication, fidelity, or navigation are excluded regardless of novelty. |
 | Advertising, remarketing, and monetization scripts | Walfolio is not a commercial surface (Section 2), so ad delivery and monetization are excluded. |
 | Blog, articles, or changelog | Not part of the confirmed purpose. May be reconsidered later, but not by assumption. |
 
-Two adjacent items are deliberately **not** in this list, because they depend on open decisions:
+One adjacent item is deliberately **not** in this list, because it depends on an open decision:
 
-- **Contact forms** are not excluded. A third-party hosted form requires no custom backend and remains a valid option under **OD-02**.
 - **Analytics and tracking** are not excluded here. Whether any analytics or measurement is permitted at all is **OD-09**. Only advertising and monetization scripts are excluded outright, as listed above.
 
 Any addition to this list requires explicit owner approval and should be recorded as a change to this document, not decided inside an implementation task.
@@ -307,11 +307,11 @@ How these principles are technically satisfied is defined in `constitution.md` a
 
 ## 13. Assumptions
 
-**Proposed** — defaults carried in this document. Each is falsifiable; if any is wrong, the affected section must be revised.
+**Proposed** — defaults carried in this document, except items explicitly marked resolved by an owner decision. Each remaining proposed default is falsifiable; if any is wrong, the affected section must be revised.
 
 - **A1** — English is the primary language of this document and the default site experience; Spanish is supported with full content parity from the initial public release (OD-01 / D-010). Both locales require owner-approved content.
 - **A2** — Walday and Walplay detail pages are internal pages of Walfolio. No external product URLs are assumed to exist.
-- **A3** — Contact is link-based (email and professional/social profiles) by default, and no contact form is assumed. This is a proposed default, not a requirement; the mechanism is OD-02.
+- **A3** (resolved 2026-12-01 by D-011) — Contact uses direct contact links only: email (`mailto:`), LinkedIn, GitHub, or another channel explicitly approved by the owner. No contact form, backend message handling, external form service, or message storage is part of the MVP. Individual destination URLs remain owner-approved content (OQ-06); the invitation and link labels remain owner-approved content (OQ-13 / OI-09).
 - **A4** — All copy, photography, video, and personal imagery are supplied by the owner; any future captions or transcripts are owner-supplied or owner-approved. They are content dependencies, not deliverables of this document.
 - **A5** — The one-page portfolio is the entry point; product detail pages are shallow, content-only pages reached from it.
 - **A6** — No analytics or tracking is included in the MVP by default. This is a proposed default, not a confirmed exclusion: whether measurement is permitted at all is OD-09, and video hosting is OD-03. Advertising and monetization scripts remain excluded outright (Section 11).
@@ -327,7 +327,7 @@ How these principles are technically satisfied is defined in `constitution.md` a
 | ID | Decision | Options | Blocks |
 | --- | --- | --- | --- |
 | **OD-01** | Depth of the Spanish experience | **Resolved 2026-12-01**: (a) full content parity in both languages across the landing page, product detail pages, video introductions, navigation, metadata/SEO/social sharing, and footer/contact; translations natural rather than literal; product names, technologies, and proper nouns unchanged (D-010) | All section content models; release gate |
-| **OD-02** | Contact mechanism | (a) Links only — email plus professional/social profiles; (b) links plus a third-party hosted form | Contact section scope; the contact-form question left open in Section 11 |
+| **OD-02** | Contact mechanism | **Resolved 2026-12-01**: (a) direct contact links only — email (`mailto:`), LinkedIn, GitHub, or another channel explicitly approved by the owner; no contact form, backend message handling, external form service, or message storage (D-011) | Contact mechanism resolved; individual destination URLs (OQ-06) and labels/invitation copy (OQ-13 / OI-09) remain owner-approved content |
 | **OD-03** | Video hosting | **Resolved 2026-11-30**: (b) self-hosted files served from the site's own static hosting; no external platform embed | Conditional item C1; privacy and performance trade-offs |
 | **OD-04** | Walday and Walplay status wording | Exact status label and description per product; whether any public destination exists to link to | Ecosystem section copy and both product pages |
 | **OD-05** | Airfolio section mapping | Which template sections are kept, adapted, added, or omitted, and in what order | Design analysis phase; final section order and layout |

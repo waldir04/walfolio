@@ -878,9 +878,11 @@ evidence tasks.
   the design-document update are required before the expanded Features/Process/Project-Links regions
   are composed for review or shipped; template construction and tests may proceed while they are
   proposed.
-- **A-010**: Contact remains link-based by default; the contact destinations and mechanisms are open
-  under OD-02 / OQ-06. A product page reuses the shared footer and does not introduce a form. A
-  product page cannot release until those destinations are approved and the shared footer is final.
+- **A-010**: Contact uses direct contact links only (email `mailto:`, LinkedIn, GitHub, or another
+  owner-approved channel); OD-02 is resolved by D-011 and no form is permitted. The individual contact
+  destinations and labels remain open under OQ-05 / OI-09. A product page reuses the shared footer and
+  does not introduce a form. A product page cannot release until those destinations are approved and
+  the shared footer is final.
 - **A-011**: No analytics, tracking, backend, CMS, authentication, or third-party marketing service
   is introduced.
 - **A-012**: The URL path pattern is fixed by FR-001 (`/products/walday`, `/products/walplay`).
@@ -907,7 +909,7 @@ separately per product because the two products must not be assumed to share con
 | SHR-03 | Spanish depth resolved to full parity (D-010); product names, technologies, and proper nouns remain unchanged. Still open: whether Spanish has distinct URLs (required before `hreflang`) and owner-approved terminology beyond those categories | Determines metadata and alternate-link strategy; content still requires approval |
 | SHR-04 | Approve the absolute production base URL (OQ-24) | Canonical and language-alternate links, and therefore release, are blocked |
 | SHR-05 | Approve share metadata and share images; omission is not a release option | Share metadata may not be invented, and a page cannot release without it |
-| SHR-06 | Approve contact destinations used by the shared footer (OD-02 / OQ-06) | The required contact path and shared-chrome gate block release until finalized |
+| SHR-06 | Approve contact destinations and labels used by the shared footer (OD-02 resolved by D-011; OQ-05) | The required contact path and shared-chrome gate block release until finalized |
 | SHR-07 | Confirm whether product pages publish together or independently | Affects sibling navigation and landing-link activation; default is independent |
 | SHR-08 | Approve corresponding updates to the design documentation | OI-16 remains open otherwise |
 
@@ -957,7 +959,7 @@ separately per product because the two products must not be assumed to share con
 | OQ-02 | Approve the shared template and region order, including added regions | OI-16 | All layout acceptance |
 | OQ-03 | Spanish depth resolved to full parity (D-010); still open: whether Spanish has distinct URLs | OD-01, OI-10, D-010 | AC-052, AC-057, release |
 | OQ-04 | Approve the production base URL | OQ-24, DEF-03 | AC-050, AC-052, release |
-| OQ-05 | Approve contact destinations and footer links | OD-02, OI-09 | Shared footer consistency, AC-004, release |
+| OQ-05 | Approve contact destination URLs and labels and footer links. The mechanism is resolved to direct links only (D-011) | OD-02, D-011, OI-09 | Shared footer consistency, AC-004, release |
 | OQ-06 | Confirm publication sequencing for the two products | A-005 | AC-008, AC-003 |
 | OQ-07 | Select and demonstrate the rendering approach for indexability | DEF-01 | AC-049 |
 | OQ-08 | Confirm not-found behavior for unknown `/products/*` URLs; unpublished product URLs remain `noindex` and unlinked. The route pattern is approved | Router DEF-14 | AC-009 |

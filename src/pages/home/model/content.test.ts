@@ -181,8 +181,8 @@ describe('release readiness aggregate', () => {
     sectionCount: pageSections.length,
   };
 
-  it('is ready only for a fully approved fixture with all nine sections', () => {
-    expect(pageSections).toHaveLength(9);
+  it('is ready only for a fully approved fixture with all ten sections', () => {
+    expect(pageSections).toHaveLength(10);
     expect(computeReleaseReady(baseInput)).toBe(true);
   });
 

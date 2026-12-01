@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { pendingIntroVideos } from '@/features/video-introductions';
 import { pendingVideoCopy } from '@/features/video-introductions/model/sectionContent';
 import { en } from '@/shared/i18n/en';
+import { es } from '@/shared/i18n/es';
 
 import contentSource from '../pages/home/model/content.ts?raw';
 import esSource from '../shared/i18n/es.ts?raw';
@@ -41,6 +42,20 @@ const collectStrings = (value: unknown): string[] => {
   return [];
 };
 
+const collectLeafPaths = (value: unknown, prefix = ''): string[] => {
+  if (typeof value === 'string') {
+    return [prefix];
+  }
+
+  if (typeof value === 'object' && value !== null) {
+    return Object.entries(value).flatMap(([key, child]) =>
+      collectLeafPaths(child, prefix === '' ? key : `${prefix}.${key}`),
+    );
+  }
+
+  return [];
+};
+
 const escapeRegExp = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 const catalogueValues = collectStrings(en);
@@ -67,9 +82,9 @@ describe('copy contract', () => {
     }
   });
 
-  it('does not inline the Spanish catalogue values as literals', () => {
-    // The Spanish resource is intentionally empty; nothing may be authored ahead of approval.
-    expect(esSource).toMatch(/export const es[^=]*= \{\};/);
+  it('authors only the approved life leaves in the Spanish catalogue', () => {
+    // D-007 approves the two life leaves; OD-01 keeps every other Spanish key unauthorized.
+    expect(collectLeafPaths(es).sort()).toEqual(['life.body', 'life.heading']);
   });
 
   it('keeps test fixtures out of every production module', () => {
@@ -111,6 +126,31 @@ describe('copy contract', () => {
       expect(version.captionTrack).toBeNull();
       expect(version.transcript).toBeNull();
     }
+  });
+
+  it('keeps life fixtures, pending markers, placeholder media, and extra images out of production', () => {
+    const modules = Object.entries(productionModules).filter(
+      ([path]) => isProductionModule(path) && path.includes('/features/life-outside-code/'),
+    );
+
+    expect(modules.length).toBeGreaterThan(0);
+
+    let imageRecordCount = 0;
+
+    for (const [path, source] of modules) {
+      expect(source, `${path} imports life fixtures`).not.toMatch(
+        /test\/fixtures|@\/test\/fixtures/,
+      );
+      expect(source, `${path} renders a pending marker`).not.toContain('PendingContent');
+      expect(source, `${path} references placeholder life media`).not.toMatch(/\/media\/life/);
+      expect(source, `${path} exports the approved image fixture`).not.toContain(
+        'approvedLifeImage',
+      );
+
+      imageRecordCount += (source.match(/id: 'life-zelda-photo',/g) ?? []).length;
+    }
+
+    expect(imageRecordCount).toBe(1);
   });
 
   it('hardcodes no catalogue copy as a quoted literal in production code', () => {

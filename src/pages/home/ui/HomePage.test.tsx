@@ -23,7 +23,17 @@ describe('HomePage', () => {
       expect(container.querySelectorAll(`[role="${role}"]`).length).toBeLessThanOrEqual(1);
     }
 
-    const orderedIds = ['header', ...contentSectionIds, 'footer'];
+    const orderedIds = [
+      'header',
+      'top',
+      'skills',
+      'about',
+      'experience',
+      'ecosystem',
+      'life',
+      'contact',
+      'footer',
+    ];
 
     const positions = orderedIds.map((id) => {
       const element = document.getElementById(id === 'main-content' ? 'main-content' : id);
@@ -32,7 +42,7 @@ describe('HomePage', () => {
     });
 
     expect(positions).toEqual([...positions].sort((a, b) => a - b));
-    expect(pageSections).toHaveLength(9);
+    expect(pageSections).toHaveLength(10);
   });
 
   it('exposes one main, one H1, one banner, and one contentinfo', () => {
@@ -79,6 +89,7 @@ describe('HomePage', () => {
     const { container } = renderWithProviders(<HomePage />);
 
     const ecosystem = document.getElementById('ecosystem');
+    const life = document.getElementById('life');
     const contact = document.getElementById('contact');
 
     expect(document.getElementById('video')).toBeNull();
@@ -87,8 +98,9 @@ describe('HomePage', () => {
     expect(container.querySelector('video')).toBeNull();
     expect(container.querySelector('#video [role="group"]')).toBeNull();
     expect(document.querySelectorAll('a[href="#video"]')).toHaveLength(0);
-    expect(ecosystem?.nextElementSibling).toBe(contact);
-    expect(container.querySelectorAll('main > section')).toHaveLength(6);
+    expect(ecosystem?.nextElementSibling).toBe(life);
+    expect(life?.nextElementSibling).toBe(contact);
+    expect(container.querySelectorAll('main > section')).toHaveLength(7);
   });
 
   it('renders every fragment target and no commerce, form, or extra section', () => {
@@ -98,7 +110,8 @@ describe('HomePage', () => {
       expect(document.getElementById(id), `missing fragment #${id}`).not.toBeNull();
     }
 
-    expect(container.querySelectorAll('main > section')).toHaveLength(6);
+    expect(container.querySelectorAll('main > section')).toHaveLength(7);
+    expect(document.getElementById('life')).not.toBeNull();
     expect(container.querySelector('form')).toBeNull();
     expect(container.querySelector('input, select, textarea')).toBeNull();
     expect(screen.queryByText(/shop|cart|pricing/i)).toBeNull();

@@ -29,6 +29,12 @@ describe('page accessibility', () => {
     expect(screen.getAllByRole('banner')).toHaveLength(1);
     expect(screen.getAllByRole('contentinfo')).toHaveLength(1);
     expect(screen.getByRole('navigation', { name: 'Primary' })).toBeInTheDocument();
+
+    const life = document.getElementById('life');
+
+    expect(life).not.toBeNull();
+    expect(life?.querySelectorAll('h2')).toHaveLength(1);
+    expect(life?.querySelector('h2')).toHaveAttribute('id', 'life-heading');
   });
 
   it('exposes the primary navigation destinations without duplicates', () => {

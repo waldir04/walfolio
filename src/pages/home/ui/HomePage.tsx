@@ -1,6 +1,11 @@
 import type { MouseEventHandler, ReactElement } from 'react';
 
 import {
+  absentLifeImage,
+  approvedLifeContent,
+  resolveLifeSection,
+} from '@/features/life-outside-code';
+import {
   pendingIntroVideos,
   pendingVideoCopy,
   resolveVideoSection,
@@ -37,6 +42,7 @@ import { ContactSection } from './sections/ContactSection';
 import { EcosystemSection } from './sections/EcosystemSection';
 import { ExperienceSection } from './sections/ExperienceSection';
 import { HeroSection } from './sections/HeroSection';
+import { LifeOutsideCodeSection } from './sections/LifeOutsideCodeSection';
 import { SkillsSection } from './sections/SkillsSection';
 import { VideoIntroductionsSection } from './sections/VideoIntroductionsSection';
 
@@ -75,6 +81,11 @@ export const HomePage = (): ReactElement => {
   const videoSection = resolveVideoSection({
     record: pendingIntroVideos,
     copy: pendingVideoCopy,
+    messages,
+  });
+  const lifeSection = resolveLifeSection({
+    content: approvedLifeContent,
+    image: absentLifeImage,
     messages,
   });
 
@@ -133,6 +144,9 @@ export const HomePage = (): ReactElement => {
         />
         {videoSection.status === 'published' ? (
           <VideoIntroductionsSection view={videoSection.view} />
+        ) : null}
+        {lifeSection.status === 'published' ? (
+          <LifeOutsideCodeSection view={lifeSection.view} />
         ) : null}
         <ContactSection
           heading={getMessage(messages, 'contact.heading')}

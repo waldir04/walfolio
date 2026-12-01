@@ -10,9 +10,9 @@ import {
 } from './sections';
 
 describe('page sections', () => {
-  it('defines exactly nine unique sections in order', () => {
-    expect(pageSections).toHaveLength(9);
-    expect(new Set(pageSections.map((section) => section.id)).size).toBe(9);
+  it('defines exactly ten unique sections in order', () => {
+    expect(pageSections).toHaveLength(10);
+    expect(new Set(pageSections.map((section) => section.id)).size).toBe(10);
     expect(pageSections.map((section) => section.id)).toEqual([
       'header',
       'top',
@@ -21,10 +21,11 @@ describe('page sections', () => {
       'experience',
       'ecosystem',
       'video',
+      'life',
       'contact',
       'footer',
     ]);
-    expect(pageSections.map((section) => section.order)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    expect(pageSections.map((section) => section.order)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
   });
 
   it('places the conditional video region between Ecosystem and Contact', () => {
@@ -38,8 +39,27 @@ describe('page sections', () => {
       surface: 'light',
       topBoundary: 'straight',
     });
-    expect(getSection('contact')?.order).toBe(8);
-    expect(getSection('footer')?.order).toBe(9);
+    expect(getSection('contact')?.order).toBe(9);
+    expect(getSection('footer')?.order).toBe(10);
+  });
+
+  it('places the conditional life region between Video and Contact', () => {
+    expect(getSection('life')).toMatchObject({
+      order: 8,
+      headingLevel: 2,
+      headingKey: 'life.heading',
+      navLabelKey: null,
+      surface: 'light',
+      topBoundary: 'straight',
+      releaseBlockedBy: [],
+    });
+  });
+
+  it('excludes the life region from navigation and fragment destinations', () => {
+    expect(headerNavSectionIds).not.toContain('life');
+    expect(contentSectionIds).not.toContain('life');
+    expect(fragmentTargetIds).not.toContain('life');
+    expect(isFragmentTargetId('life')).toBe(false);
   });
 
   it('excludes the video region from navigation and fragment destinations', () => {
@@ -54,7 +74,7 @@ describe('page sections', () => {
     expect(levelOne.map((section) => section.id)).toEqual(['top']);
     expect(
       pageSections.filter((section) => section.headingLevel === 2).map((section) => section.id),
-    ).toEqual(['skills', 'about', 'experience', 'ecosystem', 'video', 'contact']);
+    ).toEqual(['skills', 'about', 'experience', 'ecosystem', 'video', 'life', 'contact']);
     expect(pageSections.filter((section) => section.headingLevel === null)).toHaveLength(2);
   });
 

@@ -60,6 +60,10 @@ const escapeRegExp = (value: string): string => value.replace(/[.*+?^${}()|[\]\\
 
 const catalogueValues = collectStrings(en);
 
+const quotedLiteralPattern = /(['"`])((?:\\[\s\S]|(?!\1)[^\\])*)\1/g;
+
+const longCatalogueValues = new Set(catalogueValues.filter((value) => value.length >= 4));
+
 describe('copy contract', () => {
   it('renders no catalogue value as a literal JSX text node', () => {
     for (const [path, source] of componentSources) {
@@ -155,6 +159,7 @@ describe('copy contract', () => {
 
   it('hardcodes no catalogue copy as a quoted literal in production code', () => {
     const modules = Object.entries(productionModules).filter(([path]) => isProductionModule(path));
+    const violations: string[] = [];
 
     for (const [path, source] of modules) {
       const codeLines = source.split('\n').filter((line) => {
@@ -162,17 +167,25 @@ describe('copy contract', () => {
         return !trimmed.startsWith('//') && !trimmed.startsWith('*') && !trimmed.startsWith('/*');
       });
 
-      for (const value of catalogueValues) {
-        if (value.length < 4) {
-          continue;
-        }
+      for (const line of codeLines) {
+        // Scan each line once for quoted literals and check membership in the catalogue set,
+        // instead of building and matching one regex per catalogue value per line.
+        quotedLiteralPattern.lastIndex = 0;
+        let match: RegExpExecArray | null = quotedLiteralPattern.exec(line);
 
-        const quoted = new RegExp('([\'"`])' + escapeRegExp(value) + '\\1');
+        while (match !== null) {
+          const value = match[2];
 
-        for (const line of codeLines) {
-          expect(line, `${path} hardcodes the catalogue value "${value}"`).not.toMatch(quoted);
+          if (value !== undefined && longCatalogueValues.has(value)) {
+            violations.push(`${path} hardcodes the catalogue value "${value}"`);
+            break;
+          }
+
+          match = quotedLiteralPattern.exec(line);
         }
       }
     }
+
+    expect(violations).toEqual([]);
   });
 });

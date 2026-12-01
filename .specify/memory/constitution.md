@@ -490,7 +490,7 @@ as resolved. Rows marked resolved are retained for traceability and no longer bl
 | DEF-10 | Walday and Walplay status wording (OD-04) | Open | Product cards and pages |
 | DEF-11 | Assets, logo, favicon, and photography (OI-13) | Open | Header, hero, About, release |
 | DEF-12 | Public product destinations | Open | Product links |
-| DEF-13 | Video introductions and Life Outside Code | Conditional or proposed | Scope and sections |
+| DEF-13 | Video introductions and Life Outside Code | Life Outside Code resolved 2026-12-01 by D-007 (inclusion and content), D-008 (placement), and D-009 (layout); Video Introductions remains conditional pending owner-approved videos (D-003) | Life Outside Code no longer blocks; Video Introductions blocks only its own section |
 | DEF-14 | Router selection | Not selected | Navigation architecture |
 | DEF-15 | i18n library | Not selected | Translation implementation |
 | DEF-16 | SSG tool | Not selected | Rendering implementation |
@@ -511,4 +511,4 @@ as resolved. Rows marked resolved are retained for traceability and no longer bl
 - The constitution MUST preserve decision status: approved rules are enforceable, while
   `Proposed`, `Approx.`, and `Open` items remain provisional.
 
-**Version**: 1.0.2 | **Ratified**: 2026-11-27 | **Last Amended**: 2026-11-28
+**Version**: 1.0.3 | **Ratified**: 2026-11-27 | **Last Amended**: 2026-12-01

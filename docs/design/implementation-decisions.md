@@ -61,8 +61,9 @@ It does **not** define token values; those live only in [`design-system.md`](./d
 | 5 | Professional Experience | Proposed | Airfolio Experience | Roles, dates, contributions |
 | 6 | Wal Ecosystem | Proposed | Airfolio Projects | Walday/Walplay cards with status and detail links |
 | 7 | Video Introductions | Proposed extension | No reference; reuse section/player patterns | Bilingual spoken introduction with language choice; captions deferred (D-003) |
-| 8 | Contact | Proposed | Airfolio pre-footer CTA | Email/profile actions |
-| 9 | Footer | Proposed | Airfolio footer | Navigation, contact/social links, legal |
+| 8 | Life Outside Code | Proposed extension (approved) | No reference; reuse section header and media patterns | Owner-approved note about Zelda; optional single image (D-007, D-009) |
+| 9 | Contact | Proposed | Airfolio pre-footer CTA | Email/profile actions |
+| 10 | Footer | Proposed | Airfolio footer | Navigation, contact/social links, legal |
 
 **Removed from the reference sequence**
 
@@ -81,7 +82,7 @@ It does **not** define token values; those live only in [`design-system.md`](./d
 **Open**
 
 - Content validation may require reordering or merging sections (OI-02; OD-05).
-- The section order is owner-confirmed for the video placement by D-004; its composition remains Proposed. Video Introductions uses an explicitly Proposed extension pattern, not an invented reference layout (OI-11).
+- The section order is owner-confirmed for the video placement by D-004 and for the Life Outside Code placement by D-008; both compositions remain Proposed. Video Introductions uses an explicitly Proposed extension pattern, not an invented reference layout (OI-11). Life Outside Code is placed after Video Introductions and before Contact; its layout is approved as a Proposed extension by D-009.
 
 ### 3.1 Alignment with the Product Overview
 
@@ -98,14 +99,14 @@ It does **not** define token values; those live only in [`design-system.md`](./d
 | E7 — Honest presentation | §5, §7.2, §11 | No invented claims, metrics, or availability |
 | E8 — English/Spanish support | §9.5 | Depth and switcher Open (OD-01 / OI-10) |
 | C1 — Video introductions | OI-11 | Awaiting owner videos; placement confirmed by D-004; captions/transcripts future (D-003) |
-| C2 — Life Outside Code | OI-12 | Deferred until approved content exists (OD-07) |
+| C2 — Life Outside Code | OI-12, OI-13 | Included by D-007; placement by D-008; layout approved as Proposed by D-009; optional image pending |
 | C3 — Additional Wal products | §5.6 | Grid accepts future entries without redesign |
 | Out-of-scope list | §11 | Blog, newsletter, Shop, Cart, commercial elements excluded |
 
 **Deviations from the provisional Product Overview order**
 
 - The Product Overview's provisional order places Experience before About and Skills. The Proposed order follows Airfolio's visual sequence (Skills → About → Experience). This is permitted by OD-05 and must be validated with content (OI-02).
-- The Product Overview lists Video Introductions and Life Outside Code as conditional/proposed. Video Introductions remains deferred until the owner-approved videos exist; its captions and transcripts are future enhancements (D-003). Neither section is given an invented layout.
+- The Product Overview lists Video Introductions as conditional; Life Outside Code is included by D-007. Video Introductions remains deferred until the owner-approved videos exist; its captions and transcripts are future enhancements (D-003). Life Outside Code is included with owner-approved English and Spanish copy (D-007); its layout is approved as a Proposed extension by D-009 and is not Airfolio-verified. Neither section is given an invented verified layout.
 
 ---
 
@@ -129,7 +130,7 @@ It does **not** define token values; those live only in [`design-system.md`](./d
 | Footer | Footer | **Adapt** | Brand + short line; Explore/Connect columns; social links; remove newsletter, Shop, Utility Pages | OI-09, OI-13 |
 | Product pages | Walday / Walplay detail pages | **Proposed extension** | No reference design; reuse header/footer, section headers, cards, CTA | OI-07, OI-13, OI-16 |
 | Video Introductions | — | **Defer / omit** | Approved single-column Proposed extension (D-005) once videos exist; captions/transcripts deferred (D-003) | OI-11, OD-03, OD-10 |
-| Life Outside Code | — | **Defer / omit** | Conditional personal section; no reference layout | OI-12, OD-07 |
+| Life Outside Code | — | **Include; approved Proposed layout** | Owner-approved EN/ES note (D-007); one optional image; placed after Video, before Contact (D-008); compact split approved as Proposed (D-009) | OI-12, OI-13, OI-19 |
 
 ---
 
@@ -480,7 +481,6 @@ This section records considerations, not a technology choice.
 - Shop, Cart, Utility Pages, and other commerce/template pages (D7).
 - Invented statistics, client logos, testimonials, or product claims.
 - Video Introductions unless the videos exist (self-hosted per OD-03, 2026-11-30); captions/transcripts are future enhancements with their absence disclosed (D-003).
-- Life Outside Code unless approved with personal content (deferred; OI-12 / OD-07).
 - Analytics/tracking by default (OD-09 / OI-18).
 - A contact form by default (OD-02 / OI-09).
 - New visual identities or Wal product colors as replacements for the Airfolio palette.
@@ -504,8 +504,8 @@ This section records considerations, not a technology choice.
 | OI-09 | Open | Contact links and mechanism; footer Connect links | OD-02 | Contact band/footer cannot be finalized | Use link-based contact once links are supplied |
 | OI-10 | Open | Spanish depth and language switcher | OD-01 | Content model and header layout are affected | English-first until decided |
 | OI-11 | Open (Proposed approved) | Video Introductions | OD-03, OD-10, D-005 | Conditional section; layout approved as Proposed, not Airfolio-verified | Implement the approved single-column Proposed layout and validate at supported widths |
-| OI-12 | Open | Life Outside Code | OD-07 | Conditional personal section | Defer/omit until approved content exists |
-| OI-13 | Open | Asset availability and rights | Assets | Hero, About, Experience, Wal, logo, icons, and font files cannot be final; video and poster rights are resolved (D-006) | Owner supplies assets; use only clearly marked development placeholders |
+| OI-12 | Open (image pending) | Life Outside Code | D-007, D-008, D-009, OI-13 | Included; EN/ES copy approved; placement and layout approved as Proposed; optional image and alt text pending | Implement the approved placement/layout; supply the optional photograph and alt text |
+| OI-13 | Open | Asset availability and rights | Assets | Hero, About, Experience, Wal, logo, icons, and font files cannot be final; the Life Outside Code photograph and its alt text are pending; video and poster rights are resolved (D-006) | Owner supplies assets; use only clearly marked development placeholders |
 | OI-14 | Open | Accessibility conformance target | OD-06 | Acceptance criteria depend on the target | Treat E6 baseline as the working expectation |
 | OI-15 | Open | Teal button contrast resolution | OD-06 | Primary button styling cannot be finalized | Documented concern only; no change or exception approved |
 | OI-16 | Open | Product detail page design approval | Extension | Walday/Walplay pages have no reference | Use the Proposed extension in §7 |

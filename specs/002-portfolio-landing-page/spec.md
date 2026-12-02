@@ -95,26 +95,25 @@ No `Proposed`, `Approx.`, or `Open` item may be presented as verified.
 
 ### 2.3 Section-order validation
 
-The user request proposes the order Header → Hero → Skills & Capabilities → About Me →
-Professional Experience → Wal Ecosystem → Contact → Footer. The owner **confirmed this order on
-2026-11-28** (ADR D-002). The governing documents still label the order-related items Proposed:
+The owner **confirmed the order on 2026-11-28** (D-002) and resolved OD-05 on **2026-12-02**
+(D-013). The fixed order is Header → Hero → Skills & Capabilities → About Me → Professional
+Experience → Wal Ecosystem → Video Introductions → Life Outside Code → Contact → Footer. Video
+Introductions and Life Outside Code are approved extensions at their D-004 and D-008 positions,
+not unauthorized additions. Skills, About Me, and Professional Experience are independent sections
+and must not be merged or consolidated.
 
-- `docs/product-overview.md` §7 lists a provisional order of Hero, Professional Experience, About
-  Me, Skills and Capabilities, Wal Ecosystem, Contact, and explicitly defers final order to
-  OD-05 / the design analysis.
-- `docs/design/implementation-decisions.md` §3 adopts the Airfolio sequence after removing
-  omitted sections: Skills before About before Experience, and records that deviation from the
-  Product Overview order as permitted by OD-05 but still pending content validation (OI-02).
+The governing documents are synchronized: `docs/product-overview.md` §7 records the fixed order,
+`docs/design/implementation-decisions.md` §3 records the resolved order and mapping, and OI-02 is
+narrowed to content validation only.
 
-**Validation result**: the confirmed order matches the adopted design-adaptation order and is
-internally consistent with the Airfolio exports. It differs from the Product Overview's
-provisional order, so the divergence is retained. The order itself is **owner-confirmed**; the
-per-section compositions in the table below remain Proposed, and updating the OD-05/OI-02 statuses
-in the design documents is a separate docs task. No section may be silently reordered later; a
-change requires this specification, ADR D-002, and the design documents to be updated.
+**Validation result**: the fixed order matches the adopted design-adaptation order and is
+internally consistent with the Airfolio exports. The order itself is **owner-confirmed and fixed**;
+the per-section compositions in the table below remain Proposed pending visual validation and are
+not Verified. No section may be added, removed, reordered, merged, or consolidated without a new
+explicit owner decision.
 
 The **Status** column below describes each section's reference pattern/composition; the section
-order itself is owner-confirmed above.
+order itself is resolved above.
 
 | # | Section | Reference pattern | Status | Notes |
 | --- | --- | --- | --- | --- |
@@ -124,8 +123,10 @@ order itself is owner-confirmed above.
 | 4 | About Me | Airfolio About | Proposed | Stat cards removed unless verified facts exist |
 | 5 | Professional Experience | Airfolio Experience | Proposed | Real roles replace placeholders |
 | 6 | Wal Ecosystem | Airfolio Projects | Proposed | Two products, honest status, scalable grid |
-| 7 | Contact | Airfolio pre-footer CTA | Proposed | Direct contact links, no form (D-011) |
-| 8 | Footer | Airfolio footer | Proposed | Personal navigation and contact only |
+| 7 | Video Introductions | Proposed extension (D-004, D-005) | Proposed | Conditional on approved videos; not Airfolio-verified |
+| 8 | Life Outside Code | Proposed extension (D-007, D-008, D-009) | Proposed | Included; not Airfolio-verified |
+| 9 | Contact | Airfolio pre-footer CTA | Proposed | Direct contact links, no form (D-011) |
+| 10 | Footer | Airfolio footer | Proposed | Personal navigation and contact only |
 
 Sections present in the reference but omitted here, by owner decision D2, D4, D5, D7: trust
 strip, testimonials, FAQs, blog/inspiration, newsletter, Shop, Cart, Utility Pages. Omitting them
@@ -976,7 +977,7 @@ convenience.
 
 | ID | Decision needed | Related | Blocks |
 | --- | --- | --- | --- |
-| OQ-01 | **Resolved 2026-11-28** — order confirmed as Header → Hero → Skills & Capabilities → About Me → Professional Experience → Wal Ecosystem → Contact → Footer. Per-section compositions remain Proposed | OD-05, OI-02 | visual validation only |
+| OQ-01 | **Resolved 2026-11-28** — order confirmed as Header → Hero → Skills & Capabilities → About Me → Professional Experience → Wal Ecosystem → Video Introductions → Life Outside Code → Contact → Footer (fixed by D-013, 2026-12-02). Skills, About, and Experience may not be merged. Per-section compositions remain Proposed | OD-05 / D-013, OI-02 | Nothing for order; per-section visual validation remains |
 | OQ-02 | **Resolved 2026-11-28** — every approved role (1–6) renders as a detailed card list; no summary-only substitute | OD-08, OI-06 | AC-018, AC-021 (approved content still required) |
 | OQ-03 | Confirm the approved capability groups (3–6) and their wording | OI-04 | AC-012 |
 | OQ-04 | **Resolved 2026-11-28** — the header language switcher ships on this page. OD-01 is resolved to full parity by D-010; approved copy in both languages gates release | OD-01, OI-10, D-010 | release (full parity content) |

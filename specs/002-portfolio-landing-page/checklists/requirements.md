@@ -46,9 +46,9 @@
   AC-023–AC-027; FR-057–FR-070 → AC-028–AC-033; FR-077–FR-084 → AC-034–AC-037; FR-085–FR-092 →
   AC-038–AC-040; FR-093–FR-104 → AC-041–AC-046; FR-105–FR-114 → AC-047–AC-050; FR-115–FR-120 →
   AC-051–AC-054; FR-121–FR-131 → AC-055–AC-060.
-- Section order was validated against the governing documents in spec §2.3. It is now
-  **owner-confirmed** (2026-11-28, ADR D-002); per-section compositions remain Proposed, and the
-  OD-05/OI-02 status update in the design documents is a separate docs task.
+- Section order was validated against the governing documents in spec §2.3. It is
+  **owner-confirmed** (2026-11-28, D-002) and **fixed** (2026-12-02, D-013); per-section
+  compositions remain Proposed. OD-05 is resolved, and OI-02 is narrowed to content validation.
 - Content honesty, link resolution, and visual validation are conditional on owner-supplied
   content and assets; the spec states that unresolved items hold release instead of inventing
   content.

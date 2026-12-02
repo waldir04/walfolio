@@ -29,7 +29,7 @@ decision rather than an implementation insertion.
 
 - D-002, decision 1 (section order), is extended by inserting the video section after Wal Ecosystem.
   D-002's other decisions are unchanged.
-- The design implementation-decisions "Final Proposed Section Order" gains the video section at
+- The design implementation-decisions "Final Section Order" gains the video section at
   position 7; its layout remains a `Proposed` extension under OI-11.
 
 ## Consequences

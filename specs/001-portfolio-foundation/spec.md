@@ -230,7 +230,7 @@ As the owner or reviewer, I can distinguish confirmed requirements from provisio
 - **FR-050**: Interactive targets MUST meet a minimum 44 × 44 px target area. The foundation shell renders no interactive element, so this requirement binds the first interactive components introduced later; the shell MUST NOT gain controls merely to exercise it.
 - **FR-051**: Motion MUST respect `prefers-reduced-motion`. The foundation MUST NOT introduce autoplaying or decorative motion that ignores the preference.
 - **FR-052**: The foundation MUST use documented token pairs whose contrast is already assessed. Unresolved contrast values MUST NOT be used as final text-bearing surfaces.
-- **FR-053**: The foundation MUST NOT claim WCAG 2.2 AA or any formal conformance level. Accessibility status MUST describe the implemented baseline only.
+- **FR-053**: The foundation MUST NOT claim WCAG 2.2 AA or any formal conformance level. It MUST apply WCAG 2.2 AA as the internal design and validation target (D-014), and accessibility status MUST describe the implemented baseline only.
 - **FR-054**: Automated accessibility assertions MUST run in the Vitest suite through axe-core, documented as development-only tooling. Manual keyboard and focus verification MUST also be performed and recorded; automated assertions do not replace it.
 - **FR-055**: All foundation user-facing rendered copy MUST be externalized into structured English translation resources, with descriptive keys, so Spanish can be added later without structural rework. The static `index.html` `<title>` is the single documented metadata exception: it carries only the confirmed Walfolio name, is not component copy, and is replaced when the deferred rendering/metadata decision (D-002) is resolved. The i18n library remains deferred; product-level Spanish depth is resolved by D-010. This foundation itself remains English-only.
 
@@ -338,7 +338,7 @@ The following criteria are the review gates for the foundation. Each is independ
 - **AC-037**: Reduced-motion preference is respected.
 - **AC-038**: Every interactive target meets the 44 × 44 px minimum; the foundation shell renders no interactive target, which is verified as absent rather than assumed compliant.
 - **AC-039**: No information is conveyed by color alone.
-- **AC-040**: No WCAG 2.2 AA or formal conformance claim is made; the unresolved teal contrast remains open.
+- **AC-040**: No WCAG 2.2 AA or formal conformance claim is made; WCAG 2.2 AA is the internal target (D-014), and the unresolved teal contrast remains open.
 - **AC-041**: axe-core assertions execute in the Vitest suite, and manual keyboard and focus verification is recorded.
 
 ### 6.7 Responsive Foundation
@@ -395,7 +395,7 @@ Open decisions in this table block the affected part of implementation and MUST 
 | D-003 | Router | Constitution DEF-14 defers it | Navigation architecture and page routing | No router or route configuration |
 | D-004 | i18n library and Spanish depth | Constitution DEF-15 defers the i18n library; foundation Spanish content is out of scope, and product-level depth is resolved by D-010 | Translation implementation and language switcher | Externalize English text only in the foundation; no i18n dependency |
 | D-005 | Inter font assets and licensing | OI-13 leaves assets open | Final typography fidelity and font hosting | Use a documented fallback; no unapproved asset or service |
-| D-006 | Teal primary button contrast | OI-15 / OD-06 remain open | Final text-bearing primary action | Keep the token and concern documented; do not finalize the action |
+| D-006 | Teal primary button contrast | OI-15 remains open; OD-06 is resolved by D-014 | Final text-bearing primary action | Keep the token and concern documented; do not finalize the action |
 | D-007 | Automated accessibility tooling | Resolved 2026-11-28: axe-core in Vitest is approved as documented development-only tooling under Principle XIII | Nothing remains blocked; assertions are part of the `test` script | Implement axe-core assertions together with manual keyboard and focus verification |
 | D-008 | Critical modules and 90% coverage | Constitution DEF-18 leaves the module list proposed | Enforcing the 90% critical threshold | Enforce 80% global only; do not invent critical modules |
 | D-009 | Final section order and composition | Resolved 2026-12-02 for order and mapping (OD-05 / D-013); per-section visual fidelity remains Proposed pending visual validation | Any portfolio section implementation | Order and mapping no longer block; per-section visual validation remains. Foundation only; no sections |

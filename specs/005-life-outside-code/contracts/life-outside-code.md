@@ -141,5 +141,6 @@ Required tests:
 - Content changes require a new owner approval; the approval reference is updated.
 - A second image, a new layout, a navigation entry, or a different position requires a specification
   amendment and an owner decision record.
-- OD-01 is resolved to full parity by D-010; OD-06 remains open. This contract makes no conformance
-  claim and does not itself approve any other section's Spanish content.
+- OD-01 is resolved to full parity by D-010; OD-06 is resolved as a WCAG 2.2 AA internal target
+  (D-014). This contract makes no public conformance claim and does not itself approve any other
+  section's Spanish content.

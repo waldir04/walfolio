@@ -224,6 +224,6 @@ T026 messages.test.ts
 
 - Tests are behavioral and use Vitest/RTL/axe, matching the existing suite.
 - No new dependency, route, metadata, navigation entry, backend, analytics, or design token is introduced.
-- Do not claim WCAG conformance (OD-06 open). Full English/Spanish parity is required by D-010; do not
+- Do not claim public WCAG conformance; WCAG 2.2 AA is the internal target (D-014). Full English/Spanish parity is required by D-010; do not
   claim parity for sections whose content is not approved.
 - Visual evidence must come from the running implementation; label responsive results Proposed.

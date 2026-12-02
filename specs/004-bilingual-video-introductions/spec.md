@@ -89,7 +89,7 @@ decisions and so publication can start only against approved assets.
 - Q: Which layout should the video section use on desktop, given that no reference design exists for it? (VOQ-08 / OI-11) → A: Single column: section heading and short intro copy, language choices above the player, player in the primary content column, limitation notice below; stacks on mobile; approved as a Proposed extension, not Airfolio-verified.
 - Q: Who owns the introduction videos and posters, and is any third-party credit required? (VOQ-10 / OI-13) → A: The owner produced and owns all videos and posters; no third-party credit is required; the asset record states owner-produced, all rights reserved.
 - Q: Should the video section wait for the site-wide Spanish-depth decision (OD-01), or ship in both site languages using approved labels and the existing English fallback? (VOQ-09) → A: Ship in both site languages with approved labels and the existing English fallback. Spanish depth was site-wide and open at this session; it is now resolved to full parity by D-010, so all section labels require approved Spanish and fallback is defect-only.
-- Q: Should this feature adopt a formal WCAG conformance target, given that captions are deferred and the teal contrast issue (OI-15) is still open? (VOQ-12 / OD-06) → A: No formal target for this feature; work to the E6 baseline and make no WCAG conformance claim; OD-06 remains a site-wide open decision.
+- Q: Should this feature adopt a formal WCAG conformance target, given that captions are deferred and the teal contrast issue (OI-15) is still open? (VOQ-12 / OD-06) → A: No formal target for this feature; work to the E6 baseline and make no WCAG conformance claim; OD-06 was then a site-wide open decision. *Amended 2026-12-02 by D-014:* OD-06 is resolved site-wide as a WCAG 2.2 AA internal target with no public conformance claim; this feature applies it while the D-003 caption limitation remains the documented exception.
 - Q: Which media format should the self-hosted videos use? → A: One MP4 per language using H.264/AAC, with no fallback source required while MP4 remains supported (ADR 0003).
 
 ### Session 2026-12-01
@@ -135,7 +135,7 @@ decisions and so publication can start only against approved assets.
 | Approved visual layout | Approved Proposed extension pattern | **Approved 2026-11-30 (D-005): single-column Proposed layout**; no Airfolio reference | **Resolved — approved as Proposed; not Airfolio-verified** |
 | Asset rights and credits | Recorded rights position and any required credit | **Decided 2026-11-30 (D-006): owner-produced; all rights reserved; no third-party credit** | **Resolved** |
 | Site Spanish depth and media language default | OD-01 decision | **Resolved 2026-12-01 (D-010): full bilingual parity**; all section copy and labels approved in both languages; English fallback is defect-only | **Resolved — video dependency unchanged** |
-| Accessibility target | OD-06 decision | **Decided 2026-11-30 for this feature**: no formal target; E6 baseline applies; no conformance claim; OD-06 remains site-wide | **Resolved — no conformance claim** |
+| Accessibility target | OD-06 decision | **Resolved 2026-12-02 site-wide (D-014)**: WCAG 2.2 AA is the internal target; no public conformance claim; this feature applies it while D-003 captions remain a documented audiovisual exception | **Resolved — internal target applied; no public claim** |
 | Spec 002 implemented and merged | Presence of the landing-page architecture | Present on `develop` (implementation commit `00459a8`, PR #7; specification commit `544e04e`, PR #6); Spec 002 release items remain open | **Satisfied structurally** |
 
 The audit is evidence of absence, not permission to invent substitutes. No placeholder video,
@@ -440,8 +440,11 @@ alternative.
 - **FR-037**: Caption and transcript text and labels MUST match the actual language of their content;
   no generated, machine-translated, or invented text may be published.
 - **FR-038**: The absence of captions is a documented known accessibility limitation and future
-  improvement. While captions are unavailable, the project MUST NOT claim WCAG 2.2 AA or equivalent
-  conformance for the video experience, and the limitation MUST be recorded in release evidence.
+  improvement. This is the documented audiovisual exception to the site-wide WCAG 2.2 AA internal
+  target (D-014); it does not exclude the section's controls, navigation, text, structure, notices,
+  or other elements from validation. While captions are unavailable, the project MUST NOT claim
+  WCAG 2.2 AA or equivalent conformance for the video experience, and the limitation MUST be recorded
+  in release evidence.
 
 #### Posters and loading behavior
 
@@ -634,10 +637,11 @@ These behaviors are Walfolio proposals for validation, not verified designs.
 - **Target size**: authored controls and standalone links meet the existing 44 × 44 px effective
   target baseline; native media-control targets are manually verified and recorded, and any gap is
   a release defect. See AC-010.
-- **Conformance**: the formal accessibility target remains undecided site-wide (OD-06); this feature
-  does not adopt a formal target (2026-11-30). It requires the E6 baseline and MUST NOT claim WCAG
-  2.2 AA or any other conformance level. The missing captions are a known Level A limitation,
-  disclosed and documented, and no conformance is claimed for the video experience (D-003).
+- **Conformance**: WCAG 2.2 AA is the site-wide internal accessibility target (OD-06 / D-014), and
+  this feature applies it together with the E6 baseline. No public conformance is claimed. The
+  missing captions remain a known Level A limitation, disclosed and documented (D-003); the
+  limitation does not exclude the section's controls, navigation, text, structure, or other elements
+  from validation.
 
 ## Visual Presentation and Design Constraints
 
@@ -697,7 +701,7 @@ Relevant tokens (names only; values and statuses live in `design-system.md`): `t
 | VOQ-09 | Resolve Spanish depth and the relationship between site locale and media default (OD-01) | **Decided 2026-12-01 (D-010): full bilingual parity**; all section copy and labels approved in both site languages; English fallback is defect-only | No longer blocks the decision; approved EN/ES copy still gates publication |
 | VOQ-10 | Confirm asset rights, credits, and publication approval (OI-13) | **Decided 2026-11-30 (D-006): owner-produced, all rights reserved, no third-party credit** | No longer blocks publication |
 | VOQ-11 | External-host privacy, security-header, and consent implications (DEF-03) | **Not applicable**: self-hosted decision; relevant only if OD-03 is reopened | Nothing in the current path |
-| VOQ-12 | Decide the formal accessibility target (OD-06) | **Decided 2026-11-30 for this feature**: no formal target; E6 baseline; no conformance claim; OD-06 remains site-wide | No longer blocks; no claim is permitted |
+| VOQ-12 | Decide the formal accessibility target (OD-06) | **Resolved 2026-12-02 site-wide (D-014)**: WCAG 2.2 AA internal target; no public conformance claim; this feature applies it with the D-003 caption limitation | No longer blocks; no public claim is permitted |
 | VOQ-13 | Approve or reject a visible "video unavailable" state | **Not authorized** by current product scope; omission is required | Future scope only |
 
 **Gate result**: VOQ-02, VOQ-03, and VOQ-06 block publication until the videos and posters are
@@ -760,8 +764,8 @@ each requires owner approval or an updated decision record.
 - The self-hosted media delivery and player can accept future WebVTT tracks and support the
   supported browsers.
 - No analytics or third-party tracking is present.
-- The formal accessibility target remains open; the E6 baseline is the working requirement and no
-  conformance claim is made.
+- WCAG 2.2 AA is the site-wide internal target (D-014); the E6 baseline remains the working
+  requirement and no public conformance claim is made.
 - The placement after Wal Ecosystem and before Contact is owner-confirmed by D-004 (2026-11-30);
   it is not a verified Airfolio layout, and the section has no navigation entry.
 - If the videos or posters are unavailable at the publication gate, the section is omitted and is
@@ -863,8 +867,8 @@ and apply at the supported widths.
 - OD-10 confirmation and delivery of both videos and both posters. Captions and transcripts are
   future enhancements (D-003), not dependencies for publication.
 - Owner approval of asset rights and any required credits (OI-13).
-- OD-06 remains a site-wide accessibility-target decision. This feature adopts no formal target, uses
-  the E6 baseline, and makes no conformance claim.
+- OD-06 is resolved site-wide by D-014: WCAG 2.2 AA is the internal target and no public conformance
+  claim is made. This feature applies it with the D-003 caption limitation.
 - Placement decision D-004 (2026-11-30) and the corresponding D-002/design-document amendment
   drafted in the working tree, which still requires commit/approval.
 - Layout decision D-005 (2026-11-30); OI-11 visual validation at the supported widths remains

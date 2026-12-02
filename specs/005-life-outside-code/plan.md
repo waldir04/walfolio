@@ -36,7 +36,8 @@ new bundle dependency; no oversized media; no eager loading of personal media.
 
 **Constraints**: English and Spanish; approved copy only; optional zero-or-one image; no CTA; no
 navigation entry; no motion; no placeholder in published output. Full bilingual parity is required
-site-wide by D-010; OD-06 remains open, so no WCAG conformance is claimed.
+site-wide by D-010; OD-06 is resolved as a WCAG 2.2 AA internal target (D-014), and no public
+conformance is claimed.
 
 **Scale/Scope**: One section on the landing page; two locales; zero or one image.
 
@@ -145,7 +146,8 @@ page composes the section conditionally. No new layer, empty folder, or shared c
 - the test strategy and the release-marker exclusion.
 
 No `NEEDS CLARIFICATION` remains: OD-07, D-007, D-008, and D-009 close the product inputs; OD-01 is
-resolved to full parity by D-010, and OD-06 is tracked site-wide and is not a blocker for this feature.
+resolved to full parity by D-010, and OD-06 is resolved site-wide as a WCAG 2.2 AA internal target
+(D-014) and is not a blocker for this feature.
 
 ## Phase 1: Design and Contracts
 

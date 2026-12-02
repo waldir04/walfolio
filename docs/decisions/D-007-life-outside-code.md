@@ -59,8 +59,8 @@ English and Spanish copy recorded below.
 - OD-01 (site-wide Spanish depth) was open when this decision was recorded. *Amended 2026-12-01 by
   D-010:* OD-01 is resolved to full bilingual parity. This decision's Spanish copy remains approved
   and forms part of that parity; it approves no other section's content.
-- OD-06 (accessibility conformance target) remains open; the E6 baseline applies and no WCAG
-  conformance level is claimed.
+- *Amended 2026-12-02 by D-014:* OD-06 is resolved as a WCAG 2.2 AA internal target; the E6
+  baseline applies and no public WCAG conformance level is claimed.
 - Planning and implementation remain gated until the placement decision and layout approval are
   recorded. Once they are, Spec 005's publication gate can be satisfied without an image.
 

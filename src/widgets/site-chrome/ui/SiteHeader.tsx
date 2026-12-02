@@ -27,7 +27,7 @@ export const SiteHeader = ({
   menuLabels,
   onNavigate,
 }: SiteHeaderProps): ReactElement => (
-  <header id="header" className="bg-surface-section-white">
+  <header id="header" className="bg-(--surface-section-white)">
     <Container>
       <div className="flex items-center justify-between gap-(--space-4) py-(--space-4)">
         <nav aria-label={navLabel} className="flex flex-1 items-center gap-(--space-5)">

@@ -32,8 +32,9 @@ describe('ContactSection', () => {
       />,
     );
 
-    expect(screen.getByRole('heading', { level: 2, name: 'Contact' })).toBeInTheDocument();
-    expect(screen.getByText('Reach out to talk about work.')).toBeInTheDocument();
+    expect(container.querySelector('section#contact')).toHaveClass('bg-(--surface-dark)');
+    expect(screen.getByRole('heading', { level: 2, name: 'Contact' })).toHaveClass('text-white');
+    expect(screen.getByText('Reach out to talk about work.')).toHaveClass('text-white');
     expect(screen.getByRole('link', { name: 'Email Waldir' })).toHaveAttribute(
       'href',
       'mailto:hello@example.test',

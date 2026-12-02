@@ -4,7 +4,7 @@ import { useMessages } from '@/shared/i18n/locale';
 import { cx } from '@/shared/lib/cx';
 
 export type AssetRole = 'meaningful' | 'decorative';
-export type AssetSource = 'approved' | 'pending';
+export type AssetSource = 'approved' | 'pending' | 'preview';
 
 /** A resolved asset, supplied by the page composition. */
 export type AssetView = {
@@ -31,6 +31,8 @@ export type AssetSlotProps = {
  * Renders an `<img>` only for an approved asset with a real source, declaring its aspect ratio.
  * Decorative assets are hidden from assistive technology; meaningful assets require alt text.
  * Pending assets render a marked, aspect-ratio slot — never a stock, AI, or fabricated visual.
+ * `preview` assets are a development-only path for the review entry and fail closed in a
+ * production build.
  */
 export const AssetSlot = ({
   asset,
@@ -41,6 +43,29 @@ export const AssetSlot = ({
   onError,
 }: AssetSlotProps): ReactElement => {
   const messages = useMessages();
+
+  if (asset.source === 'preview') {
+    if (!import.meta.env.DEV || asset.src === null) {
+      return <span aria-hidden="true" data-preview-asset-blocked={asset.id} />;
+    }
+
+    const decorative = asset.role === 'decorative';
+
+    return (
+      <img
+        src={asset.src}
+        alt={decorative ? '' : (asset.alt ?? '')}
+        width={width}
+        height={height}
+        loading={loading}
+        onError={onError}
+        aria-hidden={decorative ? true : undefined}
+        data-preview-asset={asset.id}
+        style={{ aspectRatio: asset.aspectRatio }}
+        className={cx('h-auto w-full rounded-media object-cover', className)}
+      />
+    );
+  }
 
   if (asset.source === 'approved' && asset.src !== null) {
     const decorative = asset.role === 'decorative';

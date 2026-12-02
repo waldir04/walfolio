@@ -63,7 +63,10 @@ export const NotFoundPage = (): ReactElement => {
         }}
         onNavigate={noopNavigate}
       />
-      <main id="main-content" className="bg-surface-section-light py-(--layout-section-padding-y)">
+      <main
+        id="main-content"
+        className="bg-(--surface-section-light) py-(--layout-section-padding-y)"
+      >
         <Container>
           <div className="flex max-w-(--layout-faq-measure) flex-col gap-(--space-4)">
             <h1 className="text-h1-mobile font-heading text-navy-800 md:text-h1">

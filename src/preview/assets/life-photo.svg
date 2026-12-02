@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Life Outside Code photo placeholder, pending owner approval">
+  <rect width="800" height="600" fill="#f5f8ff"/>
+  <rect x="20" y="20" width="760" height="560" rx="24" fill="#fdfdff" stroke="#aa29a0" stroke-width="3" stroke-dasharray="14 10"/>
+  <circle cx="400" cy="235" r="85" fill="#e6e9f0"/>
+  <path d="M260 455c0-80 63-145 140-145s140 65 140 145" fill="#e6e9f0"/>
+  <text x="400" y="525" text-anchor="middle" font-family="Arial, sans-serif" font-size="26" fill="#6e6e93">Life photo placeholder</text>
+  <text x="400" y="558" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" fill="#aa29a0">pending owner approval</text>
+</svg>

@@ -176,7 +176,7 @@ describe('layout and card primitives', () => {
     const section = container.querySelector('section');
     expect(section).toHaveAttribute('id', 'about');
     expect(section).toHaveAttribute('aria-labelledby', 'about-heading');
-    expect(section).toHaveClass('bg-surface-section-white');
+    expect(section).toHaveClass('bg-(--surface-section-white)');
     expect(container.querySelector('[data-decoration="angled-divider"]')).not.toBeNull();
 
     rerender(

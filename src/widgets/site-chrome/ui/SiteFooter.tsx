@@ -62,7 +62,7 @@ export const SiteFooter = ({
   labels,
   onNavigate,
 }: SiteFooterProps): ReactElement => (
-  <footer id="footer" className="bg-surface-dark py-(--layout-section-padding-y) text-white">
+  <footer id="footer" className="bg-(--surface-dark) py-(--layout-section-padding-y) text-white">
     <Container>
       <div className="grid gap-(--layout-grid-gap-lg) md:grid-cols-3">
         <div className="flex flex-col gap-(--space-3)">

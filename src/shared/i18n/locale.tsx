@@ -30,6 +30,9 @@ const LocaleContext = createContext<LocaleContextValue | null>(null);
 
 const EMPTY_OVERRIDES: DeepPartialMessages<Messages> = {};
 
+/** Per-locale catalogue overrides used only by the development review entry. */
+export type LocaleOverrides = Readonly<Record<Locale, DeepPartialMessages<Messages>>>;
+
 export type LocaleProviderProps = {
   readonly children: ReactNode;
   readonly initialLocale?: Locale;
@@ -39,6 +42,8 @@ export type LocaleProviderProps = {
   readonly spanishUrlStrategy?: SpanishUrlStrategy;
   /** Test-only catalogue overrides (approved fixtures). Production never supplies this. */
   readonly overrides?: DeepPartialMessages<Messages>;
+  /** Development-preview-only catalogue overrides, selected by the active locale. */
+  readonly overridesByLocale?: LocaleOverrides;
 };
 
 /**
@@ -52,9 +57,13 @@ export const LocaleProvider = ({
   baseUrl = siteConfig.baseUrl,
   spanishUrlStrategy = null,
   overrides = EMPTY_OVERRIDES,
+  overridesByLocale,
 }: LocaleProviderProps): ReactElement => {
   const [locale, setLocaleState] = useState<Locale>(initialLocale);
-  const messages = useMemo(() => resolveMessages(locale, overrides), [locale, overrides]);
+  const messages = useMemo(
+    () => resolveMessages(locale, overridesByLocale?.[locale] ?? overrides),
+    [locale, overrides, overridesByLocale],
+  );
   const setLocale = useCallback((next: Locale) => setLocaleState(next), []);
 
   useEffect(() => {

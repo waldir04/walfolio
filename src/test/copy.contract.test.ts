@@ -87,7 +87,8 @@ describe('copy contract', () => {
   });
 
   it('authors only the approved life leaves in the Spanish catalogue', () => {
-    // D-007 approves the two life leaves; OD-01 keeps every other Spanish key unauthorized.
+    // D-007 approves the two life leaves. D-010 requires parity but approves no copy, so every
+    // other Spanish leaf remains unauthorized until the owner supplies and approves it.
     expect(collectLeafPaths(es).sort()).toEqual(['life.body', 'life.heading']);
   });
 

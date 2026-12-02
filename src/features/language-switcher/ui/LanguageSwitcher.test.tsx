@@ -24,6 +24,22 @@ describe('LanguageSwitcher', () => {
     );
   });
 
+  it('reserves the active-language label for the selected language only', () => {
+    renderWithProviders(<LanguageSwitcher />);
+
+    expect(screen.getByRole('button', { name: /English/ })).toHaveAccessibleName(/Active language/);
+    expect(screen.getByRole('button', { name: 'Español' })).not.toHaveAccessibleName(
+      /Active language/,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Español' }));
+
+    expect(screen.getByRole('button', { name: /Español/ })).toHaveAccessibleName(/Active language/);
+    expect(screen.getByRole('button', { name: 'English' })).not.toHaveAccessibleName(
+      /Active language/,
+    );
+  });
+
   it('toggles without a reload, changes lang, and leaves the URL unchanged', () => {
     const urlBefore = window.location.href;
     renderWithProviders(<LanguageSwitcher />);

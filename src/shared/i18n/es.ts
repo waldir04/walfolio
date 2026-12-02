@@ -7,8 +7,10 @@ export const englishMessages: Messages = en;
 
 /**
  * Spanish resource. D-007 approves the Life Outside Code heading and body, so those two leaves are
- * authored here and covered by the narrow Spanish-catalogue contract. Every other key resolves to
- * English through the per-key fallback; OD-01 remains open, so no other Spanish is authored.
+ * authored here and covered by the narrow Spanish-catalogue contract. D-010 resolves OD-01 in
+ * favour of full bilingual parity, but approves no copy: every other Spanish leaf still requires
+ * owner approval, so it resolves to English through the per-key fallback. That fallback is a
+ * runtime defect safeguard, not an approval path.
  */
 export const es: DeepPartialMessages<typeof en> = {
   life: {

@@ -398,7 +398,7 @@ Open decisions in this table block the affected part of implementation and MUST 
 | D-006 | Teal primary button contrast | OI-15 / OD-06 remain open | Final text-bearing primary action | Keep the token and concern documented; do not finalize the action |
 | D-007 | Automated accessibility tooling | Resolved 2026-11-28: axe-core in Vitest is approved as documented development-only tooling under Principle XIII | Nothing remains blocked; assertions are part of the `test` script | Implement axe-core assertions together with manual keyboard and focus verification |
 | D-008 | Critical modules and 90% coverage | Constitution DEF-18 leaves the module list proposed | Enforcing the 90% critical threshold | Enforce 80% global only; do not invent critical modules |
-| D-009 | Final section order and composition | OD-05 remains open | Any portfolio section implementation | Foundation only; no sections |
+| D-009 | Final section order and composition | Resolved 2026-12-02 for order and mapping (OD-05 / D-013); per-section visual fidelity remains Proposed pending visual validation | Any portfolio section implementation | Order and mapping no longer block; per-section visual validation remains. Foundation only; no sections |
 
 ## 10. Governance Findings: Contradictions and Missing Decisions
 

@@ -497,7 +497,7 @@ as resolved. Rows marked resolved are retained for traceability and no longer bl
 | DEF-06 | Primary button contrast (OI-15) | Unresolved at approximately 4.1:1 | Final primary button |
 | DEF-07 | Contact mechanism (OD-02) | Resolved 2026-12-01: direct contact links only — email (`mailto:`), LinkedIn, GitHub, or another owner-approved channel; no contact form, backend message handling, external form service, or message storage (D-011) | Nothing remains blocked for the mechanism; destination URLs and labels remain content approval (OQ-06 / OQ-05) |
 | DEF-08 | Analytics and measurement (OD-09) | None by default | Tracking and third-party scripts |
-| DEF-09 | Final section order and composition (OD-05) | Proposed | Content and visual validation |
+| DEF-09 | Final section order and composition (OD-05) | Resolved 2026-12-02 for section order and mapping (D-013); per-section visual fidelity remains Proposed pending visual validation | Nothing remains blocked for order or mapping; visual validation remains open, and OI-02 is content-only |
 | DEF-10 | Walday and Walplay availability state (OD-04) | Partially resolved 2026-12-02: the three-state vocabulary and bilingual labels are approved (D-012); each product's state remains unassigned | Product cards and pages cannot publish until each state is approved |
 | DEF-11 | Assets, logo, favicon, and photography (OI-13) | Open | Header, hero, About, release |
 | DEF-12 | Public product destinations | Open | Product links |
@@ -522,4 +522,4 @@ as resolved. Rows marked resolved are retained for traceability and no longer bl
 - The constitution MUST preserve decision status: approved rules are enforceable, while
   `Proposed`, `Approx.`, and `Open` items remain provisional.
 
-**Version**: 1.1.2 | **Ratified**: 2026-11-27 | **Last Amended**: 2026-12-02
+**Version**: 1.1.3 | **Ratified**: 2026-11-27 | **Last Amended**: 2026-12-02

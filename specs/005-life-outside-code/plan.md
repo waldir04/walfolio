@@ -69,9 +69,9 @@ D-007 (inclusion and content), D-008 (placement), and D-009 (layout), and keeps 
 conditional under D-003; the amendment is recorded as constitution version 1.0.3 (2026-12-01). The
 stale placement/layout sentences in `docs/product-overview.md` §10 C2 and
 `docs/design/implementation-decisions.md` §3 are corrected. DEF-09 (final section order and
-composition, OD-05) remains open site-wide and is not resolved by this feature; it does not block
-this section because D-008 records the placement. Feature tasks must not edit these documents again
-without explicit owner authorization.
+composition, OD-05) is resolved for order and mapping by D-013 (2026-12-02); the D-008 placement and
+D-009 layout are ratified, and per-section visual fidelity remains Proposed pending visual
+validation. Feature tasks must not edit these documents again without explicit owner authorization.
 
 ## Project Structure
 

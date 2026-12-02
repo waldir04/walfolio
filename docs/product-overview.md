@@ -111,17 +111,18 @@ Cross-cutting expectation: from the opening section onward, a visitor should be 
 
 **Confirmed**
 
-The primary visual reference is the **Airfolio** Figma Community portfolio template.
+The primary visual reference is the **Airfolio** portfolio template, available in this repository as seven exported JPG references.
 
 - The intention is to implement the original design **faithfully**, adapting content, imagery, and selected sections to Waldir's personal brand.
 - The template is **not** loose inspiration. Proposing a different visual identity is out of scope for this project.
 - Fidelity is evaluated during a dedicated Visual Validation step against the reference, not by subjective preference during implementation.
+- Fidelity refers to visual structure and design language — section layout patterns, visual hierarchy, band rhythm, diagonal transitions, spacing, and composition. It does not require reproducing Airfolio's original commercial content, sections, or functionality (D-013).
 
-**Open**
+**Resolved 2026-12-02**
 
-The template's original section order, naming, and layout composition have not yet been documented here. Detailed section mapping (which template sections are kept, adapted, added, or omitted) is deferred to the dedicated Figma design analysis phase, using the Figma file, screenshots, or exported assets. See **OD-05**.
+The reference section order, naming, and layout composition are documented in `docs/design/design-reference.md` §5, based on the seven exported JPG references of record. The Walfolio mapping — which sections are kept, adapted, added, or omitted — is recorded in `docs/design/implementation-decisions.md` §4. Section order and mapping are resolved by **OD-05** / **D-013**; per-section visual fidelity remains Proposed pending visual validation.
 
-Until that analysis exists, this document describes **Walfolio's intended sections**, not a claim about what the template contains.
+This document describes **Walfolio's intended sections**, not a claim about what the template contains.
 
 ---
 
@@ -129,14 +130,14 @@ Until that analysis exists, this document describes **Walfolio's intended sectio
 
 **Confirmed**: the one-page portfolio is the primary surface, and the subjects below correspond to confirmed product intent — professional experience, skills, the Wal ecosystem, personal journey and interests, and a way to make contact.
 
-**Proposed**: this specific section set, its order, and its composition. No section is a confirmed design element until the Airfolio mapping is complete (OD-05).
+**Resolved**: this section set and its order (OD-05 / D-013). **Proposed**: each section's visual composition, pending visual validation.
 
-| # | Section | Content intent | Section status | Purpose | Content expectation |
+| # | Section | Content intent | Composition status | Purpose | Content expectation |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Hero / Introduction | Confirmed | Proposed | Establish identity and value proposition immediately | Professional introduction, main value proposition, profile photograph, primary contact or navigation action |
-| 2 | Professional Experience | Confirmed | Proposed | Prove seniority and delivery history | Work history, relevant projects, responsibilities, technologies, contributions |
+| 2 | Skills and Capabilities | Confirmed | Proposed | Make technical breadth legible | Technical skills, frontend expertise, development practices |
 | 3 | About Me | Confirmed | Proposed | Explain background and approach | Professional background, development philosophy, motivations |
-| 4 | Skills and Capabilities | Confirmed | Proposed | Make technical breadth legible | Technical skills, frontend expertise, development practices |
+| 4 | Professional Experience | Confirmed | Proposed | Prove seniority and delivery history | Work history, relevant projects, responsibilities, technologies, contributions |
 | 5 | Wal Ecosystem | Confirmed | Proposed | Showcase products being built | Ecosystem introduction, product cards, product status, links to detail pages |
 | 6 | Video Introductions | Proposed | Conditional | Human, spoken introduction | Spanish introduction, English introduction; captions and transcripts are future enhancements, with the limitation disclosed at launch (D-003) |
 | 7 | Life Outside Code | Confirmed | Proposed | Add personality and memorability | Owner-approved note about Zelda (D-007); one optional photograph |
@@ -145,12 +146,12 @@ Until that analysis exists, this document describes **Walfolio's intended sectio
 How to read the status columns:
 
 - **Content intent** — the subject must be represented somewhere on the site. "Confirmed" means that obligation comes from the confirmed product context, not that this section is the approved way to satisfy it.
-- **Section status** — this named section, at this position, with this composition. All are proposed or conditional; the final mapping is settled in design analysis (OD-05).
+- **Composition status** — this named section, at this position, with this composition. Inclusion and order are resolved by OD-05 / D-013; the composition remains Proposed or Conditional pending visual validation.
 
 Notes:
 
-- Section **order** is provisional pending design analysis (OD-05); the table reflects the proposed narrative sequence. The video section placement after Wal Ecosystem and before Contact is owner-confirmed by D-004 (2026-11-30).
-- Rows 2–4 may be consolidated or reordered if the reference design and content volume favor it. Consolidation is a design-analysis decision, not an implementation shortcut. The depth of experience and skills content is a separate open question (OD-08).
+- Section **order** is fixed by D-013 (2026-12-02): Header → Hero → Skills and Capabilities → About Me → Professional Experience → Wal Ecosystem → Video Introductions → Life Outside Code → Contact → Footer. The video section placement after Wal Ecosystem and before Contact is owner-confirmed by D-004 (2026-11-30); Life Outside Code is placed after Video Introductions and before Contact by D-008.
+- Skills and Capabilities, About Me, and Professional Experience are independent sections and MUST NOT be merged or consolidated (D-013). Content validation may adjust content within a section but not the section set or order. The depth of experience and skills content is a separate open question (OD-08).
 - **Video Introductions** (row 6) is conditional on the video content: it ships only if the
   owner-approved videos exist at build time, and it is dropped rather than stubbed if they do not
   (OD-10). Captions and transcripts are future enhancements and do not block publication; the
@@ -221,7 +222,7 @@ No quantitative targets, conversion goals, traffic expectations, or performance 
 The MVP is complete when all of the following are true:
 
 - **E1 — Responsive one-page portfolio** served as the primary experience, usable on mobile, tablet, and desktop.
-- **E2 — Core content sections** present and populated with real content: Hero, Professional Experience, About Me, Skills and Capabilities, Wal Ecosystem, Contact. Their final composition and merging follow design analysis (OD-05); content depth follows OD-08.
+- **E2 — Core content sections** present and populated with real content: Hero, Skills and Capabilities, About Me, Professional Experience, Wal Ecosystem, Contact. Their inclusion and order are resolved by OD-05 / D-013; Skills, About, and Experience must not be merged or consolidated. Per-section visual composition remains Proposed pending visual validation; content depth follows OD-08.
 - **E3 — Two Wal product detail pages**, one each for Walday and Walplay, reachable from the ecosystem section, describing each product at its true maturity.
 - **E4 — Contact path**: at least one working, verifiable route to reach Waldir, using direct contact links only: email (`mailto:`), LinkedIn, GitHub, or another channel explicitly approved by the owner. Contact forms, backend message handling, external form services, and message storage are excluded. The owner resolved **OD-02** as direct contact links (D-011). Individual destination URLs and labels remain owner-approved content.
 - **E5 — Basic SEO**: meaningful page titles, descriptions, shareable link metadata, semantic document structure, and one indexable page per published product.
@@ -330,10 +331,10 @@ How these principles are technically satisfied is defined in `constitution.md` a
 | **OD-02** | Contact mechanism | **Resolved 2026-12-01**: (a) direct contact links only — email (`mailto:`), LinkedIn, GitHub, or another channel explicitly approved by the owner; no contact form, backend message handling, external form service, or message storage (D-011) | Contact mechanism resolved; individual destination URLs (OQ-06) and labels/invitation copy (OQ-13 / OI-09) remain owner-approved content |
 | **OD-03** | Video hosting | **Resolved 2026-11-30**: (b) self-hosted files served from the site's own static hosting; no external platform embed | Conditional item C1; privacy and performance trade-offs |
 | **OD-04** | Walday and Walplay status wording | **Partially resolved 2026-12-02**: the three-state availability vocabulary is approved — In development, Functional prototype, Available — with natural English and Spanish labels (D-012). Still open: each product's current state, its description, and whether any public destination exists to link to. This decision assigns no product state | Ecosystem section copy and both product pages remain blocked by the per-product state, description, and destination |
-| **OD-05** | Airfolio section mapping | Which template sections are kept, adapted, added, or omitted, and in what order | Design analysis phase; final section order and layout |
+| **OD-05** | Airfolio section mapping | **Resolved 2026-12-02**: the section mapping and fixed order are approved (D-013). Retained Airfolio sections keep their relative reference order; Video Introductions and Life Outside Code are approved extensions at their D-004/D-008 positions; Skills, About Me, and Professional Experience remain independent and may not be merged. Per-section visual fidelity remains Proposed pending visual validation | Nothing remains blocked for order or mapping; per-section visual validation and content validation (OI-02) remain open |
 | **OD-06** | Accessibility conformance target | Whether a formal conformance level is adopted and whether it is externally audited | E6 acceptance criteria |
 | **OD-07** | Inclusion of "Life Outside Code" | **Resolved 2026-12-01**: (a) in MVP; see D-007 | Conditional item C2 (now included) |
-| **OD-08** | Depth of experience and skills content | Per-role detailed history versus a summarized senior-level narrative | Site sections 2 and 4 (Professional Experience, Skills and Capabilities) |
+| **OD-08** | Depth of experience and skills content | Per-role detailed history versus a summarized senior-level narrative | Skills and Capabilities and Professional Experience sections |
 | **OD-09** | Measurement | Whether any analytics or success measurement is permitted at all; if permitted, which signals are acceptable and whether a third-party service is involved | Privacy posture; E5 and Section 9; the deferred analytics item in Section 10 |
 | **OD-10** | Availability of introduction videos | Which language versions exist; the owner committed to both English and Spanish on 2026-11-30. Captions (WebVTT) and transcripts are future enhancements and do not gate publication (D-003) | Conditional item C1 |
 
@@ -346,7 +347,7 @@ How these principles are technically satisfied is defined in `constitution.md` a
 | `constitution.md` | Defines engineering principles and non-negotiables. This document defers all technical expression to it. |
 | `AGENTS.md` | Defines how contributors and agents work in this repository. Not duplicated here. |
 | `/specs/*` | Feature-level specifications and acceptance criteria derived from this overview. |
-| Figma reference (Airfolio) | Visual source of truth for layout and styling. Mapping captured during design analysis (OD-05). |
+| Airfolio reference exports | Visual source of truth for layout and styling: the seven JPG exports in `docs/design/references/airfolio/`. Mapping and order are resolved by OD-05 / D-013. No accessible Figma source is assumed (OI-01). |
 
 ### Change policy
 

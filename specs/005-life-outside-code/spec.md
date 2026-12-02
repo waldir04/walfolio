@@ -124,7 +124,7 @@ catalog, never hardcoded.
 | `docs/product-overview.md` | Product scope | §2 (interests and personality are confirmed content intent), §5 (peers audience, Proposed), §7 row 7 (Life Outside Code, content confirmed/included), §10 C2 (included by D-007), §14 OD-01/OD-05/OD-07 |
 | `docs/decisions/D-010-full-bilingual-parity.md` | Owner decision | Full English/Spanish parity (OD-01 resolved); this section's approved copy remains in force |
 | `docs/design/design-system.md` | Design tokens | Token names and statuses; no token values are redefined here |
-| `docs/design/implementation-decisions.md` | Walfolio adaptation | §3 proposed order, §4 inclusion mapping, §6 responsive proposals, §9.3 image rules, §10 asset requirements, OI-12, OI-13, OI-19 |
+| `docs/design/implementation-decisions.md` | Walfolio adaptation | §3 fixed order, §4 inclusion mapping, §6 responsive proposals, §9.3 image rules, §10 asset requirements, OI-12, OI-13, OI-19 |
 | `docs/design/component-inventory.md` | Reusable components | Section headers, media/content split, tag pill, footer link groups; no personal-gallery component exists |
 | `docs/design/design-reference.md` | Airfolio reference | Desktop band rhythm and diagonal transitions; no Life Outside Code reference exists |
 | `specs/002-portfolio-landing-page/spec.md` and `plan.md` | Implemented landing page | Section composition, approval-gated assets, omission behavior, i18n, quality gates |
@@ -186,8 +186,9 @@ The governing documents resolve the unavailable case:
 - `docs/product-overview.md` §14 OD-07 is resolved as in-MVP.
 - `docs/design/implementation-decisions.md` §4 and OI-12 record the section as included with content
   approved, placement by D-008, and layout by D-009; only the optional image and its alternative text
-  remain open. The constitution's DEF-13 row records the same resolution (version 1.0.3). OD-05/DEF-09
-  remains open site-wide but does not block this section's recorded placement.
+  remain open. The constitution's DEF-13 row records the same resolution (version 1.0.3). OD-05 /
+  DEF-09 is resolved for order and mapping by D-013 (2026-12-02), and this section's recorded
+  placement is ratified; per-section visual fidelity remains Proposed pending visual validation.
 
 **Decision**: if any required input is missing or unapproved at the publication gate, the section is
 **not rendered in published output**. It is omitted, not stubbed. The published page shows the normal

@@ -2,7 +2,7 @@
 
 **Document type**: Design and implementation decisions
 **Status**: Proposed
-**Last updated**: 2026-11-26
+**Last updated**: 2026-12-02
 **Owner**: Waldir
 **Product source**: [`../product-overview.md`](../product-overview.md)
 **Reference analysis**: [`design-reference.md`](./design-reference.md)
@@ -18,7 +18,7 @@ Status vocabulary follows [`design-reference.md`](./design-reference.md) §2: **
 This document defines how the Airfolio reference is adapted to Walfolio. It records:
 
 - The owner decisions applied on 2026-11-26.
-- The proposed section order and section mapping.
+- The resolved section order and section mapping.
 - Content and asset requirements.
 - Proposed tablet and mobile behavior.
 - Proposed Walday and Walplay detail-page layouts.
@@ -35,7 +35,7 @@ It does **not** define token values; those live only in [`design-system.md`](./d
 
 | # | Decision |
 | --- | --- |
-| D1 | Accept the proposed section order provisionally, following Airfolio's visual sequence. Final validation remains pending content. |
+| D1 | Accepted the then-proposed section order provisionally, following Airfolio's visual sequence. Final validation remained pending content. *Amended 2026-12-02 by D-013: the order and mapping are fixed; per-section visual fidelity remains Proposed pending visual validation.* |
 | D2 | Omit the trust strip unless it can be populated with verified information. |
 | D3 | Do not use invented statistics or decorative metrics. Remove the About stat cards if no meaningful verified data is available. |
 | D4 | Omit Testimonials and FAQs from the initial Walfolio scope. |
@@ -48,9 +48,9 @@ It does **not** define token values; those live only in [`design-system.md`](./d
 
 ---
 
-## 3. Final Proposed Section Order
+## 3. Final Section Order
 
-**Proposed** — follows the Airfolio visual sequence, with omitted sections removed. Final validation is pending content (OI-02 / OD-05). The video section's placement after Wal Ecosystem is owner-confirmed by D-004 (2026-11-30); its layout remains Proposed.
+**Resolved** — order and mapping fixed by D-002 (2026-11-28) and D-013 (2026-12-02), with extension positions by D-004 and D-008. The sequence follows the Airfolio visual sequence, with omitted sections removed. Per-section visual fidelity remains Proposed pending visual validation (OI-02 content validation; OI-19 responsive validation).
 
 | # | Section | Status | Source pattern | Purpose |
 | --- | --- | --- | --- | --- |
@@ -64,6 +64,8 @@ It does **not** define token values; those live only in [`design-system.md`](./d
 | 8 | Life Outside Code | Proposed extension (approved) | No reference; reuse section header and media patterns | Owner-approved note about Zelda; optional single image (D-007, D-009) |
 | 9 | Contact | Proposed | Airfolio pre-footer CTA | Email/profile actions |
 | 10 | Footer | Proposed | Airfolio footer | Navigation, contact/social links, legal |
+
+The **Status** column records per-section visual composition; section inclusion, naming, and order are resolved by D-013.
 
 **Removed from the reference sequence**
 
@@ -81,8 +83,8 @@ It does **not** define token values; those live only in [`design-system.md`](./d
 
 **Open**
 
-- Content validation may require reordering or merging sections (OI-02; OD-05).
-- The section order is owner-confirmed for the video placement by D-004 and for the Life Outside Code placement by D-008; both compositions remain Proposed. Video Introductions uses an explicitly Proposed extension pattern, not an invented reference layout (OI-11). Life Outside Code is placed after Video Introductions and before Contact; its layout is approved as a Proposed extension by D-009.
+- Content validation may adjust content within a section but MUST NOT reorder, merge, add, or remove sections (D-013; OI-02 is narrowed to content validation). Per-section visual fidelity remains open for visual validation (OI-19).
+- The section order is fixed by D-013; Video Introductions and Life Outside Code are approved extensions at their D-004 and D-008 positions, and both compositions remain Proposed. Video Introductions uses an explicitly Proposed extension pattern, not an invented reference layout (OI-11). Life Outside Code is placed after Video Introductions and before Contact; its layout is approved as a Proposed extension by D-009.
 
 ### 3.1 Alignment with the Product Overview
 
@@ -91,7 +93,7 @@ It does **not** define token values; those live only in [`design-system.md`](./d
 | Product Overview item | Covered by | Status / note |
 | --- | --- | --- |
 | E1 — Responsive one-page portfolio | §6 | Proposed tablet/mobile; desktop verified |
-| E2 — Core sections: Hero, Experience, About, Skills, Wal, Contact | §3, §4, §5 | All present in the Proposed order |
+| E2 — Core sections: Hero, Skills, About, Experience, Wal, Contact | §3, §4, §5 | All present in the fixed order; Skills, About, and Experience are independent (D-013) |
 | E3 — Walday and Walplay detail pages | §7 | Proposed extension; no reference design |
 | E4 — Working contact path | §5.7, §9.7 | Direct contact links approved (D-011); destinations and labels Open (OI-09) |
 | E5 — Basic SEO | §9.6 | Semantic structure, metadata, indexable product pages |
@@ -103,9 +105,9 @@ It does **not** define token values; those live only in [`design-system.md`](./d
 | C3 — Additional Wal products | §5.6 | Grid accepts future entries without redesign |
 | Out-of-scope list | §11 | Blog, newsletter, Shop, Cart, commercial elements excluded |
 
-**Deviations from the provisional Product Overview order**
+**Alignment with the Product Overview order**
 
-- The Product Overview's provisional order places Experience before About and Skills. The Proposed order follows Airfolio's visual sequence (Skills → About → Experience). This is permitted by OD-05 and must be validated with content (OI-02).
+- The Product Overview previously placed Experience before About and Skills. It is synchronized to the fixed order: Skills → About → Experience (OD-05 / D-013). Content validation (OI-02) no longer permits reordering or merging.
 - The Product Overview lists Video Introductions as conditional; Life Outside Code is included by D-007. Video Introductions remains deferred until the owner-approved videos exist; its captions and transcripts are future enhancements (D-003). Life Outside Code is included with owner-approved English and Spanish copy (D-007); its layout is approved as a Proposed extension by D-009 and is not Airfolio-verified. Neither section is given an invented verified layout.
 
 ---
@@ -495,7 +497,7 @@ This section records considerations, not a technology choice.
 | ID | Status | Item | Related | Impact | Default / next step |
 | --- | --- | --- | --- | --- | --- |
 | OI-01 | Open | Figma source/token availability | Reference precision | Exact spacing, radii, shadows, weights, gradients remain Approx. | Proceed with documented approximations; refine if Figma is supplied |
-| OI-02 | Open | Final section order and content validation | OD-05 | Order may change after content review | Use the Proposed order in §3 provisionally |
+| OI-02 | Open (content only) | Final content validation | OD-05 / D-013 | Content volume may affect composition, not order | Validate content; do not reorder, merge, add, or remove sections |
 | OI-03 | Open | Hero copy, eyebrow, CTA labels, portrait | Content | Hero cannot be finalized | Owner supplies copy and portrait |
 | OI-04 | Open | Skills capability groups | Content | Skills section cannot be populated | Owner supplies four groups |
 | OI-05 | Open | About bio, photo, verified facts | Content | About cannot be finalized | Remove stat cards by default |
@@ -524,7 +526,7 @@ This section records considerations, not a technology choice.
 - [x] Design tokens are defined only in `design-system.md`.
 - [x] The same Verified / Proposed / Assumption / Open vocabulary is used across documents.
 - [x] Owner decisions D1–D10 are recorded in §2.
-- [x] The proposed section order is marked Proposed and preserves the Airfolio sequence.
+- [x] The section order is resolved by D-013 and preserves the Airfolio sequence; per-section composition remains Proposed.
 - [x] Omitted sections and commercial elements are documented.
 - [x] Walday and Walplay product pages are documented as Proposed extensions.
 - [x] Tablet/mobile behavior is marked Proposed, not extracted.

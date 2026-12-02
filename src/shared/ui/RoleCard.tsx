@@ -23,7 +23,7 @@ export const RoleCard = ({
   technologies,
   mark,
 }: RoleCardProps): ReactElement => (
-  <article className="rounded-card bg-surface-section-white p-(--space-6) text-navy-700">
+  <article className="rounded-card bg-(--surface-section-white) p-(--space-6) text-navy-700">
     <div className="flex items-center gap-(--space-3)">
       {mark ? <AssetSlot asset={mark} className="w-(--space-7)" /> : null}
       <p className="font-nav text-navy-800">{organization}</p>

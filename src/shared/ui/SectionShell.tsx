@@ -18,9 +18,9 @@ export type SectionShellProps = {
 };
 
 const surfaceClasses: Record<SectionSurface, string> = {
-  white: 'bg-surface-section-white text-navy-700',
-  light: 'bg-surface-section-light text-navy-700',
-  navy: 'bg-surface-dark text-white',
+  white: 'bg-(--surface-section-white) text-navy-700',
+  light: 'bg-(--surface-section-light) text-navy-700',
+  navy: 'bg-(--surface-dark) text-white',
 };
 
 const dividerFill: Record<SectionSurface, string> = {

@@ -62,8 +62,8 @@ remain `Proposed`, not verified reference designs.
 
 Both products remain blocked by the Section 13 gates:
 
-- Owner content approval (WLD-01…13, WLP-01…13), including status wording (OD-04) and the
-  minimum publishable set.
+- Owner content approval (WLD-01…13, WLP-01…13), including each product's availability state
+  (OD-04; the three-state vocabulary is approved by D-012) and the minimum publishable set.
 - SHR-01/SHR-08 design-document approval for the expanded Features, Process, and Project Links
   composition; OI-16 remains Open.
 - SHR-04/SHR-05 base URL and share metadata; SHR-06 contact destinations.

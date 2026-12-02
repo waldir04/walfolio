@@ -33,7 +33,8 @@ forks the layout (FR-002/FR-003).
 
 1. Back link to the landing Wal Ecosystem section (required; first interactive content link).
 2. Product name as H1.
-3. Textual status tag beside/under the name; wording identical to the landing card (FR-016/FR-017).
+3. Textual status tag beside/under the name, using the approved availability vocabulary (D-012);
+   wording identical to the landing card (FR-016/FR-017).
 4. One-sentence description.
 5. Problem statement (required for publication).
 6. Optional audience/use-case statement.

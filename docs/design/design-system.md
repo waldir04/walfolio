@@ -325,7 +325,7 @@ The style guide defines an eight-step scale named `xxsmall`, `xsmall`, `small`, 
 | Size | `type.text-sm` or smaller | Approx. |
 | Padding | ≈6–10 px vertical, ≈10–12 px horizontal | Approx. |
 
-Tags are reusable for project categories, product status labels, and metadata. Walfolio product status labels must use honest wording (OI-07).
+Tags are reusable for project categories, product status labels, and metadata. Walfolio product status labels must use one of the three owner-approved availability states (D-012); the per-product state remains Open (OI-07).
 
 ---
 

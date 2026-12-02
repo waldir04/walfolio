@@ -514,7 +514,7 @@ For interaction evidence only, two qualifiers are used:
 **Walfolio use — Keep**
 
 - Project/category tags.
-- Product status badges, using honest status wording (OI-07).
+- Product status badges, using one of the three owner-approved availability states (D-012); the per-product state remains Open (OI-07).
 - Do not use status pills to imply availability that does not exist.
 
 ---
@@ -574,7 +574,7 @@ are not verified reference designs (OI-16 remains Open; SHR-01/SHR-08 approval r
 **Structure**
 
 - Product name as H1.
-- Status badge (e.g., “In development” — exact wording Open, OI-07).
+- Status badge using one of the three owner-approved availability states (D-012); the per-product state remains Open (OI-07).
 - One-sentence description.
 - Optional product visual.
 - Optional back link to the Wal Ecosystem section.
@@ -592,7 +592,7 @@ are not verified reference designs (OI-16 remains Open; SHR-01/SHR-08 approval r
 - Tag-style label with short status text.
 - Reuses the tag/category pill component.
 
-**Status**: Proposed; content wording Open (OD-04 / OI-07).
+**Status**: Proposed; the three-state vocabulary is approved (D-012); the per-product state remains Open (OD-04 / OI-07).
 
 ### 11.3 Product Content Section
 

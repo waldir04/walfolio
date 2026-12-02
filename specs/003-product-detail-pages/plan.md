@@ -99,7 +99,7 @@ owner-gated prerequisites below block implementation of their specific areas, an
 | SHR-01/SHR-08 design-document update (expanded Proposed regions) | Rendering the Features/Process/Project-Links regions in the production composition | Owner + design docs update |
 | SHR-04/SHR-05/SHR-06 base URL, share metadata, contact destinations; distinct-Spanish-URL decision | Canonical, `hreflang`, share tags, footer finalization, release | Owner |
 | WLD-01…13 / WLP-01…13 content | Each product's publication, landing link, indexing | Owner |
-| OD-04 status wording; OD-01 full parity content (D-010) | Status parity and complete English/Spanish content | Owner |
+| OD-04 per-product availability state (vocabulary approved by D-012); OD-01 full parity content (D-010) | Status assignment, status parity, and complete English/Spanish content | Owner |
 | DEF-01 indexability evidence | AC-049 and release | Owner/architecture |
 
 ## Project Structure

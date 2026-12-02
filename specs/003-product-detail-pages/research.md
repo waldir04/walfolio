@@ -23,7 +23,7 @@ resolved here because governance places them with the owner:
 | SSG tool (DEF-16), hosting (DEF-03) | Deferred | No SSG; `404.html` delivery is documented as a host concern |
 | i18n library (DEF-15) | Deferred | Existing catalogue/resolver |
 | Design approval for the expanded regions (OI-16, SHR-01/SHR-08) | Open | Proposed composition; the design documents must be updated before those regions ship |
-| Product status wording (OD-04), full parity content (OD-01 / D-010), base URL (OQ-24), share metadata (SHR-05), contact destinations (SHR-06), product content (WLD/WLP) | Open | Typed pending records + publication aggregate; never fabricated |
+| Per-product availability state (OD-04; the three-state vocabulary is approved by D-012), full parity content (OD-01 / D-010), base URL (OQ-24), share metadata (SHR-05), contact destinations (SHR-06), product content (WLD/WLP) | Open | Typed pending records + publication aggregate; never fabricated |
 
 ---
 

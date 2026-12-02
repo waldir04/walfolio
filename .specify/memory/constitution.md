@@ -228,8 +228,9 @@ Walfolio's content MUST be accurate, current, and honest.
 - Placeholder marketing copy, lorem ipsum, and temporary assets MUST be clearly marked and
   removed before release.
 - Content is authored in the repository and version-controlled. No CMS is introduced in the MVP.
-- Product-status wording remains a product decision (OD-04) and MUST NOT be fixed by engineering
-  convenience.
+- Product availability uses the three owner-approved states — In development, Functional prototype,
+  Available — with natural English and Spanish labels (D-012). Assigning a product's state remains a
+  product decision (OD-04) and MUST NOT be fixed by engineering convenience.
 
 ### XII. Static Architecture, Privacy, and Security (NON-NEGOTIABLE)
 
@@ -497,7 +498,7 @@ as resolved. Rows marked resolved are retained for traceability and no longer bl
 | DEF-07 | Contact mechanism (OD-02) | Resolved 2026-12-01: direct contact links only — email (`mailto:`), LinkedIn, GitHub, or another owner-approved channel; no contact form, backend message handling, external form service, or message storage (D-011) | Nothing remains blocked for the mechanism; destination URLs and labels remain content approval (OQ-06 / OQ-05) |
 | DEF-08 | Analytics and measurement (OD-09) | None by default | Tracking and third-party scripts |
 | DEF-09 | Final section order and composition (OD-05) | Proposed | Content and visual validation |
-| DEF-10 | Walday and Walplay status wording (OD-04) | Open | Product cards and pages |
+| DEF-10 | Walday and Walplay availability state (OD-04) | Partially resolved 2026-12-02: the three-state vocabulary and bilingual labels are approved (D-012); each product's state remains unassigned | Product cards and pages cannot publish until each state is approved |
 | DEF-11 | Assets, logo, favicon, and photography (OI-13) | Open | Header, hero, About, release |
 | DEF-12 | Public product destinations | Open | Product links |
 | DEF-13 | Video introductions and Life Outside Code | Life Outside Code resolved 2026-12-01 by D-007 (inclusion and content), D-008 (placement), and D-009 (layout); Video Introductions remains conditional pending owner-approved videos (D-003) | Life Outside Code no longer blocks; Video Introductions blocks only its own section |
@@ -521,4 +522,4 @@ as resolved. Rows marked resolved are retained for traceability and no longer bl
 - The constitution MUST preserve decision status: approved rules are enforceable, while
   `Proposed`, `Approx.`, and `Open` items remain provisional.
 
-**Version**: 1.1.1 | **Ratified**: 2026-11-27 | **Last Amended**: 2026-12-01
+**Version**: 1.1.2 | **Ratified**: 2026-11-27 | **Last Amended**: 2026-12-02

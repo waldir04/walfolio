@@ -73,16 +73,18 @@ landing card and the detail page.
 
 The repository was searched for Walday and Walplay documentation, specifications, assets, and
 links. **None exists.** The only product facts recorded in the repository are two one-line
-descriptions and an "In development" maturity label in `docs/product-overview.md` §8:
+descriptions and a maturity column with no approved per-product state in `docs/product-overview.md`
+§8:
 
 | Product | Only documented description | Documented maturity | Other documented facts |
 | --- | --- | --- | --- |
-| **Walday** | "A daily planning application" | In development | None |
-| **Walplay** | "A personal streaming-related application" | In development | None |
+| **Walday** | "A daily planning application" | Not yet approved (OD-04) | None |
+| **Walplay** | "A personal streaming-related application" | Not yet approved (OD-04) | None |
 
 No approved features, technology stacks, architectures, screenshots, logos, repositories, demos,
-design artifacts, or process artifacts exist for either product. The exact status wording and
-whether a public destination exists are explicitly open (OD-04 / OI-07). Walplay's phrase
+design artifacts, or process artifacts exist for either product. The availability vocabulary is
+approved as three states (D-012); each product's current state and whether a public destination
+exists remain explicitly open (OD-04 / OI-07). Walplay's phrase
 "streaming-related" is not precise enough to describe the product without owner clarification.
 
 Consequently, this specification defines **how** the pages work and **what content integrity means**
@@ -147,8 +149,9 @@ and responsive behavior cannot be described as verified reference designs.
    availability, users, adoption, revenue, or business impact without approved factual evidence.
 5. Credentials, secrets, private endpoints, private configuration, internal hostnames, and personal
    data never appear in page content or shipped assets.
-6. The owner approves all product content. Engineering convenience cannot settle product-status
-   wording (constitution Principle XI; OD-04).
+6. The owner approves all product content. The availability vocabulary is owner-approved (D-012);
+   engineering convenience cannot assign a product's state or change the vocabulary (constitution
+   Principle XI; OD-04).
 
 ## 3. User Scenarios and Testing
 
@@ -415,8 +418,8 @@ reference; template construction and tests may proceed with proposed layouts.
 ### 5.2 Product introduction and status
 
 - **FR-015**: The H1 MUST be the product's approved name.
-- **FR-016**: The introduction MUST display the product's current status as explicit text near the
-  product name and description.
+- **FR-016**: The introduction MUST display the product's owner-approved state as explicit text near
+  the product name and description, using the approved availability vocabulary (D-012).
 - **FR-017**: Status wording MUST be identical to the landing page's card for the same product at
   the same release, within the same locale.
 - **FR-018**: The introduction MUST display an approved one-sentence product description.
@@ -621,9 +624,9 @@ reference; template construction and tests may proceed with proposed layouts.
 ### 5.12 Publication, content governance, and testing
 
 - **FR-105**: A product page MUST NOT be published, linked, or indexed until its minimum publishable
-  content set is approved: name, one-sentence description, main problem, verified status, approved
-  URL, and approved title and description. Approved overview copy is not part of this minimum set;
-  the overview region is omitted when it is unavailable (FR-004, FR-027).
+  content set is approved: name, one-sentence description, main problem, owner-approved availability
+  state (D-012), approved URL, and approved title and description. Approved overview copy is not part
+  of this minimum set; the overview region is omitted when it is unavailable (FR-004, FR-027).
 - **FR-106**: Each product's content MUST be reviewed independently; no feature, status, technology,
   asset, or link may be copied from one product to the other by assumption.
 - **FR-107**: Every published capability and technical claim MUST have an evidence record identifying
@@ -653,8 +656,8 @@ reference; template construction and tests may proceed with proposed layouts.
   status reference, its localized copy, its optional regions, its approved media and links, and its
   publication and approval state.
 - **Product Status Record**: The single maturity record shared by the landing card and the detail
-  page. Holds the approved status wording and its approval reference. Prevents divergence between
-  surfaces.
+  page. Holds the owner-approved availability state, drawn from the approved vocabulary (D-012), and
+  its approval reference. Prevents divergence between surfaces.
 - **Capability Claim**: One product capability with a state (implemented, in progress, or planned),
   a user-value statement, an evidence reference, and approval status. Planned claims never render as
   available.
@@ -870,8 +873,9 @@ evidence tasks.
   set is approved; every product page still depends on the shared-chrome, base-URL, and share-metadata
   gates in Section 13. The MVP still requires both pages to exist (Product Overview E3).
 - **A-006**: Optional regions are content-driven. A missing region is omitted, never filled.
-- **A-007**: Exact status wording remains OD-04. The Product Overview records "In development" as the
-  maturity label; no stronger or more specific wording is assumed.
+- **A-007**: The three-state availability vocabulary is approved by D-012. The current state of
+  Walday and Walplay is not approved, and no maturity label is assumed. Until the owner approves each
+  product's state, no product status is assigned (OD-04).
 - **A-008**: English is the default language. Full bilingual parity for product pages is required by
   D-010; both locales require owner-approved content, and fallback is a defect safeguard only.
 - **A-009**: Product-page design is a Proposed extension with no reference design. OI-16 approval and
@@ -920,7 +924,7 @@ separately per product because the two products must not be assumed to share con
 | WLD-01 | Approved one-sentence description; only "A daily planning application" is documented | Introduction (FR-018) |
 | WLD-02 | Approved problem statement | Introduction (FR-019) |
 | WLD-03 | Verified intended audience or use case, or confirmation that none is published | Introduction (FR-020) |
-| WLD-04 | Approved status wording consistent with the landing card (OD-04) | Introduction and status (FR-016, FR-017) |
+| WLD-04 | Owner-approved availability state using the approved vocabulary and consistent with the landing card (OD-04; D-012) | Introduction and status (FR-016, FR-017) |
 | WLD-05 | Verified implemented capabilities with evidence | Overview and features (FR-027–FR-032) |
 | WLD-06 | Approved in-progress and planned capabilities, if they are to be published | Features states (FR-030) |
 | WLD-07 | Documented technology stack and architecture | Technical implementation (FR-038–FR-040) |
@@ -938,7 +942,7 @@ separately per product because the two products must not be assumed to share con
 | WLP-01 | Clarification of "personal streaming-related application" and an approved one-sentence description | Introduction (FR-018); the current phrase is too vague to present |
 | WLP-02 | Approved problem statement | Introduction (FR-019) |
 | WLP-03 | Verified intended audience or use case, or confirmation that none is published | Introduction (FR-020) |
-| WLP-04 | Approved status wording consistent with the landing card (OD-04) | Introduction and status (FR-016, FR-017) |
+| WLP-04 | Owner-approved availability state using the approved vocabulary and consistent with the landing card (OD-04; D-012) | Introduction and status (FR-016, FR-017) |
 | WLP-05 | Verified implemented capabilities with evidence | Overview and features (FR-027–FR-032) |
 | WLP-06 | Approved in-progress and planned capabilities, if they are to be published | Features states (FR-030) |
 | WLP-07 | Documented technology stack and architecture | Technical implementation (FR-038–FR-040) |
@@ -955,7 +959,7 @@ separately per product because the two products must not be assumed to share con
 
 | ID | Decision needed | Related | Blocks |
 | --- | --- | --- | --- |
-| OQ-01 | Approve product status wording and whether any public destination exists | OD-04, OI-07 | AC-011, AC-012, AC-028–AC-032 |
+| OQ-01 | Approve each product's availability state and whether any public destination exists. The three-state vocabulary is approved (D-012); no state is assigned yet | OD-04, D-012, OI-07 | AC-011, AC-012, AC-028–AC-032 |
 | OQ-02 | Approve the shared template and region order, including added regions | OI-16 | All layout acceptance |
 | OQ-03 | Spanish depth resolved to full parity (D-010); still open: whether Spanish has distinct URLs | OD-01, OI-10, D-010 | AC-052, AC-057, release |
 | OQ-04 | Approve the production base URL | OQ-24, DEF-03 | AC-050, AC-052, release |

@@ -85,7 +85,9 @@ release.
 - Missing Spanish or English content is now a content gap that blocks release, not an accepted
   partial experience. The content gaps listed in the Product Overview and affected specifications
   remain open until the owner supplies and approves the missing material.
-- Canonical and `hreflang` output, distinct Spanish URLs, the production base URL, and the
-  accessibility target remain separately governed open items and are not resolved here.
+- Canonical and `hreflang` output, distinct Spanish URLs, and the production base URL remain
+  separately governed open items and are not resolved here. *Amended 2026-12-02 by D-014:* The
+  accessibility target is resolved separately as a WCAG 2.2 AA internal target with no public
+  conformance claim.
 - Documentation references are updated to record this decision. No application code, content
   record, asset, or test is changed by this decision, and implementation remains subject to review.

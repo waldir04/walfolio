@@ -36,8 +36,9 @@
   copy is approved, placement is recorded after Video Introductions and before Contact, and the
   compact split layout is approved as Proposed. The optional photograph and its alt text remain
   pending and do not block planning.
-- OD-01 (Spanish depth) is resolved to full parity by D-010; OD-06 (accessibility target) remains open
-  site-wide. The specification makes no WCAG-conformance claim.
+- OD-01 (Spanish depth) is resolved to full parity by D-010; OD-06 (accessibility target) is resolved
+  site-wide as a WCAG 2.2 AA internal target (D-014). The specification makes no public
+  WCAG-conformance claim.
 - Technical references are limited to project governance constraints required by the constitution
   (design tokens, externalized copy, canonical quality-gate script names) and do not prescribe
   frameworks, code structure, or APIs.

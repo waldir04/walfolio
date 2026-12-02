@@ -3,8 +3,8 @@
 **Feature**: `specs/005-life-outside-code` | **Date**: 2026-12-01
 
 All product inputs are resolved: OD-07 is closed by D-007, placement by D-008, and layout by D-009.
-OD-01 is resolved to full parity by D-010; OD-06 remains open site-wide and is treated as a
-constraint, not a blocker. No `NEEDS CLARIFICATION` remains.
+OD-01 is resolved to full parity by D-010; OD-06 is resolved site-wide as a WCAG 2.2 AA internal
+target (D-014) and is treated as a constraint, not a blocker. No `NEEDS CLARIFICATION` remains.
 
 ## Decisions
 
@@ -146,7 +146,8 @@ contract, and axe.
 - No interactive controls are introduced, so no keyboard trap or target-size risk exists; the manual
   pass still verifies reading order and focus behavior (FR-049).
 - No animation; `prefers-reduced-motion` is not triggered (FR-038, FR-039).
-- OD-06 remains open; no conformance claim is made (FR-055, SC-014).
+- OD-06 is resolved as a WCAG 2.2 AA internal target (D-014); no public conformance claim is made
+  (FR-055, SC-014).
 
 ## Open items carried, not blocking
 
@@ -154,4 +155,4 @@ contract, and axe.
 - OQ-10: third-party consent applies only if the selected photograph shows an identifiable person
   other than the owner.
 - OD-01: resolved to full parity by D-010; this section's Spanish copy is approved for its own content.
-- OD-06: accessibility conformance target; E6 baseline applies.
+- OD-06: resolved as a WCAG 2.2 AA internal target (D-014); E6 baseline applies.

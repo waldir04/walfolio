@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-01
 
-**Status**: Draft — included; content approved (D-007); placement recorded (D-008); layout approved as Proposed (D-009). Only the optional photograph and its alt text remain pending; they do not block planning. OD-01 is resolved to full bilingual parity (D-010); OD-06 remains open, so no WCAG conformance is claimed. Nothing in this document authorizes implementation.
+**Status**: Draft — included; content approved (D-007); placement recorded (D-008); layout approved as Proposed (D-009). Only the optional photograph and its alt text remain pending; they do not block planning. OD-01 is resolved to full bilingual parity (D-010); OD-06 is resolved as a WCAG 2.2 AA internal target (D-014), and no public conformance is claimed. Nothing in this document authorizes implementation.
 
 **Input**: User description: "Create a specification for an optional personal section called 'Life Outside Code' in Walfolio: a small, optional section that adds personality to the portfolio while preserving its professional tone and visual consistency. One possible element is Zelda, the owner's cat. Use only owner-approved personal content and imagery, invented hobbies/stories/traits are prohibited, and the section must be visually secondary to professional content and easy to omit."
 
@@ -81,7 +81,7 @@ included, placed after Video Introductions and before Contact, with an approved 
   Spanish alternative text will follow the selected photograph.
 - Full Spanish parity is required site-wide by D-010; this section's English and Spanish copy is
   approved (D-007).
-- OD-06 remains open site-wide; the E6 baseline applies and no conformance is claimed.
+- OD-06 is resolved site-wide as a WCAG 2.2 AA internal target (D-014); the E6 baseline applies and no public conformance is claimed.
 
 This specification is decision-complete for planning. Implementation remains subject to the
 publication gate; the placement and layout records are in place. It does not authorize implementation,
@@ -170,7 +170,7 @@ is invented: the approved note in §1.5 is the only personal content authorized.
 | Layout approval | Recorded approval of a Proposed extension layout | Approved as Proposed (D-009); not Airfolio-verified | **Satisfied** |
 | Privacy boundary | Owner confirms what personal facts may be public | Approved facts recorded in D-007 (adoption day, age at adoption) | **Satisfied for the approved facts** |
 | Spanish depth | OD-01 depth and section labels | ES copy for this section approved (D-007); OD-01 resolved to full parity (D-010) | **Satisfied for this section; full parity required site-wide** |
-| Accessibility target | OD-06 | Open site-wide; E6 baseline applies; no conformance claim | **E6 baseline required at release** |
+| Accessibility target | OD-06 | Resolved site-wide (D-014): WCAG 2.2 AA internal target; E6 baseline applies; no public conformance claim | **Internal target and E6 baseline required at release** |
 | Spec 002 implemented and merged | Landing-page architecture present | Implemented on `develop` (commit `00459a8`, PR #7) | **Satisfied** |
 
 The audit records the current state. Content, placement, and layout are resolved; the only remaining
@@ -523,7 +523,7 @@ suite remain correct.
 - **FR-054**: The document language MUST continue to reflect the active locale; the section MUST NOT
   hardcode a language inconsistent with the page locale.
 - **FR-055**: The project MUST NOT claim WCAG 2.2 AA or any conformance level because of this
-  section; OD-06 remains open and OI-15 remains unresolved.
+  section; WCAG 2.2 AA is the internal target (D-014) and OI-15 remains unresolved.
 
 #### Internationalization
 
@@ -661,8 +661,8 @@ remain unverified and require visual validation (OI-19).
   fallback applies. See FR-054, FR-056–FR-060.
 - **Motion**: the feature introduces no animation; any future non-essential transition must respect
   `prefers-reduced-motion`. See FR-038–FR-039.
-- **Conformance**: E6 baseline applies; the formal target remains open (OD-06) and no WCAG claim is
-  permitted (FR-055, SC-014).
+- **Conformance**: WCAG 2.2 AA is the internal target (D-014); the E6 baseline applies and no public
+  WCAG claim is permitted (FR-055, SC-014).
 
 ## Visual Presentation and Design Constraints
 
@@ -746,8 +746,8 @@ entries are the remaining blockers.
   existing metadata.
 - The existing language switcher and message catalog handle both locales; no new i18n mechanism is
   introduced.
-- The formal accessibility target remains open (OD-06) and the E6 baseline is the working
-  expectation; no conformance is claimed.
+- WCAG 2.2 AA is the internal target (D-014) and the E6 baseline is the working expectation; no
+  public conformance is claimed.
 - Full Spanish parity is required site-wide by D-010; the English and Spanish copy for this section is
   approved, and other sections remain content-gated.
 - The section can be removed without a redirect, migration, or data cleanup because it owns no route
@@ -776,7 +776,8 @@ additional release checks, not replacements for the Success Criteria.
 ## Dependencies
 
 - **Owner decisions**: OD-07 is resolved as include (D-007); OD-01 is resolved to full parity (D-010);
-  OD-06 remains open as a site-wide decision with no formal target adopted here.
+  OD-06 is resolved site-wide as a WCAG 2.2 AA internal target (D-014), and this section makes no
+  public conformance claim.
 - **Owner inputs**: EN/ES copy is approved (D-007); navigation is decided as no entry; the privacy
   boundary is recorded for the approved facts; word limit 70 applies; placement (D-008) and layout
   (D-009) are resolved. Still pending: the optional image with rights, alt text, and any required

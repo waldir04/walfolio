@@ -570,8 +570,8 @@ reference; template construction and tests may proceed with proposed layouts.
 - **FR-085**: Fragment links and in-page navigation MUST resolve to existing targets.
 - **FR-086**: Automated accessibility checks MUST cover each published page, and manual keyboard and
   focus verification MUST be performed before release.
-- **FR-087**: No page may claim WCAG conformance while the formal target (OD-06) and the unresolved
-  contrast issue (OI-15) remain open.
+- **FR-087**: No page may claim WCAG conformance. WCAG 2.2 AA is the internal target (D-014), and
+  the unresolved contrast issue (OI-15) remains open.
 
 ### 5.10 Metadata and SEO
 
@@ -767,7 +767,8 @@ reference; template construction and tests may proceed with proposed layouts.
 - **AC-044**: At 200 % text zoom, content remains complete and usable without loss.
 - **AC-045**: Each page has one H1, logical landmarks, and a document language matching the active
   locale.
-- **AC-046**: No accessibility-conformance claim appears on either page.
+- **AC-046**: No accessibility-conformance claim appears on either page; WCAG 2.2 AA is the internal
+  target (D-014).
 
 ### 7.6 Metadata and SEO
 
@@ -969,7 +970,7 @@ separately per product because the two products must not be assumed to share con
 | OQ-08 | Confirm not-found behavior for unknown `/products/*` URLs; unpublished product URLs remain `noindex` and unlinked. The route pattern is approved | Router DEF-14 | AC-009 |
 | OQ-09 | Approve product asset rights | OI-13 | AC-033–AC-035 |
 | OQ-10 | Approve share metadata and images; omission is not a release option | OQ-23 | AC-051, release |
-| OQ-11 | Formal accessibility target remains undecided; no conformance claim is made | OD-06, OI-14 | AC-046 |
+| OQ-11 | **Resolved 2026-12-02 (D-014)**: WCAG 2.2 AA is the internal accessibility target; no public conformance claim is made; OI-15 remains open | OD-06, OI-14, D-014 | No longer blocks the target; OI-15 remains a separate open item and AC-046 continues to forbid a claim |
 
 ### 11.2 Dependencies
 

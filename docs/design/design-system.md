@@ -22,7 +22,7 @@ The system is extracted from `style_guide.jpg` and validated against the numbere
 - **Proposed** — introduced for Walfolio implementation; not present in the reference.
 - **Open** — undecided or requires owner/design input.
 
-No accessibility exception has been approved. A provisional, contrast-verified teal token for text-bearing primary buttons is recorded in §2.1, §6.1, and §11; the final visual treatment remains an open decision (OI-15), and no WCAG conformance level is claimed.
+No accessibility exception for the primary button contrast has been approved. A provisional, contrast-verified teal token for text-bearing primary buttons is recorded in §2.1, §6.1, and §11; the final visual treatment remains an open decision (OI-15), and no WCAG conformance level is claimed.
 
 ---
 
@@ -271,7 +271,7 @@ The style guide defines an eight-step scale named `xxsmall`, `xsmall`, `small`, 
 | Horizontal padding | ≈24 px | Approx. |
 | Label style | `type.text-md`, weight ≈500–600 | Approx. |
 | Icon spacing | ≈8 px when an icon is present | Approx. |
-| Focus state | Not shown | Open (OI-14) |
+| Focus state | Not shown | Open (focus treatment not shown) |
 
 **Interaction states**: hover, active, focus-visible, and disabled states are not shown in the references. They are implementation decisions, not extracted design.
 
@@ -423,13 +423,14 @@ Tags are reusable for project categories, product status labels, and metadata. W
 - **Provisional decision (recorded 2026-11-28):** add `color.teal-primary-accessible` (`#08837B`), a darker teal derived from `color.teal-primary` whose white-on-teal contrast was calculated at ≈4.62:1 using the WCAG 2.2 relative-luminance formula (no value was estimated visually). It is used only for text-bearing primary buttons via `button.primary-accessible`.
 - The original `color.teal-primary` (`#088D84`) remains the Verified reference color and is retained unchanged; it continues to define the brand accent and the non-text teal uses.
 - The provisional token is **not** a WCAG conformance claim for the page. Automated contrast assertions and quality gates stay enabled; no finding may be suppressed or downgraded.
-- Final treatment remains OI-15 under OD-06:
+- Final treatment remains OI-15, independent of the site-wide WCAG 2.2 AA internal target (D-014):
   - Approve the provisional darker teal for text-bearing buttons.
   - Or use a larger/bolder label that qualifies as large text with the reference teal.
   - Or record an explicitly approved exception, if the owner chooses fidelity over AA for this element.
 - Owner approval of one option is required before the page is released; the first option above is the provisional implementation currently in place.
 
-**Open**: the formal accessibility conformance target is undecided (OD-06 / OI-14).
+**Target**: WCAG 2.2 AA is the internal design and validation target for all published pages and both
+locales (OD-06 / D-014); no public conformance is claimed. OI-15 remains open.
 
 ---
 
@@ -444,7 +445,7 @@ Tags are reusable for project categories, product status labels, and metadata. W
 **Related open items and decisions**
 
 - OI-01 — Figma source/token availability.
-- OI-14 — accessibility target.
+- OI-14 — resolved by D-014 (WCAG 2.2 AA internal target).
 - OI-15 — teal button contrast.
 - D-010 — full bilingual parity and Spanish text expansion.
 

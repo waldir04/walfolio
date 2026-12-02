@@ -28,7 +28,7 @@ technical unknowns; they are owner/governance gates and are handled as explicit 
 | --- | --- | --- |
 | English and Spanish videos, posters (OD-10, VOQ-02/03/06) | Committed, not delivered | Pending asset record; section omitted |
 | Approved section copy, labels, error text, accessible names (publication gate 8) | Open | Pending copy record; no catalogue keys with invented text |
-| Formal accessibility target (OD-06) | Open; E6 baseline applies | No conformance claim; known caption limitation disclosed |
+| Formal accessibility target (OD-06) | Resolved by D-014: WCAG 2.2 AA internal target; no public claim | E6 baseline applies; known caption limitation disclosed |
 | Hosting, MIME types, base path (DEF-03) | Deferred | `import.meta.env.BASE_URL`-based source; `video/mp4` verified at hosting selection |
 | Visual reference for a video section | None; D-005 Proposed | No Airfolio claim; Proposed evidence at five widths |
 | Router / i18n library / SSG | Deferred | Existing in-memory locale and static MPA; no library |

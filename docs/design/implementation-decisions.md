@@ -97,7 +97,7 @@ The **Status** column records per-section visual composition; section inclusion,
 | E3 — Walday and Walplay detail pages | §7 | Proposed extension; no reference design |
 | E4 — Working contact path | §5.7, §9.7 | Direct contact links approved (D-011); destinations and labels Open (OI-09) |
 | E5 — Basic SEO | §9.6 | Semantic structure, metadata, indexable product pages |
-| E6 — Accessibility baseline | §8 | Includes the unresolved teal contrast issue (OI-15) |
+| E6 — Accessibility baseline | §8 | WCAG 2.2 AA is the internal target (D-014); no public conformance claim; the teal contrast issue remains open (OI-15) |
 | E7 — Honest presentation | §5, §7.2, §11 | No invented claims, metrics, or availability |
 | E8 — Full bilingual parity | §9.5 | Resolved: full parity and switcher required (OD-01 / D-010; D-002) |
 | C1 — Video introductions | OI-11 | Awaiting owner videos; placement confirmed by D-004; captions/transcripts future (D-003) |
@@ -340,9 +340,14 @@ design documents approve them.
 - Captions on published video where supplied; the video introductions disclose the absence of captions (D-003).
 - No reliance on color alone for status.
 
+**Internal target (D-014)**: WCAG 2.2 AA is the internal design, development, and validation target
+for all published pages and both locales (OD-06 / D-014). It is not a public conformance claim. The
+missing video captions remain a documented audiovisual exception under D-003; the rest of the video
+section stays in scope. OI-15 remains independent and open.
+
 ### 8.2 Teal button contrast
 
-**Open — no resolution approved** (D10, OI-15, OD-06)
+**Open — no resolution approved** (OI-15; OD-06 is resolved by D-014 but approves no token)
 
 - The reference's primary teal button uses white text at approximately 4.1:1 contrast, as recorded in [`design-system.md`](./design-system.md) §11.
 - WCAG AA requires 4.5:1 for normal-size text.
@@ -351,7 +356,8 @@ design documents approve them.
   - Preserve the exact reference color and address contrast through larger/bolder button text, if it qualifies as large text.
   - Darken the teal for text-bearing buttons while preserving the overall identity.
   - Approve a documented exception, if fidelity is chosen over AA for this element.
-- The formal conformance target remains undecided (OD-06 / OI-14).
+- The site-wide target is WCAG 2.2 AA as an internal goal (D-014). This token decision remains
+  independent and open as OI-15; no public conformance is claimed.
 
 ### 8.3 Interaction accessibility
 
@@ -509,8 +515,8 @@ This section records considerations, not a technology choice.
 | OI-11 | Open (Proposed approved) | Video Introductions | OD-03, OD-10, D-005 | Conditional section; layout approved as Proposed, not Airfolio-verified | Implement the approved single-column Proposed layout and validate at supported widths |
 | OI-12 | Open (image pending) | Life Outside Code | D-007, D-008, D-009, OI-13 | Included; EN/ES copy approved; placement and layout approved as Proposed; optional image and alt text pending | Implement the approved placement/layout; supply the optional photograph and alt text |
 | OI-13 | Open | Asset availability and rights | Assets | Hero, About, Experience, Wal, logo, icons, and font files cannot be final; the Life Outside Code photograph and its alt text are pending; video and poster rights are resolved (D-006) | Owner supplies assets; use only clearly marked development placeholders |
-| OI-14 | Open | Accessibility conformance target | OD-06 | Acceptance criteria depend on the target | Treat E6 baseline as the working expectation |
-| OI-15 | Open | Teal button contrast resolution | OD-06 | Primary button styling cannot be finalized | Documented concern only; no change or exception approved |
+| OI-14 | Resolved (D-014) | Accessibility conformance target | OD-06 / D-014 | Acceptance criteria use WCAG 2.2 AA as an internal target; no public conformance claim | Apply the internal target across all published pages and both locales; keep the D-003 caption exception documented |
+| OI-15 | Open | Teal button contrast resolution | Independent of D-014 | Primary button styling cannot be finalized; the site-wide target does not approve a token or exception | Documented concern only; no change or exception approved |
 | OI-16 | Open | Product detail page design approval | Extension | Walday/Walplay pages have no reference | Use the Proposed extension in §7 |
 | OI-17 | Open | Trust strip verified content | Content | Strip remains omitted unless verified | Omit by default |
 | OI-18 | Open | Analytics/measurement | OD-09 | Tracking scope | None by default |

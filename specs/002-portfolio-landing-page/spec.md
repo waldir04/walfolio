@@ -608,8 +608,9 @@ confirm document language and metadata switch without a second page implementati
 - **FR-101**: The page MUST NOT autoplay media, carousels, or decorative animation.
 - **FR-102**: Automated accessibility assertions MUST cover the complete page, and manual keyboard
   and focus verification MUST be performed and recorded; automated checks alone are not proof.
-- **FR-103**: The page MUST NOT claim any formal accessibility conformance level; accessibility
-  acceptance describes the implemented baseline only (OD-06).
+- **FR-103**: The page MUST NOT claim any formal accessibility conformance level. It MUST apply
+  WCAG 2.2 AA as the internal target (D-014); accessibility acceptance describes the implemented
+  baseline only.
 - **FR-104**: Content MUST remain readable and operable when text is enlarged; controls MUST not
   become unreachable or overlap.
 
@@ -887,7 +888,8 @@ decision; the dependency is named.
 - **AC-044**: Status and navigation state are conveyed by text/programmatic state, not color alone.
 - **AC-045**: Content remains readable and operable with enlarged text, with no hidden or
   overlapping controls.
-- **AC-046**: No formal accessibility conformance level is claimed in page copy or documentation.
+- **AC-046**: No formal accessibility conformance level is claimed in page copy or documentation;
+  WCAG 2.2 AA is the internal target (D-014).
 
 ### 7.10 Language and Metadata
 
@@ -952,8 +954,8 @@ decision; the dependency is named.
   approved section subjects, but final labels remain owner-approved copy.
 - **A-011**: The primary action is implemented with the provisional `color.teal-primary-accessible`
   token in `design-system.md` (white text at ≈4.62:1); implementation approved 2026-11-28. OQ-07 /
-  OI-15 remains open for final visual sign-off, and neither the button treatment nor the page may
-  be described as WCAG-conformant until the owner decides.
+  OI-15 remains open for final visual sign-off. The site's WCAG 2.2 AA target is internal (D-014), so
+  neither the button treatment nor the page may be described as WCAG-conformant.
 - **A-012**: Capability and role counts are content-driven; the reference counts (four capability
   cards, the reference's role cards) are visual baselines, not fixed layout constraints.
 - **A-013**: Every approved role (1–6) renders as a detailed card list; no summary-only substitute
@@ -983,7 +985,7 @@ convenience.
 | OQ-04 | **Resolved 2026-11-28** — the header language switcher ships on this page. OD-01 is resolved to full parity by D-010; approved copy in both languages gates release | OD-01, OI-10, D-010 | release (full parity content) |
 | OQ-05 | Approve each product's availability state and whether any public destination exists to link to. The three-state vocabulary is approved (D-012); no state is assigned yet | OD-04, D-012, DEF-10, DEF-12 | AC-023–AC-025 |
 | OQ-06 | Approve the contact destination URLs and the footer Connect destinations (email address, LinkedIn, GitHub, or another owner-approved channel). The mechanism is resolved to direct links only (D-011); the invitation and link labels remain OQ-13 | OD-02, D-011, OI-09, DEF-07 | AC-028, AC-030, AC-033 |
-| OQ-07 | **Implementation approved 2026-11-28** — use the provisional darker teal token. The final visual treatment remains open: approve the provisional token, a large-text label with the reference teal, or a documented exception | OI-15, DEF-06, OD-06 | AC-060, final visual sign-off |
+| OQ-07 | **Implementation approved 2026-11-28** — use the provisional darker teal token. The final visual treatment remains open and independent of the site-wide accessibility target (D-014): approve the provisional token, a large-text label with the reference teal, or a documented exception | OI-15, DEF-06 | AC-060, final visual sign-off |
 | OQ-08 | **Resolved 2026-11-28** — the header is non-sticky for this release; no sticky behavior or scroll-margin work is required | OI-01 | none (AC-003/AC-038 satisfied by non-sticky) |
 | OQ-24 | Approve the absolute production base URL used to derive the canonical and language-alternate links. **No URL supplied as of 2026-11-28**; emit no canonical or `hreflang` until approved | DEF-03 | AC-051, AC-052, release |
 
@@ -1017,7 +1019,8 @@ convenience.
 - Rendering strategy (DEF-01) and indexability evidence (AC-053) remain open; this specification
   requires indexability without selecting the approach.
 - Router (DEF-14), i18n library (DEF-15), SSG tool (DEF-16), and hosting (DEF-03) remain open.
-- Formal accessibility target (OD-06 / OI-14) remains open; no conformance claim is made.
+- The WCAG 2.2 AA internal target is resolved (OD-06 / D-014); OI-15 remains open, and no public
+  conformance claim is made.
 - Additional CI gates (DEF-19) remain unapproved.
 
 ## 10. Out of Scope

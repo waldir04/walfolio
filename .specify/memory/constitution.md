@@ -125,8 +125,11 @@ testing.
 - The document `lang` attribute MUST reflect the active locale.
 - Automated accessibility checks are required where applicable, but they MUST NOT be treated as
   sufficient proof. Critical journeys require manual keyboard and focus verification.
-- Walfolio MUST NOT claim WCAG 2.2 AA conformance until the formal accessibility target is
-  approved (OD-06) and the unresolved design contrast issue (OI-15) is addressed.
+- Walfolio adopts WCAG 2.2 AA as its internal accessibility design, development, and validation
+  target for all published pages and both locales. This internal target is not a public conformance
+  claim. Walfolio MUST NOT claim WCAG 2.2 AA conformance while the D-003 caption limitation remains
+  and until OI-15 is resolved; any future public claim or external audit requires a separate owner
+  decision (OD-06 / D-014).
 - Accessibility defects affecting critical journeys MUST be treated as defects, not polish.
 
 ### VII. Internationalization Readiness (NON-NEGOTIABLE)
@@ -493,7 +496,7 @@ as resolved. Rows marked resolved are retained for traceability and no longer bl
 | DEF-02 | SEO evaluation criteria and tooling | Not defined | DEF-01 |
 | DEF-03 | Hosting, deployment, and preview workflows | Not selected | Security headers, deployment automation |
 | DEF-04 | Depth of Spanish content (OD-01) | Resolved 2026-12-01: full English/Spanish parity approved (D-010); both locales require owner-approved content before release | Nothing remains blocked for depth; content approval remains a release gate. Distinct Spanish URL, rendering, canonical, and `hreflang` architecture remain separate open decisions |
-| DEF-05 | Formal accessibility target (OD-06) | Baseline mandatory; no AA claim permitted | Acceptance criteria and audit |
+| DEF-05 | Formal accessibility target (OD-06) | Resolved 2026-12-02: WCAG 2.2 AA is the internal design, development, and validation target for all published pages and both locales; no public conformance claim; no external audit for the MVP; D-003 caption limitation preserved and the rest of the video section remains in scope (D-014) | Nothing remains blocked for acceptance criteria; OI-15 remains a separate open design decision, and any public conformance claim or external audit requires a later owner decision |
 | DEF-06 | Primary button contrast (OI-15) | Unresolved at approximately 4.1:1 | Final primary button |
 | DEF-07 | Contact mechanism (OD-02) | Resolved 2026-12-01: direct contact links only — email (`mailto:`), LinkedIn, GitHub, or another owner-approved channel; no contact form, backend message handling, external form service, or message storage (D-011) | Nothing remains blocked for the mechanism; destination URLs and labels remain content approval (OQ-06 / OQ-05) |
 | DEF-08 | Analytics and measurement (OD-09) | None by default | Tracking and third-party scripts |
@@ -522,4 +525,4 @@ as resolved. Rows marked resolved are retained for traceability and no longer bl
 - The constitution MUST preserve decision status: approved rules are enforceable, while
   `Proposed`, `Approx.`, and `Open` items remain provisional.
 
-**Version**: 1.1.3 | **Ratified**: 2026-11-27 | **Last Amended**: 2026-12-02
+**Version**: 1.1.4 | **Ratified**: 2026-11-27 | **Last Amended**: 2026-12-02

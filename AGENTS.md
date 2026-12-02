@@ -166,8 +166,8 @@ Reviewing these documents is part of the Spec Kit workflow, not optional referen
   decision.
 - Do not invent product features, availability, metrics, testimonials, dates, or roadmap claims.
 - Treat conditional sections and open decisions as open. For example, Video Introductions, Life
-  Outside Code, contact mechanism, Spanish depth, and accessibility conformance are not approved
-  merely because they appear in a document.
+  Outside Code, contact mechanism, and Spanish depth are not approved merely because they appear in
+  a document.
 - If a requirement is ambiguous or conflicts with the Product Overview, design documentation, or
   constitution, identify the conflict and ask. Do not make an unsupported assumption.
 - Feature requirements may refine general requirements but MUST NOT silently contradict them.
@@ -198,8 +198,9 @@ Reviewing these documents is part of the Spec Kit workflow, not optional referen
   reference and adaptations. Do not treat `Proposed` responsive layouts as verified.
 - Verify the site at the supported widths defined by the design documentation, including the
   desktop reference width. Document any width that could not be checked.
-- Do not claim WCAG 2.2 AA conformance. The formal target is undecided and the primary button
-  contrast issue remains open.
+- Walfolio adopts WCAG 2.2 AA as its internal accessibility target for all published pages and both
+  locales (D-014). Do not claim WCAG 2.2 AA conformance publicly. The caption limitation (D-003)
+  remains a documented audiovisual exception, and OI-15 remains open.
 - Record durable architectural decisions as ADRs. Update documentation when architecture,
   behavior, or decisions change, subject to the approval rules above.
 - Do not create deployment or preview workflows until hosting is selected. Do not add CI gates

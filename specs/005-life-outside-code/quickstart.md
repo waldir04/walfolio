@@ -112,5 +112,5 @@ measurement is reported honestly.
 - Capture screenshots or recordings from the running implementation only.
 - Do not present mockups, design references, or fabricated images as evidence.
 - Label the responsive evidence as Proposed, not verified against an Airfolio reference.
-- Do not claim WCAG conformance (OD-06 open). Full English/Spanish parity is required by D-010.
+- Do not claim public WCAG conformance; WCAG 2.2 AA is the internal target (D-014). Full English/Spanish parity is required by D-010.
 - If a width or state cannot be checked, record it as not checked rather than implying it passed.

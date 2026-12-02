@@ -274,7 +274,7 @@ export const structuralLabelRecords: readonly StructuralLabelRecord[] = [
     ],
     status: 'approved',
     notes:
-      'Permitted structural labels (A-010). Spanish translations of these keys require owner approval under OD-01 before they are authored.',
+      'Permitted structural labels (A-010). Spanish translations of these keys require owner approval under D-010 before they are authored.',
   },
   {
     id: 'product-state-labels',

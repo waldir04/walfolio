@@ -23,7 +23,7 @@ const LanguageOption = ({
   <button
     type="button"
     aria-pressed={active}
-    aria-label={`${label} — ${activeLabel}`}
+    aria-label={active ? `${label} — ${activeLabel}` : label}
     onClick={() => onSelect(option)}
     className={cx(
       'inline-flex min-h-(--layout-target-min) min-w-(--layout-target-min) items-center justify-center rounded-button px-(--space-3) py-(--space-2) font-nav',

@@ -27,8 +27,8 @@ const isProductionModule = (path: string): boolean =>
   !path.endsWith('.test.ts') &&
   !path.endsWith('.test.tsx') &&
   !path.includes('/test/') &&
-  // The development preview is a separate, non-production graph. Its own release guard lives in
-  // Phase D; production entries must never import it.
+  // The development preview is a separate, non-production graph. Its own isolation guard lives in
+  // src/preview/preview-isolation.contract.test.ts; production entries must never import it.
   !path.includes('/preview/') &&
   !path.endsWith('/i18n/en.ts') &&
   !path.endsWith('/i18n/es.ts');

@@ -461,9 +461,10 @@ confirm document language and metadata switch without a second page implementati
 - **FR-049**: The section MUST present the Wal ecosystem introduction and one card for Walday and
   one for Walplay, using the reference's project-card pattern (visual, name, description, status,
   detail link).
-- **FR-050**: Each product card MUST state its maturity explicitly in text using owner-approved
-  wording (OD-04), and MUST NOT imply that an unfinished product is released, publicly available,
-  or production-ready.
+- **FR-050**: Each product card MUST state its maturity explicitly in text using one of the three
+  owner-approved availability states — In development, Functional prototype, Available — and the
+  owner-approved state for that product (D-012; OD-04). It MUST NOT imply that an unfinished product
+  is released, publicly available, or production-ready.
 - **FR-051**: The section MUST NOT publish availability dates, committed roadmaps, user counts,
   traction claims, testimonials, pricing, or purchase actions.
 - **FR-052**: Product visuals MUST be approved assets that do not imply finished functionality; if
@@ -597,8 +598,8 @@ confirm document language and metadata switch without a second page implementati
   and MUST NOT rely on color alone.
 - **FR-097**: Meaningful images MUST have appropriate alternative text; decorative images and
   shapes MUST be ignored by assistive technology.
-- **FR-098**: Status information, including Wal product maturity, MUST be presented as text; color
-  may reinforce but not replace it.
+- **FR-098**: Status information, including Wal product maturity, MUST be presented as text using
+  the approved availability vocabulary (D-012); color may reinforce but not replace it.
 - **FR-099**: All text and meaningful UI MUST use token pairs whose contrast has been assessed;
   unresolved contrast MUST block the affected element's release rather than ship unassessed.
 - **FR-100**: Motion MUST respect the reduced-motion preference, and no essential information or
@@ -714,8 +715,9 @@ version-controlled; no CMS or database is introduced.
 - **Capability Entry**: One capability card. Key attributes: title, description, icon asset,
   approval status. Constraint: describes capability, not a commercial service; no proficiency
   measure.
-- **Product Entry**: One Wal product. Key attributes: name, approved honest description, maturity
-  status wording, detail destination (optional), approved visual (optional).
+- **Product Entry**: One Wal product. Key attributes: name, approved honest description, an approved
+  availability state drawn from the D-012 vocabulary, detail destination (optional), approved visual
+  (optional).
 - **Contact Destination**: An approved way to reach the owner. Key attributes: type (email or
   profile), label, destination, external flag, new-context behavior. Constraint: approved only.
 - **Navigation Target**: An in-page destination or approved external destination used by the
@@ -926,9 +928,9 @@ decision; the dependency is named.
 
 - **A-001**: Spec 001 is present in `develop` and its tokens, shell, and quality scripts are the
   starting point for this page.
-- **A-002**: The owner supplies all final copy, professional records, product status wording,
-  contact destinations, imagery, wordmark, favicon, and icon assets. They are content
-  dependencies, not deliverables of this specification.
+- **A-002**: The owner supplies all final copy, professional records, each product's availability
+  state (the vocabulary is approved by D-012), contact destinations, imagery, wordmark, favicon, and
+  icon assets. They are content dependencies, not deliverables of this specification.
 - **A-003**: The section order in §2.3 is owner-confirmed (2026-11-28, ADR D-002); per-section
   visual compositions remain Proposed, and design-document status updates are a separate docs task.
 - **A-004**: The reference is desktop-only; tablet and mobile behavior is a documented proposal
@@ -978,7 +980,7 @@ convenience.
 | OQ-02 | **Resolved 2026-11-28** — every approved role (1–6) renders as a detailed card list; no summary-only substitute | OD-08, OI-06 | AC-018, AC-021 (approved content still required) |
 | OQ-03 | Confirm the approved capability groups (3–6) and their wording | OI-04 | AC-012 |
 | OQ-04 | **Resolved 2026-11-28** — the header language switcher ships on this page. OD-01 is resolved to full parity by D-010; approved copy in both languages gates release | OD-01, OI-10, D-010 | release (full parity content) |
-| OQ-05 | Approve exact Walday and Walplay status wording and whether any public destination exists to link to | OD-04, DEF-10, DEF-12 | AC-023–AC-025 |
+| OQ-05 | Approve each product's availability state and whether any public destination exists to link to. The three-state vocabulary is approved (D-012); no state is assigned yet | OD-04, D-012, DEF-10, DEF-12 | AC-023–AC-025 |
 | OQ-06 | Approve the contact destination URLs and the footer Connect destinations (email address, LinkedIn, GitHub, or another owner-approved channel). The mechanism is resolved to direct links only (D-011); the invitation and link labels remain OQ-13 | OD-02, D-011, OI-09, DEF-07 | AC-028, AC-030, AC-033 |
 | OQ-07 | **Implementation approved 2026-11-28** — use the provisional darker teal token. The final visual treatment remains open: approve the provisional token, a large-text label with the reference teal, or a documented exception | OI-15, DEF-06, OD-06 | AC-060, final visual sign-off |
 | OQ-08 | **Resolved 2026-11-28** — the header is non-sticky for this release; no sticky behavior or scroll-margin work is required | OI-01 | none (AC-003/AC-038 satisfied by non-sticky) |

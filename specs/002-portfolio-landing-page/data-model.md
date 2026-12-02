@@ -111,16 +111,18 @@ One Wal product card.
 | --- | --- | --- |
 | `id` | `string` (unique) | Initial approved set is exactly `walday` and `walplay` (FR-049); the model accepts additional Wal products as content additions without a type or layout change (FR-054) |
 | `nameKey` | `TranslationKey` | Approved product name |
-| `descriptionKey` | `TranslationKey` | One-sentence approved description (OQ-12) |
-| `statusKey` | `TranslationKey` | Explicit textual maturity wording (OD-04; FR-050, FR-098) |
+| `descriptionKey` | `TranslationKey \| null` | One-sentence owner-approved description; `null` while pending (OQ-12) |
+| `statusKey` | `TranslationKey \| null` | One of the three approved availability states (D-012); `null` while the per-product state is pending (OD-04; FR-050, FR-098) |
 | `detailHref` | approved internal path \| null | Only when the destination exists (DEF-12; FR-053) |
 | `visual` | `AssetRef \| null` | Approved visual that does not imply finished functionality (FR-052) |
 | `approval` | approval status/reference | Must be approved for release |
 
 **Validation**
 
-- Status is always text, never color-only; wording is consistent with approved product content
-  (FR-073, FR-098).
+- Status is always text, never color-only; the value is one of the three approved availability
+  states and is consistent with approved product content (D-012; FR-073, FR-098).
+- While `statusKey` or `descriptionKey` is `null`, no final status or description renders and the
+  record cannot be published; no placeholder state is treated as an approved state.
 - No availability date, roadmap commitment, user count, traction, testimonial, price, or purchase
   action (FR-051, AC-024).
 - `detailHref` must be `null` while no product page exists; a rendered link must resolve to a real

@@ -182,17 +182,17 @@ The portfolio presents the Wal ecosystem as a set of products in progress, each 
 
 | Product | Described as | Maturity |
 | --- | --- | --- |
-| **Walday** | A daily planning application | In development |
-| **Walplay** | A personal streaming-related application | In development |
+| **Walday** | A daily planning application | Not yet approved (OD-04) |
+| **Walplay** | A personal streaming-related application | Not yet approved (OD-04) |
 
 ### Content rules
 
 - Descriptions must reflect **actual maturity**. No feature may be presented as available, released, or usable unless it is.
-- Status language must be explicit and visible on both the ecosystem section and the product page.
+- Status language must be explicit and visible on both the ecosystem section and the product page, using one of the three owner-approved availability states — In development, Functional prototype, or Available — with the same label in each locale (D-012).
 - No availability dates, roadmaps with committed dates, user counts, or traction claims are to be published.
 - No screenshots or demos may imply finished functionality that does not exist.
 
-**Open**: the precise status wording, and whether any product has a public destination to link to, is undecided (OD-04).
+**Vocabulary approved (D-012)**: product availability uses three states — In development, Functional prototype, and Available — with natural English and Spanish labels. **Open**: each product's current state, its description, and whether any product has a public destination to link to remain undecided (OD-04). No product state is assigned by this document.
 
 ---
 
@@ -329,7 +329,7 @@ How these principles are technically satisfied is defined in `constitution.md` a
 | **OD-01** | Depth of the Spanish experience | **Resolved 2026-12-01**: (a) full content parity in both languages across the landing page, product detail pages, video introductions, navigation, metadata/SEO/social sharing, and footer/contact; translations natural rather than literal; product names, technologies, and proper nouns unchanged (D-010) | All section content models; release gate |
 | **OD-02** | Contact mechanism | **Resolved 2026-12-01**: (a) direct contact links only — email (`mailto:`), LinkedIn, GitHub, or another channel explicitly approved by the owner; no contact form, backend message handling, external form service, or message storage (D-011) | Contact mechanism resolved; individual destination URLs (OQ-06) and labels/invitation copy (OQ-13 / OI-09) remain owner-approved content |
 | **OD-03** | Video hosting | **Resolved 2026-11-30**: (b) self-hosted files served from the site's own static hosting; no external platform embed | Conditional item C1; privacy and performance trade-offs |
-| **OD-04** | Walday and Walplay status wording | Exact status label and description per product; whether any public destination exists to link to | Ecosystem section copy and both product pages |
+| **OD-04** | Walday and Walplay status wording | **Partially resolved 2026-12-02**: the three-state availability vocabulary is approved — In development, Functional prototype, Available — with natural English and Spanish labels (D-012). Still open: each product's current state, its description, and whether any public destination exists to link to. This decision assigns no product state | Ecosystem section copy and both product pages remain blocked by the per-product state, description, and destination |
 | **OD-05** | Airfolio section mapping | Which template sections are kept, adapted, added, or omitted, and in what order | Design analysis phase; final section order and layout |
 | **OD-06** | Accessibility conformance target | Whether a formal conformance level is adopted and whether it is externally audited | E6 acceptance criteria |
 | **OD-07** | Inclusion of "Life Outside Code" | **Resolved 2026-12-01**: (a) in MVP; see D-007 | Conditional item C2 (now included) |

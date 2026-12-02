@@ -62,7 +62,8 @@ A product page must not be published, linked, or indexed until all of the follow
 1. name (FR-015);
 2. one-sentence description (FR-018);
 3. problem statement (FR-019);
-4. verified status wording shared with the landing card (FR-016/FR-017/FR-025);
+4. an owner-approved availability state drawn from the approved three-state vocabulary (D-012),
+   shared with the landing card (FR-016/FR-017/FR-025);
 5. approved path (FR-001);
 6. approved page title and meta description (FR-088/FR-089).
 

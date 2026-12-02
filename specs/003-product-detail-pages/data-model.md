@@ -18,7 +18,7 @@ detail page, sibling navigation, and routing contract.
 | `id` | `'walday' \| 'walplay'` | Exactly the two approved products; the type accepts no others without a code change and a product-scope decision |
 | `path` | `'/products/walday' \| '/products/walplay'` | Fixed by FR-001 and the 2026-11-30 clarification |
 | `nameKey` | `TranslationKey` | Approved product name (`Walday`, `Walplay`) |
-| `statusKey` | `TranslationKey \| null` | Shared with the landing card; wording is OD-04 and must be identical on both surfaces (FR-017, FR-025) |
+| `statusKey` | `TranslationKey \| null` | Shared with the landing card; drawn from the three approved availability states (D-012) and must be identical on both surfaces (FR-017, FR-025) |
 | `summaryKey` | `TranslationKey \| null` | One-sentence description; may back the landing card and introduction |
 | `publication` | `'unpublished' \| 'published'` | Owner-published flag; `published` requires the minimum publishable set, every Section 13 gate, and agreement with the derived aggregate in §12 |
 | `approval` | `Approval` | `approved` requires a non-empty approval reference |
@@ -76,14 +76,14 @@ fields rather than duplicate them, so the two surfaces cannot diverge.
 | Field | Type | Rules |
 | --- | --- | --- |
 | `productId` | `ProductIdentity['id']` | One record per product |
-| `statusKey` | `TranslationKey \| null` | Exact approved wording; OD-04 remains open |
+| `statusKey` | `TranslationKey \| null` | Exact approved state drawn from the three-state vocabulary (D-012); the per-product state remains pending (OD-04) |
 | `approval` | `Approval` | Required before publication |
-| `notes` | `string \| null` | Why pending or the approved wording constraint |
+| `notes` | `string \| null` | Why pending or the approved state constraint |
 
 **State transitions**
 
 ```text
-pending (OD-04) ──owner approves wording──▶ approved ──wording changes──▶ pending
+pending (OD-04) ──owner approves a state from the D-012 vocabulary──▶ approved ──state changes──▶ pending
 ```
 
 - The landing card and product page read the same record; they cannot diverge (FR-025).
@@ -271,8 +271,8 @@ draft (records pending)
 
 Publishable requires, per product:
 
-1. name, one-sentence description, problem, verified status, path, approved title and description
-   (FR-105);
+1. name, one-sentence description, problem, owner-approved availability state (D-012), path,
+   approved title and description (FR-105);
 2. all rendered optional content approved with evidence;
 3. shared chrome final with no pending markers and resolvable destinations (FR-005);
 4. approved absolute base URL and share metadata (FR-092/FR-093);

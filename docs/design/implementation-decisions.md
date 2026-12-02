@@ -181,7 +181,7 @@ It does **not** define token values; those live only in [`design-system.md`](./d
 
 - One card per product: Walday and Walplay.
 - Present the products as work in progress, not as commercial offerings. No pricing, sales funnel, or marketing CTA.
-- Honest status wording and description (OD-04 / OI-07).
+- Use one of the three owner-approved availability states — In development, Functional prototype, Available (D-012); the per-product state and description remain Open (OD-04 / OI-07).
 - Link to each product detail page.
 - The grid must accept future products without a redesign.
 - Optional visuals must not imply finished functionality.
@@ -266,7 +266,7 @@ Proposed page outline:
 1. **Header** — same global navigation; current-section awareness if supported.
 2. **Product hero**
    - Product name as the page H1.
-   - Honest status badge (e.g., “In development”; exact wording Open, OI-07).
+   - Honest status badge using one of the three owner-approved availability states (D-012); the per-product state remains Open (OI-07).
    - One-sentence description.
    - Optional product visual that does not imply finished functionality.
    - Optional back link to the Wal Ecosystem section.
@@ -316,7 +316,7 @@ design documents approve them.
 ### 7.4 Open items
 
 - Product-page layout approval (OI-16).
-- Product status wording and descriptions (OI-07 / OD-04).
+- Per-product availability state and descriptions (OI-07 / OD-04; the three-state vocabulary is approved by D-012).
 - Product visuals and screenshots (OI-13).
 - Whether any external product destination exists (OI-07).
 - Language coverage of product pages (OI-10).
@@ -403,7 +403,7 @@ This section records considerations, not a technology choice.
 
 - English is the default; Spanish requires full content parity from the initial public release (OD-01 / D-010). Both locales are owner-approved; per-key English fallback is a defect safeguard, not a release path.
 - The reference has no language switcher; its placement is a Proposed header addition and the switcher itself is required (D-002).
-- Product pages provide the same complete experience in both languages, including status wording, metadata, and sharing content.
+- Product pages provide the same complete experience in both languages, including the approved availability state and label (D-012), metadata, and sharing content.
 - Avoid text baked into images where translation is required.
 - Metadata, SEO, and social sharing content require approved English and Spanish records.
 
@@ -500,7 +500,7 @@ This section records considerations, not a technology choice.
 | OI-04 | Open | Skills capability groups | Content | Skills section cannot be populated | Owner supplies four groups |
 | OI-05 | Open | About bio, photo, verified facts | Content | About cannot be finalized | Remove stat cards by default |
 | OI-06 | Open | Experience content and depth | OD-08 | Experience cannot be populated | Owner supplies roles or approved summary |
-| OI-07 | Open | Walday/Walplay status, descriptions, destinations | OD-04 | Product cards/pages cannot be finalized | Use only honest “in development” wording if approved |
+| OI-07 | Open | Walday/Walplay state, descriptions, destinations | OD-04, D-012 | Product cards/pages cannot be finalized | Use only one of the three approved availability states (D-012); assign no state until the owner approves it |
 | OI-08 | Open | Selected non-Wal projects | Content | Wal Ecosystem may show only two cards | Omit additional projects until supplied |
 | OI-09 | Open (mechanism resolved) | Contact destination URLs, labels, and footer Connect links; mechanism resolved to direct links only | OD-02, D-011 | Contact band/footer cannot be finalized until destinations are approved | Owner supplies and approves email, LinkedIn, GitHub, or another approved channel; publish no invented URL or address |
 | OI-10 | Resolved (content pending) | Spanish depth and language switcher | OD-01, D-002, D-010 | Full parity required; switcher shipped per D-002 | Complete and approve EN/ES content before release; fallback is defect-only |

@@ -10,11 +10,27 @@ export type PreviewCapabilityCopy = {
   readonly description: string;
 };
 
-export type PreviewRoleCopy = {
+export type PreviewAchievementCopy = {
+  readonly title: string;
+  readonly description: string;
+};
+
+export type PreviewProjectCopy = {
+  readonly client: string;
+  readonly context: string;
+  readonly dateRange: string;
+  readonly technologies: readonly string[];
+  readonly responsibilities: string;
+  readonly achievements: readonly PreviewAchievementCopy[];
+};
+
+export type PreviewEmployerCopy = {
   readonly organization: string;
   readonly title: string;
   readonly dateRange: string;
   readonly description: string;
+  readonly technologies: readonly string[];
+  readonly projects: readonly PreviewProjectCopy[];
 };
 
 export type PreviewProductCopy = {
@@ -41,7 +57,7 @@ export type PreviewCopy = {
   readonly contactInvitation: string;
   readonly footerLine: string;
   readonly capabilities: readonly PreviewCapabilityCopy[];
-  readonly roles: readonly PreviewRoleCopy[];
+  readonly employers: readonly PreviewEmployerCopy[];
   readonly products: readonly PreviewProductCopy[];
   readonly contactActions: readonly string[];
   readonly footerConnect: readonly string[];
@@ -70,19 +86,74 @@ export const previewCopy: Readonly<Record<Locale, PreviewCopy>> = {
         title: 'Capability placeholder 3',
         description: 'Development preview placeholder for a capability description.',
       },
-    ],
-    roles: [
       {
-        organization: 'Organization placeholder',
-        title: 'Role title placeholder 1',
-        dateRange: 'Dates pending owner approval',
-        description: 'Development preview placeholder for a role description.',
+        title: 'Capability placeholder 4',
+        description: 'Development preview placeholder for a capability description.',
       },
       {
-        organization: 'Organization placeholder',
+        title: 'Capability placeholder 5',
+        description: 'Development preview placeholder for a capability description.',
+      },
+    ],
+    employers: [
+      {
+        organization: 'Employer placeholder 1',
+        title: 'Role title placeholder 1',
+        dateRange: 'Dates pending owner approval',
+        description: 'Development preview placeholder for an employer description.',
+        technologies: ['Technology placeholder'],
+        projects: [
+          {
+            client: 'Client placeholder 1',
+            context: 'Development preview placeholder for a project context.',
+            dateRange: 'Dates pending owner approval',
+            technologies: ['Technology placeholder'],
+            responsibilities: 'Development preview placeholder for project responsibilities.',
+            achievements: [
+              {
+                title: 'Achievement placeholder 1',
+                description: 'Development preview placeholder for an achievement description.',
+              },
+            ],
+          },
+          {
+            client: 'Client placeholder 2',
+            context: 'Development preview placeholder for a project context.',
+            dateRange: 'Dates pending owner approval',
+            technologies: ['Technology placeholder'],
+            responsibilities: 'Development preview placeholder for project responsibilities.',
+            achievements: [
+              {
+                title: 'Achievement placeholder 2',
+                description: 'Development preview placeholder for an achievement description.',
+              },
+            ],
+          },
+        ],
+      },
+      {
+        organization: 'Employer placeholder 2',
         title: 'Role title placeholder 2',
         dateRange: 'Dates pending owner approval',
-        description: 'Development preview placeholder for a role description.',
+        description: 'Development preview placeholder for an employer description.',
+        technologies: [],
+        projects: [],
+      },
+      {
+        organization: 'Employer placeholder 3',
+        title: 'Role title placeholder 3',
+        dateRange: 'Dates pending owner approval',
+        description: 'Development preview placeholder for an employer description.',
+        technologies: [],
+        projects: [],
+      },
+      {
+        organization: 'Employer placeholder 4',
+        title: 'Role title placeholder 4',
+        dateRange: 'Dates pending owner approval',
+        description: 'Development preview placeholder for an employer description.',
+        technologies: [],
+        projects: [],
       },
     ],
     products: [
@@ -131,19 +202,74 @@ export const previewCopy: Readonly<Record<Locale, PreviewCopy>> = {
         title: 'Capacidad provisional 3',
         description: 'Descripción provisional para revisar el diseño de la tarjeta.',
       },
-    ],
-    roles: [
       {
-        organization: 'Organización provisional',
-        title: 'Puesto provisional 1',
-        dateRange: 'Fechas pendientes de aprobación del propietario',
+        title: 'Capacidad provisional 4',
         description: 'Descripción provisional para revisar el diseño de la tarjeta.',
       },
       {
-        organization: 'Organización provisional',
+        title: 'Capacidad provisional 5',
+        description: 'Descripción provisional para revisar el diseño de la tarjeta.',
+      },
+    ],
+    employers: [
+      {
+        organization: 'Empleador provisional 1',
+        title: 'Puesto provisional 1',
+        dateRange: 'Fechas pendientes de aprobación del propietario',
+        description: 'Descripción provisional para revisar el diseño de la tarjeta.',
+        technologies: ['Tecnología provisional'],
+        projects: [
+          {
+            client: 'Cliente provisional 1',
+            context: 'Texto provisional para revisar el contexto del proyecto.',
+            dateRange: 'Fechas pendientes de aprobación del propietario',
+            technologies: ['Tecnología provisional'],
+            responsibilities: 'Texto provisional para revisar las responsabilidades del proyecto.',
+            achievements: [
+              {
+                title: 'Logro provisional 1',
+                description: 'Descripción provisional para revisar el diseño del logro.',
+              },
+            ],
+          },
+          {
+            client: 'Cliente provisional 2',
+            context: 'Texto provisional para revisar el contexto del proyecto.',
+            dateRange: 'Fechas pendientes de aprobación del propietario',
+            technologies: ['Tecnología provisional'],
+            responsibilities: 'Texto provisional para revisar las responsabilidades del proyecto.',
+            achievements: [
+              {
+                title: 'Logro provisional 2',
+                description: 'Descripción provisional para revisar el diseño del logro.',
+              },
+            ],
+          },
+        ],
+      },
+      {
+        organization: 'Empleador provisional 2',
         title: 'Puesto provisional 2',
         dateRange: 'Fechas pendientes de aprobación del propietario',
         description: 'Descripción provisional para revisar el diseño de la tarjeta.',
+        technologies: [],
+        projects: [],
+      },
+      {
+        organization: 'Empleador provisional 3',
+        title: 'Puesto provisional 3',
+        dateRange: 'Fechas pendientes de aprobación del propietario',
+        description: 'Descripción provisional para revisar el diseño de la tarjeta.',
+        technologies: [],
+        projects: [],
+      },
+      {
+        organization: 'Empleador provisional 4',
+        title: 'Puesto provisional 4',
+        dateRange: 'Fechas pendientes de aprobación del propietario',
+        description: 'Descripción provisional para revisar el diseño de la tarjeta.',
+        technologies: [],
+        projects: [],
       },
     ],
     products: [

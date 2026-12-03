@@ -120,6 +120,31 @@ describe('development preview isolation', () => {
     expect(findings).toEqual([]);
   });
 
+  it('supplies preview-only experience, ecosystem, and video placeholders', () => {
+    const model = resolvePreviewHome({
+      locale: 'en',
+      messages: resolveMessages('en', previewCatalogues.en),
+    });
+
+    expect(model.experience.employers.length).toBeGreaterThan(0);
+    expect(
+      model.experience.employers.some((employer) =>
+        employer.projects.some((project) => project.achievements.length > 0),
+      ),
+    ).toBe(true);
+    expect(model.ecosystem.products).toHaveLength(2);
+    expect(
+      model.ecosystem.products.every(
+        (product) =>
+          product.reviewAvailabilityMarker !== null &&
+          product.detailAction.status === 'pending' &&
+          product.detailAction.comingSoonLabel.trim() !== '',
+      ),
+    ).toBe(true);
+    expect(model.video?.versions).toHaveLength(2);
+    expect(model.video?.showSelector).toBe(true);
+  });
+
   it('keeps preview source free of approval state and test fixtures', () => {
     expect(previewSourceModules.length).toBeGreaterThan(0);
 

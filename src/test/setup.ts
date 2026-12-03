@@ -3,6 +3,10 @@ import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import { afterEach, beforeEach, expect, vi, type MockInstance } from 'vitest';
 
+import { installDialogShim } from './dialog';
+
+installDialogShim();
+
 const unhandledRejections: unknown[] = [];
 
 const recordUnhandledRejection = (reason: unknown): void => {

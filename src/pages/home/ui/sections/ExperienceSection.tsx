@@ -1,28 +1,29 @@
 import type { ReactElement } from 'react';
 
-import { AssetSlot, type AssetView } from '@/shared/ui/AssetSlot';
 import { PendingContent } from '@/shared/ui/PendingContent';
-import { RoleCard } from '@/shared/ui/RoleCard';
 import { SectionHeader } from '@/shared/ui/SectionHeader';
 import { SectionShell } from '@/shared/ui/SectionShell';
 
-import type { RoleView } from '../../model/presenters';
+import type { EmployerView } from '../../model/presenters';
+import { EmployerCard } from './experience/EmployerCard';
 
 export type ExperienceSectionProps = {
   readonly heading: string;
   readonly supporting: string | null;
-  readonly roles: readonly RoleView[];
+  readonly employers: readonly EmployerView[];
   readonly pendingIds: readonly string[];
-  readonly photo: AssetView;
 };
 
-/** Professional Experience: one vertical role list beside supporting media. */
+/**
+ * Professional Experience: an independent employer → project → achievement hierarchy beside an
+ * abstract typographic composition. The right column contains no personal photograph and is hidden
+ * from assistive technology.
+ */
 export const ExperienceSection = ({
   heading,
   supporting,
-  roles,
+  employers,
   pendingIds,
-  photo,
 }: ExperienceSectionProps): ReactElement => (
   <SectionShell
     id="experience"
@@ -39,16 +40,9 @@ export const ExperienceSection = ({
     <div className="mt-(--space-7) grid gap-(--layout-grid-gap-lg) md:grid-cols-2">
       <div>
         <ul className="flex flex-col gap-(--space-5)">
-          {roles.map((role) => (
-            <li key={role.id}>
-              <RoleCard
-                organization={role.organization}
-                title={role.title}
-                dateRange={role.dateRange}
-                description={role.description}
-                technologies={role.technologies}
-                mark={role.mark}
-              />
+          {employers.map((employer) => (
+            <li key={employer.id}>
+              <EmployerCard employer={employer} />
             </li>
           ))}
           {pendingIds.map((id) => (
@@ -58,8 +52,14 @@ export const ExperienceSection = ({
           ))}
         </ul>
       </div>
-      <div>
-        <AssetSlot asset={photo} />
+      <div
+        aria-hidden="true"
+        data-decoration="experience-abstract"
+        className="relative hidden min-h-(--space-11) rounded-card bg-(--surface-section-white) md:block"
+      >
+        <div className="absolute left-(--space-6) top-(--space-6) h-(--space-2) w-(--space-9) rounded-pill bg-teal-primary" />
+        <div className="absolute left-(--space-6) top-(--space-9) h-(--space-2) w-(--space-7) rounded-pill bg-navy-800" />
+        <div className="absolute left-(--space-6) top-(--space-10) h-(--space-2) w-(--space-8) rounded-pill bg-magenta-accent" />
       </div>
     </div>
   </SectionShell>

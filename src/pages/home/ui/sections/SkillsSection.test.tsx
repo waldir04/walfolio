@@ -1,23 +1,11 @@
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
+import { approvedCapabilityViews } from '@/test/fixtures/capabilities';
 import { renderWithProviders } from '@/test/render';
 
 import type { CapabilityView } from '../../model/presenters';
 import { SkillsSection } from './SkillsSection';
-
-const capability = (id: string, title: string): CapabilityView => ({
-  id,
-  title,
-  description: `${title} description`,
-  icon: null,
-});
-
-const items: readonly CapabilityView[] = [
-  capability('c1', 'Architecture'),
-  capability('c2', 'Delivery'),
-  capability('c3', 'Mentoring'),
-];
 
 const renderSkills = (cards: readonly CapabilityView[], pendingIds: readonly string[] = []) =>
   renderWithProviders(
@@ -31,53 +19,35 @@ const renderSkills = (cards: readonly CapabilityView[], pendingIds: readonly str
   );
 
 describe('SkillsSection', () => {
-  it('renders one H3 card per approved capability', () => {
-    renderSkills(items);
+  it('renders five and six capability cards without empty or duplicated cards', () => {
+    const five = renderSkills(approvedCapabilityViews(5));
 
-    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(3);
-    expect(screen.getByRole('heading', { level: 3, name: 'Architecture' })).toBeInTheDocument();
-    expect(screen.getAllByText('Architecture description')).toHaveLength(1);
+    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(5);
+    expect(five.container.querySelector('.desktop\\:grid-cols-3')).not.toBeNull();
+    five.unmount();
+
+    const six = renderSkills(approvedCapabilityViews(6));
+
+    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(6);
+    expect(new Set(screen.getAllByRole('heading', { level: 3 })).size).toBe(6);
+    expect(six.container.querySelector('.desktop\\:grid-cols-3')).not.toBeNull();
   });
 
-  it('uses equal desktop columns for three and four groups and three for five', () => {
-    const { container, rerender } = renderSkills(items);
-    const list = container.querySelector('ul');
-    expect(list).toHaveClass('desktop:grid-cols-3');
+  it('carries no percentage, level, rating, or skill bar', () => {
+    renderSkills(approvedCapabilityViews(6));
 
-    rerender(
-      <SkillsSection
-        heading="Skills & Capabilities"
-        eyebrow={null}
-        supporting={null}
-        items={[...items, capability('c4', 'Strategy')]}
-        pendingIds={[]}
-      />,
-    );
-    expect(container.querySelector('ul')).toHaveClass('desktop:grid-cols-4');
-
-    rerender(
-      <SkillsSection
-        heading="Skills & Capabilities"
-        eyebrow={null}
-        supporting={null}
-        items={[...items, capability('c4', 'Strategy'), capability('c5', 'Research')]}
-        pendingIds={[]}
-      />,
-    );
-    expect(container.querySelector('ul')).toHaveClass('desktop:grid-cols-3');
-  });
-
-  it('carries no percentages, ratings, or sales call to action', () => {
-    renderSkills(items);
-
-    expect(document.body.textContent ?? '').not.toMatch(/\d+%|\brating\b/i);
+    expect(document.body.textContent ?? '').not.toMatch(/\d+%|\blevel\b|\brating\b/i);
+    expect(document.querySelectorAll('progress, meter, [role="progressbar"]')).toHaveLength(0);
     expect(screen.queryByRole('button')).toBeNull();
   });
 
-  it('marks pending capability slots instead of inventing cards', () => {
-    renderSkills([], ['capability-1', 'capability-2', 'capability-3']);
+  it('marks pending capability slots only when explicitly supplied', () => {
+    renderSkills(
+      [],
+      ['capability-1', 'capability-2', 'capability-3', 'capability-4', 'capability-5'],
+    );
 
     expect(screen.queryByRole('heading', { level: 3 })).toBeNull();
-    expect(document.querySelectorAll('[data-pending-content^="capability-"]')).toHaveLength(3);
+    expect(document.querySelectorAll('[data-pending-content^="capability-"]')).toHaveLength(5);
   });
 });

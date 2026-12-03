@@ -11,7 +11,7 @@ import type { NavigationTarget } from '@/widgets/site-chrome';
 const heroPrimaryTarget: NavigationTarget = {
   id: 'hero-primary',
   labelKey: 'hero.primaryAction',
-  href: '#contact',
+  href: '#ecosystem',
   location: 'hero-primary',
   external: false,
   newContext: false,
@@ -21,7 +21,7 @@ const heroPrimaryTarget: NavigationTarget = {
 const heroSecondaryTarget: NavigationTarget = {
   id: 'hero-secondary',
   labelKey: 'hero.secondaryAction',
-  href: '#ecosystem',
+  href: '#experience',
   location: 'hero-secondary',
   external: false,
   newContext: false,

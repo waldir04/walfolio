@@ -2,7 +2,6 @@ import type { MouseEventHandler, ReactElement } from 'react';
 
 import { AssetSlot, type AssetView } from '@/shared/ui/AssetSlot';
 import { ButtonLink, type LinkView } from '@/shared/ui/ButtonLink';
-import { PendingContent } from '@/shared/ui/PendingContent';
 import { SectionShell } from '@/shared/ui/SectionShell';
 
 export type HeroSectionProps = {
@@ -14,11 +13,10 @@ export type HeroSectionProps = {
   readonly primary: LinkView;
   readonly secondary: LinkView;
   readonly portrait: AssetView;
-  readonly brush: AssetView | null;
   readonly onNavigate: MouseEventHandler<HTMLAnchorElement>;
 };
 
-/** Hero: the page's only H1, two actions, and a portrait/decoration slot. */
+/** Hero: the page's only H1, two actions, and the personal portrait as the only visual. */
 export const HeroSection = ({
   headline,
   headlineProvisional,
@@ -27,7 +25,6 @@ export const HeroSection = ({
   primary,
   secondary,
   portrait,
-  brush,
   onNavigate,
 }: HeroSectionProps): ReactElement => (
   <SectionShell id="top" labelledBy="top-heading" surface="light" topBoundary="straight">
@@ -45,21 +42,28 @@ export const HeroSection = ({
         >
           {headline}
         </h1>
-        <div className="mt-(--space-4)">
-          {paragraph ? (
+        {paragraph === null ? null : (
+          <div className="mt-(--space-4)">
             <p className="text-lg text-text-muted">{paragraph}</p>
-          ) : (
-            <PendingContent id="hero-copy" />
-          )}
-        </div>
-        <div className="mt-(--space-6) flex flex-wrap gap-(--space-3)">
-          <ButtonLink {...primary} variant="primary-accessible" onClick={onNavigate} />
-          <ButtonLink {...secondary} variant="secondary" onClick={onNavigate} />
+          </div>
+        )}
+        <div className="mt-(--space-6) flex flex-col gap-(--space-3) sm:flex-row sm:flex-wrap">
+          <ButtonLink
+            {...primary}
+            variant="primary-accessible"
+            className="w-full sm:w-auto"
+            onClick={onNavigate}
+          />
+          <ButtonLink
+            {...secondary}
+            variant="secondary"
+            className="w-full sm:w-auto"
+            onClick={onNavigate}
+          />
         </div>
       </div>
-      <div>
+      <div data-hero-visuals="true">
         <AssetSlot asset={portrait} loading="eager" />
-        {brush ? <AssetSlot asset={brush} className="mt-(--space-3) w-(--space-9)" /> : null}
       </div>
     </div>
   </SectionShell>

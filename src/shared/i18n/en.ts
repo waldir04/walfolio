@@ -15,6 +15,10 @@ export const en = {
     pendingAsset: 'Image pending owner approval',
     languageSwitcher: 'Language',
     activeLanguage: 'Active language',
+    expand: 'Expand',
+    collapse: 'Collapse',
+    viewDetails: 'View details',
+    hideDetails: 'Hide details',
     languages: {
       en: 'English',
       es: 'Español',
@@ -31,13 +35,14 @@ export const en = {
       contact: 'Contact',
     },
     contactCta: 'Contact',
+    menuLabel: 'Main menu',
     menuOpen: 'Open menu',
     menuClose: 'Close menu',
   },
   hero: {
     headline: 'Waldir',
-    primaryAction: 'Contact',
-    secondaryAction: 'Ecosystem',
+    primaryAction: 'Explore the Wal Ecosystem',
+    secondaryAction: 'Professional Experience',
   },
   skills: {
     heading: 'Skills & Capabilities',
@@ -50,6 +55,14 @@ export const en = {
   },
   ecosystem: {
     heading: 'Wal Ecosystem',
+    detailAction: 'Explore project',
+    comingSoon: 'Coming soon',
+    pendingState: 'Status pending owner approval',
+    availability: {
+      inDevelopment: 'In development',
+      functionalPrototype: 'Functional prototype',
+      available: 'Available',
+    },
     products: {
       walday: { name: 'Walday' },
       walplay: { name: 'Walplay' },

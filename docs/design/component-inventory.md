@@ -133,8 +133,8 @@ For interaction evidence only, two qualifiers are used:
 **Walfolio use — Adapt**
 
 - Replace the eyebrow, headline, body copy, CTAs, and portrait with verified content (OI-03).
-- Preserve the split composition, brush, and decorative shapes.
-- Portrait and brush assets are **Open** (OI-13).
+- Preserve the split composition and decorative shapes; the reference brush is omitted from the Walfolio Hero (D-015).
+- The portrait asset remains **Open** (OI-13).
 
 ---
 
@@ -534,7 +534,7 @@ For interaction evidence only, two qualifiers are used:
 
 **Walfolio use — Keep selectively**
 
-- Preserve the brush, circles, and diagonal transitions as identity.
+- Preserve the circles and diagonal transitions as identity; the reference Hero brush is omitted per D-015.
 - Reduce or reposition decorations on tablet/mobile.
 - Recreate geometric shapes as SVG where practical.
 - Mark purely decorative elements as non-semantic in implementation.
@@ -654,9 +654,9 @@ are not verified reference designs (OI-16 remains Open; SHR-01/SHR-08 approval r
 | Component | Asset dependency | Status |
 | --- | --- | --- |
 | Header/logo | Walfolio mark/wordmark, favicon | Open (OI-13) |
-| Hero | Portrait cutout, brush stroke | Open (OI-13) |
+| Hero | Portrait cutout (brush removed by D-015) | Open (OI-13) |
 | About | Personal/professional photo | Open (OI-13) |
-| Experience | Supporting photo, real organization icons | Open (OI-13, OI-06) |
+| Experience | Abstract/typographic composition (no photo), real organization icons | Composition implemented; icons Open (OI-13, OI-06) |
 | Wal cards | Walday/Walplay visuals | Open (OI-13) |
 | Capability cards | Icon set or custom icons | Open (OI-13) |
 | Contact band | Decorative line art | Open (OI-13) |

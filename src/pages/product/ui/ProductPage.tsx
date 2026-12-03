@@ -122,6 +122,7 @@ export const ProductPage = ({
         menuLabels={{
           open: getMessage(messages, 'header.menuOpen'),
           close: getMessage(messages, 'header.menuClose'),
+          dialogLabel: getMessage(messages, 'header.menuLabel'),
         }}
         onNavigate={noopNavigate}
       />
@@ -171,7 +172,6 @@ export const ProductPage = ({
       <SiteFooter
         brand={getMessage(messages, 'header.brand')}
         line={null}
-        linePending
         explore={footerExplore}
         connect={[]}
         legal={null}

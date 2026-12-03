@@ -61,13 +61,15 @@ export const VideoPlayer = ({
             >
               {retryLabel}
             </button>
-            <button
-              type="button"
-              onClick={onOtherVersion}
-              className={`${errorActionClassName} border border-border-subtle bg-white text-navy-800`}
-            >
-              {otherVersionLabel}
-            </button>
+            {onOtherVersion === undefined ? null : (
+              <button
+                type="button"
+                onClick={onOtherVersion}
+                className={`${errorActionClassName} border border-border-subtle bg-white text-navy-800`}
+              >
+                {otherVersionLabel}
+              </button>
+            )}
           </div>
         </div>
       ) : (

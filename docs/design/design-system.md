@@ -338,14 +338,17 @@ Tags are reusable for project categories, product status labels, and metadata. W
 - Testimonial controls use circular arrow buttons; pagination uses small dots.
 - FAQ rows use a plus icon.
 - Project/blog links use a trailing arrow.
-- Decorative assets include a painterly brush stroke, filled circle, outlined square, ring, rounded blob, and hand-drawn line art.
+- The reference decorative asset set includes a painterly brush stroke, filled circle, outlined square, ring, rounded blob, and hand-drawn line art. The brush is not rendered in the Walfolio Hero (D-015).
 
 **Proposed**
 
-- Recreate geometric decorations as SVG where practical; keep the brush stroke as an optimized transparent raster if its texture is required.
+- Recreate geometric decorations as SVG where practical; the Hero intentionally omits the reference brush stroke (D-015).
 - Use one icon family for UI icons; do not mix filled and line styles arbitrarily.
 - Mark decorative assets as non-semantic (`aria-hidden`) in implementation.
 - Do not use the magenta accent as a status color without a defined semantic meaning.
+- Language selector flag slot: **Proposed** 32 px × 16 px using the existing `space-6` × `space-4`
+  tokens. Flags preserve their native aspect ratio, are centered in the slot, and are never cropped
+  or distorted.
 
 **Open**
 
@@ -367,6 +370,11 @@ Tags are reusable for project categories, product status labels, and metadata. W
 - Any motion must respect `prefers-reduced-motion`.
 - Do not autoplay a carousel; the reference does not establish that behavior.
 - Buttons and links need hover and focus-visible states designed during implementation.
+- `motion.duration-fast`: **Proposed** short duration for disclosure expansion/collapse. Subject to
+  OI-01 and owner approval; reduced motion removes the transition. No arbitrary duration may bypass
+  this token.
+- `motion.easing-standard`: **Proposed** `cubic-bezier(0.2, 0, 0, 1)` for disclosure
+  expansion/collapse. Subject to OI-01 and owner approval. No arbitrary easing may bypass this token.
 
 **Open**
 

@@ -1,10 +1,17 @@
-import { screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { App } from '@/app/App';
 import { NotFoundPage } from '@/pages/not-found';
 import { ProductPage } from '@/pages/product';
 import { VideoIntroductionsSection } from '@/pages/home/ui/sections/VideoIntroductionsSection';
+import { AboutSection } from '@/pages/home/ui/sections/AboutSection';
+import { EcosystemSection } from '@/pages/home/ui/sections/EcosystemSection';
+import { ExperienceSection } from '@/pages/home/ui/sections/ExperienceSection';
+import { SkillsSection } from '@/pages/home/ui/sections/SkillsSection';
+import { toEmployerViews, type ProductView } from '@/pages/home/model/presenters';
+import { resolveMessages } from '@/shared/i18n/es';
+import { approvedExperienceEmployers } from '@/test/fixtures/experience';
 import { fixtureVideoSectionView } from '@/test/fixtures/videoIntroductions';
 import { renderWithProviders } from '@/test/render';
 import { runAxe } from '@/test/axe';
@@ -45,15 +52,7 @@ describe('page accessibility', () => {
       anchor.textContent?.trim(),
     );
 
-    expect(labels).toEqual([
-      'Walfolio',
-      'About',
-      'Skills',
-      'Experience',
-      'Ecosystem',
-      'Contact',
-      'Contact',
-    ]);
+    expect(labels).toEqual(['Walfolio', 'About', 'Skills', 'Experience', 'Ecosystem', 'Contact']);
   });
 
   it('keeps the language switcher outside the primary navigation', () => {
@@ -81,6 +80,184 @@ describe('video introductions accessibility', () => {
     expect(screen.getByRole('group', { name: 'Fixture language group' })).toBeInTheDocument();
     expect(screen.getAllByRole('button')).toHaveLength(2);
     expect(screen.getByLabelText('Fixture introduction video — English')).toBeInTheDocument();
+  });
+});
+
+describe('home page refinement accessibility', () => {
+  it('has no axe violations in the open mobile overlay', async () => {
+    renderWithProviders(<App />);
+
+    const trigger = screen.getByRole('button', { name: 'Open menu' });
+    fireEvent.click(trigger);
+
+    const dialog = screen.getByRole('dialog', { name: 'Main menu' });
+    const results = await runAxe(dialog);
+
+    expect(results.violations).toEqual([]);
+    expect(dialog.querySelectorAll('ul a')).toHaveLength(4);
+    expect(dialog.querySelectorAll('[role="group"][aria-label="Language"]')).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: 'Close menu' })).toHaveLength(1);
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    expect(trigger).toHaveAttribute('aria-hidden', 'true');
+    expect(dialog.querySelector('[data-flag="us"]')).not.toBeNull();
+    expect(dialog.querySelector('[data-flag="es"]')).not.toBeNull();
+    expect(dialog.textContent).not.toContain('Walfolio');
+    expect(document.querySelectorAll('button[aria-label="Open menu"]')).toHaveLength(0);
+    expect(
+      document.querySelectorAll('button[aria-label="Close menu"]:not([aria-hidden="true"])'),
+    ).toHaveLength(1);
+  });
+
+  it('has no axe violations in the expanded experience hierarchy', async () => {
+    const messages = resolveMessages('en');
+    const employers = toEmployerViews(approvedExperienceEmployers, messages, 'en', []);
+    const { container } = renderWithProviders(
+      <ExperienceSection
+        heading="Professional Experience"
+        supporting={null}
+        employers={employers}
+        pendingIds={[]}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'View details: Globant' }));
+    fireEvent.click(screen.getByRole('button', { name: 'View details: Aeroméxico' }));
+
+    const results = await runAxe(container);
+
+    expect(results.violations).toEqual([]);
+    expect(screen.getAllByRole('button', { name: /Aeroméxico/ }).length).toBeGreaterThan(0);
+    expect(container.querySelectorAll('h4')).toHaveLength(5);
+  });
+
+  it.each([5, 6] as const)('has no axe violations with %i capability cards', async (count) => {
+    const items = Array.from({ length: count }, (_, index) => ({
+      id: `c${index + 1}`,
+      title: `Capability ${index + 1}`,
+      description: 'Fixture capability description.',
+      icon: null,
+    }));
+    const { container } = renderWithProviders(
+      <SkillsSection
+        heading="Skills & Capabilities"
+        eyebrow={null}
+        supporting={null}
+        items={items}
+        pendingIds={[]}
+      />,
+    );
+
+    const results = await runAxe(container);
+
+    expect(results.violations).toEqual([]);
+    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(count);
+  });
+
+  it('has no axe violations in the About composition', async () => {
+    const { container } = renderWithProviders(
+      <AboutSection
+        heading="About Me"
+        body="Fixture About copy."
+        photo={{
+          id: 'about-photo',
+          role: 'meaningful',
+          source: 'pending',
+          src: null,
+          alt: null,
+          aspectRatio: '1 / 1',
+          context: 'about-photo',
+        }}
+      />,
+    );
+
+    const results = await runAxe(container);
+
+    expect(results.violations).toEqual([]);
+    expect(screen.getByRole('heading', { level: 2, name: 'About Me' })).toBeInTheDocument();
+  });
+
+  it('has no axe violations for ecosystem cards and disabled detail actions', async () => {
+    const products: readonly ProductView[] = [
+      {
+        id: 'walday',
+        name: 'Walday',
+        description: null,
+        availability: null,
+        reviewAvailabilityMarker: null,
+        detailAction: {
+          status: 'pending',
+          label: 'Explore project',
+          comingSoonLabel: 'Coming soon',
+        },
+        visual: null,
+      },
+      {
+        id: 'walplay',
+        name: 'Walplay',
+        description: null,
+        availability: null,
+        reviewAvailabilityMarker: null,
+        detailAction: {
+          status: 'pending',
+          label: 'Explore project',
+          comingSoonLabel: 'Coming soon',
+        },
+        visual: null,
+      },
+    ];
+    const { container } = renderWithProviders(
+      <EcosystemSection heading="Wal Ecosystem" supporting={null} products={products} />,
+    );
+
+    const results = await runAxe(container);
+
+    expect(results.violations).toEqual([]);
+    expect(container.querySelectorAll('[aria-disabled="true"]')).toHaveLength(2);
+  });
+
+  it('keeps the Life, Contact, and Footer regions accessible in production', async () => {
+    const { container } = renderWithProviders(<App />);
+    const results = await runAxe(container);
+
+    expect(results.violations).toEqual([]);
+
+    const life = document.getElementById('life');
+    expect(life?.querySelectorAll('h2')).toHaveLength(1);
+    expect(life?.querySelector('h2')).toHaveAttribute('id', 'life-heading');
+
+    const contact = document.getElementById('contact');
+    expect(contact?.querySelector('h2')).toHaveAttribute('id', 'contact-heading');
+    expect(contact?.querySelector('form, input, textarea, select')).toBeNull();
+
+    const footer = screen.getByRole('contentinfo');
+    expect(footer.querySelectorAll('h2')).toHaveLength(2);
+    expect(footer.querySelector('[data-pending-content]')).toBeNull();
+  });
+
+  it('has no axe violations for one-language and two-language video sections', async () => {
+    const firstVersion = fixtureVideoSectionView.versions.at(0);
+
+    if (firstVersion === undefined) {
+      throw new Error('The fixture must expose a first version.');
+    }
+
+    const singleLanguageView = {
+      ...fixtureVideoSectionView,
+      versions: [firstVersion],
+      showSelector: false,
+    };
+    const single = renderWithProviders(<VideoIntroductionsSection view={singleLanguageView} />);
+    const singleResults = await runAxe(single.container);
+
+    expect(singleResults.violations).toEqual([]);
+    expect(screen.queryByRole('group', { name: 'Fixture language group' })).toBeNull();
+    single.unmount();
+
+    const both = renderWithProviders(<VideoIntroductionsSection view={fixtureVideoSectionView} />);
+    const bothResults = await runAxe(both.container);
+
+    expect(bothResults.violations).toEqual([]);
+    expect(screen.getByRole('group', { name: 'Fixture language group' })).toBeInTheDocument();
   });
 });
 

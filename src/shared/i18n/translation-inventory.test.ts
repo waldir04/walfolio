@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { en } from './en';
-import { es } from './es';
+import { approvedSpanishStructuralKeys, es } from './es';
 
 /**
  * Inventory of every leaf that still resolves to English because Spanish copy has not been
@@ -34,7 +34,6 @@ describe('Spanish translation inventory', () => {
         "about.heading",
         "common.activeLanguage",
         "common.externalNewContext",
-        "common.languageSwitcher",
         "common.languages.en",
         "common.languages.es",
         "common.pendingAsset",
@@ -51,8 +50,6 @@ describe('Spanish translation inventory', () => {
         "footer.heading",
         "header.brand",
         "header.contactCta",
-        "header.menuClose",
-        "header.menuOpen",
         "header.nav.about",
         "header.nav.contact",
         "header.nav.ecosystem",
@@ -60,8 +57,6 @@ describe('Spanish translation inventory', () => {
         "header.nav.skills",
         "header.navLabel",
         "hero.headline",
-        "hero.primaryAction",
-        "hero.secondaryAction",
         "meta.title",
         "notFound.backToPortfolio",
         "notFound.description",
@@ -90,7 +85,7 @@ describe('Spanish translation inventory', () => {
   });
 
   it('keeps the Spanish catalogue limited to the owner-approved leaves', () => {
-    expect(spanishKeys).toEqual(['life.body', 'life.heading']);
+    expect(spanishKeys.filter((key) => !approvedSpanishStructuralKeys.includes(key))).toEqual([]);
   });
 
   it('contains no Spanish-only leaves that are absent from the English catalogue', () => {
@@ -100,5 +95,15 @@ describe('Spanish translation inventory', () => {
   it('excludes the approved life leaves from the fallback inventory', () => {
     expect(fallbackKeys).not.toContain('life.body');
     expect(fallbackKeys).not.toContain('life.heading');
+  });
+
+  it('authors the approved disclosure control labels in Spanish', () => {
+    expect(es.common?.viewDetails).toBe('Ver detalles');
+    expect(es.common?.hideDetails).toBe('Ocultar detalles');
+    expect(approvedSpanishStructuralKeys).toEqual(
+      expect.arrayContaining(['common.viewDetails', 'common.hideDetails']),
+    );
+    expect(fallbackKeys).not.toContain('common.viewDetails');
+    expect(fallbackKeys).not.toContain('common.hideDetails');
   });
 });

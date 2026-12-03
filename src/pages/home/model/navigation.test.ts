@@ -15,20 +15,20 @@ const allTargets: readonly NavigationTarget[] = [
 ];
 
 describe('navigation registry', () => {
-  it('registers the five header destinations in exact FR-008 order', () => {
+  it('registers the four header destinations without Contact', () => {
     expect(navigation.header.map((target) => target.href)).toEqual([
       '#about',
       '#skills',
       '#experience',
       '#ecosystem',
-      '#contact',
     ]);
+    expect(navigation.header.map((target) => target.href)).not.toContain('#contact');
   });
 
-  it('points the brand at the Hero top fragment', () => {
+  it('points the brand at the Hero top fragment and the Hero actions at Ecosystem/Experience', () => {
     expect(navigation.brand.href).toBe('#top');
-    expect(navigation.heroPrimary.href).toBe('#contact');
-    expect(navigation.heroSecondary.href).toBe('#ecosystem');
+    expect(navigation.heroPrimary.href).toBe('#ecosystem');
+    expect(navigation.heroSecondary.href).toBe('#experience');
   });
 
   it('resolves every fragment href to a real content section', () => {

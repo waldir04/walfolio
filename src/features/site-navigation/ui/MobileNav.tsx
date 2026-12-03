@@ -1,13 +1,16 @@
 import type { MouseEventHandler, ReactElement } from 'react';
 
-import { ButtonLink, type LinkView } from '@/shared/ui/ButtonLink';
-import { cx } from '@/shared/lib/cx';
+import type { LinkView } from '@/shared/ui/ButtonLink';
 
-import { useDisclosure } from '../model/useDisclosure';
+import type { MenuDialog } from '../model/useMenuDialog';
+
+import { MenuTriggerIcon } from './MenuTriggerIcon';
+import { MobileMenuDialog } from './MobileMenuDialog';
 
 export type MobileNavLabels = {
   readonly open: string;
   readonly close: string;
+  readonly dialogLabel: string;
 };
 
 export type MobileNavProps = {
@@ -15,64 +18,50 @@ export type MobileNavProps = {
   readonly links: readonly LinkView[];
   readonly contactCta: LinkView;
   readonly labels: MobileNavLabels;
+  readonly menu: MenuDialog;
   readonly onNavigate: MouseEventHandler<HTMLAnchorElement>;
 };
 
 /**
- * Single navigation list with an accessible disclosure trigger. The list is always in the DOM;
- * below the tablet breakpoint it is collapsed with the `hidden` class (removed from layout and tab
- * order) and toggled by the trigger. At desktop the trigger is hidden (`md:hidden`) and the list
- * is always visible.
+ * Mobile/tablet menu composition. The trigger is a native icon button visible below the desktop
+ * breakpoint and controls the native modal dialog. While the dialog is open the header is inert, so
+ * the outer trigger is removed from the accessibility tree and tab order; the dialog's top bar
+ * reproduces the same control cluster with the only exposed X trigger.
  */
 export const MobileNav = ({
   navId,
   links,
   contactCta,
   labels,
+  menu,
   onNavigate,
-}: MobileNavProps): ReactElement => {
-  const { isOpen, triggerRef, toggle, close, handleKeyDown } = useDisclosure();
-
-  const handleLinkClick: MouseEventHandler<HTMLAnchorElement> = (event) => {
-    onNavigate(event);
-    close(false);
-  };
-
-  return (
-    <>
-      <button
-        type="button"
-        ref={triggerRef}
-        aria-expanded={isOpen}
-        aria-controls={navId}
-        onClick={toggle}
-        className="inline-flex min-h-(--layout-target-min) items-center gap-(--space-2) rounded-button border border-solid border-teal-primary px-(--space-4) py-(--space-2) font-nav text-navy-800 md:hidden"
-      >
-        {isOpen ? labels.close : labels.open}
-      </button>
-      <ul
-        id={navId}
-        onKeyDown={handleKeyDown}
-        className={cx(
-          'items-center gap-(--space-2) md:flex md:flex-wrap md:gap-(--space-5)',
-          isOpen ? 'flex flex-col' : 'hidden md:flex',
-        )}
-      >
-        {links.map((link) => (
-          <li key={link.id}>
-            <a
-              href={link.href}
-              onClick={handleLinkClick}
-              className="inline-flex min-h-(--layout-target-min) items-center px-(--space-2) font-nav text-navy-800"
-            >
-              {link.label}
-            </a>
-          </li>
-        ))}
-        <li>
-          <ButtonLink {...contactCta} variant="primary-accessible" onClick={handleLinkClick} />
-        </li>
-      </ul>
-    </>
-  );
-};
+}: MobileNavProps): ReactElement => (
+  <>
+    <button
+      type="button"
+      ref={menu.triggerRef}
+      aria-expanded={menu.isOpen}
+      aria-controls={navId}
+      aria-label={menu.isOpen ? labels.close : labels.open}
+      aria-hidden={menu.isOpen ? 'true' : undefined}
+      tabIndex={menu.isOpen ? -1 : undefined}
+      onClick={menu.isOpen ? () => menu.close(true) : menu.open}
+      data-menu-trigger="true"
+      className="inline-flex min-h-(--layout-target-min) min-w-(--layout-target-min) items-center justify-center rounded-button border border-solid border-teal-primary px-(--space-2) text-navy-800 desktop:hidden"
+    >
+      <MenuTriggerIcon open={menu.isOpen} />
+    </button>
+    <MobileMenuDialog
+      id={navId}
+      open={menu.isOpen}
+      dialogRef={menu.dialogRef}
+      links={links}
+      contactCta={contactCta}
+      labels={{ dialogLabel: labels.dialogLabel, close: labels.close, open: labels.open }}
+      onNavigate={onNavigate}
+      onDestinationSelect={menu.closeAndFocusDestination}
+      onClose={() => menu.close(true)}
+      onDialogClose={menu.onDialogClose}
+    />
+  </>
+);

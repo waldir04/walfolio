@@ -66,7 +66,6 @@ export const createChromeNavigation = (homePath: HomePath): ChromeNavigation => 
     fragment('header-skills', 'header.nav.skills', 'skills', 'header', homePath),
     fragment('header-experience', 'header.nav.experience', 'experience', 'header', homePath),
     fragment('header-ecosystem', 'header.nav.ecosystem', 'ecosystem', 'header', homePath),
-    fragment('header-contact', 'header.nav.contact', 'contact', 'header', homePath),
   ],
   headerContact: fragment('header-contact-cta', 'header.contactCta', 'contact', 'header', homePath),
   footerExplore: [

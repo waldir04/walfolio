@@ -78,17 +78,17 @@ describe('page sections', () => {
     expect(pageSections.filter((section) => section.headingLevel === null)).toHaveLength(2);
   });
 
-  it('exposes the five header nav labels in FR-008 order (About before Skills)', () => {
+  it('exposes the four header nav labels in FR-008 order (About before Skills)', () => {
     const navSections = pageSections.filter((section) => section.navLabelKey !== null);
     expect(navSections.map((section) => section.id)).toEqual([
       'skills',
       'about',
       'experience',
       'ecosystem',
-      'contact',
     ]);
-    expect(headerNavSectionIds).toEqual(['about', 'skills', 'experience', 'ecosystem', 'contact']);
-    expect(new Set(navSections.map((section) => section.navLabelKey)).size).toBe(5);
+    expect(headerNavSectionIds).toEqual(['about', 'skills', 'experience', 'ecosystem']);
+    expect(new Set(navSections.map((section) => section.navLabelKey)).size).toBe(4);
+    expect(getSection('contact')?.navLabelKey).toBeNull();
   });
 
   it('retains diagonal boundaries only on About, Ecosystem, and Contact', () => {

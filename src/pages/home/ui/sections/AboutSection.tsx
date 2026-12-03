@@ -1,7 +1,6 @@
 import type { ReactElement } from 'react';
 
 import { AssetSlot, type AssetView } from '@/shared/ui/AssetSlot';
-import { PendingContent } from '@/shared/ui/PendingContent';
 import { SectionHeader } from '@/shared/ui/SectionHeader';
 import { SectionShell } from '@/shared/ui/SectionShell';
 
@@ -11,7 +10,10 @@ export type AboutSectionProps = {
   readonly photo: AssetView;
 };
 
-/** About Me: media/content split with a first-person body slot; no stat cards. */
+/**
+ * About Me: media/content split with a first-person body slot. Pending body copy is omitted rather
+ * than marked in production; review mode supplies approved placeholder copy instead.
+ */
 export const AboutSection = ({ heading, body, photo }: AboutSectionProps): ReactElement => (
   <SectionShell id="about" labelledBy="about-heading" surface="white" topBoundary="diagonal">
     <div className="grid items-center gap-(--layout-grid-gap-lg) md:grid-cols-2">
@@ -25,13 +27,11 @@ export const AboutSection = ({ heading, body, photo }: AboutSectionProps): React
       </div>
       <div>
         <SectionHeader headingId="about-heading" heading={heading} variant="split" />
-        <div className="mt-(--space-4)">
-          {body ? (
+        {body === null ? null : (
+          <div className="mt-(--space-4)">
             <p className="text-lg text-text-muted">{body}</p>
-          ) : (
-            <PendingContent id="about-copy" />
-          )}
-        </div>
+          </div>
+        )}
       </div>
     </div>
   </SectionShell>

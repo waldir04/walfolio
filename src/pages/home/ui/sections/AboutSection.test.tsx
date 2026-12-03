@@ -17,7 +17,7 @@ const photo: AssetView = {
 };
 
 describe('AboutSection', () => {
-  it('renders approved first-person copy in a media/content split', () => {
+  it('renders approved first-person copy in a media-left, text-right split', () => {
     const { container } = renderWithProviders(
       <AboutSection heading="About Me" body="I build calm, resilient products." photo={photo} />,
     );
@@ -27,12 +27,14 @@ describe('AboutSection', () => {
     expect(container.querySelector('[data-pending-asset="asset-about-photo"]')).not.toBeNull();
   });
 
-  it('marks pending copy and hides decorative circles', () => {
+  it('omits pending body copy instead of rendering a review marker', () => {
     const { container } = renderWithProviders(
       <AboutSection heading="About Me" body={null} photo={photo} />,
     );
 
-    expect(document.querySelector('[data-pending-content="about-copy"]')).not.toBeNull();
+    expect(screen.getByRole('heading', { level: 2, name: 'About Me' })).toBeInTheDocument();
+    expect(document.querySelector('[data-pending-content="about-copy"]')).toBeNull();
+    expect(container.textContent ?? '').not.toContain('Content pending owner approval');
     expect(container.querySelector('[data-decoration="about-circles"]')).toHaveAttribute(
       'aria-hidden',
       'true',

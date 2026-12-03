@@ -21,6 +21,9 @@ export type {
   Transcript,
 } from './model/introVideos';
 
+export { videoConfiguration } from './model/videoConfig';
+export type { LanguageVideoState, VideoConfiguration } from './model/videoConfig';
+
 export { pendingVideoCopy, resolveVideoSection } from './model/sectionContent';
 export type {
   ApprovedVideoCopy,

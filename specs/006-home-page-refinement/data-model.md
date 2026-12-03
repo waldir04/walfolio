@@ -77,6 +77,53 @@ type AssetRecord = {
   technology.
 - Pending assets render a marked slot only in review mode.
 
+### Language Option
+
+```ts
+type FlagAsset = {
+  country: 'us' | 'es';
+  variant: 'national' | 'civil';
+  aspectRatio: number;
+  sourceRef: string;
+  license: string;
+};
+
+type LanguageOption = {
+  id: 'en' | 'es';
+  flag: FlagAsset;
+  code: 'EN' | 'ES';
+  nameKey: TranslationKey;
+  active: boolean;
+};
+
+type LanguageSelectorView = {
+  labelKey: TranslationKey;
+  options: readonly LanguageOption[];
+};
+```
+
+**Validation**
+
+- Both language options are always visible; the selector does not collapse to the active language.
+- The English option uses the United States flag and `EN`; the Spanish option uses the Spain flag and
+  `ES`.
+- The United States flag uses official 50-star/13-stripe geometry. The Spain flag uses the civil
+  red-yellow-red variant without the coat of arms.
+- Flag SVGs come from a verified official source. `sourceRef` identifies the source and `license`
+  records its terms. Flags are interface elements, not approval-gated content assets, but their
+  provenance must remain reviewable.
+- Each flag preserves its native `aspectRatio` and is never cropped or distorted. Both render inside
+  a 32 px × 16 px slot based on `space-6` × `space-4`; the narrower flag is centered.
+- The accessible name contains the full language name and active state. Flag imagery or color is
+  never the only identifier.
+- Exactly one option is active for the current locale; selection is exposed programmatically.
+- At every non-desktop width, the selector is rendered immediately left of the menu trigger. Desktop
+  placement is unchanged.
+- While the mobile overlay is open, the open-state top bar is the sole visible header control cluster;
+  its selector is the only visible language selector, the underlying header is inert, and no brand is
+  duplicated.
+- The rendered flags are visually validated at the actual selector size against the verified source.
+
 ## 2. Home Section
 
 Existing `PageSection` remains the ordered-region contract.
@@ -99,6 +146,8 @@ type PageSection = {
 - Exactly ten regions: Header, Hero, Skills, About, Experience, Ecosystem, Video, Life, Contact,
   Footer (D-013).
 - Hero is the only level-1 heading.
+- The Hero visual column contains only the approved personal photograph; no secondary decorative
+  asset is resolved or rendered.
 - Video is conditional; when omitted, Life follows Ecosystem and precedes Contact.
 - Skills, About, and Experience remain independent.
 - Only approved navigation destinations are rendered; no duplicate Contact entry.
@@ -185,12 +234,32 @@ type AchievementEntry = {
 - Dates use the existing validated range helper; overlapping or invalid ranges are defects.
 - Pending role/date/achievement facts are never invented. Production omits an employer card whose
   minimum approved facts are incomplete; review mode shows placeholders.
-- Transitions respect reduced motion and do not delay content access.
+- The control uses a downward chevron with `View details` (`Ver detalles`) while collapsed and an
+  upward chevron with `Hide details` (`Ocultar detalles`) while expanded, consistently at all three
+  levels.
+- Expansion and collapse animate content height/layout plus opacity and rotate the chevron in both
+  directions. The transition uses the Proposed duration and easing tokens, respects reduced motion,
+  does not delay content access, and does not clip focus rings.
 
 **State (UI only)**
 
+```ts
+type DisclosureControlView = {
+  id: string;
+  label: string;
+  panelId: string;
+  expanded: boolean;
+  expandLabelKey: TranslationKey;
+  collapseLabelKey: TranslationKey;
+  chevron: 'down' | 'up';
+};
+```
+
 Each employer, project, and achievement owns an independent `expanded: boolean` state. There is no
-shared exclusive state. State is in memory for the current page view and is not persisted.
+shared exclusive state. State is in memory for the current page view and is not persisted. The
+chevron direction is derived from `expanded`; the visible label and accessible name use the matching
+`View details` / `Hide details` key. The whole control is one native button with `aria-expanded` and
+`aria-controls`.
 
 ## 5. Product Card and Availability
 
@@ -322,8 +391,12 @@ type NavigationTarget = {
 - Header navigation contains the section destinations only; Contact is removed from the list and
   appears once as the desktop CTA.
 - Every header/footer fragment resolves to a real section id.
-- The mobile overlay uses the same section destinations, the single Contact CTA, and one language
-  selector; Contact is never duplicated between the header bar and the overlay.
+- The mobile overlay uses the same section destinations and the single Contact CTA; Contact is never
+  duplicated between the header bar and the overlay.
+- The mobile overlay body does not render a language selector. At non-desktop widths the open-state
+  top bar contains the only language selector immediately left of the menu trigger; the underlying
+  header is inert, the selector remains the only language control while the overlay is open, and no
+  brand is duplicated.
 - No dead or duplicated destination.
 
 ## 9. Translation Catalogue
@@ -332,6 +405,9 @@ type NavigationTarget = {
 
 - All new labels, controls, accessible names, notices, status labels, and coming-soon text are
   externalized.
+- The catalogue includes `View details` / `Ver detalles`, `Hide details` / `Ocultar detalles`, the
+  full language names, the visible `EN`/`ES` codes, the language-selector group name, the active-state
+  text, and the menu trigger's open/close accessible names.
 - English is complete. Spanish structural labels are added for the new controls. Body copy remains
   pending owner approval and is omitted in production rather than machine-translated.
 - Missing translations are a defect or pending-content signal, never approved parity.
@@ -347,7 +423,11 @@ account for:
 - two approved product descriptions, availability states, and detail-page publication;
 - a viable video configuration or an explicitly disabled section;
 - approved contact destinations with matching Footer links;
-- approved assets for Hero, About, Experience (none), Life, and products;
+- approved assets for Hero (portrait only, no secondary decorative image), About, Experience (none),
+  Life, and products;
+- verified official SVG flag source/provenance and the approved language-selector presentation,
+  including native aspect ratio without cropping and the civil Spain variant without the coat of
+  arms;
 - no review marker or provisional asset in the production graph.
 
 A green test suite is not release approval. Release remains blocked by the specification’s §7

@@ -18,7 +18,9 @@ Each of the following is approved independently:
 - footer line, legal text, and Connect links.
 
 Approval of one unit never approves another. A pending unit is never inferred from a URL, file, or
-field presence.
+field presence. Language-selector flag glyphs, visible `EN`/`ES` codes, and menu disclosure labels are
+interface elements, not approval-gated content assets. Flag SVGs still require a verified official
+source and recorded provenance/license.
 
 ## Production Behavior
 
@@ -53,6 +55,9 @@ production build graph.
 ## Translation Behavior
 
 - Every new label, control, status, notice, and accessible name is externalized.
+- The catalogue includes `View details` / `Ver detalles`, `Hide details` / `Ocultar detalles`, the
+  full language names, the visible `EN`/`ES` codes, the language-selector group name, the active-state
+  text, and the menu trigger's open/close accessible names.
 - English is complete.
 - Spanish structural labels for the new controls are added; body copy remains pending owner
   approval and is not machine-translated.

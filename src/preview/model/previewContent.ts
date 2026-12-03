@@ -1,6 +1,6 @@
 import type { LifeSectionView } from '@/features/life-outside-code';
 import type { VideoSectionView } from '@/features/video-introductions';
-import type { CapabilityView, ProductView, RoleView } from '@/pages/home/model/presenters';
+import type { CapabilityView, EmployerView, ProductView } from '@/pages/home/model/presenters';
 import { resolveLink } from '@/pages/home/model/presenters';
 import { navigation } from '@/pages/home/model/navigation';
 import type { HomePageLayoutProps } from '@/pages/home/ui/HomePageLayout';
@@ -10,7 +10,6 @@ import type { LinkView } from '@/shared/ui/ButtonLink';
 
 import aboutPhoto from '../assets/about-photo.svg?url';
 import capabilityIcon from '../assets/capability-icon.svg?url';
-import experiencePhoto from '../assets/experience-photo.svg?url';
 import heroPortrait from '../assets/hero-portrait.svg?url';
 import lifePhoto from '../assets/life-photo.svg?url';
 import posterEn from '../assets/poster-en.svg?url';
@@ -74,13 +73,26 @@ export const resolvePreviewHome = ({
     ),
   }));
 
-  const roles: readonly RoleView[] = copy.roles.map((role, index) => ({
-    id: `preview-role-${index + 1}`,
-    organization: role.organization,
-    title: role.title,
-    dateRange: role.dateRange,
-    description: role.description,
-    technologies: [],
+  const employers: readonly EmployerView[] = copy.employers.map((employer, employerIndex) => ({
+    id: `preview-employer-${employerIndex + 1}`,
+    organization: employer.organization,
+    title: employer.title,
+    dateRange: employer.dateRange,
+    description: employer.description,
+    technologies: employer.technologies,
+    projects: employer.projects.map((project, projectIndex) => ({
+      id: `preview-employer-${employerIndex + 1}-project-${projectIndex + 1}`,
+      client: project.client,
+      context: project.context,
+      dateRange: project.dateRange,
+      technologies: project.technologies,
+      responsibilities: project.responsibilities,
+      achievements: project.achievements.map((achievement, achievementIndex) => ({
+        id: `preview-employer-${employerIndex + 1}-project-${projectIndex + 1}-achievement-${achievementIndex + 1}`,
+        title: achievement.title,
+        description: achievement.description,
+      })),
+    })),
     mark: null,
   }));
 
@@ -88,9 +100,14 @@ export const resolvePreviewHome = ({
     {
       id: 'walday',
       name: getMessage(messages, 'ecosystem.products.walday.name'),
-      description: copy.products[0]?.description ?? '',
-      status: copy.products[0]?.status ?? '',
-      detailLink: null,
+      description: copy.products[0]?.description ?? null,
+      availability: null,
+      reviewAvailabilityMarker: getMessage(messages, 'ecosystem.pendingState'),
+      detailAction: {
+        status: 'pending',
+        label: getMessage(messages, 'ecosystem.detailAction'),
+        comingSoonLabel: getMessage(messages, 'ecosystem.comingSoon'),
+      },
       visual: previewAsset(
         'preview-walday-visual',
         productWalday,
@@ -103,9 +120,14 @@ export const resolvePreviewHome = ({
     {
       id: 'walplay',
       name: getMessage(messages, 'ecosystem.products.walplay.name'),
-      description: copy.products[1]?.description ?? '',
-      status: copy.products[1]?.status ?? '',
-      detailLink: null,
+      description: copy.products[1]?.description ?? null,
+      availability: null,
+      reviewAvailabilityMarker: getMessage(messages, 'ecosystem.pendingState'),
+      detailAction: {
+        status: 'pending',
+        label: getMessage(messages, 'ecosystem.detailAction'),
+        comingSoonLabel: getMessage(messages, 'ecosystem.comingSoon'),
+      },
       visual: previewAsset(
         'preview-walplay-visual',
         productWalplay,
@@ -125,8 +147,8 @@ export const resolvePreviewHome = ({
     captionNotice: copy.video.captionNotice,
     retryLabel: copy.video.retryLabel,
     otherVersionLabel: copy.video.otherVersionLabel,
-    versions: {
-      en: {
+    versions: [
+      {
         language: 'en',
         label: getMessage(messages, 'common.languages.en'),
         videoSrc: videoEn,
@@ -140,7 +162,7 @@ export const resolvePreviewHome = ({
         playerName: copy.video.playerNameEn,
         errorMessage: copy.video.errorMessage,
       },
-      es: {
+      {
         language: 'es',
         label: getMessage(messages, 'common.languages.es'),
         videoSrc: videoEs,
@@ -154,7 +176,8 @@ export const resolvePreviewHome = ({
         playerName: copy.video.playerNameEs,
         errorMessage: copy.video.errorMessage,
       },
-    },
+    ],
+    showSelector: true,
   };
 
   const life: LifeSectionView = {
@@ -178,6 +201,7 @@ export const resolvePreviewHome = ({
       menuLabels: {
         open: getMessage(messages, 'header.menuOpen'),
         close: getMessage(messages, 'header.menuClose'),
+        dialogLabel: getMessage(messages, 'header.menuLabel'),
       },
     },
     hero: {
@@ -193,14 +217,6 @@ export const resolvePreviewHome = ({
         'Hero portrait placeholder, pending owner approval',
         '3 / 4',
         'hero-portrait',
-      ),
-      brush: previewAsset(
-        'preview-hero-brush',
-        capabilityIcon,
-        null,
-        '1 / 1',
-        'hero-brush',
-        'decorative',
       ),
     },
     skills: {
@@ -224,21 +240,13 @@ export const resolvePreviewHome = ({
     experience: {
       heading: getMessage(messages, 'experience.heading'),
       supporting: null,
-      roles,
+      employers,
       pendingIds: [],
-      photo: previewAsset(
-        'preview-experience-photo',
-        experiencePhoto,
-        'Experience photo placeholder, pending owner approval',
-        '3 / 4',
-        'experience-photo',
-      ),
     },
     ecosystem: {
       heading: getMessage(messages, 'ecosystem.heading'),
       supporting: null,
       products,
-      pendingIds: [],
     },
     video,
     life,
@@ -252,7 +260,6 @@ export const resolvePreviewHome = ({
     footer: {
       brand: getMessage(messages, 'header.brand'),
       line: copy.footerLine,
-      linePending: false,
       explore: navigation.footerExplore.map((target) => resolveLink(target, messages)),
       connect: copy.footerConnect.map((label, index) =>
         placeholderAction(`preview-footer-connect-${index + 1}`, label),

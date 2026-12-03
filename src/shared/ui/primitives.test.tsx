@@ -11,7 +11,7 @@ import { ButtonLink } from './ButtonLink';
 import { CapabilityCard } from './CapabilityCard';
 import { Container } from './Container';
 import { PendingContent } from './PendingContent';
-import { ProductCard } from './ProductCard';
+import { ProductCard, type ProductDetailAction } from './ProductCard';
 import { RoleCard } from './RoleCard';
 import { SectionHeader } from './SectionHeader';
 import { SectionShell } from './SectionShell';
@@ -249,25 +249,33 @@ describe('layout and card primitives', () => {
   });
 
   it('renders a product card with a detail link only when a destination exists', () => {
+    const pendingAction: ProductDetailAction = {
+      status: 'pending',
+      label: 'Explore project',
+      comingSoonLabel: 'Coming soon',
+    };
     const { rerender } = renderWithProviders(
       <ProductCard
         name="Walday"
         description="A daily planner"
-        status="In development"
-        detailLink={null}
+        availability="In development"
+        reviewAvailabilityMarker={null}
+        detailAction={pendingAction}
         visual={pendingImage}
       />,
     );
     expect(screen.getByRole('heading', { level: 3, name: 'Walday' })).toBeInTheDocument();
     expect(screen.getByText('In development')).toBeInTheDocument();
     expect(screen.queryByRole('link')).toBeNull();
+    expect(screen.getByText(/Coming soon/)).toBeInTheDocument();
 
     rerender(
       <ProductCard
         name="Walday"
         description="A daily planner"
-        status="In development"
-        detailLink={{ href: '/walday', label: 'View Walday' }}
+        availability="In development"
+        reviewAvailabilityMarker={null}
+        detailAction={{ status: 'published', href: '/walday', label: 'View Walday' }}
         visual={null}
       />,
     );

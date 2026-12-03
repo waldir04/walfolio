@@ -13,11 +13,59 @@ export const englishMessages: Messages = en;
  * runtime defect safeguard, not an approval path.
  */
 export const es: DeepPartialMessages<typeof en> = {
+  common: {
+    languageSwitcher: 'Idioma',
+    expand: 'Expandir',
+    collapse: 'Contraer',
+    viewDetails: 'Ver detalles',
+    hideDetails: 'Ocultar detalles',
+  },
+  header: {
+    menuLabel: 'Menú principal',
+    menuOpen: 'Abrir menú',
+    menuClose: 'Cerrar menú',
+  },
+  hero: {
+    primaryAction: 'Explorar el ecosistema Wal',
+    secondaryAction: 'Experiencia profesional',
+  },
+  ecosystem: {
+    detailAction: 'Explorar proyecto',
+    comingSoon: 'Próximamente',
+    pendingState: 'Estado pendiente de aprobación del propietario',
+    availability: {
+      inDevelopment: 'En desarrollo',
+      functionalPrototype: 'Prototipo funcional',
+      available: 'Disponible',
+    },
+  },
   life: {
     heading: 'La vida fuera del código',
     body: 'Ella es Zelda, mi pequeña compañera. La adopté el 19 de septiembre, cuando tenía apenas tres meses. Desde entonces, se ha convertido en parte de mi día a día, llenándolo de curiosidad, momentos divertidos y mucha personalidad.',
   },
 };
+
+/** Structural control leaves whose Spanish wording is approved for this feature. */
+export const approvedSpanishStructuralKeys: readonly string[] = [
+  'common.collapse',
+  'common.expand',
+  'common.hideDetails',
+  'common.languageSwitcher',
+  'common.viewDetails',
+  'ecosystem.availability.available',
+  'ecosystem.availability.functionalPrototype',
+  'ecosystem.availability.inDevelopment',
+  'ecosystem.comingSoon',
+  'ecosystem.detailAction',
+  'ecosystem.pendingState',
+  'header.menuClose',
+  'header.menuLabel',
+  'header.menuOpen',
+  'hero.primaryAction',
+  'hero.secondaryAction',
+  'life.body',
+  'life.heading',
+];
 
 /**
  * Resolves the active locale, falling back per key to English. Test-only overrides supply

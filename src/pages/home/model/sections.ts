@@ -124,7 +124,7 @@ export const pageSections: readonly PageSection[] = [
     order: 9,
     headingLevel: 2,
     headingKey: 'contact.heading',
-    navLabelKey: 'header.nav.contact',
+    navLabelKey: null,
     surface: 'navy',
     topBoundary: 'diagonal',
     releaseBlockedBy: ['OQ-13'],
@@ -157,7 +157,6 @@ export const headerNavSectionIds: readonly SectionId[] = [
   'skills',
   'experience',
   'ecosystem',
-  'contact',
 ];
 
 export const getSection = (id: SectionId): PageSection | undefined =>

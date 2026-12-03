@@ -11,7 +11,13 @@ import {
 import playerSource from './VideoPlayer.tsx?raw';
 import { VideoPlayer } from './VideoPlayer';
 
-const englishVersion = fixtureVideoSectionView.versions.en;
+const firstVersion = fixtureVideoSectionView.versions.at(0);
+
+if (firstVersion === undefined) {
+  throw new Error('The fixture must expose an English version.');
+}
+
+const englishVersion = firstVersion;
 
 const renderPlayer = (
   options: { readonly captionTrack?: typeof fixtureCaptionTrack | null } = {},
@@ -103,7 +109,11 @@ describe('VideoPlayer', () => {
 
   it('toggles a fixture caption track for each language without changing the frame', () => {
     for (const language of ['en', 'es'] as const) {
-      const version = fixtureVideoSectionView.versions[language];
+      const version = fixtureVideoSectionView.versions.find((item) => item.language === language);
+
+      if (version === undefined) {
+        throw new Error(`The fixture must expose a ${language} version.`);
+      }
       const track = { ...fixtureCaptionTrack, language };
       const { container, rerender } = render(
         <VideoPlayer version={version} captionTrack={track} />,

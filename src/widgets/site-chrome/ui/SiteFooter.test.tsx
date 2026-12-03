@@ -38,7 +38,6 @@ describe('SiteFooter', () => {
       <SiteFooter
         brand="Walfolio"
         line="Professional portfolio."
-        linePending={false}
         explore={explore}
         connect={connect}
         legal={null}
@@ -57,12 +56,11 @@ describe('SiteFooter', () => {
     );
   });
 
-  it('renders a pending line marker while copy is unapproved', () => {
+  it('omits a pending line instead of rendering a review marker', () => {
     renderWithProviders(
       <SiteFooter
         brand="Walfolio"
         line={null}
-        linePending
         explore={explore}
         connect={[]}
         legal={null}
@@ -71,7 +69,8 @@ describe('SiteFooter', () => {
       />,
     );
 
-    expect(document.querySelector('[data-pending-content="footer-copy"]')).not.toBeNull();
+    expect(document.querySelector('[data-pending-content]')).toBeNull();
+    expect(screen.getAllByText('Walfolio').length).toBeGreaterThan(0);
   });
 
   it('omits the legal line unless approved', () => {
@@ -79,7 +78,6 @@ describe('SiteFooter', () => {
       <SiteFooter
         brand="Walfolio"
         line={null}
-        linePending={false}
         explore={explore}
         connect={[]}
         legal={null}
@@ -93,7 +91,6 @@ describe('SiteFooter', () => {
       <SiteFooter
         brand="Walfolio"
         line={null}
-        linePending={false}
         explore={explore}
         connect={[]}
         legal="Registered example entity"
@@ -104,12 +101,11 @@ describe('SiteFooter', () => {
     expect(screen.getByText('Registered example entity')).toBeInTheDocument();
   });
 
-  it('uses the same destinations as the header and contact section', () => {
+  it('reuses the approved Connect destinations and omits Contact from Explore', () => {
     renderWithProviders(
       <SiteFooter
         brand="Walfolio"
         line={null}
-        linePending={false}
         explore={explore}
         connect={connect}
         legal={null}
@@ -119,6 +115,10 @@ describe('SiteFooter', () => {
     );
 
     expect(screen.getByRole('link', { name: 'About' })).toHaveAttribute('href', '#about');
+    expect(screen.getByRole('link', { name: 'Email Waldir' })).toHaveAttribute(
+      'href',
+      'mailto:hello@example.test',
+    );
     expect(screen.queryByRole('link', { name: 'Contact' })).toBeNull();
   });
 });

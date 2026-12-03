@@ -172,8 +172,10 @@ describe('global stylesheet', () => {
 
 describe('foundation components', () => {
   it('use no raw visual values or arbitrary utilities', () => {
+    const flagArtworkPath = 'features/language-switcher/ui/flags/';
+    // Verified official flag artwork carries its own mandated colors and is not a design token.
     const componentSources = Object.entries(tsxModules).filter(
-      ([path]) => !path.endsWith('.test.tsx'),
+      ([path]) => !path.endsWith('.test.tsx') && !path.includes(flagArtworkPath),
     );
 
     expect(componentSources.length).toBeGreaterThan(0);

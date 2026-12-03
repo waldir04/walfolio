@@ -20,8 +20,12 @@ or client sub-levels and do not inherit Globant’s engagements.
 
 - Each employer card shows organization, role title, and employment dates while collapsed once
   approved.
-- The expand control is clearly identifiable and keyboard operable.
-- The control exposes `aria-expanded="true|false"` and `aria-controls` pointing at its panel.
+- The control uses a downward chevron with `View details` (`Ver detalles`) while collapsed and an
+  upward chevron with `Hide details` (`Ocultar detalles`) while expanded, consistently at all three
+  levels.
+- The whole control is one clearly identifiable, keyboard-operable native button.
+- The control exposes `aria-expanded="true|false"` and `aria-controls` pointing at its panel, and its
+  accessible name identifies the controlled content.
 - The panel is removed from the tab order and accessibility tree while collapsed.
 
 ## Expansion Behavior
@@ -54,12 +58,16 @@ production and marked in Development Review Mode.
 
 ## Motion
 
-- Expand/collapse may use a short opacity plus height/layout transition.
-- The duration comes from the Proposed `motion.duration-fast` token documented in
-  `docs/design/design-system.md`; no arbitrary duration bypasses the token system.
-- The transition must not clip content, block interaction, delay access, or hide focus rings.
+- Expand/collapse animates content height/layout together with a subtle opacity transition and a
+  chevron rotation consistent with the expanded state. Both directions animate smoothly.
+- The duration and easing come from the Proposed `motion.duration-fast` and
+  `motion.easing-standard` tokens documented in `docs/design/design-system.md`; no arbitrary
+  duration or easing bypasses the token system.
+- The transition must not clip content, cause an abrupt layout jump, block interaction, delay
+  access, or hide focus rings.
 - Under `prefers-reduced-motion: reduce`, the transition is removed and the change is instantaneous.
 - When content is collapsed, it must not remain focusable or exposed to assistive technology.
+- No animation library or additional dependency is used.
 
 ## Responsive
 
@@ -73,9 +81,12 @@ production and marked in Development Review Mode.
 
 - Four employers render from approved fixtures; Globant has exactly five client engagements.
 - Employer, project, and achievement controls expose `aria-expanded`.
+- All three levels show a downward chevron with `View details` collapsed and an upward chevron with
+  `Hide details` expanded, in both locales; no `+`/`−` text-only control remains.
 - Two projects can be open simultaneously; expanding a third does not close them.
 - Achievements from different projects remain associated with their own project.
 - Non-Globant employers expose no project sub-level.
 - Keyboard activation works; no background focus is possible while a panel is collapsed.
 - Reduced-motion behavior is asserted through the absence of the transition class or equivalent.
+- The transition covers both expansion and collapse, and the chevron rotation follows the state.
 - `axe-core` reports no unexpected violations.

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { pendingIntroVideos } from '@/features/video-introductions';
 import { pendingVideoCopy } from '@/features/video-introductions/model/sectionContent';
 import { en } from '@/shared/i18n/en';
-import { es } from '@/shared/i18n/es';
+import { approvedSpanishStructuralKeys, es } from '@/shared/i18n/es';
 
 import contentSource from '../pages/home/model/content.ts?raw';
 import esSource from '../shared/i18n/es.ts?raw';
@@ -89,10 +89,14 @@ describe('copy contract', () => {
     }
   });
 
-  it('authors only the approved life leaves in the Spanish catalogue', () => {
-    // D-007 approves the two life leaves. D-010 requires parity but approves no copy, so every
-    // other Spanish leaf remains unauthorized until the owner supplies and approves it.
-    expect(collectLeafPaths(es).sort()).toEqual(['life.body', 'life.heading']);
+  it('authors only the approved life and structural control leaves in Spanish', () => {
+    // D-007 approves the two life leaves. This feature approves structural control labels only;
+    // body copy remains unauthorized until the owner supplies and approves it.
+    const spanishKeys = collectLeafPaths(es).sort();
+
+    expect(spanishKeys).toContain('life.body');
+    expect(spanishKeys).toContain('life.heading');
+    expect(spanishKeys.filter((key) => !approvedSpanishStructuralKeys.includes(key))).toEqual([]);
   });
 
   it('keeps test fixtures out of every production module', () => {
@@ -121,6 +125,21 @@ describe('copy contract', () => {
     for (const [path, source] of componentSources) {
       expect(source, `${path} hardcodes an introduction media path`).not.toMatch(
         /\/media\/introductions\//,
+      );
+    }
+  });
+
+  it('keeps provisional media paths out of the production video configuration', () => {
+    const configModules = Object.entries(productionModules).filter(
+      ([path]) =>
+        isProductionModule(path) && path.endsWith('video-introductions/model/videoConfig.ts'),
+    );
+
+    expect(configModules.length).toBeGreaterThan(0);
+
+    for (const [path, source] of configModules) {
+      expect(source, `${path} references provisional media`).not.toMatch(
+        /preview-|fixture-|\/media\/|\.mp4/i,
       );
     }
   });

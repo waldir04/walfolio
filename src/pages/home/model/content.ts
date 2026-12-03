@@ -24,7 +24,6 @@ export type AssetRef = { readonly id: string };
 export type AssetContext =
   | 'wordmark'
   | 'hero-portrait'
-  | 'hero-brush'
   | 'about-photo'
   | 'experience-photo'
   | 'organization-mark'
@@ -59,10 +58,30 @@ export type CapabilityEntry = {
   readonly titleKey: TranslationKey | null;
   readonly descriptionKey: TranslationKey | null;
   readonly icon: AssetRef | null;
+  readonly technologies: readonly string[];
   readonly approval: Approval;
 };
 
-export type RoleEntry = {
+export type AchievementEntry = {
+  readonly id: string;
+  readonly titleKey: TranslationKey | null;
+  readonly descriptionKey: TranslationKey | null;
+  readonly approval: Approval;
+};
+
+export type ProjectEntry = {
+  readonly id: string;
+  readonly client: string | null;
+  readonly contextKey: TranslationKey | null;
+  readonly startDate: DatePoint | null;
+  readonly endDate: DateRangeEnd | null;
+  readonly technologies: readonly string[];
+  readonly responsibilitiesKey: TranslationKey | null;
+  readonly achievements: readonly AchievementEntry[];
+  readonly approval: Approval;
+};
+
+export type EmployerEntry = {
   readonly id: string;
   readonly organization: string | null;
   readonly organizationMark: AssetRef | null;
@@ -71,8 +90,18 @@ export type RoleEntry = {
   readonly endDate: DateRangeEnd | null;
   readonly descriptionKey: TranslationKey | null;
   readonly technologies: readonly string[];
+  readonly projects: readonly ProjectEntry[];
   readonly approval: Approval;
 };
+
+/** The required Ecosystem detail action, resolved to a real link or a disabled non-link. */
+export type ProductDetailAction =
+  | { readonly status: 'published'; readonly href: string; readonly labelKey: TranslationKey }
+  | {
+      readonly status: 'pending';
+      readonly labelKey: TranslationKey;
+      readonly comingSoonKey: TranslationKey;
+    };
 
 export type ProductEntry = {
   readonly id: string;
@@ -100,45 +129,104 @@ const pendingApproval = (notes: string): Approval => ({
   notes,
 });
 
-export const MIN_CAPABILITIES = 3;
+export const MIN_CAPABILITIES = 5;
 export const MAX_CAPABILITIES = 6;
-export const MIN_ROLES = 1;
-export const MAX_ROLES = 6;
 
-/** Capability groups must number 3–6 when any entry exists. */
+/** Capability groups must number five or six when any entry exists. */
 export const capabilityCountInRange = (count: number): boolean =>
   count >= MIN_CAPABILITIES && count <= MAX_CAPABILITIES;
 
-/** Roles must number 1–6. */
-export const roleCountInRange = (count: number): boolean =>
-  count >= MIN_ROLES && count <= MAX_ROLES;
+/** The four owner-approved employers and the five Globant client engagements. */
+export const EXPECTED_EMPLOYER_ORGANIZATIONS = [
+  'Globant',
+  'Scotiabank Colpatria',
+  'Domicilios.com',
+  'Joonik',
+] as const;
 
-/** More than six roles requires an owner-approved adaptation; a list is never truncated. */
-export const roleCountIssue = (count: number): string | null =>
-  count > MAX_ROLES
-    ? 'More than six roles requires an owner-approved adaptation; roles are never truncated.'
-    : null;
+export const GLOBANT_ORGANIZATION = 'Globant';
 
-/** A role can be approved only when all required, representable fields exist and dates are valid. */
-export const canApproveRole = (role: RoleEntry): boolean => {
-  if (
-    role.organization === null ||
-    role.organization.trim() === '' ||
-    role.titleKey === null ||
-    role.descriptionKey === null ||
-    role.startDate === null ||
-    role.endDate === null ||
-    !isApproved(role.approval)
-  ) {
+export const EXPECTED_GLOBANT_PROJECTS = [
+  'Aeroméxico',
+  'Pluto TV',
+  'Disney Parks',
+  'Royal Caribbean',
+  'Sportian',
+] as const;
+
+const hasText = (value: string | null): value is string => value !== null && value.trim() !== '';
+
+const hasValidRange = (startDate: DatePoint | null, endDate: DateRangeEnd | null): boolean => {
+  if (startDate === null || endDate === null) {
     return false;
   }
 
   try {
-    assertValidRange({ start: role.startDate, end: role.endDate });
+    assertValidRange({ start: startDate, end: endDate });
     return true;
   } catch {
     return false;
   }
+};
+
+/** An employer renders only with approved organization, role title, and valid dates. */
+export const canApproveEmployer = (employer: EmployerEntry): boolean =>
+  hasText(employer.organization) &&
+  employer.titleKey !== null &&
+  hasValidRange(employer.startDate, employer.endDate) &&
+  isApproved(employer.approval);
+
+/** A project renders only with approved client, context, and valid dates. */
+export const canApproveProject = (project: ProjectEntry): boolean =>
+  hasText(project.client) &&
+  project.contextKey !== null &&
+  hasValidRange(project.startDate, project.endDate) &&
+  isApproved(project.approval);
+
+/** An achievement renders only with approved title and description. */
+export const canApproveAchievement = (achievement: AchievementEntry): boolean =>
+  achievement.titleKey !== null &&
+  achievement.descriptionKey !== null &&
+  isApproved(achievement.approval);
+
+/**
+ * Structural validation for the approved experience hierarchy: exactly four employers, Globant as
+ * the only employer with project sub-levels, five Globant engagements, and achievements that belong
+ * to exactly one project.
+ */
+export const hasExpectedExperienceStructure = (employers: readonly EmployerEntry[]): boolean => {
+  const organizations = employers.map((employer) => employer.organization);
+  const hasExpectedEmployers =
+    organizations.length === EXPECTED_EMPLOYER_ORGANIZATIONS.length &&
+    EXPECTED_EMPLOYER_ORGANIZATIONS.every((organization) => organizations.includes(organization));
+
+  if (!hasExpectedEmployers) {
+    return false;
+  }
+
+  const globant = employers.find((employer) => employer.organization === GLOBANT_ORGANIZATION);
+  const nonGlobant = employers.filter((employer) => employer.organization !== GLOBANT_ORGANIZATION);
+
+  if (globant === undefined || nonGlobant.some((employer) => employer.projects.length > 0)) {
+    return false;
+  }
+
+  const globantClients = globant.projects.map((project) => project.client);
+  const hasExpectedProjects =
+    globantClients.length === EXPECTED_GLOBANT_PROJECTS.length &&
+    EXPECTED_GLOBANT_PROJECTS.every((client) => globantClients.includes(client));
+
+  if (!hasExpectedProjects) {
+    return false;
+  }
+
+  const achievementIds = employers.flatMap((employer) =>
+    employer.projects.flatMap((project) =>
+      project.achievements.map((achievement) => achievement.id),
+    ),
+  );
+
+  return new Set(achievementIds).size === achievementIds.length;
 };
 
 export const approvalManifest: readonly ApprovedContentRecord[] = [
@@ -180,7 +268,7 @@ export const approvalManifest: readonly ApprovedContentRecord[] = [
     field: 'skills.capabilities',
     status: 'pending',
     approvalReference: null,
-    notes: 'OQ-03: 3–6 capability groups pending owner approval.',
+    notes: 'OQ-03: five or six capability groups pending owner approval.',
   },
   {
     id: 'about-copy',
@@ -193,10 +281,10 @@ export const approvalManifest: readonly ApprovedContentRecord[] = [
   {
     id: 'experience-copy',
     sectionId: 'experience',
-    field: 'experience.roles',
+    field: 'experience.employers',
     status: 'pending',
     approvalReference: null,
-    notes: 'OQ-11: roles, organizations, and dates pending owner approval.',
+    notes: 'OQ-11: employer roles, dates, projects, and achievements pending owner approval.',
   },
   {
     id: 'ecosystem-copy',
@@ -247,16 +335,6 @@ export const assets: readonly Asset[] = [
     context: 'hero-portrait',
   },
   {
-    id: 'asset-hero-brush',
-    role: 'decorative',
-    altKey: null,
-    source: 'pending',
-    rights: null,
-    approvalReference: null,
-    aspectRatio: '1 / 1',
-    context: 'hero-brush',
-  },
-  {
     id: 'asset-about-photo',
     role: 'meaningful',
     altKey: null,
@@ -298,13 +376,14 @@ export const assets: readonly Asset[] = [
   },
 ];
 
-/** Three pending capability slots; no capability claim, percentage, or rating is authored. */
+/** Five pending capability slots; no capability claim, percentage, or rating is authored. */
 export const capabilityEntries: readonly CapabilityEntry[] = [
   {
     id: 'capability-1',
     titleKey: null,
     descriptionKey: null,
     icon: null,
+    technologies: [],
     approval: pendingApproval('OQ-03: capability 1 pending owner approval.'),
   },
   {
@@ -312,6 +391,7 @@ export const capabilityEntries: readonly CapabilityEntry[] = [
     titleKey: null,
     descriptionKey: null,
     icon: null,
+    technologies: [],
     approval: pendingApproval('OQ-03: capability 2 pending owner approval.'),
   },
   {
@@ -319,37 +399,98 @@ export const capabilityEntries: readonly CapabilityEntry[] = [
     titleKey: null,
     descriptionKey: null,
     icon: null,
+    technologies: [],
     approval: pendingApproval('OQ-03: capability 3 pending owner approval.'),
+  },
+  {
+    id: 'capability-4',
+    titleKey: null,
+    descriptionKey: null,
+    icon: null,
+    technologies: [],
+    approval: pendingApproval('OQ-03: capability 4 pending owner approval.'),
+  },
+  {
+    id: 'capability-5',
+    titleKey: null,
+    descriptionKey: null,
+    icon: null,
+    technologies: [],
+    approval: pendingApproval('OQ-03: capability 5 pending owner approval.'),
   },
 ];
 
-/** Two pending role slots; organization, title, description, and dates are owner-supplied. */
-export const roleEntries: readonly RoleEntry[] = [
+const pendingProject = (client: string, index: number): ProjectEntry => ({
+  id: `globant-project-${index + 1}`,
+  client,
+  contextKey: null,
+  startDate: null,
+  endDate: null,
+  technologies: [],
+  responsibilitiesKey: null,
+  achievements: [],
+  approval: pendingApproval(
+    `OQ-11: ${client} project context, period, responsibilities, and achievements pending owner approval.`,
+  ),
+});
+
+/**
+ * Four owner-approved employers. Organization and Globant client names are approved structural
+ * facts; role titles, dates, descriptions, responsibilities, and achievements remain pending and
+ * are omitted in production until the owner supplies and approves them.
+ */
+export const employerEntries: readonly EmployerEntry[] = [
   {
-    id: 'role-1',
-    organization: null,
+    id: 'employer-globant',
+    organization: 'Globant',
     organizationMark: null,
     titleKey: null,
     startDate: null,
     endDate: null,
     descriptionKey: null,
     technologies: [],
+    projects: EXPECTED_GLOBANT_PROJECTS.map((client, index) => pendingProject(client, index)),
     approval: pendingApproval(
-      'OQ-11: role 1 organization, title, and dates pending owner approval.',
+      'OQ-11: Globant role title, dates, and project facts pending owner approval.',
     ),
   },
   {
-    id: 'role-2',
-    organization: null,
+    id: 'employer-scotiabank-colpatria',
+    organization: 'Scotiabank Colpatria',
     organizationMark: null,
     titleKey: null,
     startDate: null,
     endDate: null,
     descriptionKey: null,
     technologies: [],
+    projects: [],
     approval: pendingApproval(
-      'OQ-11: role 2 organization, title, and dates pending owner approval.',
+      'OQ-11: Scotiabank Colpatria role title and dates pending owner approval.',
     ),
+  },
+  {
+    id: 'employer-domicilios-com',
+    organization: 'Domicilios.com',
+    organizationMark: null,
+    titleKey: null,
+    startDate: null,
+    endDate: null,
+    descriptionKey: null,
+    technologies: [],
+    projects: [],
+    approval: pendingApproval('OQ-11: Domicilios.com role title and dates pending owner approval.'),
+  },
+  {
+    id: 'employer-joonik',
+    organization: 'Joonik',
+    organizationMark: null,
+    titleKey: null,
+    startDate: null,
+    endDate: null,
+    descriptionKey: null,
+    technologies: [],
+    projects: [],
+    approval: pendingApproval('OQ-11: Joonik role title and dates pending owner approval.'),
   },
 ];
 
@@ -374,7 +515,7 @@ export const contactDestinations: readonly ContactDestination[] = [];
 export type ReleaseReadinessInput = {
   readonly content: readonly ApprovedContentRecord[];
   readonly capabilities: readonly CapabilityEntry[];
-  readonly roles: readonly RoleEntry[];
+  readonly employers: readonly EmployerEntry[];
   readonly products: readonly ProductEntry[];
   readonly contacts: readonly ContactDestination[];
   readonly assets: readonly Asset[];
@@ -393,8 +534,19 @@ export const computeReleaseReady = (input: ReleaseReadinessInput): boolean => {
     (record) => record.status === 'approved' && record.approvalReference?.trim(),
   );
   const assetsApproved = input.assets.every((asset) => asset.source === 'approved');
-  const capabilitiesApproved = input.capabilities.every((entry) => isApproved(entry.approval));
-  const rolesApproved = input.roles.every(canApproveRole);
+  const capabilitiesApproved =
+    capabilityCountInRange(input.capabilities.length) &&
+    input.capabilities.every((entry) => isApproved(entry.approval));
+  const employersApproved =
+    hasExpectedExperienceStructure(input.employers) &&
+    input.employers.every(
+      (employer) =>
+        canApproveEmployer(employer) &&
+        employer.projects.every(
+          (project) =>
+            canApproveProject(project) && project.achievements.every(canApproveAchievement),
+        ),
+    );
   const productsApproved = input.products.every((product) => isApproved(product.approval));
   const contactsApproved = input.contacts.every((contact) => isApproved(contact.approval));
   const baseUrlApproved = input.baseUrl !== null;
@@ -406,7 +558,7 @@ export const computeReleaseReady = (input: ReleaseReadinessInput): boolean => {
     contentApproved &&
     assetsApproved &&
     capabilitiesApproved &&
-    rolesApproved &&
+    employersApproved &&
     productsApproved &&
     contactsApproved
   );
@@ -416,7 +568,7 @@ export const computeReleaseReady = (input: ReleaseReadinessInput): boolean => {
 export const releaseReady: boolean = computeReleaseReady({
   content: approvalManifest,
   capabilities: capabilityEntries,
-  roles: roleEntries,
+  employers: employerEntries,
   products: productEntries,
   contacts: contactDestinations,
   assets,

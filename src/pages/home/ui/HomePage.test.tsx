@@ -116,4 +116,42 @@ describe('HomePage', () => {
     expect(container.querySelector('input, select, textarea')).toBeNull();
     expect(screen.queryByText(/shop|cart|pricing/i)).toBeNull();
   });
+
+  it('keeps one Contact entry, one language selector, and no duplicate menu trigger', () => {
+    const { container } = renderWithProviders(<HomePage />);
+    const header = screen.getByRole('banner');
+
+    expect(header.querySelectorAll('a[href="#contact"]')).toHaveLength(1);
+    expect(screen.getAllByRole('group', { name: 'Language' })).toHaveLength(1);
+    expect(container.querySelectorAll('[data-menu-trigger="true"]')).toHaveLength(1);
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('places the language selector immediately left of the trigger at non-desktop widths', () => {
+    const { container } = renderWithProviders(<HomePage />);
+    const header = screen.getByRole('banner');
+    const selector = header.querySelector('[role="group"][aria-label="Language"]');
+    const trigger = container.querySelector('[data-menu-trigger="true"]');
+
+    expect(selector).not.toBeNull();
+    expect(trigger).not.toBeNull();
+    expect(selector?.compareDocumentPosition(trigger as Node)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(selector?.parentElement).toBe(trigger?.parentElement);
+  });
+
+  it('keeps the desktop header distribution with inline navigation and no visible trigger', () => {
+    const { container } = renderWithProviders(<HomePage />);
+    const header = screen.getByRole('banner');
+    const trigger = container.querySelector('[data-menu-trigger="true"]');
+    const desktopNav = header.querySelector('[data-desktop-nav="true"]');
+    const contactCta = header.querySelector('a[href="#contact"]');
+
+    expect(desktopNav).toHaveClass('desktop:flex');
+    expect(desktopNav).toHaveClass('hidden');
+    expect(trigger).toHaveClass('desktop:hidden');
+    expect(contactCta).not.toBeNull();
+    expect(header.querySelectorAll('a[href="#contact"]')).toHaveLength(1);
+  });
 });

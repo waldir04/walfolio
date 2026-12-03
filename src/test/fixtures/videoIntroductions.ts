@@ -18,6 +18,7 @@ import type {
   VideoSectionView,
 } from '@/features/video-introductions/model/sectionContent';
 import { resolveVideoSection } from '@/features/video-introductions/model/sectionContent';
+import type { VideoConfiguration } from '@/features/video-introductions/model/videoConfig';
 
 export const fixtureApproval: ApprovedApproval = {
   status: 'approved',
@@ -116,8 +117,36 @@ export const fixtureSpanishOverrides: DeepPartialMessages<Messages> & FixtureOve
   },
 };
 
+/** Both languages enabled and approved. */
+export const fixtureVideoConfiguration: VideoConfiguration = {
+  enabled: true,
+  languages: {
+    en: { enabled: true, asset: fixtureVideoRecord.en },
+    es: { enabled: true, asset: fixtureVideoRecord.es },
+  },
+  approval: fixtureApproval,
+};
+
+/** English-only configuration used by single-language tests. */
+export const fixtureEnglishOnlyConfiguration: VideoConfiguration = {
+  ...fixtureVideoConfiguration,
+  languages: {
+    en: { enabled: true, asset: fixtureVideoRecord.en },
+    es: { enabled: false, asset: null },
+  },
+};
+
+/** Spanish-only configuration used by single-language tests. */
+export const fixtureSpanishOnlyConfiguration: VideoConfiguration = {
+  ...fixtureVideoConfiguration,
+  languages: {
+    en: { enabled: false, asset: null },
+    es: { enabled: true, asset: fixtureVideoRecord.es },
+  },
+};
+
 const fixtureAvailability = resolveVideoSection({
-  record: fixtureVideoRecord,
+  config: fixtureVideoConfiguration,
   copy: fixtureVideoCopy,
   messages: fixtureMessages,
 });
@@ -130,7 +159,7 @@ if (fixtureAvailability.status !== 'published') {
 export const fixtureVideoSectionView: VideoSectionView = fixtureAvailability.view;
 
 const fixtureSpanishAvailability = resolveVideoSection({
-  record: fixtureVideoRecord,
+  config: fixtureVideoConfiguration,
   copy: fixtureVideoCopy,
   messages: mergeMessages(fixtureMessages, fixtureSpanishOverrides),
 });

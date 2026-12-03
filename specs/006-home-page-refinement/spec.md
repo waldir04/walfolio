@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-03
 
-**Status**: Draft — structural and functional refinements approved; final content and assets pending (see §7)
+**Status**: Draft — refined 2026-12-03; final content and assets pending (see §7)
 
 **Input**: User description: "Define visual and functional refinements for the Walfolio home page across its ten sections — Header, Hero, Skills & Capabilities, About Me, Professional Experience, Wal Ecosystem, Video Introductions, Life Outside Code, Contact, and Footer — preserving the Airfolio identity, order, responsive behavior, EN/ES parity, accessibility, and environment separation, without inventing pending content."
 
@@ -25,12 +25,13 @@ photography, product states, video files, contact destinations).
 
 - One refined home page with the ten ordered sections of D-013, subject to the conditional Video
   Introductions visibility rule.
-- A header with a single Contact entry (the desktop call to action or the overlay action) and an
-  accessible full-screen mobile menu.
-- A refined Hero with two content actions and a portrait plus abstract visual.
+- A header with a single Contact entry (the desktop call to action or the overlay action), a
+  flag-plus-code language selector, and an accessible full-screen mobile menu with an icon trigger.
+- A refined Hero with two content actions and the personal photograph as its only visual element.
 - A capability-based Skills section with five to six cards.
 - A two-column About Me section that complements the Hero.
-- A three-level, independently expandable Professional Experience hierarchy.
+- A three-level, independently expandable Professional Experience hierarchy with chevron-based
+  disclosure controls and consistent motion.
 - A two-card Wal Ecosystem with the approved availability vocabulary and an internal product action.
 - A Video Introductions section whose visibility and language availability are explicit
   configuration decisions, independent per language.
@@ -67,11 +68,22 @@ photography, product states, video files, contact destinations).
 
 ### Session 2026-12-03
 
-- Q: Cuando la página de detalle de un producto todavía no está publicada, ¿cómo debe comportarse la acción "Explorar proyecto" de cada tarjeta del ecosistema? → A: Mantener la acción visible pero deshabilitada (`aria-disabled`, sin `href`), con etiqueta localizada de "Próximamente".
-- Q: Para los empleadores distintos de Globant (Scotiabank Colpatria, Domicilios.com y Joonik), ¿deben sus tarjetas tener subniveles de proyecto/cliente o solo detalles de rol expandibles? → A: Solo detalles de rol expandibles para esos tres empleadores; sin subniveles de proyecto. Globant mantiene sus proyectos/clientes.
-- Q: Cuando los destinos de contacto aún no estén aprobados, ¿qué debe hacer la versión de producción con la sección Contact? → A: Mantener la sección con encabezado/invitación aprobada y ocultar solo las acciones de contacto.
-- Q: Si la sección de video está habilitada y un idioma está marcado como disponible pero sus archivos no están aprobados, ¿qué debe hacer producción? → A: Omitir el idioma sin archivos aprobados; si no queda ningún idioma viable, ocultar la sección completa.
-- Q: Mientras el menú de pantalla completa está abierto, ¿debe permanecer visible el control de idioma del header junto al selector EN/ES del overlay, o debe ocultarse uno de ellos? → A: Ocultar el control del header mientras el overlay está abierto; el selector del overlay es el único control de idioma.
+- Q: When a product detail page is not yet published, how should each ecosystem card's "Explore project" action behave? → A: Keep the action visible but disabled (`aria-disabled`, no `href`), with the localized "Coming soon" / "Próximamente" label.
+- Q: For employers other than Globant (Scotiabank Colpatria, Domicilios.com, and Joonik), should their cards have project/client sub-levels or only expandable role details? → A: Only expandable role details for those three employers; no project sub-levels. Globant keeps its projects/clients.
+- Q: When contact destinations are not yet approved, what should the production Contact section do? → A: Keep the section with its approved heading/invitation and hide only the contact actions.
+- Q: If the video section is enabled and a language is marked available but its files are not approved, what should production do? → A: Omit the language without approved assets; if no viable language remains, hide the entire section.
+- Q: While the full-screen menu is open, should the header language control remain visible beside the hamburger/X trigger, or should it be hidden and the overlay selector kept? → A: Keep the selector visible beside the trigger in the open-state top bar and remove any overlay-body selector, so there is a single visible language control and the trigger keeps its position in both states. This replaces the earlier decision to hide the header control.
+- Q: What visible label should accompany each flag so language identity does not depend exclusively on image or color? → A: Each option shows the flag and the visible short code `EN`/`ES`; the accessible name includes the full language name and active state.
+- Q: What fidelity and framing should the flag icons use? → A: Use official geometry from a verified, source-controlled SVG source with recorded provenance/license, preserve the native aspect ratio, do not crop or distort, and render within a 32 px × 16 px slot using `space-6` × `space-4`; validate visually at the actual selector size.
+- Q: Should the Spain flag include the coat of arms? → A: Use the civil red-yellow-red flag without the coat of arms.
+- Q: While the overlay is open, is the selector in the top bar a duplicate overlay selector or the header selector? → A: The open-state top bar is the sole visible header control cluster; it contains the only language selector and the X trigger. The underlying header is inert, no brand is duplicated, and the overlay body renders no second selector.
+- Q: Does the open-state trigger have to be the same DOM element as the closed header trigger? → A: It must keep the same visible position and accessible name; the open-state top-bar trigger is the only exposed trigger while open, and the closed header trigger is inert.
+- Q: What dimensions should the flag slot use? → A: Use a 32 px × 16 px slot based on the existing `space-6` × `space-4` tokens. Each flag preserves its native aspect ratio and is centered without cropping or distortion.
+- Q: What easing should the disclosure motion use? → A: Add the Proposed `motion.easing-standard` token (`cubic-bezier(0.2, 0, 0, 1)`) to the design system and use it for disclosure expansion/collapse, subject to OI-01 and owner approval.
+- Q: How should the 10–20% mobile overlay typography increase be measured? → A: The computed overlay navigation font size must be between 17.6 px and 19.2 px relative to the current 16 px mobile navigation size; `type.text-lg` (18 px) is the target.
+- Q: Do the Hero actions remain links after the mobile layout change? → A: Yes. Both remain anchors to their approved section destinations, are stacked at equal width on mobile, wrap naturally, and keep the desktop layout unchanged.
+- Q: After removing the secondary decorative image, how should the Hero be reorganized on desktop? → A: Keep the two-column composition, with the portrait as the only visual content in the right column, rebalancing size and alignment without adding another adornment; on mobile, text and portrait stack.
+- Q: Does the language selector's placement immediately left of the hamburger apply to all widths that use the mobile menu, including tablet? → A: It applies to all non-desktop widths that show the hamburger, including tablet; desktop keeps its current distribution unchanged.
 
 ## 2. Evidence, Authority, and Decision Traceability
 
@@ -130,38 +142,73 @@ requirements:
 - The current video resolver publishes only when both language versions are approved.
 - The current ecosystem detail destinations are disabled while products remain unpublished.
 - The current Contact invitation and destinations are pending placeholders.
+- The current language selector renders the visible text labels `English` and `Español`, not flags
+  with short codes.
+- The current mobile menu uses a text `Open menu` trigger and a separate close button at the bottom
+  of the overlay; it has no hamburger-to-X animation.
+- The current Hero visual column renders the portrait plus a secondary abstract brush asset.
+- The current Professional Experience disclosures use `+`/`−` text controls and an opacity-only
+  class with no working height or chevron transition.
 
 Where this specification changes that baseline, the change is stated as a functional requirement.
+
+### 2.5 Refinement classification (2026-12-03)
+
+The additional refinements are classified as follows. They do not create a separate specification;
+they update this feature's existing requirements and acceptance criteria.
+
+| Refinement | Classification | Specification coverage |
+| --- | --- | --- |
+| 2.1 Language selector uses official flags with visible codes | Refinement of an existing approved requirement | FR-019, FR-135; acceptance 6.2; SC-011 |
+| 2.2 Hamburger trigger replaces text trigger and bottom close button | Refinement of an existing approved requirement and a new design decision | FR-011, FR-013, FR-017, FR-129; User Story 1; acceptance 6.2 |
+| 2.3 Mobile language selector sits beside the trigger | New or modified design decision | FR-123, FR-130; acceptance 6.2 |
+| 2.4 Larger mobile overlay navigation typography | New or modified design decision | FR-131; acceptance 6.2 |
+| 2.5 Hero removes the secondary decorative image | New or modified design decision superseding the two-image requirement | FR-021, FR-022, FR-023; acceptance 6.3 |
+| 2.6 Hero mobile actions share width and stack | Refinement of an existing approved requirement | FR-025, FR-026, FR-132; acceptance 6.3 |
+| 2.7 Experience controls use chevron plus contextual text | Refinement of an existing approved requirement | FR-055, FR-056, FR-133; acceptance 6.5 |
+| 2.8 Experience expand/collapse motion works consistently | Existing requirement not correctly implemented, clarified | FR-057, FR-134; acceptance 6.5 |
+
+### 2.6 Refinements that supersede earlier decisions
+
+- The 2026-12-03 clarification that hid the header language selector while the mobile overlay is
+  open is superseded. The header selector remains visible beside the trigger and the overlay selector
+  is removed.
+- The previous Hero two-image composition is superseded by a single personal photograph with no
+  decorative replacement.
+- The text-only `+`/`−` experience controls and the opacity-only transition are superseded by
+  chevron-based controls and a real expansion/collapse transition.
 
 ## 3. User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Navigate the home page on a phone (Priority: P1)
 
-A mobile visitor opens the site, recognizes the Airfolio visual identity, opens the menu, sees the
-section destinations, the EN/ES control, and a close button, then chooses a section. The menu covers
-the viewport, behaves like a dialog, and leaves the page in a usable state after closing.
+A mobile visitor opens the site, recognizes the Airfolio visual identity, opens the menu from the
+hamburger trigger, sees the section destinations and the single Contact action, notices that the
+trigger has become an X while the language selector remains beside it, then chooses a section. The
+menu covers the viewport, behaves like a dialog, and leaves the page in a usable state after closing.
 
 **Why this priority**: Mobile navigation is the primary access path at small widths and the current
 inline disclosure does not meet the approved full-screen overlay behavior.
 
 **Independent Test**: At a supported mobile width, open the menu, verify the overlay and its
-contents, close it with the close button, with Escape, and by choosing a destination, and confirm
-focus and background behavior after each close.
+contents, close it with the trigger, with Escape, and by choosing a destination, and confirm focus
+and background behavior after each close.
 
 **Acceptance Scenarios**:
 
 1. **Given** a mobile-width viewport with the menu closed, **When** the visitor activates the menu
-   trigger, **Then** a full-screen overlay opens showing vertical navigation, the single Contact
-   action, the EN/ES language control, and a close control, while the trigger exposes an expanded
-   state.
+   trigger, **Then** a full-screen overlay opens showing vertical navigation and the single Contact
+   action, while the trigger stays in the upper-right, becomes an X, exposes an expanded state, and
+   the header language selector remains visible beside it with no duplicate in the overlay.
 2. **Given** the overlay is open, **When** the visitor presses Escape, **Then** the overlay closes and
    focus returns to the menu trigger.
 3. **Given** the overlay is open, **When** the visitor selects a section destination, **Then** the
    overlay closes and the page moves to that section with focus at the section start.
 4. **Given** the overlay is open, **When** the visitor navigates with only a keyboard, **Then** focus
    stays within the overlay until it closes, and no background content receives focus.
-5. **Given** the overlay is open in either site language, **When** the visitor switches EN/ES,
-   **Then** the overlay labels and the page update without a full reload.
+5. **Given** the overlay is open in either site language, **When** the visitor uses the header
+   language selector beside the trigger, **Then** the overlay labels and the page update without a
+   full reload, and no duplicate language selector appears.
 
 ---
 
@@ -199,6 +246,13 @@ with its project, and repeat with keyboard only at desktop and mobile widths.
    expanded or collapsed state.
 8. **Given** the Scotiabank Colpatria, Domicilios.com, or Joonik employer card, **When** the visitor
    expands it, **Then** it reveals role details only and presents no project or client sub-levels.
+9. **Given** any employer, project, or achievement disclosure, **When** the visitor inspects its
+   control, **Then** the collapsed state shows a downward chevron with `View details` and the
+   expanded state shows an upward chevron with `Hide details`, consistently at all three levels and
+   in the active language.
+10. **Given** the visitor expands or collapses a disclosure, **When** the change runs, **Then** the
+    content height/layout and opacity transition smoothly and the chevron rotates; with reduced
+    motion, the same change is instantaneous without losing content or focus.
 
 ---
 
@@ -327,8 +381,8 @@ between Contact and Footer.
 - The mobile menu is open at a width that crosses into desktop; the overlay and focus containment
   must not trap the visitor or leave a hidden control in the tab order.
 - The language switcher is activated from inside the mobile overlay; the overlay must remain coherent,
-  the active language must be reported, and no duplicate header language control may be exposed while
-  the overlay is open.
+  the active language must be reported, the header selector must remain the only language control,
+  and no duplicate overlay selector may be exposed while the overlay is open.
 - A long Spanish capability title, employer name, project name, or contact label exceeds the usual
   line length; content must wrap without clipping or horizontal overflow.
 - Only one video language is enabled; the section must not present an empty selector or the missing
@@ -342,6 +396,17 @@ between Contact and Footer.
   than a dead link.
 - A visitor uses reduced motion; expand/collapse and menu transitions must become instantaneous
   without losing revealed content or focus.
+- The mobile overlay is open on a short viewport; its navigation must remain reachable and scrollable
+  without clipping content or hiding the trigger/close control.
+- A flag asset fails to render; the visible `EN`/`ES` code and the accessible name must still identify
+  the language, and the selector must remain operable.
+- A long Spanish Hero action label exceeds the mobile width; both actions must stay equally wide,
+  wrap naturally, and avoid clipping or horizontal overflow.
+- A language is switched while the mobile overlay is open; the header selector must remain the only
+  language control and the overlay content must update coherently.
+- An expand/collapse transition is interrupted by a language switch or reduced-motion change; the
+  final expanded or collapsed state must remain correct, focus must remain usable, and no partial
+  animation may leave content clipped or inaccessible.
 - A visitor switches site language while one or more expansion states are open; the structure must
   remain usable and no untranslated fallback must be presented as approved content.
 - Content is only available in one locale; the page must treat that as a defect or pending state,
@@ -377,33 +442,44 @@ between Contact and Footer.
 - **FR-010**: On desktop, Contact MUST appear once as a visually distinct call to action and MUST NOT
   also appear as a separate navigation item.
 - **FR-011**: On mobile and tablet widths, the header MUST provide a menu trigger that opens a
-  full-screen overlay menu, not an inline expanding list.
-- **FR-012**: The overlay MUST include vertical section navigation, the single Contact call to
-  action, an EN/ES language selector, and a close control, while preserving the clear Airfolio
-  identity.
-- **FR-013**: The overlay MUST open from the menu trigger, close from the close control, close when a
-  section destination is selected, and close when Escape is pressed.
-- **FR-014**: When the overlay closes without navigation, focus MUST return to the menu trigger.
+  full-screen overlay menu, not an inline expanding list. The trigger MUST be the hamburger icon
+  button required by FR-129.
+- **FR-012**: The overlay body MUST include vertical section navigation and the single Contact call to
+  action. The open-state top bar MUST contain only the flag-plus-code language selector and the X
+  trigger, visually occupying the closed header control positions; it MUST NOT duplicate the brand.
+  The closed header controls are inert while open. The overlay body MUST NOT render a second language
+  selector or a bottom close control.
+- **FR-013**: The overlay MUST open from the menu trigger, close from the open-state top-bar trigger in
+  its X state, close when a section destination is selected, and close when Escape is pressed. The
+  open-state top-bar trigger is the only exposed trigger while open; the closed header trigger is
+  inert.
+- **FR-014**: When the overlay closes without navigation, focus MUST return to the header menu trigger.
 - **FR-015**: While the overlay is open, focus MUST be contained within it and background content MUST
   NOT be focusable.
 - **FR-016**: While the overlay is open, background page scrolling MUST be prevented and the previous
   scroll position MUST be restored after closing.
-- **FR-017**: The menu trigger MUST expose its expanded or collapsed state, and the overlay MUST have a
-  meaningful accessible name and dialog-like semantics.
+- **FR-017**: The menu trigger MUST expose its expanded or collapsed state, change its accessible
+  name to reflect the current open or close action, and keep the same position in both states. The
+  overlay MUST have a meaningful accessible name and dialog-like semantics.
 - **FR-018**: The mobile overlay MUST be operable with a keyboard and touch, with visible focus and
   target sizes that meet the approved minimum.
 - **FR-019**: The EN/ES control MUST remain available at every supported width and MUST indicate the
-  active language both visually and programmatically. While the mobile overlay is open, the header
-  language control MUST be hidden and the overlay's EN/ES selector is the only language control.
+  active language both visually and programmatically. Flag and code presentation is governed by
+  FR-135. While the mobile overlay is open, the open-state top bar is the sole visible header control
+  cluster; it contains the only language selector beside the trigger, the underlying header is inert,
+  and the overlay body MUST NOT render a second selector.
 - **FR-020**: The header MUST retain the skip-to-content mechanism as the first focusable element.
 
 ### 4.3 Hero
 
 - **FR-021**: The Hero MUST retain the Airfolio two-column composition: name, professional title,
   introduction, and actions in one column; visual content in the other.
-- **FR-022**: The Hero's visual column MUST present two stacked images: a personal photograph above and
-  a minimalist abstract resource below.
-- **FR-023**: The abstract resource MUST replace the current icon placeholder as the lower visual.
+- **FR-022**: The Hero visual column MUST present the personal photograph as its only visual
+  element. No secondary abstract or decorative image may accompany it.
+- **FR-023**: The secondary abstract resource MUST be removed and MUST NOT be replaced automatically
+  by another decorative asset. The two-column composition MUST be rebalanced so the photograph
+  occupies the visual column intentionally, without empty space or alignment defects at desktop and
+  mobile widths.
 - **FR-024**: The Hero MUST NOT include a Contact action.
 - **FR-025**: The Hero MUST include an action toward Wal Ecosystem and a second action toward
   Professional Experience.
@@ -465,16 +541,19 @@ between Contact and Footer.
 - **FR-053**: Expanding or collapsing an achievement MUST NOT automatically close other achievements.
 - **FR-054**: Achievements from different projects MUST remain associated with their project and MUST
   NOT be mixed, reordered across projects, or presented as shared.
-- **FR-055**: Each level MUST expose clearly identifiable expand and collapse controls, and MUST work
-  with a keyboard.
+- **FR-055**: Each level MUST expose clearly identifiable expand and collapse controls using a
+  chevron plus contextual text as specified in FR-133, and MUST work with a keyboard.
 - **FR-056**: Expandable controls MUST expose their expanded or collapsed state through appropriate
-  accessible attributes, including `aria-expanded`, and MUST identify the content they control.
+  accessible attributes, including `aria-expanded`, and MUST identify the content they control. The
+  visible text and accessible name MUST reflect the current `View details` / `Hide details` action.
 - **FR-057**: Expanding or collapsing any employer, project, or achievement MUST use a short, subtle
-  transition (for example, opacity combined with height or a layout equivalent) rather than an abrupt
-  jump. The transition MUST NOT clip content, block interaction, or delay access to the revealed
-  content. When the reduced-motion preference is set, the transition MUST be suppressed and the change
-  MUST be instantaneous. Concrete duration and easing values remain governed by the design system
-  (OI-01) and MUST NOT be hardcoded beyond its guidance.
+  transition that animates content height or an equivalent layout change together with a subtle
+  opacity change and a chevron rotation consistent with the expanded state. The transition MUST work
+  in both directions, MUST NOT clip content, block interaction, or delay access to the revealed
+  content, and MUST NOT create abrupt layout jumps. When the reduced-motion preference is set, the
+  transition MUST be suppressed and the change MUST be instantaneous. Concrete duration and easing
+  values remain governed by the design system (OI-01) and MUST NOT be hardcoded beyond its guidance.
+  No animation library or additional dependency may be introduced for this behavior.
 - **FR-058**: The other employers (Scotiabank Colpatria, Domicilios.com, Joonik) MUST each have their
   own cards that expand to role details only, with no project or client sub-levels, without inheriting
   Globant's projects or using invented data. Globant remains the only employer with project/client
@@ -593,9 +672,12 @@ between Contact and Footer.
 - **FR-110**: Translations MUST read naturally rather than literally, while product names, proper
   nouns, and technologies remain unchanged.
 - **FR-111**: All new labels, controls, accessible names, status labels, errors, and notices MUST be
-  externalized and localized.
+  externalized and localized, including `View details` / `Ver detalles`, `Hide details` /
+  `Ocultar detalles`, the language names, the visible `EN`/`ES` codes, and the menu trigger's open
+  and close accessible names.
 - **FR-112**: The language control MUST switch the page without a full reload and MUST report the
-  active language.
+  active language visually and programmatically. Its flag, visible code, and accessible name MUST
+  update with the active state.
 - **FR-113**: Missing translations MUST be treated as pending or defective content, not as approved
   parity; English fallback, where it exists, is a defect safeguard only.
 
@@ -603,14 +685,16 @@ between Contact and Footer.
 
 - **FR-114**: The page MUST meet the internal WCAG 2.2 AA target across both locales, without a public
   conformance claim (D-014).
-- **FR-115**: All interactive elements, including the mobile overlay, expandable experience levels,
-  language controls, and product actions, MUST be keyboard operable with visible focus.
+- **FR-115**: All interactive elements, including the mobile overlay, hamburger/X trigger, expandable
+  experience levels, language controls, and product actions, MUST be keyboard operable with visible
+  focus.
 - **FR-116**: The mobile overlay MUST manage focus, background inertness, Escape behavior, and focus
-  return as specified.
-- **FR-117**: Expandable experience controls MUST expose their state programmatically and keep a
-  logical focus order.
+  return as specified, and the trigger MUST remain the operable close control in both states.
+- **FR-117**: Expandable experience controls MUST expose their state programmatically, use the
+  chevron-plus-text treatment, and keep a logical focus order.
 - **FR-118**: Decorative visuals MUST be hidden from assistive technology; meaningful imagery MUST
-  have appropriate alternative text.
+  have appropriate alternative text. Language flags MUST NOT be the only identity signal, and the
+  hamburger/X icon MUST have a meaningful accessible name.
 - **FR-119**: Motion and transition behavior MUST respect the reduced-motion preference.
 - **FR-120**: The D-003 caption limitation remains the documented audiovisual exception; the rest of
   the video section remains in scope, and OI-15 remains an independent open issue.
@@ -620,9 +704,12 @@ between Contact and Footer.
 - **FR-121**: The page MUST be usable at the supported desktop reference width and at tablet and
   mobile widths.
 - **FR-122**: Every changed section MUST reflow without horizontal overflow, clipped meaning, or hidden
-  controls.
+  controls. This includes the stacked mobile Hero actions, the mobile menu overlay on short viewport
+  heights, and long Spanish labels.
 - **FR-123**: The mobile header MUST present the full-screen overlay; the desktop header MUST present
-  the inline navigation and Contact call to action.
+  the inline navigation and Contact call to action. At every non-desktop width, the language selector
+  MUST sit immediately to the left of the menu trigger as required by FR-130; desktop placement is
+  unchanged.
 - **FR-124**: The Professional Experience hierarchy MUST preserve level associations and readability
   when stacked on mobile.
 - **FR-125**: Touch targets MUST meet the approved minimum effective area for controls and standalone
@@ -635,6 +722,59 @@ between Contact and Footer.
 - **FR-127**: No additional library may be added solely to implement the mobile menu.
 - **FR-128**: Any additional dependency later judged necessary MUST be documented with a concrete
   justification and approved before being proposed in planning.
+
+### 4.17 Additional approved refinements (2026-12-03)
+
+These requirements refine the header, Hero, and Professional Experience behavior without changing
+the section set, order, or previously approved content decisions.
+
+- **FR-129**: The mobile menu trigger MUST be a hamburger icon button positioned in the upper-right
+  of the mobile header. It MUST remain in the same visible position when the overlay opens, animate
+  into an X close icon, and serve as the only close control; no separate close button may render at
+  the bottom of the overlay. The open-state top-bar trigger is the only exposed trigger while open;
+  the closed header trigger is inert and no brand is duplicated in the top bar. The trigger MUST
+  continue to open and close the overlay, expose `aria-expanded`, and change its accessible name to
+  reflect the current action.
+- **FR-130**: At every non-desktop width that shows the menu trigger, the language selector MUST sit
+  immediately to the left of the trigger. Both controls MUST be aligned in the header, preserve
+  appropriate spacing, and meet the approved minimum touch target. Desktop language-selector
+  placement and header distribution MUST remain unchanged.
+- **FR-131**: When the overlay is open, its navigation options MUST use approximately 10–20% larger
+  typography than the current mobile menu, with increased vertical spacing as needed. The
+  `type.text-lg` (18 px) token is the initial target relative to the current `type.text-md` (16 px)
+  navigation size, subject to the design system. The computed overlay navigation font size MUST be
+  between 17.6 px and 19.2 px. Desktop navigation typography MUST NOT change, and the overlay MUST
+  remain usable on smaller screens and short viewport heights without unnecessary overflow.
+- **FR-132**: On mobile, the two Hero section-navigation links MUST remain vertically stacked, MUST
+  occupy the same available width, and MUST preserve consistent spacing, alignment, wrapping, and
+  the existing primary-versus-secondary hierarchy. Long Spanish labels MUST wrap without clipping or
+  horizontal overflow. Desktop layout and appearance MUST remain unchanged. Both elements MUST
+  remain anchors with their approved section `href` values, not unrelated action buttons.
+- **FR-133**: Professional Experience disclosure controls MUST use a chevron icon plus contextual
+  text at all three levels. Collapsed state MUST show a downward chevron with `View details`
+  (`Ver detalles`); expanded state MUST show an upward chevron with `Hide details`
+  (`Ocultar detalles`). The whole control MUST be a single, clearly identifiable interactive target,
+  keyboard operable, with `aria-expanded` and an accessible name that identifies the controlled
+  content.
+- **FR-134**: Expanding and collapsing any employer, project, or achievement MUST animate the
+  content height or an equivalent layout transition together with a subtle opacity transition, and
+  the chevron MUST rotate consistently with the expanded state. Both expansion and collapse MUST be
+  smooth, with no abrupt layout jump, content clipping, or interference with keyboard interaction,
+  focus, or screen-reader access. Under `prefers-reduced-motion`, the change MUST be instantaneous.
+  The transition MUST use the Proposed `motion.easing-standard` token and MUST NOT hardcode an
+  easing value outside the design system. No animation library or additional dependency may be added
+  for this behavior.
+- **FR-135**: The language selector MUST keep both language options visible and render the United
+  States flag for English and the Spain flag for Spanish. Each option MUST also show the visible
+  short code `EN` or `ES` and expose an accessible name containing the full language name and active
+  state. Flag imagery or color MUST NOT be the only visible or programmatic identifier. The active
+  language MUST be distinguishable visually and programmatically without relying on color alone.
+  Flags MUST use official geometry from a verified, source-controlled SVG source with recorded
+  provenance and license. The United States flag MUST show 50 stars and 13 stripes; the Spain flag
+  MUST be the civil red-yellow-red variant without the coat of arms. Flags MUST preserve their native
+  aspect ratio and MUST NOT be cropped or distorted. They MUST render inside a 32 px × 16 px slot
+  based on `space-6` × `space-4`, centered at native aspect ratio, and MUST be visually validated at
+  the actual selector size.
 
 ### Key Entities *(include if feature involves data)*
 
@@ -655,6 +795,11 @@ between Contact and Footer.
   Spanish enablement flags, separate from asset existence.
 - **Contact Destination**: An approved direct contact link with a label, destination, and external
   behavior.
+- **Language Option**: A locale option with its approved official flag, visible short code, full
+  accessible name, active state, and native-aspect-ratio rendering inside a 32×16 px slot without
+  cropping.
+- **Disclosure Control**: A chevron-plus-text control that expands and collapses one level of the
+  experience hierarchy and exposes its state programmatically.
 - **Asset Record**: An image or media item with role, approval state, and alternative-text decision.
 
 ## 5. Success Criteria *(mandatory)*
@@ -663,8 +808,8 @@ between Contact and Footer.
 
 - **SC-001**: 100% of the ten approved regions appear in the D-013 order, with Video Introductions
   present only when its configuration allows it.
-- **SC-002**: The mobile menu opens a full-screen overlay, closes by close control, Escape, and
-  destination selection, and returns focus correctly in 100% of tested cases.
+- **SC-002**: The mobile menu opens a full-screen overlay, closes by the hamburger/X trigger,
+  Escape, and destination selection, and returns focus correctly in 100% of tested cases.
 - **SC-003**: The Professional Experience hierarchy exposes four employers and five Globant client
   engagements, with each employer, project, and achievement expanding independently in 100% of tested
   combinations.
@@ -682,6 +827,25 @@ between Contact and Footer.
 - **SC-009**: Automated accessibility checks pass with zero unexpected violations, and the documented
   manual keyboard and focus checks are completed before release.
 - **SC-010**: The mobile menu is delivered without adding a new navigation library.
+- **SC-011**: The language selector shows exactly two options, each with the correct flag, a visible
+  `EN`/`ES` code, a full accessible name, and a clear active state; no duplicate selector is exposed
+  while the overlay is open. The United States flag uses official 50-star/13-stripe geometry and the
+  Spain flag uses the civil red-yellow-red variant without the coat of arms; both preserve native
+  aspect ratio, render in a 32×16 px slot without cropping or distortion, are validated at the
+  rendered size, and no option relies on flag imagery or color alone.
+- **SC-012**: The Hero renders exactly one personal photograph and zero secondary decorative images,
+  with no unnecessary desktop or mobile empty space; on mobile, both Hero actions remain anchors with
+  their approved section `href` values, are stacked, the same width, and wrap without clipping.
+- **SC-013**: All three Professional Experience levels expose a downward chevron with `View details`
+  collapsed and an upward chevron with `Hide details` expanded, with zero text-only `+`/`−` controls.
+- **SC-014**: Expand/collapse animates layout and opacity and rotates the chevron in both directions,
+  uses the `motion.easing-standard` token, produces no abrupt jump or clipping, becomes instantaneous
+  under reduced motion, and adds no animation library or dependency.
+- **SC-015**: While the overlay is open, exactly one trigger and one language selector are exposed;
+  the underlying header is inert, no duplicate brand is present, and the computed overlay navigation
+  font size is between 17.6 px and 19.2 px relative to the current 16 px mobile size.
+- **SC-016**: The flag slot is 32 px × 16 px based on the existing `space-6` × `space-4` tokens; both
+  flags preserve native aspect ratio, are centered, and are not cropped or distorted.
 
 ## 6. Acceptance Criteria *(mandatory)*
 
@@ -695,20 +859,40 @@ between Contact and Footer.
 ### 6.2 Header
 
 - [ ] Contact appears exactly once in the desktop header and is visually a call to action.
-- [ ] Mobile widths use a full-screen overlay with navigation, the single Contact action, EN/ES
-  control, and close control; the header exposes no separate mobile Contact entry.
-- [ ] While the overlay is open, the header language control is hidden and the overlay's selector is
-  the only language control.
-- [ ] The overlay closes by close control, Escape, and destination selection.
+- [ ] Mobile widths use a full-screen overlay with navigation and the single Contact action; the
+  header exposes no separate mobile Contact entry.
+- [ ] The mobile trigger is a hamburger icon in the upper-right, keeps its position when open,
+  animates to an X, and is the only close control; no separate bottom close button appears.
+- [ ] The header language selector sits immediately to the left of the trigger at every non-desktop
+  width, with aligned controls and adequate touch targets; desktop placement is unchanged.
+- [ ] Each language option shows the correct flag and a visible `EN`/`ES` code, exposes a full
+  accessible name with its active state, and does not rely on flag imagery or color alone.
+- [ ] The United States flag shows official 50-star/13-stripe geometry and the Spain flag is the
+  civil red-yellow-red variant without the coat of arms; both preserve their native aspect ratio,
+  render in a 32 px × 16 px slot, are not cropped or distorted, and are validated at the actual
+  selector size.
+- [ ] While the overlay is open, the header language selector remains visible beside the menu trigger
+  and is the only language control; the overlay renders no duplicate selector.
+- [ ] While the overlay is open, exactly one trigger and one language selector are exposed; the
+  underlying header is inert and no duplicate brand is present.
+- [ ] The overlay navigation uses approximately 10–20% larger typography than the previous mobile
+  menu, with increased spacing, and remains usable on short viewports. The computed navigation font
+  size is between 17.6 px and 19.2 px.
+- [ ] The overlay closes by the hamburger/X trigger, Escape, and destination selection.
 - [ ] Focus is contained while open, returns on close, and background scroll is prevented and restored.
 - [ ] Every header control is keyboard operable with visible focus.
 
 ### 6.3 Hero
 
 - [ ] The two-column composition is preserved.
-- [ ] The visual column shows a personal photograph above an abstract resource.
+- [ ] The visual column shows the personal photograph as its only visual element.
+- [ ] No secondary abstract or decorative image appears, and the Hero remains balanced without
+  unnecessary empty space at desktop and mobile widths.
 - [ ] The Contact action is absent.
 - [ ] Wal Ecosystem and Professional Experience actions are present and distinguishable.
+- [ ] Both actions remain anchors with their approved section `href` values.
+- [ ] On mobile, both actions are vertically stacked, occupy the same width, wrap without clipping,
+  and preserve the primary/secondary hierarchy; desktop layout is unchanged.
 
 ### 6.4 Skills and About
 
@@ -726,9 +910,13 @@ between Contact and Footer.
 - [ ] Scotiabank Colpatria, Domicilios.com, and Joonik expand to role details only, with no project or
   client sub-levels.
 - [ ] Achievements expand individually and remain tied to their project.
-- [ ] Controls expose `aria-expanded` and are keyboard operable.
-- [ ] Expand/collapse uses a short, subtle transition that does not clip content or block interaction,
-  and becomes instantaneous under reduced motion.
+- [ ] Controls expose `aria-expanded`, identify their controlled content, and are keyboard operable.
+- [ ] All three levels show a downward chevron with `View details` collapsed and an upward chevron
+  with `Hide details` expanded, in both locales.
+- [ ] Expand/collapse animates height/layout and opacity in both directions, rotates the chevron,
+  uses the `motion.easing-standard` token, does not clip content or focus rings, does not block
+  interaction, and becomes instantaneous under reduced motion.
+- [ ] No animation library or additional dependency is used.
 - [ ] The right column has no personal photograph.
 
 ### 6.6 Wal Ecosystem
@@ -765,10 +953,14 @@ between Contact and Footer.
 
 ### 6.9 Internationalization, Accessibility, and Responsive
 
-- [ ] EN/ES parity holds for every changed section.
+- [ ] EN/ES parity holds for every changed section, including the new language, menu, and disclosure
+  labels.
 - [ ] Both locales are keyboard operable and screen-reader coherent.
-- [ ] No horizontal overflow at supported widths.
-- [ ] Reduced-motion preference is respected.
+- [ ] Flags are not the only language identifier, and the hamburger/X trigger has a meaningful
+  accessible name.
+- [ ] No horizontal overflow at supported widths, including the mobile Hero actions and the overlay
+  on short viewports.
+- [ ] Reduced-motion preference is respected for menu and disclosure transitions.
 - [ ] No public WCAG conformance claim is made.
 
 ## 7. Pending Content and Approval Register
@@ -815,6 +1007,7 @@ resolved during planning on 2026-12-03; see `research.md` and `plan.md` for the 
 - Additional languages beyond English and Spanish.
 - Video captions and transcripts.
 - New dependencies for the mobile menu.
+- New animation libraries or dependencies for experience disclosures.
 - Plan, tasks, analysis, implementation, commits, branches, or constitution updates in this stage.
 
 ## 10. Dependencies and Risks
@@ -859,6 +1052,24 @@ implemented in contradictory ways.
 8. **Current video availability logic.** The implemented resolver treats any missing asset as an
    omission reason and does not model independent per-language enablement. The new configuration
    model supersedes it.
+9. **Header language visibility and open-state header.** The 2026-12-03 clarification hid the header
+   language control while the overlay was open and used the overlay selector as the only language
+   control. This refinement supersedes that decision: the open-state top bar is the sole visible
+   header control cluster, containing the only language selector and X trigger; the underlying header
+   is inert, no brand is duplicated, and the overlay body renders no selector.
+10. **Hero two-image composition.** FR-022/FR-023 previously required a portrait plus a secondary
+    abstract resource. This refinement removes the secondary image and keeps the photograph as the
+    only visual element. The reference brush is a documented, owner-approved deviation for the Hero.
+11. **Mobile trigger and close control.** The current text `Open menu` trigger and the separate
+    bottom close button are superseded by the hamburger/X trigger, which remains the only close
+    control.
+12. **Experience disclosure controls and motion.** The current `+`/`−` text controls and the
+    opacity-only class are not the approved treatment and do not satisfy the expansion/collapse
+    requirement. They are superseded by chevron-plus-text controls and the FR-134 motion behavior.
+13. **Mobile language-selector placement in the design adaptation.** `implementation-decisions.md`
+    places the language switcher inside the mobile menu. This refinement supersedes that placement
+    for non-desktop widths; the design adaptation document should be aligned in a later documentation
+    change, without altering this specification's requirements.
 
 ### 10.3 Risks
 
@@ -874,6 +1085,16 @@ implemented in contradictory ways.
 - **Review-mode risk**: provisional content could leak into production if the environment separation
   is not enforced.
 - **Contrast risk**: OI-15 remains open for the primary teal button and is not resolved here.
+- **Motion implementation risk**: the height/layout and opacity transition plus chevron rotation must
+  be verified in both directions, under reduced motion, and without clipping or focus interference.
+  The transition must use the `motion.easing-standard` token, not a hardcoded easing value.
+- **Open-state header duplication risk**: the dialog top bar must be the only exposed trigger and
+  language selector while open; the underlying header must be inert and the brand must not be
+  duplicated. Tests and manual validation must prove one exposed trigger and one selector.
+- **Flag asset risk**: flag artwork must come from a verified official source with recorded
+  provenance/license, preserve its native aspect ratio without cropping, fit the 32×16 px slot, and be
+  validated at the rendered size; the visible `EN`/`ES` code and accessible name remain the safeguard
+  if an image fails.
 
 ## 11. Assumptions
 
@@ -887,6 +1108,15 @@ implemented in contradictory ways.
 - Development Review Mode continues to be a separate, clearly labeled environment from production.
 - The mobile overlay is implemented with the existing technology and without a new navigation
   dependency.
+- The larger mobile overlay navigation uses the existing typography scale (`type.text-lg` as the
+  initial target); a new token is required only if the design system later rejects that scale.
+- Flag artwork is source-controlled SVG from a verified official source with recorded
+  provenance/license; Spain uses the civil red-yellow-red variant without the coat of arms. The native
+  aspect ratio is preserved inside the 32×16 px slot, no external service is required, and the visible
+  `EN`/`ES` code and accessible name remain mandatory.
+- The open-state top bar is the sole visible header control cluster while the overlay is open; the
+  underlying header is inert and no brand is duplicated.
+- Disclosure motion uses the Proposed duration and easing tokens and no animation library.
 - Product detail pages remain the intended internal destination for Explore project, but their
   content and publication are out of scope here.
 - Video availability is an explicit configuration decision, not a filesystem or URL check.

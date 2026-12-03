@@ -17,74 +17,93 @@ const pendingVisual: AssetView = {
   context: 'product-visual',
 };
 
+const pendingAction: ProductView['detailAction'] = {
+  status: 'pending',
+  label: 'Explore project',
+  comingSoonLabel: 'Coming soon',
+};
+
 const walday: ProductView = {
   id: 'walday',
   name: 'Walday',
   description: 'A planner for focused days.',
-  status: 'In development',
-  detailLink: null,
+  availability: 'In development',
+  reviewAvailabilityMarker: null,
+  detailAction: pendingAction,
   visual: pendingVisual,
 };
 
 const walplay: ProductView = {
   id: 'walplay',
   name: 'Walplay',
-  description: 'A playground for experiments.',
-  status: 'Early prototype',
-  detailLink: null,
+  description: null,
+  availability: null,
+  reviewAvailabilityMarker: null,
+  detailAction: pendingAction,
   visual: null,
 };
 
-const renderEcosystem = (products: readonly ProductView[], pendingIds: readonly string[] = []) =>
+const renderEcosystem = (products: readonly ProductView[]) =>
   renderWithProviders(
-    <EcosystemSection
-      heading="Wal Ecosystem"
-      supporting={null}
-      products={products}
-      pendingIds={pendingIds}
-    />,
+    <EcosystemSection heading="Wal Ecosystem" supporting={null} products={products} />,
   );
 
 describe('EcosystemSection', () => {
-  it('renders exactly the two products with textual status and a two-column grid', () => {
+  it('renders exactly two cards with a stacked mobile, two-column desktop grid', () => {
     const { container } = renderEcosystem([walday, walplay]);
 
     expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(2);
     expect(screen.getByRole('heading', { level: 3, name: 'Walday' })).toBeInTheDocument();
     expect(screen.getByText('In development')).toBeInTheDocument();
-    expect(screen.getByText('Early prototype')).toBeInTheDocument();
+    expect(container.querySelector('.grid-cols-1')).not.toBeNull();
     expect(container.querySelector('.md\\:grid-cols-2')).not.toBeNull();
   });
 
-  it('renders no product detail link while no destination exists', () => {
-    renderEcosystem([walday, walplay]);
+  it('omits description and state when unapproved while keeping the required action', () => {
+    renderEcosystem([walplay]);
 
-    expect(screen.queryByRole('link')).toBeNull();
+    expect(screen.getByRole('heading', { level: 3, name: 'Walplay' })).toBeInTheDocument();
+    expect(screen.queryByText('A planner for focused days.')).toBeNull();
+    expect(screen.getByText(/Coming soon/)).toBeInTheDocument();
   });
 
-  it('carries no availability, roadmap, traction, testimonial, or price claim', () => {
+  it('renders a visible disabled non-link action while detail pages are unpublished', () => {
     const { container } = renderEcosystem([walday, walplay]);
 
-    expect(container.textContent ?? '').not.toMatch(
-      /coming soon|\bQ[1-4]\b|roadmap|\d+\s+users|testimonial|\$|price/i,
-    );
+    const actions = container.querySelectorAll('[data-detail-action="pending"]');
+
+    expect(actions).toHaveLength(2);
+    for (const action of actions) {
+      expect(action).toHaveAttribute('aria-disabled', 'true');
+      expect(action).not.toHaveAttribute('href');
+    }
+    expect(screen.queryByRole('link')).toBeNull();
     expect(screen.queryByRole('button')).toBeNull();
   });
 
-  it('accepts a third entry without changing the type or grid contract', () => {
-    const { container } = renderEcosystem([
-      walday,
-      walplay,
-      { ...walday, id: 'walnotes', name: 'Walnotes' },
-    ]);
+  it('carries no roadmap, traction, testimonial, price, or external application claim', () => {
+    const { container } = renderEcosystem([walday, walplay]);
 
-    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(3);
-    expect(container.querySelector('.md\\:grid-cols-2')).not.toBeNull();
+    expect(container.textContent ?? '').not.toMatch(
+      /roadmap|\bQ[1-4]\b|\d+\s+users|testimonial|\$|price/i,
+    );
   });
 
-  it('marks pending product slots', () => {
-    renderEcosystem([], ['walday', 'walplay']);
+  it('shows the neutral review marker only when the view supplies one', () => {
+    const { rerender } = renderEcosystem([walday]);
 
-    expect(document.querySelector('[data-pending-content="walday"]')).not.toBeNull();
+    expect(document.querySelector('[data-review-availability]')).toBeNull();
+
+    rerender(
+      <EcosystemSection
+        heading="Wal Ecosystem"
+        supporting={null}
+        products={[{ ...walday, reviewAvailabilityMarker: 'Status pending owner approval' }]}
+      />,
+    );
+
+    expect(document.querySelector('[data-review-availability]')).toHaveTextContent(
+      'Status pending owner approval',
+    );
   });
 });

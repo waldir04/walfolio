@@ -1,14 +1,19 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  fixtureApproval,
+  fixtureEnglishOnlyConfiguration,
   fixtureMessages,
+  fixtureSpanishOnlyConfiguration,
+  fixtureVideoConfiguration,
   fixtureVideoCopy,
   fixtureVideoRecord,
 } from '@/test/fixtures/videoIntroductions';
 
-import type { ApprovedApproval, IntroVideoRecord, PosterAsset } from './introVideos';
+import type { ApprovedApproval, IntroVideoAsset, PosterAsset } from './introVideos';
 import { pendingIntroVideos } from './introVideos';
 import { pendingVideoCopy, resolveVideoSection, type ApprovedVideoCopy } from './sectionContent';
+import type { VideoConfiguration } from './videoConfig';
 
 const requirePoster = (poster: PosterAsset | null): PosterAsset => {
   if (poster === null) {
@@ -18,18 +23,24 @@ const requirePoster = (poster: PosterAsset | null): PosterAsset => {
   return poster;
 };
 
-const withEnglish = (patch: Partial<(typeof fixtureVideoRecord)['en']>) => ({
-  ...fixtureVideoRecord,
-  en: { ...fixtureVideoRecord.en, ...patch },
+const withEnglishAsset = (patch: Partial<IntroVideoAsset>): VideoConfiguration => ({
+  ...fixtureVideoConfiguration,
+  languages: {
+    ...fixtureVideoConfiguration.languages,
+    en: {
+      ...fixtureVideoConfiguration.languages.en,
+      asset: { ...fixtureVideoRecord.en, ...patch },
+    },
+  },
 });
 
 const resolveFixture = (
-  record = fixtureVideoRecord,
+  config: VideoConfiguration = fixtureVideoConfiguration,
   copy: ApprovedVideoCopy | typeof pendingVideoCopy = fixtureVideoCopy,
   isSourceAvailable?: (src: string) => boolean,
 ) =>
   resolveVideoSection({
-    record,
+    config,
     copy,
     messages: fixtureMessages,
     ...(isSourceAvailable === undefined ? {} : { isSourceAvailable }),
@@ -40,118 +51,152 @@ describe('pending video copy', () => {
     expect(pendingVideoCopy.status).toBe('pending');
     expect(pendingVideoCopy.approvalReference).toBeNull();
     expect(pendingVideoCopy.headingKey).toBeNull();
-    expect(pendingVideoCopy.supportingKey).toBeNull();
     expect(pendingVideoCopy.languageGroupKey).toBeNull();
     expect(pendingVideoCopy.playerNameKey).toBeNull();
-    expect(pendingVideoCopy.captionNoticeKey).toBeNull();
-    expect(pendingVideoCopy.errorMessageKey).toBeNull();
-    expect(pendingVideoCopy.retryLabelKey).toBeNull();
-    expect(pendingVideoCopy.otherVersionLabelKey).toBeNull();
-    expect(pendingVideoCopy.versionLabelPrefixKey).toBeNull();
   });
 });
 
-describe('publication resolver', () => {
-  it('omits the section while production assets and copy are pending', () => {
+describe('configuration-driven publication', () => {
+  it('hides the section when the general flag is off', () => {
+    expect(resolveFixture({ ...fixtureVideoConfiguration, enabled: false })).toEqual({
+      status: 'omitted',
+      reason: 'section-disabled',
+    });
+  });
+
+  it('hides the section when the configuration is not approved', () => {
+    expect(
+      resolveFixture({
+        ...fixtureVideoConfiguration,
+        approval: { status: 'pending', approvalReference: null, notes: 'pending' },
+      }),
+    ).toEqual({ status: 'omitted', reason: 'config-unapproved' });
+  });
+
+  it('omits production assets and copy while they are pending', () => {
     expect(
       resolveVideoSection({
-        record: pendingIntroVideos,
+        config: {
+          enabled: true,
+          languages: {
+            en: { enabled: true, asset: pendingIntroVideos.en },
+            es: { enabled: true, asset: pendingIntroVideos.es },
+          },
+          approval: fixtureApproval,
+        },
         copy: pendingVideoCopy,
         messages: fixtureMessages,
+      }),
+    ).toEqual({ status: 'omitted', reason: 'copy-pending' });
+  });
+
+  it('publishes one language without a selector when only one flag is on', () => {
+    const result = resolveFixture(fixtureEnglishOnlyConfiguration);
+
+    expect(result.status).toBe('published');
+
+    if (result.status !== 'published') {
+      throw new Error('The English-only fixture must publish.');
+    }
+
+    expect(result.view.versions.map((version) => version.language)).toEqual(['en']);
+    expect(result.view.showSelector).toBe(false);
+  });
+
+  it('publishes Spanish only when Spanish is the single enabled language', () => {
+    const result = resolveFixture(fixtureSpanishOnlyConfiguration);
+
+    if (result.status !== 'published') {
+      throw new Error('The Spanish-only fixture must publish.');
+    }
+
+    expect(result.view.versions.map((version) => version.language)).toEqual(['es']);
+    expect(result.view.showSelector).toBe(false);
+  });
+
+  it('offers the selector only when both languages are viable', () => {
+    const result = resolveFixture();
+
+    if (result.status !== 'published') {
+      throw new Error('The approved fixture must publish.');
+    }
+
+    expect(result.view.versions.map((version) => version.language)).toEqual(['en', 'es']);
+    expect(result.view.showSelector).toBe(true);
+  });
+
+  it('omits an enabled language whose asset is unapproved and keeps the viable one', () => {
+    const result = resolveFixture(
+      withEnglishAsset({
+        approval: { status: 'pending', approvalReference: null, notes: 'pending' },
+      }),
+    );
+
+    if (result.status !== 'published') {
+      throw new Error('The Spanish version must remain publishable.');
+    }
+
+    expect(result.view.versions.map((version) => version.language)).toEqual(['es']);
+    expect(result.view.showSelector).toBe(false);
+  });
+
+  it('hides the section when no enabled language remains viable', () => {
+    expect(
+      resolveFixture({
+        ...fixtureVideoConfiguration,
+        languages: {
+          en: { enabled: true, asset: null },
+          es: { enabled: true, asset: null },
+        },
       }),
     ).toEqual({ status: 'omitted', reason: 'assets-pending' });
   });
 
-  it('omits the section when only one language is approved', () => {
-    const result = resolveFixture({
-      ...fixtureVideoRecord,
-      es: {
-        ...fixtureVideoRecord.es,
-        videoSrc: null,
-      },
-    });
+  it('omits a language with a missing or unapproved poster and keeps the viable language', () => {
+    const missingPoster = resolveFixture(withEnglishAsset({ poster: null }));
 
-    expect(result).toEqual({ status: 'omitted', reason: 'assets-pending' });
-  });
+    if (missingPoster.status !== 'published') {
+      throw new Error('The Spanish version must remain publishable.');
+    }
 
-  it('omits a one-language record as an invalid pair', () => {
-    const oneLanguage = { en: fixtureVideoRecord.en } as unknown as IntroVideoRecord;
+    expect(missingPoster.view.versions.map((version) => version.language)).toEqual(['es']);
 
-    expect(
-      resolveVideoSection({
-        record: oneLanguage,
-        copy: fixtureVideoCopy,
-        messages: fixtureMessages,
+    const unapprovedPoster = resolveFixture(
+      withEnglishAsset({
+        poster: {
+          ...requirePoster(fixtureVideoRecord.en.poster),
+          approval: { status: 'pending', approvalReference: null, notes: 'poster pending' },
+        },
       }),
-    ).toEqual({ status: 'omitted', reason: 'invalid-pair' });
+    );
+
+    if (unapprovedPoster.status !== 'published') {
+      throw new Error('The Spanish version must remain publishable.');
+    }
+
+    expect(unapprovedPoster.view.versions.map((version) => version.language)).toEqual(['es']);
   });
 
-  it('omits an invalid pair with duplicate languages or invalid poster geometry', () => {
-    expect(
-      resolveFixture({ ...fixtureVideoRecord, es: { ...fixtureVideoRecord.es, language: 'en' } }),
-    ).toEqual({ status: 'omitted', reason: 'invalid-pair' });
+  it('omits a language with a missing rights note and keeps the viable language', () => {
+    const result = resolveFixture(withEnglishAsset({ rights: ' ' }));
 
-    expect(
-      resolveFixture(
-        withEnglish({ poster: { ...requirePoster(fixtureVideoRecord.en.poster), width: 0 } }),
-      ),
-    ).toEqual({ status: 'omitted', reason: 'invalid-pair' });
+    if (result.status !== 'published') {
+      throw new Error('The Spanish version must remain publishable.');
+    }
 
-    expect(
-      resolveFixture(
-        withEnglish({
-          poster: { ...requirePoster(fixtureVideoRecord.en.poster), aspectRatio: ' ' },
-        }),
-      ),
-    ).toEqual({ status: 'omitted', reason: 'invalid-pair' });
-  });
-
-  it('omits a missing poster', () => {
-    expect(resolveFixture(withEnglish({ poster: null }))).toEqual({
-      status: 'omitted',
-      reason: 'poster-missing',
-    });
-  });
-
-  it('omits a poster that is not separately approved', () => {
-    const poster = requirePoster(fixtureVideoRecord.en.poster);
-
-    expect(
-      resolveFixture(
-        withEnglish({
-          poster: {
-            ...poster,
-            approval: { status: 'pending', approvalReference: null, notes: 'poster pending' },
-          },
-        }),
-      ),
-    ).toEqual({ status: 'omitted', reason: 'poster-unapproved' });
-  });
-
-  it('omits a missing rights note', () => {
-    expect(resolveFixture(withEnglish({ rights: ' ' }))).toEqual({
-      status: 'omitted',
-      reason: 'rights-missing',
-    });
+    expect(result.view.versions.map((version) => version.language)).toEqual(['es']);
   });
 
   it('omits pending copy and a missing copy key', () => {
-    expect(resolveFixture(fixtureVideoRecord, pendingVideoCopy)).toEqual({
+    expect(resolveFixture(fixtureVideoConfiguration, pendingVideoCopy)).toEqual({
       status: 'omitted',
       reason: 'copy-pending',
     });
 
     expect(
-      resolveFixture(fixtureVideoRecord, {
+      resolveFixture(fixtureVideoConfiguration, {
         ...fixtureVideoCopy,
         headingKey: 'video.fixture.missing',
-      }),
-    ).toEqual({ status: 'omitted', reason: 'copy-key-missing' });
-
-    expect(
-      resolveFixture(fixtureVideoRecord, {
-        ...fixtureVideoCopy,
-        supportingKey: ' ',
       }),
     ).toEqual({ status: 'omitted', reason: 'copy-key-missing' });
   });
@@ -164,7 +209,7 @@ describe('publication resolver', () => {
     };
 
     expect(
-      resolveFixture(fixtureVideoRecord, {
+      resolveFixture(fixtureVideoConfiguration, {
         ...fixtureVideoCopy,
         approvalReference: approvedWithoutReference.approvalReference,
       }),
@@ -172,32 +217,28 @@ describe('publication resolver', () => {
   });
 
   it('omits a source known to be unavailable', () => {
-    expect(resolveFixture(fixtureVideoRecord, fixtureVideoCopy, () => false)).toEqual({
+    expect(resolveFixture(fixtureVideoConfiguration, fixtureVideoCopy, () => false)).toMatchObject({
       status: 'omitted',
       reason: 'media-file-missing',
     });
   });
 
-  it('publishes the approved fixture with interpolated own-language labels', () => {
+  it('publishes approved fixture versions with interpolated own-language labels', () => {
     const result = resolveFixture();
-
-    expect(result.status).toBe('published');
 
     if (result.status !== 'published') {
       throw new Error('The approved fixture must publish.');
     }
 
     expect(result.view.heading).toBe('Fixture introduction heading');
-    expect(result.view.languageGroupLabel).toBe('Fixture language group');
-    expect(result.view.captionNotice).toMatch(/captions are not available/);
-    expect(result.view.versions.en.label).toBe('English');
-    expect(result.view.versions.es.label).toBe('Español');
-    expect(result.view.versions.en.playerName).toBe('Fixture introduction video — English');
-    expect(result.view.versions.es.errorMessage).toBe(
+    expect(result.view.versions[0]?.label).toBe('English');
+    expect(result.view.versions[1]?.label).toBe('Español');
+    expect(result.view.versions[0]?.playerName).toBe('Fixture introduction video — English');
+    expect(result.view.versions[1]?.errorMessage).toBe(
       'The Español fixture introduction could not be loaded.',
     );
-    expect(result.view.versions.en.videoSrc).toBe('/media/introductions/fixture-video-en.mp4');
-    expect(result.view.versions.en.poster).toEqual({
+    expect(result.view.versions[0]?.videoSrc).toBe('/media/introductions/fixture-video-en.mp4');
+    expect(result.view.versions[0]?.poster).toEqual({
       src: '/media/introductions/fixture-poster-en.jpg',
       width: 1920,
       height: 1080,
@@ -221,8 +262,9 @@ describe('publication resolver', () => {
       'retryLabel',
       'otherVersionLabel',
       'versions',
+      'showSelector',
     ]);
-    expect(Object.keys(result.view.versions.en)).toEqual([
+    expect(Object.keys(result.view.versions[0] ?? {})).toEqual([
       'language',
       'label',
       'videoSrc',

@@ -6,9 +6,9 @@ import {
   resolveLifeSection,
 } from '@/features/life-outside-code';
 import {
-  pendingIntroVideos,
   pendingVideoCopy,
   resolveVideoSection,
+  videoConfiguration,
 } from '@/features/video-introductions';
 import { useAnchorFocus } from '@/features/site-navigation';
 import { getMessage } from '@/shared/i18n/messages';
@@ -19,21 +19,18 @@ import {
   assets,
   capabilityEntries,
   contactDestinations,
+  employerEntries,
   productEntries,
-  roleEntries,
   type AssetRef,
 } from '../model/content';
 import { navigation } from '../model/navigation';
 import {
-  pendingCapabilityIds,
-  pendingProductIds,
-  pendingRoleIds,
   resolveAssetView,
   resolveLink,
   toCapabilityViews,
   toContactViews,
+  toEmployerViews,
   toProductViews,
-  toRoleViews,
 } from '../model/presenters';
 
 import { HomePageLayout } from './HomePageLayout';
@@ -51,8 +48,8 @@ const assetView = (ref: AssetRef): AssetView =>
 
 /**
  * Landing-page resolver: builds the view model from the typed, approval-gated records and hands it
- * to `HomePageLayout`. Pending copy and assets stay clearly marked; the layout owns the D-013
- * section order and landmarks.
+ * to `HomePageLayout`. Production omits pending copy, facts, states, imagery, destinations, and
+ * review markers; the layout owns the D-013 section order and landmarks.
  */
 export const HomePage = (): ReactElement => {
   const { messages, locale } = useLocale();
@@ -66,6 +63,7 @@ export const HomePage = (): ReactElement => {
     menuLabels: {
       open: getMessage(messages, 'header.menuOpen'),
       close: getMessage(messages, 'header.menuClose'),
+      dialogLabel: getMessage(messages, 'header.menuLabel'),
     },
   };
 
@@ -77,7 +75,6 @@ export const HomePage = (): ReactElement => {
     primary: resolveLink(navigation.heroPrimary, messages),
     secondary: resolveLink(navigation.heroSecondary, messages),
     portrait: assetView({ id: 'asset-hero-portrait' }),
-    brush: resolveAssetView({ id: 'asset-hero-brush' }, assets),
   };
 
   const skills = {
@@ -85,7 +82,7 @@ export const HomePage = (): ReactElement => {
     eyebrow: null,
     supporting: null,
     items: toCapabilityViews(capabilityEntries, messages, assets),
-    pendingIds: pendingCapabilityIds(capabilityEntries),
+    pendingIds: [],
   };
 
   const about = {
@@ -97,20 +94,18 @@ export const HomePage = (): ReactElement => {
   const experience = {
     heading: getMessage(messages, 'experience.heading'),
     supporting: null,
-    roles: toRoleViews(roleEntries, messages, locale, assets),
-    pendingIds: pendingRoleIds(roleEntries),
-    photo: assetView({ id: 'asset-experience-photo' }),
+    employers: toEmployerViews(employerEntries, messages, locale, assets),
+    pendingIds: [],
   };
 
   const ecosystem = {
     heading: getMessage(messages, 'ecosystem.heading'),
     supporting: null,
     products: toProductViews(productEntries, messages, assets),
-    pendingIds: pendingProductIds(productEntries),
   };
 
   const videoSection = resolveVideoSection({
-    record: pendingIntroVideos,
+    config: videoConfiguration,
     copy: pendingVideoCopy,
     messages,
   });
@@ -130,9 +125,8 @@ export const HomePage = (): ReactElement => {
   const footer = {
     brand: getMessage(messages, 'header.brand'),
     line: null,
-    linePending: true,
     explore: navigation.footerExplore.map((target) => resolveLink(target, messages)),
-    connect: navigation.footerConnect.map((target) => resolveLink(target, messages)),
+    connect: toContactViews(contactDestinations, messages),
     legal: null,
     labels: {
       explore: getMessage(messages, 'footer.explore'),

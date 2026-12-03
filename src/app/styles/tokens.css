@@ -122,6 +122,12 @@
   /* Proposed — mobile upper bound; mobile stays the utility default (design-system §10) */
   --breakpoint-mobile-max: 47.9375rem;
 
+  /* Proposed — motion.duration-fast (design-system §9); subject to OI-01/owner approval */
+  --motion-duration-fast: 160ms;
+
+  /* Proposed — motion.easing-standard (design-system §9); subject to OI-01/owner approval */
+  --motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+
   /* Approx. — border.hairline (1px color.border-subtle) */
   --border-hairline: 1px solid var(--color-border-subtle);
 
@@ -139,4 +145,11 @@
   --surface-accent: var(--color-blue-accent);
   --surface-pale-teal: var(--color-surface-pale-teal);
   --surface-tag: var(--color-surface-tag);
+}
+
+/* Proposed — motion.duration-fast is suppressed to 0 under reduced motion (design-system §9) */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-duration-fast: 0ms;
+  }
 }

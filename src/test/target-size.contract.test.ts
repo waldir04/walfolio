@@ -14,7 +14,9 @@ const source = (suffix: string): string => {
 
 const targetSources = [
   'shared/ui/ButtonLink.tsx',
+  'shared/ui/Disclosure.tsx',
   'features/site-navigation/ui/MobileNav.tsx',
+  'features/site-navigation/ui/MobileMenuDialog.tsx',
   'widgets/site-chrome/ui/SiteHeader.tsx',
   'widgets/site-chrome/ui/SiteFooter.tsx',
   'features/language-switcher/ui/LanguageSwitcher.tsx',
@@ -45,6 +47,19 @@ describe('target-size contract', () => {
     expect(switcher).toContain('min-w-(--layout-target-min)');
   });
 
+  it('meets the target for the hamburger/X trigger and overlay controls', () => {
+    const trigger = source('features/site-navigation/ui/MobileNav.tsx');
+    const dialog = source('features/site-navigation/ui/MobileMenuDialog.tsx');
+
+    expect(trigger).toContain('min-h-(--layout-target-min)');
+    expect(trigger).toContain('min-w-(--layout-target-min)');
+    expect(dialog).toContain('min-h-(--layout-target-min)');
+    expect(dialog).toContain('min-w-(--layout-target-min)');
+    expect(dialog).toContain('LanguageSwitcher');
+    expect(dialog).toContain('data-menu-topbar="true"');
+    expect(dialog).toContain('data-menu-close="true"');
+  });
+
   it('meets the target for the video language choices', () => {
     const control = source('features/video-introductions/ui/VideoLanguageControl.tsx');
     expect(control).toContain('min-h-(--layout-target-min)');
@@ -55,6 +70,18 @@ describe('target-size contract', () => {
     const player = source('features/video-introductions/ui/VideoPlayer.tsx');
     expect(player).toContain('min-h-(--layout-target-min)');
     expect(player).toContain('min-w-(--layout-target-min)');
+  });
+
+  it('delegates experience disclosure targets to the shared primitive', () => {
+    for (const file of [
+      'pages/home/ui/sections/experience/EmployerCard.tsx',
+      'pages/home/ui/sections/experience/ProjectCard.tsx',
+      'pages/home/ui/sections/experience/AchievementItem.tsx',
+    ]) {
+      expect(source(file), `${file} must use the shared disclosure`).toContain(
+        "from '@/shared/ui/Disclosure'",
+      );
+    }
   });
 
   it('contains no waiver or suppression for a standalone target failure', () => {

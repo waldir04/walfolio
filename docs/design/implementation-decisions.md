@@ -119,12 +119,12 @@ The **Status** column records per-section visual composition; section inclusion,
 | Airfolio section | Walfolio section | Action | What changes | Dependencies |
 | --- | --- | --- | --- | --- |
 | Header / navigation | Header | **Adapt** | Remove Pages dropdown, Cart, Shop; add anchor nav; keep Contact CTA; add the required language switcher (D-002 / D-010) | OI-09 |
-| Hero | Hero | **Reuse + adapt** | Replace heading, eyebrow, body, CTAs, portrait; keep split layout, brush, shapes | OI-03, OI-13 |
+| Hero | Hero | **Reuse + adapt** | Replace heading, eyebrow, body, CTAs, portrait; keep the split layout and decorative shapes; omit the reference brush (D-015) | OI-03, OI-13 |
 | Trust strip | — | **Omit unless verified** | No unverified company logos or claims | OI-17 |
 | Services | Skills & Capabilities | **Adapt** | Reframe from services to capabilities; four cards; remove sales language | OI-04, OI-13 |
 | About | About Me | **Reuse + adapt** | Replace copy and photo; remove stat cards unless verified data exists | OI-05, OI-13 |
-| Experience | Professional Experience | **Reuse + adapt** | Replace roles, dates, organizations, descriptions; replace image | OI-06, OI-13 |
-| Projects | Wal Ecosystem | **Adapt + combine** | Use project cards for Walday/Walplay; add honest status tags; link to detail pages; scalable for future products | OI-07, OI-08, OI-13 |
+| Experience | Professional Experience | **Reuse + adapt** | Replace roles, dates, organizations, descriptions; use an abstract/typographic composition instead of a personal photo (D-015) | OI-06, OI-13 |
+| Projects | Wal Ecosystem | **Adapt + combine** | Use project cards for Walday/Walplay; add honest status tags; enable the detail link only for an owner-published product and show a visible disabled action while unpublished; scalable for future products | OI-07, OI-08, OI-13 |
 | Testimonials | — | **Omit** | No real testimonials; no substitute personal quote | D4, D5 |
 | FAQs | — | **Omit** | No FAQ content; no pale-teal CTA card | D4 |
 | Pre-footer CTA | Contact | **Reuse + adapt** | Personal contact prompt; email/profile actions; keep navy band and inverted buttons | OI-09 |
@@ -184,7 +184,7 @@ The **Status** column records per-section visual composition; section inclusion,
 - One card per product: Walday and Walplay.
 - Present the products as work in progress, not as commercial offerings. No pricing, sales funnel, or marketing CTA.
 - Use one of the three owner-approved availability states — In development, Functional prototype, Available (D-012); the per-product state and description remain Open (OD-04 / OI-07).
-- Link to each product detail page.
+- Link to each product detail page only when the product is owner-published; while unpublished, render a visible `aria-disabled` action with no `href` (D-015 / OQ-06).
 - The grid must accept future products without a redesign.
 - Optional visuals must not imply finished functionality.
 - If non-Wal selected projects are included, they use the same card pattern (OI-08).
@@ -218,15 +218,21 @@ Breakpoints are defined in [`design-system.md`](./design-system.md) as `breakpoi
 
 | Section | Desktop (reference-verified; adapted content) | Tablet (Proposed) | Mobile (Proposed) |
 | --- | --- | --- | --- |
-| Header | Single row: logo, navigation, Contact CTA | Logo + CTA visible; nav behind a menu trigger; language switcher in the menu | Logo + menu trigger; CTA may remain visible or move into the menu |
-| Hero | Two columns: text left, portrait right | Two columns through the upper tablet range, then stack text above portrait | Single column; text first, portrait second; CTAs stack or full-width; decorations reduced |
+| Header | Single row: logo, navigation, Contact CTA | Logo + inline nav hidden behind a hamburger/X trigger; flag-plus-code language selector immediately left of the trigger | Logo + hamburger/X trigger; flag-plus-code language selector immediately left of the trigger |
+| Hero | Two columns: text left, portrait right | Two columns through the upper tablet range, then stack text above portrait | Single column; text first, portrait second; CTAs stack at equal width |
 | Skills | 4 capability cards in one row | 2×2 grid | Single column |
 | About | Photo left, content right | Stack photo above content or content above photo; keep a single reading column | Single column; photo first or after the intro; no stat cards by default |
-| Experience | Content left with 2×2 cards; photo right | Stack media below the cards; keep 2×2 cards where width allows | Single column; cards 1×1; media after content |
+| Experience | Content left; abstract/typographic composition right | Two columns; abstract composition beside the cards | Single column; abstract composition hidden |
 | Wal Ecosystem | 2-column project cards (two initial entries; scalable) | 2 columns through the tablet range, then 1 column | Single column; media above text |
 | Contact | Centered navy band with two buttons | Centered band; buttons may wrap | Centered band; buttons stack full-width |
 | Footer | Brand + Explore/Connect columns + legal | Brand + 2 link columns | Brand + stacked link groups |
 | Product pages | Proposed extension layout (no reference) | Stack product hero media/content | Single column; status and summary remain above the fold |
+
+The language-selector placement is a Proposed header addition (D-002, D-010). Its options use
+verified official flag artwork plus visible `EN`/`ES` codes in a 32 px × 16 px
+(`--space-6` × `--space-4`) slot, preserving native aspect ratio without cropping or distortion. The
+open overlay top bar reproduces the selector-beside-trigger cluster and does not duplicate the brand
+or render a bottom close control.
 
 ### 6.2 Responsive principles
 
@@ -237,7 +243,7 @@ Breakpoints are defined in [`design-system.md`](./design-system.md) as `breakpoi
 - Keep the 4→2→1 grid reflow for card sets.
 - Keep tap targets at least 44 × 44 px.
 - Preserve visible focus indicators; ensure decorative clipping does not cut focus rings.
-- Reduce or reposition the brush and geometric shapes on small screens.
+- Reduce or reposition the geometric shapes on small screens; the Hero renders only the portrait.
 - Test Spanish copy expansion; headings may need different line breaks.
 - Validate the angled dividers for horizontal overflow and safe-area behavior.
 
@@ -395,7 +401,7 @@ This section records considerations, not a technology choice.
 - Use explicit width/height or aspect ratios to prevent layout shift.
 - Prefer AVIF/WebP with responsive `srcset`/`sizes`.
 - Prioritize the hero image; lazy-load below-the-fold media.
-- Keep the hero portrait cutout and brush visually faithful without shipping oversized files.
+- Keep the hero portrait cutout visually faithful without shipping oversized files; no secondary brush is rendered (D-015).
 - Recreate geometric decorations as SVG where practical.
 - Do not publish product screenshots that imply unavailable functionality.
 
@@ -461,9 +467,9 @@ This section records considerations, not a technology choice.
 | Walfolio/Waldir wordmark | Header, footer | Open | OI-13 |
 | Favicon | Browser identity | Open | OI-13 |
 | Hero portrait cutout | Hero | Open | Transparent or approved crop |
-| Hero brush stroke | Hero | Open | Transparent raster or SVG recreation |
+| Hero brush stroke | Hero | Removed | Superseded by D-015; the Hero has no secondary decoration |
 | About photograph | About Me | Open | Personal/work imagery |
-| Experience photograph | Professional Experience | Open | Personal/work imagery |
+| Experience abstract composition | Professional Experience | Implemented | CSS/typographic composition; no personal photo (D-015) |
 | Walday visual(s) | Wal card, product page | Open | Must not imply finished functionality |
 | Walplay visual(s) | Wal card, product page | Open | Must not imply finished functionality |
 | Additional project visuals | Selected work (if approved) | Open | OI-08 |
@@ -514,7 +520,7 @@ This section records considerations, not a technology choice.
 | OI-10 | Resolved (content pending) | Spanish depth and language switcher | OD-01, D-002, D-010 | Full parity required; switcher shipped per D-002 | Complete and approve EN/ES content before release; fallback is defect-only |
 | OI-11 | Open (Proposed approved) | Video Introductions | OD-03, OD-10, D-005 | Conditional section; layout approved as Proposed, not Airfolio-verified | Implement the approved single-column Proposed layout and validate at supported widths |
 | OI-12 | Open (image pending) | Life Outside Code | D-007, D-008, D-009, OI-13 | Included; EN/ES copy approved; placement and layout approved as Proposed; optional image and alt text pending | Implement the approved placement/layout; supply the optional photograph and alt text |
-| OI-13 | Open | Asset availability and rights | Assets | Hero, About, Experience, Wal, logo, icons, and font files cannot be final; the Life Outside Code photograph and its alt text are pending; video and poster rights are resolved (D-006) | Owner supplies assets; use only clearly marked development placeholders |
+| OI-13 | Open | Asset availability and rights | Assets | Hero, About, Wal, logo, icons, and font files cannot be final; the Experience right column uses an implemented abstract composition with no photo; the Life Outside Code photograph and its alt text are pending; video and poster rights are resolved (D-006) | Owner supplies assets; use only clearly marked development placeholders |
 | OI-14 | Resolved (D-014) | Accessibility conformance target | OD-06 / D-014 | Acceptance criteria use WCAG 2.2 AA as an internal target; no public conformance claim | Apply the internal target across all published pages and both locales; keep the D-003 caption exception documented |
 | OI-15 | Open | Teal button contrast resolution | Independent of D-014 | Primary button styling cannot be finalized; the site-wide target does not approve a token or exception | Documented concern only; no change or exception approved |
 | OI-16 | Open | Product detail page design approval | Extension | Walday/Walplay pages have no reference | Use the Proposed extension in §7 |

@@ -1,16 +1,18 @@
 import type { Locale, Messages, TranslationKey } from '@/shared/i18n/messages';
 import { getMessage } from '@/shared/i18n/messages';
 
-import type { IntroVideoAsset, IntroVideoRecord, PosterAsset } from './introVideos';
+import type { IntroVideoAsset, PosterAsset } from './introVideos';
 import { isVideoApproved, toPublicAssetSrc } from './introVideos';
+import type { VideoConfiguration } from './videoConfig';
 
 /**
  * Copy record and publication resolver for the video section.
  *
  * Copy approval is separate from video approval so an approved recording cannot be published with
- * invented labels. The production record is `pending` with null keys; the resolver then omits the
- * section instead of rendering a raw key, an empty string, or provisional copy. Fixtures under
- * `src/test/` supply approved copy for tests only.
+ * invented labels. Resolution is configuration-driven: a language publishes only when it is enabled,
+ * its asset and poster are approved, its rights note exists, its copy key resolves, and the source is
+ * available. Zero viable languages hide the whole section; one viable language renders without a
+ * selector; two render the selector.
  */
 
 export type PendingVideoCopy = {
@@ -80,25 +82,31 @@ export type VideoSectionView = {
   readonly captionNotice: string;
   readonly retryLabel: string;
   readonly otherVersionLabel: string;
-  readonly versions: Readonly<Record<Locale, VideoVersionView>>;
+  /** One or two viable versions, in English-then-Español order. */
+  readonly versions: readonly VideoVersionView[];
+  /** True only when both languages are viable. */
+  readonly showSelector: boolean;
 };
 
 export type OmissionReason =
+  | 'section-disabled'
+  | 'config-unapproved'
+  | 'language-disabled'
   | 'assets-pending'
-  | 'invalid-pair'
   | 'poster-missing'
   | 'poster-unapproved'
   | 'rights-missing'
   | 'copy-pending'
   | 'copy-key-missing'
-  | 'media-file-missing';
+  | 'media-file-missing'
+  | 'no-viable-language';
 
 export type SectionAvailability =
   | { readonly status: 'omitted'; readonly reason: OmissionReason }
   | { readonly status: 'published'; readonly view: VideoSectionView };
 
 export type ResolveVideoSectionInput = {
-  readonly record: IntroVideoRecord;
+  readonly config: VideoConfiguration;
   readonly copy: VideoSectionCopy;
   readonly messages: Messages;
   /**
@@ -107,6 +115,8 @@ export type ResolveVideoSectionInput = {
    */
   readonly isSourceAvailable?: (src: string) => boolean;
 };
+
+const LANGUAGE_ORDER: readonly Locale[] = ['en', 'es'];
 
 const omitted = (reason: OmissionReason): SectionAvailability => ({ status: 'omitted', reason });
 
@@ -119,94 +129,120 @@ const hasValidGeometry = (poster: PosterAsset): boolean =>
   poster.height > 0 &&
   poster.aspectRatio.trim() !== '';
 
-const hasValidPairShape = (record: IntroVideoRecord): boolean => {
-  const assets: readonly IntroVideoAsset[] = [record.en, record.es];
-
-  return (
-    record.en.language === 'en' &&
-    record.es.language === 'es' &&
-    assets.every((asset) => asset.videoFormat === 'video/mp4') &&
-    assets.every((asset) => asset.poster === null || hasValidGeometry(asset.poster))
-  );
-};
-
 const interpolateLanguage = (template: string, label: string): string =>
   template.replaceAll('{language}', label);
 
+const resolveMessage = (messages: Messages, key: TranslationKey | null): string | null => {
+  if (!hasText(key)) {
+    return null;
+  }
+
+  try {
+    const value = getMessage(messages, key);
+    return value.trim() === '' ? null : value;
+  } catch {
+    return null;
+  }
+};
+
+type ViableLanguage = {
+  readonly view: VideoVersionView;
+  readonly order: number;
+};
+
+const resolveLanguage = (
+  language: Locale,
+  asset: IntroVideoAsset,
+  messages: Messages,
+  playerNameTemplate: string,
+  errorMessageTemplate: string,
+  isSourceAvailable: (src: string) => boolean,
+): ViableLanguage | OmissionReason => {
+  const videoSrc = asset.videoSrc;
+
+  if (!isVideoApproved(asset.approval) || !hasText(videoSrc)) {
+    return 'assets-pending';
+  }
+
+  const poster = asset.poster;
+
+  if (poster === null) {
+    return 'poster-missing';
+  }
+
+  if (!isVideoApproved(poster.approval)) {
+    return 'poster-unapproved';
+  }
+
+  if (!hasValidGeometry(poster)) {
+    return 'poster-missing';
+  }
+
+  if (!hasText(asset.rights)) {
+    return 'rights-missing';
+  }
+
+  const label = resolveMessage(messages, asset.labelKey);
+
+  if (label === null) {
+    return 'copy-key-missing';
+  }
+
+  if (!isSourceAvailable(videoSrc) || !isSourceAvailable(poster.src)) {
+    return 'media-file-missing';
+  }
+
+  return {
+    order: LANGUAGE_ORDER.indexOf(language),
+    view: {
+      language,
+      label,
+      videoSrc: toPublicAssetSrc(videoSrc),
+      videoFormat: 'video/mp4',
+      poster: {
+        src: toPublicAssetSrc(poster.src),
+        width: poster.width,
+        height: poster.height,
+        aspectRatio: poster.aspectRatio,
+      },
+      playerName: interpolateLanguage(playerNameTemplate, label),
+      errorMessage: interpolateLanguage(errorMessageTemplate, label),
+    },
+  };
+};
+
 /**
- * Resolves the section to `published` only when both versions, both posters, the rights note, and
- * every required copy key are approved and resolvable. Otherwise returns the first omission reason.
+ * Resolves the configuration to zero, one, or two viable language versions. The returned view never
+ * forces both languages to exist. Any enabled-but-unviable language is omitted; when none remain the
+ * section is omitted entirely.
  */
 export const resolveVideoSection = ({
-  record,
+  config,
   copy,
   messages,
   isSourceAvailable = () => true,
 }: ResolveVideoSectionInput): SectionAvailability => {
-  if (record.en === undefined || record.es === undefined) {
-    return omitted('invalid-pair');
+  if (!config.enabled) {
+    return omitted('section-disabled');
   }
 
-  const enVideoSrc = record.en.videoSrc;
-  const esVideoSrc = record.es.videoSrc;
-
-  if (
-    !isVideoApproved(record.en.approval) ||
-    !isVideoApproved(record.es.approval) ||
-    !hasText(enVideoSrc) ||
-    !hasText(esVideoSrc)
-  ) {
-    return omitted('assets-pending');
-  }
-
-  if (!hasValidPairShape(record)) {
-    return omitted('invalid-pair');
-  }
-
-  const enPoster = record.en.poster;
-  const esPoster = record.es.poster;
-
-  if (enPoster === null || esPoster === null) {
-    return omitted('poster-missing');
-  }
-
-  if (!isVideoApproved(enPoster.approval) || !isVideoApproved(esPoster.approval)) {
-    return omitted('poster-unapproved');
-  }
-
-  if (!hasText(record.en.rights) || !hasText(record.es.rights)) {
-    return omitted('rights-missing');
+  if (!isVideoApproved(config.approval)) {
+    return omitted('config-unapproved');
   }
 
   if (copy.status !== 'approved' || !hasText(copy.approvalReference)) {
     return omitted('copy-pending');
   }
 
-  const resolveMessage = (key: TranslationKey | null): string | null => {
-    if (!hasText(key)) {
-      return null;
-    }
-
-    try {
-      const value = getMessage(messages, key);
-      return value.trim() === '' ? null : value;
-    } catch {
-      return null;
-    }
-  };
-
-  const heading = resolveMessage(copy.headingKey);
-  const languageGroupLabel = resolveMessage(copy.languageGroupKey);
-  const playerNameTemplate = resolveMessage(copy.playerNameKey);
-  const captionNotice = resolveMessage(copy.captionNoticeKey);
-  const errorMessageTemplate = resolveMessage(copy.errorMessageKey);
-  const retryLabel = resolveMessage(copy.retryLabelKey);
-  const otherVersionLabel = resolveMessage(copy.otherVersionLabelKey);
-  const supporting = copy.supportingKey === null ? null : resolveMessage(copy.supportingKey);
-  const versionLabelPrefix =
-    copy.versionLabelPrefixKey === null ? null : resolveMessage(copy.versionLabelPrefixKey);
-  const enLabel = resolveMessage(record.en.labelKey);
-  const esLabel = resolveMessage(record.es.labelKey);
+  const heading = resolveMessage(messages, copy.headingKey);
+  const languageGroupLabel = resolveMessage(messages, copy.languageGroupKey);
+  const playerNameTemplate = resolveMessage(messages, copy.playerNameKey);
+  const captionNotice = resolveMessage(messages, copy.captionNoticeKey);
+  const errorMessageTemplate = resolveMessage(messages, copy.errorMessageKey);
+  const retryLabel = resolveMessage(messages, copy.retryLabelKey);
+  const otherVersionLabel = resolveMessage(messages, copy.otherVersionLabelKey);
+  const supporting = resolveMessage(messages, copy.supportingKey);
+  const versionLabelPrefix = resolveMessage(messages, copy.versionLabelPrefixKey);
 
   if (
     heading === null ||
@@ -215,9 +251,7 @@ export const resolveVideoSection = ({
     captionNotice === null ||
     errorMessageTemplate === null ||
     retryLabel === null ||
-    otherVersionLabel === null ||
-    enLabel === null ||
-    esLabel === null
+    otherVersionLabel === null
   ) {
     return omitted('copy-key-missing');
   }
@@ -230,34 +264,45 @@ export const resolveVideoSection = ({
     return omitted('copy-key-missing');
   }
 
-  if (
-    !isSourceAvailable(enVideoSrc) ||
-    !isSourceAvailable(esVideoSrc) ||
-    !isSourceAvailable(enPoster.src) ||
-    !isSourceAvailable(esPoster.src)
-  ) {
-    return omitted('media-file-missing');
+  const viable: ViableLanguage[] = [];
+  let firstReason: OmissionReason = 'no-viable-language';
+
+  for (const language of LANGUAGE_ORDER) {
+    const state = config.languages[language];
+
+    if (!state.enabled) {
+      continue;
+    }
+
+    if (state.asset === null) {
+      firstReason = 'assets-pending';
+      continue;
+    }
+
+    const result = resolveLanguage(
+      language,
+      state.asset,
+      messages,
+      playerNameTemplate,
+      errorMessageTemplate,
+      isSourceAvailable,
+    );
+
+    if (typeof result === 'string') {
+      firstReason = result;
+      continue;
+    }
+
+    viable.push(result);
   }
 
-  const buildVersion = (
-    language: Locale,
-    label: string,
-    videoSrc: string,
-    poster: PosterAsset,
-  ): VideoVersionView => ({
-    language,
-    label,
-    videoSrc: toPublicAssetSrc(videoSrc),
-    videoFormat: 'video/mp4',
-    poster: {
-      src: toPublicAssetSrc(poster.src),
-      width: poster.width,
-      height: poster.height,
-      aspectRatio: poster.aspectRatio,
-    },
-    playerName: interpolateLanguage(playerNameTemplate, label),
-    errorMessage: interpolateLanguage(errorMessageTemplate, label),
-  });
+  if (viable.length === 0) {
+    return omitted(firstReason);
+  }
+
+  const versions = viable
+    .sort((left, right) => left.order - right.order)
+    .map((entry) => entry.view);
 
   return {
     status: 'published',
@@ -269,10 +314,8 @@ export const resolveVideoSection = ({
       captionNotice,
       retryLabel,
       otherVersionLabel,
-      versions: {
-        en: buildVersion('en', enLabel, enVideoSrc, enPoster),
-        es: buildVersion('es', esLabel, esVideoSrc, esPoster),
-      },
+      versions,
+      showSelector: versions.length === 2,
     },
   };
 };

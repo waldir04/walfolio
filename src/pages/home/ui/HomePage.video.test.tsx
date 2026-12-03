@@ -1,19 +1,21 @@
 import { screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const state = vi.hoisted<{ view: unknown }>(() => ({ view: null }));
 
 vi.mock('@/features/video-introductions', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/features/video-introductions')>();
-  const fixtures = await import('@/test/fixtures/videoIntroductions');
 
   return {
     ...actual,
     resolveVideoSection: () => ({
       status: 'published' as const,
-      view: fixtures.fixtureVideoSectionView,
+      view: state.view,
     }),
   };
 });
 
+import { fixtureVideoSectionView } from '@/test/fixtures/videoIntroductions';
 import { renderWithProviders } from '@/test/render';
 
 import { HomePage } from './HomePage';
@@ -25,6 +27,10 @@ const elementIndex = (element: Element | null): number => {
 
   return Array.from(document.querySelectorAll('*')).indexOf(element);
 };
+
+beforeEach(() => {
+  state.view = fixtureVideoSectionView;
+});
 
 describe('HomePage published video section', () => {
   it('places the section between Ecosystem and Contact with one H2', () => {
@@ -48,6 +54,33 @@ describe('HomePage published video section', () => {
 
     expect(document.querySelectorAll('a[href="#video"]')).toHaveLength(0);
     expect(screen.queryByRole('link', { name: /introduction/i })).toBeNull();
+  });
+
+  it('renders a single viable language without a selector', () => {
+    const firstVersion = fixtureVideoSectionView.versions.at(0);
+
+    if (firstVersion === undefined) {
+      throw new Error('The fixture must expose a first version.');
+    }
+
+    state.view = {
+      ...fixtureVideoSectionView,
+      versions: [firstVersion],
+      showSelector: false,
+    };
+
+    renderWithProviders(<HomePage />);
+
+    expect(screen.queryByRole('group', { name: 'Fixture language group' })).toBeNull();
+    expect(screen.getByLabelText('Fixture introduction video — English')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Fixture introduction video — Español')).toBeNull();
+  });
+
+  it('shows the selector when both languages are viable regardless of the site locale', () => {
+    renderWithProviders(<HomePage />, { localeProviderProps: { initialLocale: 'es' } });
+
+    expect(screen.getByRole('group', { name: 'Fixture language group' })).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /English|Español/ })).toHaveLength(4);
   });
 
   it('keeps the heading hierarchy sequential without a skip', () => {

@@ -46,7 +46,7 @@ describe('navigation link contract', () => {
     }
   });
 
-  it('presents the exact five header destinations in order after the brand', () => {
+  it('presents the four section destinations and one Contact CTA after the brand', () => {
     render(<App />);
 
     const nav = screen.getByRole('navigation', { name: 'Primary' });
@@ -54,15 +54,25 @@ describe('navigation link contract', () => {
       anchor.getAttribute('href'),
     );
 
-    expect(hrefs).toEqual([
-      '#top',
-      '#about',
-      '#skills',
-      '#experience',
-      '#ecosystem',
-      '#contact',
-      '#contact',
-    ]);
+    expect(hrefs).toEqual(['#top', '#about', '#skills', '#experience', '#ecosystem', '#contact']);
+    expect(hrefs.filter((href) => href === '#contact')).toHaveLength(1);
+    expect(hrefs.indexOf('#contact')).toBe(hrefs.length - 1);
+  });
+
+  it('orders the language selector before the hamburger/X trigger with no duplicate selector', () => {
+    const { container } = render(<App />);
+    const header = screen.getByRole('banner');
+    const selector = header.querySelector('[role="group"][aria-label="Language"]');
+    const trigger = container.querySelector('[data-menu-trigger="true"]');
+
+    expect(selector).not.toBeNull();
+    expect(trigger).not.toBeNull();
+    expect(selector?.compareDocumentPosition(trigger as Node)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(screen.getAllByRole('group', { name: 'Language' })).toHaveLength(1);
+    expect(container.querySelectorAll('[data-menu-trigger="true"]')).toHaveLength(1);
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   it('resolves every fragment to an existing section and keeps destinations unique', () => {
@@ -76,7 +86,8 @@ describe('navigation link contract', () => {
     }
 
     const headerDestinations = new Set(navigation.header.map((target) => target.href));
-    expect(headerDestinations.size).toBe(5);
+    expect(headerDestinations.size).toBe(4);
+    expect(headerDestinations.has('#contact')).toBe(false);
     expect(contentSectionIds).toHaveLength(6);
   });
 
@@ -126,7 +137,6 @@ describe('product page navigation contract', () => {
       '/#skills',
       '/#experience',
       '/#ecosystem',
-      '/#contact',
       '/#contact',
     ]);
   });

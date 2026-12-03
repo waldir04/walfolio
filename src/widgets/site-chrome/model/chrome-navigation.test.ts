@@ -17,14 +17,14 @@ const allTargets = (targets: ReturnType<typeof createChromeNavigation>): Navigat
 ];
 
 describe('chrome navigation registry', () => {
-  it('registers the five header destinations in order', () => {
+  it('registers the four header destinations without Contact', () => {
     expect(productChromeNavigation.header.map((target) => target.labelKey)).toEqual([
       'header.nav.about',
       'header.nav.skills',
       'header.nav.experience',
       'header.nav.ecosystem',
-      'header.nav.contact',
     ]);
+    expect(productChromeNavigation.headerContact.labelKey).toBe('header.contactCta');
   });
 
   it('uses in-page fragments on home and cross-page paths elsewhere', () => {
@@ -34,7 +34,6 @@ describe('chrome navigation registry', () => {
       '#skills',
       '#experience',
       '#ecosystem',
-      '#contact',
     ]);
 
     expect(productChromeNavigation.brand.href).toBe('/#top');
@@ -43,7 +42,6 @@ describe('chrome navigation registry', () => {
       '/#skills',
       '/#experience',
       '/#ecosystem',
-      '/#contact',
     ]);
     expect(productChromeNavigation.headerContact.href).toBe('/#contact');
   });

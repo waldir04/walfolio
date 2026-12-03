@@ -1,7 +1,6 @@
 import type { MouseEventHandler, ReactElement } from 'react';
 
 import { ButtonLink, type LinkView } from '@/shared/ui/ButtonLink';
-import { PendingContent } from '@/shared/ui/PendingContent';
 import { SectionShell } from '@/shared/ui/SectionShell';
 
 export type ContactSectionProps = {
@@ -11,7 +10,11 @@ export type ContactSectionProps = {
   readonly onNavigate: MouseEventHandler<HTMLAnchorElement>;
 };
 
-/** Contact: navy band, approved invitation, and registry-driven inverted link actions. No form. */
+/**
+ * Contact: navy band, heading, approved invitation, and direct approved actions. When the invitation
+ * is pending the heading renders alone; when no destination is approved all actions are omitted.
+ * No form and no pending marker reach production.
+ */
 export const ContactSection = ({
   heading,
   invitation,
@@ -23,13 +26,11 @@ export const ContactSection = ({
       <h2 id="contact-heading" className="text-h2-mobile font-heading text-white md:text-h2">
         {heading}
       </h2>
-      <div className="mt-(--space-4)">
-        {invitation ? (
+      {invitation === null ? null : (
+        <div className="mt-(--space-4)">
           <p className="text-lg text-white">{invitation}</p>
-        ) : (
-          <PendingContent id="contact-invitation" />
-        )}
-      </div>
+        </div>
+      )}
       {actions.length > 0 ? (
         <ul className="mt-(--space-6) flex flex-col items-stretch justify-center gap-(--space-3) sm:flex-row sm:items-center">
           {actions.map((action) => (
@@ -38,11 +39,7 @@ export const ContactSection = ({
             </li>
           ))}
         </ul>
-      ) : (
-        <div className="mt-(--space-6)">
-          <PendingContent id="contact-destinations" />
-        </div>
-      )}
+      ) : null}
     </div>
   </SectionShell>
 );

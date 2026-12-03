@@ -58,12 +58,13 @@ describe('ContactSection', () => {
     expect(link).toHaveAccessibleName('Professional profile (opens in a new tab)');
   });
 
-  it('marks pending invitation and destinations', () => {
+  it('renders the heading alone when the invitation is pending and no destination is approved', () => {
     renderWithProviders(
       <ContactSection heading="Contact" invitation={null} actions={[]} onNavigate={vi.fn()} />,
     );
 
-    expect(document.querySelector('[data-pending-content="contact-invitation"]')).not.toBeNull();
-    expect(document.querySelector('[data-pending-content="contact-destinations"]')).not.toBeNull();
+    expect(screen.getByRole('heading', { level: 2, name: 'Contact' })).toBeInTheDocument();
+    expect(screen.queryByRole('link')).toBeNull();
+    expect(document.querySelector('[data-pending-content]')).toBeNull();
   });
 });

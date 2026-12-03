@@ -1,5 +1,5 @@
 import { isApproved, type EvidenceRecord, type ProductIdentity } from '@/entities/product';
-import { getMessage, type Messages } from '@/shared/i18n/messages';
+import { getMessage, type Messages, type TranslationKey } from '@/shared/i18n/messages';
 import type { AssetView } from '@/shared/ui/AssetSlot';
 import type { LinkView } from '@/shared/ui/ButtonLink';
 
@@ -14,6 +14,7 @@ import {
   type ProductDetailContent,
   type ProjectLink,
   type ProjectLinkKind,
+  type ScreenshotItem,
   type TechnicalKind,
   type TechnicalRecord,
 } from './content';
@@ -291,3 +292,145 @@ export const toProcessViews = (
 /** Approved overview copy, or `null` so the whole region is omitted. */
 export const toOverviewText = (content: ProductDetailContent, messages: Messages): string | null =>
   copyText(content.overview, messages);
+
+export type GalleryItemView = {
+  readonly id: string;
+  readonly src: string;
+  readonly alt: string;
+  readonly caption: string | null;
+  readonly width: number;
+  readonly height: number;
+  readonly aspectRatio: string;
+  readonly loading: 'lazy' | 'eager';
+  readonly source: 'approved' | 'preview';
+  readonly previewMarker: string | null;
+  readonly srcSet?: string;
+  readonly sizes?: string;
+};
+
+export type GallerySequenceView = {
+  readonly id: string;
+  readonly label: string;
+  readonly items: readonly GalleryItemView[];
+  readonly carouselJustified: boolean;
+};
+
+export type GalleryView = {
+  readonly primary: GalleryItemView | null;
+  readonly secondary: readonly GalleryItemView[];
+  readonly sequences: readonly GallerySequenceView[];
+};
+
+const renderableScreenshot = (
+  item: ScreenshotItem,
+): item is ScreenshotItem & { src: string; rights: string; altKey: TranslationKey } =>
+  isApproved(item.approval) &&
+  item.src !== null &&
+  item.rights !== null &&
+  item.personalDataRedacted === true &&
+  item.altKey !== null &&
+  item.width > 0 &&
+  item.height > 0;
+
+const toGalleryItemView = (
+  item: ScreenshotItem & { src: string; altKey: TranslationKey },
+  messages: Messages,
+): GalleryItemView => ({
+  id: item.id,
+  src: item.src,
+  alt: getMessage(messages, item.altKey),
+  caption: item.captionKey === null ? null : getMessage(messages, item.captionKey),
+  width: item.width,
+  height: item.height,
+  aspectRatio: item.aspectRatio,
+  loading: item.loading,
+  source: 'approved',
+  previewMarker: null,
+  ...(item.srcSet === undefined ? {} : { srcSet: item.srcSet }),
+  ...(item.sizes === undefined ? {} : { sizes: item.sizes }),
+});
+
+/**
+ * Resolves the shared gallery view from approved screenshots. A sequence is omitted entirely when
+ * any referenced item is not renderable, so a misleading partial sequence is never produced.
+ */
+export const toGalleryView = (
+  content: ProductDetailContent,
+  messages: Messages,
+): GalleryView | null => {
+  const renderable = content.screenshots.filter(renderableScreenshot);
+
+  if (renderable.length === 0) {
+    return null;
+  }
+
+  const primaryItem = renderable.find((item) => item.role === 'primary') ?? null;
+  const secondaryItems = renderable.filter((item) => item.role === 'secondary');
+  const secondaryById = new Map(secondaryItems.map((item) => [item.id, item]));
+
+  const sequences = content.gallerySequences.flatMap<GallerySequenceView>((sequence) => {
+    if (
+      !isApproved(sequence.approval) ||
+      !sequence.carouselJustified ||
+      sequence.itemIds.length === 0
+    ) {
+      return [];
+    }
+
+    const items = sequence.itemIds.map((id) => secondaryById.get(id));
+
+    if (items.some((item) => item === undefined)) {
+      return [];
+    }
+
+    return [
+      {
+        id: sequence.id,
+        label: getMessage(messages, sequence.labelKey),
+        items: items.flatMap((item) =>
+          item === undefined ? [] : [toGalleryItemView(item, messages)],
+        ),
+        carouselJustified: sequence.carouselJustified,
+      },
+    ];
+  });
+
+  return {
+    primary: primaryItem === null ? null : toGalleryItemView(primaryItem, messages),
+    secondary: secondaryItems.map((item) => toGalleryItemView(item, messages)),
+    sequences,
+  };
+};
+
+export type ProjectLinkRow =
+  | {
+      readonly status: 'link';
+      readonly id: string;
+      readonly kindLabel: string;
+      readonly label: string;
+      readonly href: string;
+      readonly external: boolean;
+      readonly newContext: boolean;
+    }
+  | {
+      readonly status: 'example';
+      readonly id: string;
+      readonly kindLabel: string;
+      readonly label: string;
+      readonly marker: string;
+    };
+
+/** Production links render only with an approved, verified destination; no placeholder is emitted. */
+export const toProductionLinkRows = (
+  content: ProductDetailContent,
+  messages: Messages,
+): readonly ProjectLinkRow[] =>
+  content.links.filter(renderableLink).map<ProjectLinkRow>((link) => ({
+    status: 'link',
+    id: link.id,
+    kindLabel: getMessage(messages, `product.linkKinds.${link.kind}`),
+    label: getMessage(messages, link.labelKey),
+    href: link.href,
+    external: link.external,
+    newContext: link.newContext,
+  }));

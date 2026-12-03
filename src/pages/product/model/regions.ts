@@ -5,6 +5,7 @@ export type TemplateRegionId =
   | 'header'
   | 'introduction'
   | 'overview'
+  | 'gallery'
   | 'features'
   | 'technical'
   | 'process'
@@ -18,7 +19,7 @@ export type RegionPresence = 'present' | 'omitted';
 
 export type TemplateRegion = {
   readonly id: TemplateRegionId;
-  readonly order: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
+  readonly order: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
   readonly headingLevel: 1 | 2 | null;
   readonly headingKey: TranslationKey | null;
   readonly requirement: RegionRequirement;
@@ -29,6 +30,7 @@ export type TemplateRegion = {
 /** Approved-content presence for the conditional regions. */
 export type RegionPresenceInput = {
   readonly overview: boolean;
+  readonly gallery: boolean;
   readonly features: boolean;
   readonly technical: boolean;
   readonly process: boolean;
@@ -39,9 +41,9 @@ export type RegionPresenceInput = {
 const conditional = (present: boolean): RegionPresence => (present ? 'present' : 'omitted');
 
 /**
- * Derives the ten-row template. Required landmarks and the introduction are always present;
- * conditional regions appear only with approved content, so an omitted region leaves no heading,
- * wrapper, or spacing block behind.
+ * Derives the eleven-row template. Required landmarks and the introduction are always present;
+ * conditional regions appear only with renderable content, so an omitted region leaves no heading,
+ * wrapper, or spacing block behind. The gallery region sits immediately after Overview.
  */
 export const deriveTemplateRegions = (input: RegionPresenceInput): readonly TemplateRegion[] => [
   {
@@ -72,8 +74,17 @@ export const deriveTemplateRegions = (input: RegionPresenceInput): readonly Temp
     blockedBy: [],
   },
   {
-    id: 'features',
+    id: 'gallery',
     order: 4,
+    headingLevel: 2,
+    headingKey: 'product.galleryHeading',
+    requirement: 'conditional',
+    presence: conditional(input.gallery),
+    blockedBy: ['approved screenshots'],
+  },
+  {
+    id: 'features',
+    order: 5,
     headingLevel: 2,
     headingKey: 'product.featuresHeading',
     requirement: 'conditional',
@@ -82,7 +93,7 @@ export const deriveTemplateRegions = (input: RegionPresenceInput): readonly Temp
   },
   {
     id: 'technical',
-    order: 5,
+    order: 6,
     headingLevel: 2,
     headingKey: 'product.technicalHeading',
     requirement: 'conditional',
@@ -91,7 +102,7 @@ export const deriveTemplateRegions = (input: RegionPresenceInput): readonly Temp
   },
   {
     id: 'process',
-    order: 6,
+    order: 7,
     headingLevel: 2,
     headingKey: 'product.processHeading',
     requirement: 'conditional',
@@ -100,7 +111,7 @@ export const deriveTemplateRegions = (input: RegionPresenceInput): readonly Temp
   },
   {
     id: 'links',
-    order: 7,
+    order: 8,
     headingLevel: 2,
     headingKey: 'product.linksHeading',
     requirement: 'conditional',
@@ -109,7 +120,7 @@ export const deriveTemplateRegions = (input: RegionPresenceInput): readonly Temp
   },
   {
     id: 'contact',
-    order: 8,
+    order: 9,
     headingLevel: null,
     headingKey: null,
     requirement: 'required',
@@ -118,7 +129,7 @@ export const deriveTemplateRegions = (input: RegionPresenceInput): readonly Temp
   },
   {
     id: 'sibling',
-    order: 9,
+    order: 10,
     headingLevel: 2,
     headingKey: 'product.siblingHeading',
     requirement: 'conditional',
@@ -127,7 +138,7 @@ export const deriveTemplateRegions = (input: RegionPresenceInput): readonly Temp
   },
   {
     id: 'footer',
-    order: 10,
+    order: 11,
     headingLevel: null,
     headingKey: null,
     requirement: 'required',
@@ -139,6 +150,7 @@ export const deriveTemplateRegions = (input: RegionPresenceInput): readonly Temp
 /** The construction-state template: every conditional region is omitted. */
 export const templateRegions = deriveTemplateRegions({
   overview: false,
+  gallery: false,
   features: false,
   technical: false,
   process: false,

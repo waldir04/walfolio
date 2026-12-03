@@ -1,17 +1,29 @@
 import type { MouseEventHandler, ReactElement } from 'react';
 
-import { getMessage } from '@/shared/i18n/messages';
-import { useMessages } from '@/shared/i18n/locale';
+import { getMessage, type Locale } from '@/shared/i18n/messages';
+import { useLocale, useMessages } from '@/shared/i18n/locale';
 import { ButtonLink, type LinkView } from '@/shared/ui/ButtonLink';
 import { Container } from '@/shared/ui/Container';
-import { productChromeNavigation, SkipLink, SiteFooter, SiteHeader } from '@/widgets/site-chrome';
+import {
+  productChromeNavigation,
+  SkipLink,
+  SiteFooter,
+  SiteHeader,
+  spanishProductChromeNavigation,
+} from '@/widgets/site-chrome';
 
-const chrome = productChromeNavigation;
 const noopNavigate: MouseEventHandler<HTMLAnchorElement> = () => undefined;
 
+export type NotFoundPageProps = {
+  readonly locale?: Locale;
+};
+
 /** Static not-found page: shared chrome, one H1, and a real route back to the portfolio. */
-export const NotFoundPage = (): ReactElement => {
+export const NotFoundPage = ({ locale = 'en' }: NotFoundPageProps = {}): ReactElement => {
   const messages = useMessages();
+  const { languageLinks } = useLocale();
+  const chrome = locale === 'es' ? spanishProductChromeNavigation : productChromeNavigation;
+  const homeHref = locale === 'es' ? '/es/' : '/';
 
   const brandLink: LinkView = {
     id: chrome.brand.id,
@@ -44,7 +56,7 @@ export const NotFoundPage = (): ReactElement => {
   const homeLink: LinkView = {
     id: 'not-found-home',
     label: getMessage(messages, 'notFound.backToPortfolio'),
-    href: '/',
+    href: homeHref,
     external: false,
     newContext: false,
   };
@@ -62,6 +74,7 @@ export const NotFoundPage = (): ReactElement => {
           close: getMessage(messages, 'header.menuClose'),
           dialogLabel: getMessage(messages, 'header.menuLabel'),
         }}
+        {...(languageLinks === undefined ? {} : { languageLinks })}
         onNavigate={noopNavigate}
       />
       <main

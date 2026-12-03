@@ -14,6 +14,16 @@ const previewEn = {
     pendingContent: 'Development placeholder — content pending owner approval',
     pendingAsset: 'Development placeholder — image pending owner approval',
   },
+  product: {
+    galleryHeading: 'Product Experience — development preview',
+    gallerySequenceLabel: 'Related preview screens',
+    galleryPrevious: 'Previous preview screenshot',
+    galleryNext: 'Next preview screenshot',
+    galleryClose: 'Close screenshot viewer',
+    galleryViewerLabel: 'Enlarged preview screenshot',
+    galleryPositionLabel: 'Preview screenshot',
+    galleryOpenLabel: 'Enlarge preview screenshot',
+  },
 } satisfies DeepPartialMessages<Messages>;
 
 const previewEs = {
@@ -68,6 +78,39 @@ const previewEs = {
     heading: 'Pie de página',
     explore: 'Explorar',
     connect: 'Conectar',
+  },
+  product: {
+    backToEcosystem: 'Volver al ecosistema Wal',
+    overviewHeading: 'Resumen',
+    galleryHeading: 'Experiencia del producto',
+    featuresHeading: 'Capacidades',
+    technicalHeading: 'Implementación técnica',
+    processHeading: 'Proceso de diseño y desarrollo',
+    linksHeading: 'Enlaces del proyecto',
+    siblingHeading: 'Explorar el ecosistema Wal',
+    capabilityStates: {
+      implemented: 'Implementado',
+      'in-progress': 'En progreso',
+      planned: 'Planificado',
+    },
+    technicalKinds: {
+      stack: 'Tecnología',
+      architecture: 'Arquitectura',
+      challenge: 'Desafío',
+    },
+    linkKinds: {
+      source: 'Código fuente',
+      demo: 'Producto en vivo',
+      docs: 'Documentación',
+      other: 'Otro',
+    },
+    gallerySequenceLabel: 'Pantallas de vista previa relacionadas',
+    galleryPrevious: 'Captura de vista previa anterior',
+    galleryNext: 'Captura de vista previa siguiente',
+    galleryClose: 'Cerrar visor de capturas',
+    galleryViewerLabel: 'Captura de vista previa ampliada',
+    galleryPositionLabel: 'Captura de vista previa',
+    galleryOpenLabel: 'Ampliar captura de vista previa',
   },
   meta: {
     title: 'Walfolio — Vista previa de desarrollo',

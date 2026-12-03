@@ -11,6 +11,8 @@ import { ExperienceSection } from '@/pages/home/ui/sections/ExperienceSection';
 import { SkillsSection } from '@/pages/home/ui/sections/SkillsSection';
 import { toEmployerViews, type ProductView } from '@/pages/home/model/presenters';
 import { resolveMessages } from '@/shared/i18n/es';
+import { previewCatalogues } from '@/preview/i18n';
+import { PreviewProductPage } from '@/preview/ui/PreviewProductPage';
 import { approvedExperienceEmployers } from '@/test/fixtures/experience';
 import { fixtureVideoSectionView } from '@/test/fixtures/videoIntroductions';
 import { renderWithProviders } from '@/test/render';
@@ -292,5 +294,54 @@ describe('product and not-found accessibility', () => {
     expect(results.violations).toEqual([]);
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(screen.getAllByRole('contentinfo')).toHaveLength(1);
+  });
+});
+
+describe('gallery and preview accessibility', () => {
+  it('has no axe violations on the open production lightbox', async () => {
+    const { container } = renderWithProviders(
+      <ProductPage
+        productId="walplay"
+        product={walplayProductFixture}
+        content={walplayContentFixture}
+        evidence={approvedEvidence}
+      />,
+    );
+
+    const gallery = container.querySelector('#gallery');
+
+    if (gallery === null) {
+      throw new Error('Expected the gallery region');
+    }
+
+    const opener = gallery.querySelector<HTMLButtonElement>(
+      'button[aria-label^="Enlarge screenshot"]',
+    );
+
+    if (opener === null) {
+      throw new Error('Expected a gallery opener');
+    }
+
+    fireEvent.click(opener);
+
+    const dialog = screen.getByRole('dialog', { name: 'Enlarged screenshot' });
+    const results = await runAxe(dialog);
+
+    expect(results.violations).toEqual([]);
+  });
+
+  it.each([
+    ['walday', 'en'],
+    ['walday', 'es'],
+    ['walplay', 'en'],
+    ['walplay', 'es'],
+  ] as const)('has no axe violations on the %s preview page in %s', async (productId, locale) => {
+    const { container } = renderWithProviders(<PreviewProductPage productId={productId} />, {
+      localeProviderProps: { initialLocale: locale, overridesByLocale: previewCatalogues },
+    });
+
+    const results = await runAxe(container);
+
+    expect(results.violations).toEqual([]);
   });
 });

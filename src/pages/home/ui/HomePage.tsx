@@ -52,7 +52,7 @@ const assetView = (ref: AssetRef): AssetView =>
  * review markers; the layout owns the D-013 section order and landmarks.
  */
 export const HomePage = (): ReactElement => {
-  const { messages, locale } = useLocale();
+  const { messages, locale, languageLinks } = useLocale();
   const { handleClick } = useAnchorFocus();
 
   const header = {
@@ -65,6 +65,7 @@ export const HomePage = (): ReactElement => {
       close: getMessage(messages, 'header.menuClose'),
       dialogLabel: getMessage(messages, 'header.menuLabel'),
     },
+    ...(languageLinks === undefined ? {} : { languageLinks }),
   };
 
   const hero = {

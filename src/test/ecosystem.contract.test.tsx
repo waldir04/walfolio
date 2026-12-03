@@ -2,6 +2,9 @@ import { fireEvent, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { App } from '@/app/App';
+import { EcosystemSection } from '@/pages/home/ui/sections/EcosystemSection';
+import { previewCatalogues } from '@/preview/i18n';
+import { resolvePreviewHome } from '@/preview/model/previewContent';
 import { resolveMessages } from '@/shared/i18n/es';
 import { getMessage } from '@/shared/i18n/messages';
 import { renderWithProviders } from '@/test/render';
@@ -64,5 +67,63 @@ describe('ecosystem contract', () => {
 
     expect(container.querySelector('#ecosystem')?.textContent).toMatch(/Próximamente/);
     expect(screen.getAllByText(/Explorar proyecto/).length).toBeGreaterThan(0);
+  });
+});
+
+describe('ecosystem navigation in production and preview', () => {
+  it('links a published product card through the internal project action', () => {
+    const { container } = renderWithProviders(
+      <EcosystemSection
+        heading="Wal Ecosystem"
+        supporting={null}
+        products={[
+          {
+            id: 'walday',
+            name: 'Walday',
+            description: null,
+            availability: null,
+            reviewAvailabilityMarker: null,
+            detailAction: {
+              status: 'published',
+              href: '/products/walday',
+              label: 'Explore project',
+            },
+            visual: null,
+          },
+        ]}
+      />,
+    );
+
+    const action = container.querySelector('a[href="/products/walday"]');
+
+    expect(action).not.toBeNull();
+    expect(action?.hasAttribute('target')).toBe(false);
+    expect(action?.textContent).toBe('Explore project');
+  });
+
+  it('links preview cards to the current language preview detail pages', () => {
+    const english = resolvePreviewHome({
+      locale: 'en',
+      messages: resolveMessages('en', previewCatalogues.en),
+    });
+    const spanish = resolvePreviewHome({
+      locale: 'es',
+      messages: resolveMessages('es', previewCatalogues.es),
+    });
+
+    expect(english.ecosystem.products.map((product) => product.detailAction.status)).toEqual([
+      'published',
+      'published',
+    ]);
+    expect(
+      english.ecosystem.products.map((product) =>
+        product.detailAction.status === 'published' ? product.detailAction.href : null,
+      ),
+    ).toEqual(['/preview/products/walday/', '/preview/products/walplay/']);
+    expect(
+      spanish.ecosystem.products.map((product) =>
+        product.detailAction.status === 'published' ? product.detailAction.href : null,
+      ),
+    ).toEqual(['/es/preview/products/walday/', '/es/preview/products/walplay/']);
   });
 });

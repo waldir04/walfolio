@@ -5,11 +5,17 @@ import { describe, expect, it } from 'vitest';
 
 import { resolveMessages } from '@/shared/i18n/es';
 
+import esPreviewHtml from '../../es/preview.html?raw';
+import esPreviewWaldayHtml from '../../es/preview/products/walday/index.html?raw';
+import esPreviewWalplayHtml from '../../es/preview/products/walplay/index.html?raw';
 import previewHtml from '../../preview.html?raw';
+import previewWaldayHtml from '../../preview/products/walday/index.html?raw';
+import previewWalplayHtml from '../../preview/products/walplay/index.html?raw';
 import viteSource from '../../vite.config.ts?raw';
 import { previewMetadata } from './config';
 import { previewCatalogues } from './i18n';
 import { resolvePreviewHome } from './model/previewContent';
+import { resolvePreviewProductPage } from './model/previewProductPage';
 
 const previewModules = import.meta.glob<string>('../**/*.{ts,tsx}', {
   query: '?raw',
@@ -137,8 +143,8 @@ describe('development preview isolation', () => {
       model.ecosystem.products.every(
         (product) =>
           product.reviewAvailabilityMarker !== null &&
-          product.detailAction.status === 'pending' &&
-          product.detailAction.comingSoonLabel.trim() !== '',
+          product.detailAction.status === 'published' &&
+          product.detailAction.href.startsWith('/preview/products/'),
       ),
     ).toBe(true);
     expect(model.video?.versions).toHaveLength(2);
@@ -166,5 +172,42 @@ describe('development preview isolation', () => {
 
     expect(assetSlot, 'missing AssetSlot source').toBeDefined();
     expect(assetSlot?.[1]).toContain('import.meta.env.DEV');
+  });
+});
+
+describe('preview product detail isolation', () => {
+  it('provides English and Spanish preview detail documents outside the production build', () => {
+    for (const html of [
+      previewWaldayHtml,
+      previewWalplayHtml,
+      esPreviewWaldayHtml,
+      esPreviewWalplayHtml,
+    ]) {
+      expect(html).toContain('<meta name="robots" content="noindex" />');
+      expect(html).toContain('/src/preview/entries/');
+    }
+
+    expect(esPreviewHtml).toContain('/src/preview/main-es.tsx');
+    expect(viteSource).not.toContain('es/preview');
+    expect(viteSource).not.toContain('preview/products');
+  });
+
+  it('resolves preview product views with no approval state or approved source', () => {
+    const findings: SensitiveFinding[] = [];
+
+    for (const locale of ['en', 'es'] as const) {
+      for (const productId of ['walday', 'walplay'] as const) {
+        const model = resolvePreviewProductPage({
+          productId,
+          locale,
+          messages: resolveMessages(locale, previewCatalogues[locale]),
+        });
+
+        expect(model.mode).toBe('review');
+        inspectPreviewModel(model, `${locale}.${productId}`, findings);
+      }
+    }
+
+    expect(findings).toEqual([]);
   });
 });

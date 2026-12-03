@@ -43,6 +43,16 @@ export const es: DeepPartialMessages<typeof en> = {
     heading: 'La vida fuera del código',
     body: 'Ella es Zelda, mi pequeña compañera. La adopté el 19 de septiembre, cuando tenía apenas tres meses. Desde entonces, se ha convertido en parte de mi día a día, llenándolo de curiosidad, momentos divertidos y mucha personalidad.',
   },
+  product: {
+    galleryHeading: 'Experiencia del producto',
+    gallerySequenceLabel: 'Pantallas relacionadas',
+    galleryPrevious: 'Captura anterior',
+    galleryNext: 'Captura siguiente',
+    galleryClose: 'Cerrar visor de capturas',
+    galleryViewerLabel: 'Captura ampliada',
+    galleryPositionLabel: 'Captura',
+    galleryOpenLabel: 'Ampliar captura',
+  },
 };
 
 /** Structural control leaves whose Spanish wording is approved for this feature. */
@@ -65,6 +75,14 @@ export const approvedSpanishStructuralKeys: readonly string[] = [
   'hero.secondaryAction',
   'life.body',
   'life.heading',
+  'product.galleryClose',
+  'product.galleryHeading',
+  'product.galleryNext',
+  'product.galleryOpenLabel',
+  'product.galleryPositionLabel',
+  'product.galleryPrevious',
+  'product.gallerySequenceLabel',
+  'product.galleryViewerLabel',
 ];
 
 /**

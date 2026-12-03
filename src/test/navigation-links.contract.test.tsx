@@ -3,9 +3,13 @@ import { describe, expect, it } from 'vitest';
 
 import { App } from '@/app/App';
 import { ProductPage } from '@/pages/product';
+import { resolveProductionPageView } from '@/pages/product/model/pageView';
 import { navigation, type NavigationTarget } from '@/pages/home/model/navigation';
 import { contentSectionIds } from '@/pages/home/model/sections';
-import { pageMetadata } from '@/shared/config/site';
+import { previewCatalogues } from '@/preview/i18n';
+import { resolvePreviewProductPage } from '@/preview/model/previewProductPage';
+import { getUrlPair, languageLinksFor, pageMetadata } from '@/shared/config/site';
+import { resolveMessages } from '@/shared/i18n/es';
 
 import {
   approvedEvidence,
@@ -13,6 +17,7 @@ import {
   waldayContentFixture,
   waldayProductFixture,
 } from '@/test/fixtures/products';
+import { renderWithProviders } from '@/test/render';
 
 const registryTargets: readonly NavigationTarget[] = [
   navigation.brand,
@@ -184,5 +189,74 @@ describe('product page navigation contract', () => {
     for (const anchor of Array.from(container.querySelectorAll<HTMLAnchorElement>('a[target]'))) {
       expect(anchor.getAttribute('rel')).toBe('noopener noreferrer');
     }
+  });
+});
+
+describe('localized product navigation', () => {
+  it('uses Spanish back and sibling destinations in production', () => {
+    const messages = resolveMessages('es');
+    const view = resolveProductionPageView({
+      messages,
+      locale: 'es',
+      productId: 'walday',
+      product: waldayProductFixture,
+      content: waldayContentFixture,
+      evidence: approvedEvidence,
+      catalog: publishedCatalog,
+    });
+
+    const { container } = renderWithProviders(
+      <App
+        page={<ProductPage view={view} />}
+        metadata={pageMetadata.waldayEs}
+        initialLocale="es"
+        languageLinks={languageLinksFor(getUrlPair('walday'))}
+      />,
+    );
+
+    const back = container.querySelector('main a[href]');
+    expect(back).toHaveAttribute('href', '/es/#ecosystem');
+
+    const sibling = container.querySelector('#sibling a[href]');
+    expect(sibling).toHaveAttribute('href', '/es/products/walplay');
+  });
+
+  it('uses preview back and sibling destinations in the current language', () => {
+    const english = resolvePreviewProductPage({
+      productId: 'walday',
+      locale: 'en',
+      messages: resolveMessages('en', previewCatalogues.en),
+    });
+    const rendered = renderWithProviders(<ProductPage view={english} />, {
+      localeProviderProps: { overridesByLocale: previewCatalogues },
+    });
+
+    expect(rendered.container.querySelector('main a[href]')).toHaveAttribute(
+      'href',
+      '/preview.html#ecosystem',
+    );
+    expect(rendered.container.querySelector('#sibling a[href]')).toHaveAttribute(
+      'href',
+      '/preview/products/walplay/',
+    );
+    rendered.unmount();
+
+    const spanish = resolvePreviewProductPage({
+      productId: 'walday',
+      locale: 'es',
+      messages: resolveMessages('es', previewCatalogues.es),
+    });
+    const spanishRendered = renderWithProviders(<ProductPage view={spanish} />, {
+      localeProviderProps: { initialLocale: 'es', overridesByLocale: previewCatalogues },
+    });
+
+    expect(spanishRendered.container.querySelector('main a[href]')).toHaveAttribute(
+      'href',
+      '/es/preview.html#ecosystem',
+    );
+    expect(spanishRendered.container.querySelector('#sibling a[href]')).toHaveAttribute(
+      'href',
+      '/es/preview/products/walplay/',
+    );
   });
 });

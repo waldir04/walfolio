@@ -67,6 +67,7 @@ describe('ProductPage', () => {
     expect(sectionIds(walday.container)).toEqual([
       'introduction',
       'overview',
+      'gallery',
       'features',
       'technical',
       'process',
@@ -84,6 +85,7 @@ describe('ProductPage', () => {
     );
     expect(sectionIds(walplay.container)).toEqual([
       'introduction',
+      'gallery',
       'features',
       'technical',
       'process',

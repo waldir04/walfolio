@@ -9,7 +9,7 @@
     "format:check": "prettier --check .",
     "typecheck": "tsc -b --pretty false",
     "test": "vitest run --coverage",
-    "build": "vite build",
+    "build": "vite build && node scripts/prerender.ts && node scripts/check-dist.mjs",
     "prepare": "husky"
   },
   "dependencies": {

@@ -33,7 +33,12 @@ export default tseslint.config(
     },
   },
   {
-    files: ['*.config.{js,cjs,mjs,ts}', 'vite.config.ts', 'vitest.config.ts', 'scripts/**/*.mjs'],
+    files: [
+      '*.config.{js,cjs,mjs,ts}',
+      'vite.config.ts',
+      'vitest.config.ts',
+      'scripts/**/*.{mjs,ts}',
+    ],
     languageOptions: {
       globals: {
         ...globals.node,

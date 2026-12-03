@@ -13,6 +13,7 @@ import {
   applyDocumentMetadata,
   pageMetadata,
   siteConfig,
+  type LanguageLinks,
   type PageMetadata,
   type SpanishUrlStrategy,
 } from '@/shared/config/site';
@@ -24,6 +25,7 @@ type LocaleContextValue = {
   readonly locale: Locale;
   readonly setLocale: (locale: Locale) => void;
   readonly messages: Messages;
+  readonly languageLinks?: LanguageLinks;
 };
 
 const LocaleContext = createContext<LocaleContextValue | null>(null);
@@ -40,6 +42,8 @@ export type LocaleProviderProps = {
   readonly metadata?: PageMetadata;
   readonly baseUrl?: string | null;
   readonly spanishUrlStrategy?: SpanishUrlStrategy;
+  /** Paired EN/ES URLs so the language selector can be a real link. */
+  readonly languageLinks?: LanguageLinks;
   /** Test-only catalogue overrides (approved fixtures). Production never supplies this. */
   readonly overrides?: DeepPartialMessages<Messages>;
   /** Development-preview-only catalogue overrides, selected by the active locale. */
@@ -56,6 +60,7 @@ export const LocaleProvider = ({
   metadata = pageMetadata.home,
   baseUrl = siteConfig.baseUrl,
   spanishUrlStrategy = null,
+  languageLinks,
   overrides = EMPTY_OVERRIDES,
   overridesByLocale,
 }: LocaleProviderProps): ReactElement => {
@@ -71,8 +76,13 @@ export const LocaleProvider = ({
   }, [locale, messages, metadata, baseUrl, spanishUrlStrategy]);
 
   const value = useMemo<LocaleContextValue>(
-    () => ({ locale, setLocale, messages }),
-    [locale, setLocale, messages],
+    () => ({
+      locale,
+      setLocale,
+      messages,
+      ...(languageLinks === undefined ? {} : { languageLinks }),
+    }),
+    [locale, setLocale, messages, languageLinks],
   );
 
   return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>;

@@ -48,7 +48,88 @@ export type ApprovedPageMetadata = PageMetadataBase & {
 /** A page metadata record. `approved` requires a non-empty approval reference. */
 export type PageMetadata = PendingPageMetadata | ApprovedPageMetadata;
 
-export type PageKey = 'home' | 'walday' | 'walplay' | 'notFound';
+/** A paired English root path and Spanish `/es/` path. */
+export type UrlPairId =
+  'home' | 'walday' | 'walplay' | 'notFound' | 'previewHome' | 'previewWalday' | 'previewWalplay';
+
+export type UrlPair = {
+  readonly id: UrlPairId;
+  readonly enPath: string;
+  readonly esPath: string;
+  readonly preview: boolean;
+};
+
+export const urlPairs: Readonly<Record<UrlPairId, UrlPair>> = {
+  home: { id: 'home', enPath: '/', esPath: '/es/', preview: false },
+  walday: {
+    id: 'walday',
+    enPath: '/products/walday',
+    esPath: '/es/products/walday',
+    preview: false,
+  },
+  walplay: {
+    id: 'walplay',
+    enPath: '/products/walplay',
+    esPath: '/es/products/walplay',
+    preview: false,
+  },
+  notFound: { id: 'notFound', enPath: '/404.html', esPath: '/es/404.html', preview: false },
+  previewHome: {
+    id: 'previewHome',
+    enPath: '/preview.html',
+    esPath: '/es/preview.html',
+    preview: true,
+  },
+  previewWalday: {
+    id: 'previewWalday',
+    enPath: '/preview/products/walday/',
+    esPath: '/es/preview/products/walday/',
+    preview: true,
+  },
+  previewWalplay: {
+    id: 'previewWalplay',
+    enPath: '/preview/products/walplay/',
+    esPath: '/es/preview/products/walplay/',
+    preview: true,
+  },
+};
+
+export const getUrlPair = (id: UrlPairId): UrlPair => urlPairs[id];
+
+export const getUrlPairByPath = (path: string): UrlPair | null =>
+  Object.values(urlPairs).find((pair) => pair.enPath === path || pair.esPath === path) ?? null;
+
+const buildPairAlternates = (baseUrl: string | null, pair: UrlPair): readonly AlternateLink[] => {
+  const english = buildCanonicalLink(baseUrl, pair.enPath);
+  const spanish = buildCanonicalLink(baseUrl, pair.esPath);
+
+  if (english === null || spanish === null) {
+    return [];
+  }
+
+  return [
+    { hreflang: 'en', href: english },
+    { hreflang: 'es', href: spanish },
+    { hreflang: 'x-default', href: english },
+  ];
+};
+
+/** The URL, not storage, determines the locale. */
+export const localeFromPath = (path: string): Locale =>
+  path === '/es' || path.startsWith('/es/') ? 'es' : 'en';
+
+export const pathForLocale = (pair: UrlPair, locale: Locale): string =>
+  locale === 'es' ? pair.esPath : pair.enPath;
+
+export type LanguageLinks = { readonly en: string; readonly es: string };
+
+export const languageLinksFor = (pair: UrlPair): LanguageLinks => ({
+  en: pair.enPath,
+  es: pair.esPath,
+});
+
+export type PageKey =
+  'home' | 'homeEs' | 'walday' | 'waldayEs' | 'walplay' | 'walplayEs' | 'notFound' | 'notFoundEs';
 
 export type PageMetadataRecord = Readonly<Record<PageKey, PageMetadata>>;
 
@@ -64,9 +145,13 @@ const pendingMetadata = (path: string, robots: RobotsDirective): PendingPageMeta
 
 export const pageMetadata: PageMetadataRecord = {
   home: pendingMetadata('/', 'index'),
+  homeEs: pendingMetadata('/es/', 'index'),
   walday: pendingMetadata('/products/walday', 'noindex'),
+  waldayEs: pendingMetadata('/es/products/walday', 'noindex'),
   walplay: pendingMetadata('/products/walplay', 'noindex'),
+  walplayEs: pendingMetadata('/es/products/walplay', 'noindex'),
   notFound: pendingMetadata('/404.html', 'noindex'),
+  notFoundEs: pendingMetadata('/es/404.html', 'noindex'),
 };
 
 export type SiteConfig = {
@@ -79,8 +164,10 @@ export const siteConfig: SiteConfig = {
   baseUrl: null,
 };
 
+export type AlternateLanguage = 'en' | 'es' | 'x-default';
+
 export type AlternateLink = {
-  readonly hreflang: Locale;
+  readonly hreflang: AlternateLanguage;
   readonly href: string;
 };
 
@@ -125,6 +212,7 @@ export const buildLanguageAlternates = (
   return [
     { hreflang: 'en', href: english },
     { hreflang: 'es', href: `${stripTrailingSlash(baseUrl)}${strategy.esPath}` },
+    { hreflang: 'x-default', href: english },
   ];
 };
 
@@ -282,9 +370,16 @@ export const applyDocumentMetadata = (
   applyRobots(resolved.robots);
 
   const baseUrl = options.baseUrl === undefined ? siteConfig.baseUrl : options.baseUrl;
+  const strategy = options.spanishUrlStrategy ?? null;
+  const pair = getUrlPairByPath(resolved.path);
+
   applyCanonical(buildCanonicalLink(baseUrl, resolved.path));
   applyAlternates(
-    buildLanguageAlternates(baseUrl, resolved.path, options.spanishUrlStrategy ?? null),
+    strategy === null
+      ? []
+      : pair === null
+        ? buildLanguageAlternates(baseUrl, resolved.path, strategy)
+        : buildPairAlternates(baseUrl, pair),
   );
 
   return { lang: locale, title: resolved.title, description: resolved.description };

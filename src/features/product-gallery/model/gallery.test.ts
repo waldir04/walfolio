@@ -1,0 +1,80 @@
+import { describe, expect, it } from 'vitest';
+
+import type { GalleryItemView, GalleryView } from '@/pages/product/model/pageView';
+
+import lightboxSource from '../ui/ImageLightbox.tsx?raw';
+import gallerySource from '../ui/ProductGallery.tsx?raw';
+
+import {
+  galleryImages,
+  galleryShape,
+  hasNext,
+  hasPrevious,
+  nextIndex,
+  positionLabel,
+  previousIndex,
+} from './gallery';
+
+const item = (id: string): GalleryItemView => ({
+  id,
+  src: `/media/${id}.png`,
+  alt: `Fixture ${id}`,
+  caption: null,
+  width: 1200,
+  height: 800,
+  aspectRatio: '3 / 2',
+  loading: 'lazy',
+  source: 'approved',
+  previewMarker: null,
+});
+
+const primary = item('primary');
+const secondary = [item('secondary-1'), item('secondary-2')];
+const sequence = {
+  id: 'sequence',
+  label: 'Related screens',
+  items: [secondary[1] as GalleryItemView, item('secondary-3')],
+  carouselJustified: true,
+};
+
+describe('gallery shape helpers', () => {
+  it('classifies empty, primary-only, grid, sequence, and combined views', () => {
+    expect(galleryShape(null)).toBe('empty');
+    expect(galleryShape({ primary: null, secondary: [], sequences: [] })).toBe('empty');
+    expect(galleryShape({ primary, secondary: [], sequences: [] })).toBe('primary-only');
+    expect(galleryShape({ primary, secondary, sequences: [] })).toBe('grid');
+    expect(galleryShape({ primary: null, secondary, sequences: [sequence] })).toBe('sequence');
+    expect(galleryShape({ primary, secondary, sequences: [sequence] })).toBe('grid-and-sequence');
+  });
+
+  it('orders and de-duplicates lightbox images', () => {
+    const view: GalleryView = { primary, secondary, sequences: [sequence] };
+    const ids = galleryImages(view).map((image) => image.id);
+
+    expect(ids).toEqual(['primary', 'secondary-1', 'secondary-2', 'secondary-3']);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('disables previous at the first image and next at the last image', () => {
+    expect(hasPrevious(0)).toBe(false);
+    expect(hasPrevious(1)).toBe(true);
+    expect(hasNext(0, 3)).toBe(true);
+    expect(hasNext(2, 3)).toBe(false);
+  });
+
+  it('respects reduced motion and preserves a failed-image frame', () => {
+    expect(lightboxSource).toContain('motion-reduce:transition-none');
+    expect(gallerySource).toContain('data-gallery-frame-preserved');
+    expect(gallerySource).not.toContain('stock');
+    expect(gallerySource).not.toContain('placeholder-image');
+  });
+
+  it('clamps instead of wrapping at the boundaries', () => {
+    expect(previousIndex(0, 3)).toBe(0);
+    expect(nextIndex(0, 3)).toBe(1);
+    expect(nextIndex(2, 3)).toBe(2);
+    expect(previousIndex(2, 3)).toBe(1);
+    expect(nextIndex(0, 0)).toBe(0);
+    expect(positionLabel('Screenshot', 1, 3)).toBe('Screenshot 2 / 3');
+  });
+});

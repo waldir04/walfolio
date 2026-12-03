@@ -71,6 +71,35 @@ export type MediaAsset = {
   readonly approval: Approval;
 };
 
+export type ScreenshotRole = 'primary' | 'secondary';
+
+export type ScreenshotItem = {
+  readonly id: string;
+  readonly role: ScreenshotRole;
+  readonly src: string | null;
+  readonly altKey: TranslationKey | null;
+  readonly captionKey: TranslationKey | null;
+  readonly width: number;
+  readonly height: number;
+  readonly aspectRatio: string;
+  readonly loading: 'lazy' | 'eager';
+  readonly rights: string | null;
+  readonly personalDataRedacted: boolean;
+  /** Optional responsive raster source; omitted for SVG or single-size sources. */
+  readonly srcSet?: string;
+  readonly sizes?: string;
+  readonly approval: Approval;
+};
+
+/** A related set of screenshots that justifies a labeled carousel. */
+export type GallerySequence = {
+  readonly id: string;
+  readonly labelKey: TranslationKey;
+  readonly itemIds: readonly string[];
+  readonly carouselJustified: boolean;
+  readonly approval: Approval;
+};
+
 export type ProductDetailContent = {
   readonly id: ProductId;
   readonly problem: LocalizedCopy | null;
@@ -81,6 +110,8 @@ export type ProductDetailContent = {
   readonly process: readonly ProcessRecord[];
   readonly links: readonly ProjectLink[];
   readonly media: MediaAsset | null;
+  readonly screenshots: readonly ScreenshotItem[];
+  readonly gallerySequences: readonly GallerySequence[];
   readonly metadata: PageMetadata;
   readonly approval: Approval;
 };
@@ -166,6 +197,8 @@ const waldayContent: ProductDetailContent = {
     },
   ],
   media: null,
+  screenshots: [],
+  gallerySequences: [],
   metadata: pageMetadata.walday,
   approval: pending('WLD-10: Walday introduction and minimum publishable set pending sign-off.'),
 };
@@ -240,6 +273,8 @@ const walplayContent: ProductDetailContent = {
     },
   ],
   media: null,
+  screenshots: [],
+  gallerySequences: [],
   metadata: pageMetadata.walplay,
   approval: pending('WLP-10: Walplay introduction and minimum publishable set pending sign-off.'),
 };
@@ -265,6 +300,7 @@ export const structuralLabelRecords: readonly StructuralLabelRecord[] = [
     id: 'product-region-labels',
     fields: [
       'product.overviewHeading',
+      'product.galleryHeading',
       'product.featuresHeading',
       'product.technicalHeading',
       'product.processHeading',

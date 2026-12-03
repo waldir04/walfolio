@@ -1,6 +1,7 @@
 import type { MouseEventHandler, ReactElement, RefObject } from 'react';
 
 import { LanguageSwitcher } from '@/features/language-switcher';
+import type { LanguageLinks } from '@/shared/config/site';
 import { ButtonLink, type LinkView } from '@/shared/ui/ButtonLink';
 
 import { MenuTriggerIcon } from './MenuTriggerIcon';
@@ -18,6 +19,7 @@ export type MobileMenuDialogProps = {
   readonly links: readonly LinkView[];
   readonly contactCta: LinkView;
   readonly labels: MobileMenuDialogLabels;
+  readonly languageLinks?: LanguageLinks;
   readonly onNavigate: MouseEventHandler<HTMLAnchorElement>;
   readonly onDestinationSelect: (href: string) => void;
   readonly onClose: () => void;
@@ -37,6 +39,7 @@ export const MobileMenuDialog = ({
   links,
   contactCta,
   labels,
+  languageLinks,
   onNavigate,
   onDestinationSelect,
   onClose,
@@ -61,7 +64,7 @@ export const MobileMenuDialog = ({
             data-menu-topbar="true"
             className="flex shrink-0 items-center justify-end gap-(--space-2) border-b border-solid border-border-subtle p-(--space-4)"
           >
-            <LanguageSwitcher />
+            <LanguageSwitcher {...(languageLinks === undefined ? {} : { links: languageLinks })} />
             <button
               type="button"
               onClick={onClose}

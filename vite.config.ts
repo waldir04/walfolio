@@ -21,9 +21,13 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: htmlInput('./index.html'),
+        mainEs: htmlInput('./es/index.html'),
         walday: htmlInput('./products/walday/index.html'),
+        waldayEs: htmlInput('./es/products/walday/index.html'),
         walplay: htmlInput('./products/walplay/index.html'),
+        walplayEs: htmlInput('./es/products/walplay/index.html'),
         notFound: htmlInput('./404.html'),
+        notFoundEs: htmlInput('./es/404.html'),
       },
     },
   },

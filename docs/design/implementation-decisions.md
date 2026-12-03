@@ -309,6 +309,13 @@ These regions remain **Proposed**, now owner-approved as the Walfolio compositio
 2026-12-03). They are implemented and validated with existing tokens and primitives; they are not
 Verified reference designs.
 
+**Gallery validation limitation.** Automated jsdom tests assert structural responsive contracts:
+aspect-ratio frames, declared width/height, lazy/eager loading, responsive `srcSet`/`sizes`, 44 px
+control targets, and no fixed heights. jsdom has no layout engine, so it cannot measure horizontal
+overflow, clipping, or unreadable cropping. Gallery and lightbox overflow, reflow at 375, 768, 1024,
+1280, and 1440 px, 200 % text zoom, viewport resize, and device rotation with the lightbox open
+remain manual browser verification items.
+
 ### 7.2 Content rules
 
 - No availability dates, roadmaps with committed dates, user counts, traction, or release claims.

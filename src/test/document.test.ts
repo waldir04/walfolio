@@ -94,6 +94,7 @@ describe('base-URL and alternate guards', () => {
     ).toEqual([
       { hreflang: 'en', href: `${approvedBaseUrl}/products/walday` },
       { hreflang: 'es', href: `${approvedBaseUrl}/es/` },
+      { hreflang: 'x-default', href: `${approvedBaseUrl}/products/walday` },
     ]);
   });
 });
@@ -200,8 +201,98 @@ describe('approved metadata fixture', () => {
     const alternates = Array.from(
       document.head.querySelectorAll<HTMLLinkElement>('link[rel="alternate"][hreflang]'),
     );
-    expect(alternates).toHaveLength(2);
-    expect(alternates.map((link) => link.getAttribute('hreflang'))).toEqual(['en', 'es']);
-    expect(alternates[1]?.getAttribute('href')).toBe(`${approvedBaseUrl}/es/`);
+    expect(alternates).toHaveLength(3);
+    expect(alternates.map((link) => link.getAttribute('hreflang'))).toEqual([
+      'en',
+      'es',
+      'x-default',
+    ]);
+    expect(alternates[0]?.getAttribute('href')).toBe(`${approvedBaseUrl}/products/walday`);
+    expect(alternates[1]?.getAttribute('href')).toBe(`${approvedBaseUrl}/es/products/walday`);
+    expect(alternates[2]?.getAttribute('href')).toBe(`${approvedBaseUrl}/products/walday`);
+  });
+});
+
+describe('per-URL bilingual metadata and alternates', () => {
+  const spanishMetadata: ApprovedPageMetadata = {
+    titleKey: 'product.galleryHeading',
+    descriptionKey: 'product.featuresHeading',
+    share: {
+      titleKey: 'product.galleryHeading',
+      descriptionKey: 'product.featuresHeading',
+      image: null,
+    },
+    status: 'approved',
+    approvalReference: 'WLD-ES-12',
+    path: '/es/products/walday',
+    robots: 'index',
+  };
+
+  it('emits unique per-URL title and description for English and Spanish', () => {
+    applyDocumentMetadata('en', resolveMessages('en'), approvedMetadata, {
+      baseUrl: approvedBaseUrl,
+    });
+
+    const englishTitle = document.title;
+    const englishDescription = document.head
+      .querySelector('meta[name="description"]')
+      ?.getAttribute('content');
+
+    document.head.innerHTML = '';
+
+    applyDocumentMetadata('es', resolveMessages('es'), spanishMetadata, {
+      baseUrl: approvedBaseUrl,
+    });
+
+    const spanishTitle = document.title;
+    const spanishDescription = document.head
+      .querySelector('meta[name="description"]')
+      ?.getAttribute('content');
+
+    expect(englishTitle).not.toBe(spanishTitle);
+    expect(englishDescription).not.toBe(spanishDescription);
+    expect(document.documentElement.lang).toBe('es');
+    expect(document.querySelectorAll('meta[name="description"]')).toHaveLength(1);
+  });
+
+  it('suppresses canonical and hreflang without an approved base URL', () => {
+    applyDocumentMetadata('es', resolveMessages('es'), spanishMetadata, {
+      baseUrl: null,
+      spanishUrlStrategy: { esPath: '/es/products/walday' },
+    });
+
+    expect(document.head.querySelector('link[rel="canonical"]')).toBeNull();
+    expect(document.head.querySelector('link[rel="alternate"][hreflang]')).toBeNull();
+  });
+
+  it('emits one self-canonical and reciprocal en/es/x-default links per URL', () => {
+    for (const [locale, metadata, selfPath] of [
+      ['en', approvedMetadata, '/products/walday'],
+      ['es', spanishMetadata, '/es/products/walday'],
+    ] as const) {
+      document.head.innerHTML = '';
+
+      applyDocumentMetadata(locale, resolveMessages(locale), metadata, {
+        baseUrl: approvedBaseUrl,
+        spanishUrlStrategy: { esPath: '/es/products/walday' },
+      });
+
+      const canonicals = Array.from(
+        document.head.querySelectorAll<HTMLLinkElement>('link[rel="canonical"]'),
+      );
+      const alternates = Array.from(
+        document.head.querySelectorAll<HTMLLinkElement>('link[rel="alternate"][hreflang]'),
+      );
+
+      expect(canonicals).toHaveLength(1);
+      expect(canonicals[0]?.getAttribute('href')).toBe(`${approvedBaseUrl}${selfPath}`);
+      expect(alternates).toHaveLength(3);
+      expect(alternates.map((link) => link.getAttribute('hreflang'))).toEqual([
+        'en',
+        'es',
+        'x-default',
+      ]);
+      expect(new Set(alternates.map((link) => link.getAttribute('href'))).size).toBe(2);
+    }
   });
 });

@@ -4,6 +4,7 @@ import type { CapabilityView, EmployerView, ProductView } from '@/pages/home/mod
 import { resolveLink } from '@/pages/home/model/presenters';
 import { navigation } from '@/pages/home/model/navigation';
 import type { HomePageLayoutProps } from '@/pages/home/ui/HomePageLayout';
+import { getUrlPair, pathForLocale } from '@/shared/config/site';
 import { getMessage, type Locale, type Messages } from '@/shared/i18n/messages';
 import type { AssetView } from '@/shared/ui/AssetSlot';
 import type { LinkView } from '@/shared/ui/ButtonLink';
@@ -104,9 +105,9 @@ export const resolvePreviewHome = ({
       availability: null,
       reviewAvailabilityMarker: getMessage(messages, 'ecosystem.pendingState'),
       detailAction: {
-        status: 'pending',
+        status: 'published',
+        href: pathForLocale(getUrlPair('previewWalday'), locale),
         label: getMessage(messages, 'ecosystem.detailAction'),
-        comingSoonLabel: getMessage(messages, 'ecosystem.comingSoon'),
       },
       visual: previewAsset(
         'preview-walday-visual',
@@ -124,9 +125,9 @@ export const resolvePreviewHome = ({
       availability: null,
       reviewAvailabilityMarker: getMessage(messages, 'ecosystem.pendingState'),
       detailAction: {
-        status: 'pending',
+        status: 'published',
+        href: pathForLocale(getUrlPair('previewWalplay'), locale),
         label: getMessage(messages, 'ecosystem.detailAction'),
-        comingSoonLabel: getMessage(messages, 'ecosystem.comingSoon'),
       },
       visual: previewAsset(
         'preview-walplay-visual',

@@ -5,6 +5,7 @@ export {
   homeChromeNavigation,
   isFragmentHref,
   productChromeNavigation,
+  spanishProductChromeNavigation,
 } from './model/chrome-navigation';
 
 export type {

@@ -4,6 +4,12 @@ description: 'Task list for the Main Portfolio Landing Page'
 
 # Tasks: Main Portfolio Landing Page
 
+> **URL-strategy amendment 2026-12-03 (D-017):** Tasks describing an in-memory locale switcher or
+> "no URL change" are superseded. The Home now uses `/` and `/es/` URLs with a language link,
+> self-canonical/reciprocal `hreflang`, and build-time prerendering. Use the Spec 007 plan/tasks for
+> the bilingual URL work; do not implement the old single-URL behavior as final. Do not execute any
+> task below that requires an in-memory locale or an unchanged URL.
+
 **Feature**: `002-portfolio-landing-page` | **Branch**: `feat/002-portfolio-landing-page`
 **Input**: Design documents from `/specs/002-portfolio-landing-page/`
 

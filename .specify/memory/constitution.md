@@ -212,7 +212,11 @@ Every published page MUST be indexable and meaningfully described.
 - The homepage and each product page MUST expose share metadata and one canonical indexable page
   per published product.
 - Document structure MUST be semantic, with a logical heading hierarchy.
-- Language alternates MUST be provided when Spanish is implemented.
+- Language alternates MUST be provided when Spanish is implemented through a distinct language URL.
+  Walfolio's approved strategy uses a distinct `/es/` URL for Spanish, so every published page MUST
+  emit reciprocal `hreflang` links for English, Spanish, and `x-default`, with `x-default` pointing
+  to the English URL. The document `lang` attribute and locale-sensitive metadata MUST follow the
+  URL's locale. *(Amended 2026-12-03, D-017.)*
 - SEO copy MUST be accurate and free of keyword stuffing or invented claims.
 - The rendering strategy is deferred until the SEO evaluation and architecture decision are
   completed. A client-only SPA MUST NOT be assumed.
@@ -492,10 +496,10 @@ as resolved. Rows marked resolved are retained for traceability and no longer bl
 
 | ID | Decision | Current state | Blocks |
 | --- | --- | --- | --- |
-| DEF-01 | Rendering strategy | Deferred until SEO evaluation and architecture decision | Final routes, metadata, post-build validation |
-| DEF-02 | SEO evaluation criteria and tooling | Not defined | DEF-01 |
+| DEF-01 | Rendering strategy | Resolved 2026-12-03 by D-017: build-time prerendering with the existing React/Vite stack and `react-dom/server`, hydrated on the client; no SSG framework | Final routes, metadata, post-build validation |
+| DEF-02 | SEO evaluation criteria and tooling | Resolved 2026-12-03 in principle: `/es/` URL pairs, self-canonical, reciprocal `hreflang` (`en`, `es`, `x-default`), and prerendered HTML; exact measurement tooling remains separate | DEF-01 |
 | DEF-03 | Hosting, deployment, and preview workflows | Not selected | Security headers, deployment automation |
-| DEF-04 | Depth of Spanish content (OD-01) | Resolved 2026-12-01: full English/Spanish parity approved (D-010); both locales require owner-approved content before release | Nothing remains blocked for depth; content approval remains a release gate. Distinct Spanish URL, rendering, canonical, and `hreflang` architecture remain separate open decisions |
+| DEF-04 | Depth of Spanish content (OD-01) | Resolved 2026-12-01: full English/Spanish parity approved (D-010); both locales require owner-approved content before release. Distinct `/es/` URLs and required `hreflang` approved 2026-12-03 by D-017 | Nothing remains blocked for depth or URL strategy; Spanish content approval remains a release gate |
 | DEF-05 | Formal accessibility target (OD-06) | Resolved 2026-12-02: WCAG 2.2 AA is the internal design, development, and validation target for all published pages and both locales; no public conformance claim; no external audit for the MVP; D-003 caption limitation preserved and the rest of the video section remains in scope (D-014) | Nothing remains blocked for acceptance criteria; OI-15 remains a separate open design decision, and any public conformance claim or external audit requires a later owner decision |
 | DEF-06 | Primary button contrast (OI-15) | Unresolved at approximately 4.1:1 | Final primary button |
 | DEF-07 | Contact mechanism (OD-02) | Resolved 2026-12-01: direct contact links only — email (`mailto:`), LinkedIn, GitHub, or another owner-approved channel; no contact form, backend message handling, external form service, or message storage (D-011) | Nothing remains blocked for the mechanism; destination URLs and labels remain content approval (OQ-06 / OQ-05) |
@@ -507,7 +511,7 @@ as resolved. Rows marked resolved are retained for traceability and no longer bl
 | DEF-13 | Video introductions and Life Outside Code | Life Outside Code resolved 2026-12-01 by D-007 (inclusion and content), D-008 (placement), and D-009 (layout); Video Introductions remains conditional pending owner-approved videos (D-003) | Life Outside Code no longer blocks; Video Introductions blocks only its own section |
 | DEF-14 | Router selection | Not selected | Navigation architecture |
 | DEF-15 | i18n library | Not selected | Translation implementation |
-| DEF-16 | SSG tool | Not selected | Rendering implementation |
+| DEF-16 | SSG tool | Resolved 2026-12-03 by D-017: no separate SSG tool; a build-time prerender script uses the existing React/Vite stack and `react-dom/server` | Rendering implementation |
 | DEF-17 | Node.js version | Resolved 2026-11-28: Node.js 26 LTS approved (D-001) | Nothing remains blocked; pin `26` in `.nvmrc` at scaffold |
 | DEF-18 | Critical modules and final coverage thresholds | Proposed | Vitest and CI configuration |
 | DEF-19 | Additional CI gates | Not approved | Lighthouse, link checking, visual regression, E2E, dependency audit |
@@ -525,4 +529,4 @@ as resolved. Rows marked resolved are retained for traceability and no longer bl
 - The constitution MUST preserve decision status: approved rules are enforceable, while
   `Proposed`, `Approx.`, and `Open` items remain provisional.
 
-**Version**: 1.1.4 | **Ratified**: 2026-11-27 | **Last Amended**: 2026-12-02
+**Version**: 1.3.0 | **Ratified**: 2026-11-27 | **Last Amended**: 2026-12-03 (Principle X bilingual-URL amendment and DEF-01/DEF-16 rendering resolution, D-017)

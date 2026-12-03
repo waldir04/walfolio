@@ -7,6 +7,11 @@ This guide proves the template, routing, conditional omission, content honesty, 
 metadata, i18n, and accessibility behavior end to end. It is a validation guide, not an
 implementation manual; implementation details belong in `tasks.md` and the code.
 
+> **Bilingual URL amendment 2026-12-03 (D-017):** Checks below that expect one URL per page or no
+> `hreflang` are superseded. Validate `/products/{product}` and `/es/products/{product}` pairs,
+> the language link, and self-canonical/reciprocal `hreflang` using the Spec 007 quickstart and plan.
+> Do not run any check below that expects one URL per page or the absence of `hreflang`.
+
 ## Prerequisites
 
 - Node.js 26 LTS pinned in `.nvmrc` (D-001).

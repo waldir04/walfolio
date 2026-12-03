@@ -5,6 +5,12 @@ description: "Task list for Wal Product Detail Pages"
 
 # Tasks: Wal Product Detail Pages
 
+> **Bilingual URL amendment 2026-12-03 (D-017):** Tasks describing one URL per page or no
+> `hreflang` are superseded. Product pages use `/products/{product}` and
+> `/es/products/{product}` pairs, a language link, self-canonical/reciprocal `hreflang`, and
+> build-time prerendering. Use the Spec 007 plan/tasks for the bilingual URL work. Do not execute
+> any task below that requires one URL per page or forbids `hreflang`.
+
 **Input**: Design documents from `/specs/003-product-detail-pages/`
 
 **Prerequisites**: `plan.md`, `spec.md`, `research.md`, `data-model.md`, `contracts/`, `quickstart.md`

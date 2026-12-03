@@ -130,7 +130,7 @@ The **Status** column records per-section visual composition; section inclusion,
 | Pre-footer CTA | Contact | **Reuse + adapt** | Personal contact prompt; email/profile actions; keep navy band and inverted buttons | OI-09 |
 | Blog / Inspiration | — | **Omit** | Out of scope | D7 |
 | Footer | Footer | **Adapt** | Brand + short line; Explore/Connect columns; social links; remove newsletter, Shop, Utility Pages | OI-09, OI-13 |
-| Product pages | Walday / Walplay detail pages | **Proposed extension** | No reference design; reuse header/footer, section headers, cards, CTA | OI-07, OI-13, OI-16 |
+| Product pages | Walday / Walplay detail pages | **Proposed extension; owner-approved composition** | No reference design; reuse header/footer, section headers, cards, CTA; OI-16 resolved 2026-12-03 | OI-07, OI-13, OI-16 |
 | Video Introductions | — | **Defer / omit** | Approved single-column Proposed extension (D-005) once videos exist; captions/transcripts deferred (D-003) | OI-11, OD-03, OD-10 |
 | Life Outside Code | — | **Include; approved Proposed layout** | Owner-approved EN/ES note (D-007); one optional image; placed after Video, before Contact (D-008); compact split approved as Proposed (D-009) | OI-12, OI-13, OI-19 |
 
@@ -257,11 +257,11 @@ or render a bottom close control.
 
 **Proposed extension** — no reference design exists (D8, OI-16).
 
-**Status: Proposed. OI-16 remains open.** The expanded regions described below (Overview,
-Features, Technical, Process, Project Links, and Sibling navigation) are Walfolio implementation
-proposals, not verified reference designs. They reuse existing tokens and primitives and add no
-new visual identity. SHR-01/SHR-08 approval is still required before these regions are treated as
-approved visual designs.
+**Status: Proposed, owner-approved composition (OI-16 resolved 2026-12-03).** The expanded regions
+described below (Overview, Features, Technical, Process, Project Links, and Sibling navigation) are
+Walfolio implementation adaptations, not verified reference designs. They reuse existing tokens and
+primitives and add no new visual identity. Visual validation against the approved proposal still
+applies; the composition is approved, but no token or pattern becomes a Verified reference design.
 
 ### 7.1 Shared structure
 
@@ -279,32 +279,35 @@ Proposed page outline:
    - Optional product visual that does not imply finished functionality.
    - Optional back link to the Wal Ecosystem section.
 3. **Overview** — what the product is and why it exists.
-4. **Current status and scope** — explicit maturity statement; what exists and what does not, only if factual.
-5. **Design/technical notes** — optional section describing the work and decisions, without exposing confidential or invented details.
-6. **Technology** — optional tags, only if accurate.
-7. **Contact CTA** — a compact reuse of the Contact band or a link back to the homepage contact section.
-8. **Footer** — same global footer.
+4. **Product experience / gallery** — prominent primary screenshot plus an adaptive grid of independent screens and, only for a related sequence, a labeled keyboard-operable carousel; the same screenshots open an accessible lightbox. Production uses only approved real captures.
+5. **Current status and scope** — explicit maturity statement; what exists and what does not, only if factual.
+6. **Design/technical notes** — optional section describing the work and decisions, without exposing confidential or invented details.
+7. **Technology** — optional tags, only if accurate.
+8. **Contact CTA** — a compact reuse of the Contact band or a link back to the homepage contact section.
+9. **Footer** — same global footer.
 
-**Expanded Proposed template regions** — the approved feature specification adds a shared product
-template with ten ordered rows. Only the introduction and overview are documented here; the
-remaining rows are Proposed extensions with no reference design (OI-16):
+**Expanded Proposed template regions** — Spec 007 adds a shared product template with eleven
+ordered rows: the Spec 003 ten-row foundation plus the product-experience/gallery region. The
+composition is owner-approved (OI-16 resolved 2026-12-03) but remains an adaptation with no Verified
+reference design:
 
 | Order | Region | Proposed surface / boundary |
 | --- | --- | --- |
 | 1 | Global header | White / straight |
 | 2 | Introduction (H1, status, description, problem) | Light / straight |
 | 3 | Overview (H2) | White / diagonal |
-| 4 | Features (H2) | Light / straight |
-| 5 | Technical implementation (H2) | White / diagonal |
-| 6 | Design and development process (H2) | Light / straight |
-| 7 | Project links (H2) | White / diagonal |
-| 8 | Contact path (via footer) | — |
-| 9 | Sibling navigation (H2) | Light / straight |
-| 10 | Global footer | Navy / straight |
+| 4 | Product experience / gallery (H2) | Light / straight |
+| 5 | Features / capabilities (H2) | Light / straight |
+| 6 | Technical implementation (H2) | White / diagonal |
+| 7 | Design and development process (H2) | Light / straight |
+| 8 | Project links (H2) | White / diagonal |
+| 9 | Contact path (via footer) | — |
+| 10 | Sibling navigation (H2) | Light / straight |
+| 11 | Global footer | Navy / straight |
 
-These regions remain **Proposed**. They are implemented for review with existing tokens and
-primitives; they are not verified reference designs, and OI-16 stays Open until the owner and the
-design documents approve them.
+These regions remain **Proposed**, now owner-approved as the Walfolio composition (OI-16 resolved
+2026-12-03). They are implemented and validated with existing tokens and primitives; they are not
+Verified reference designs.
 
 ### 7.2 Content rules
 
@@ -323,7 +326,8 @@ design documents approve them.
 
 ### 7.4 Open items
 
-- Product-page layout approval (OI-16).
+- Product-page layout approval (OI-16) — resolved 2026-12-03 by owner approval of the Proposed
+  composition.
 - Per-product availability state and descriptions (OI-07 / OD-04; the three-state vocabulary is approved by D-012).
 - Product visuals and screenshots (OI-13).
 - Whether any external product destination exists (OI-07).
@@ -426,8 +430,8 @@ This section records considerations, not a technology choice.
 - Meaningful page titles and descriptions.
 - Open Graph and share metadata.
 - Semantic document structure.
-- One indexable page per published product.
-- Canonical URLs and language alternates only under the approved base-URL and distinct-Spanish-URL rules; full Spanish parity is required (D-010).
+- One indexable page per published product per language (English root and Spanish `/es/` URLs).
+- Canonical URLs only under the approved base-URL rule; English root paths and Spanish `/es/` paths emit self-canonical and reciprocal `hreflang` once the base URL exists (D-017); full Spanish parity is required (D-010).
 - No keyword stuffing or invented claims.
 
 ### 9.7 Contact
@@ -523,7 +527,7 @@ This section records considerations, not a technology choice.
 | OI-13 | Open | Asset availability and rights | Assets | Hero, About, Wal, logo, icons, and font files cannot be final; the Experience right column uses an implemented abstract composition with no photo; the Life Outside Code photograph and its alt text are pending; video and poster rights are resolved (D-006) | Owner supplies assets; use only clearly marked development placeholders |
 | OI-14 | Resolved (D-014) | Accessibility conformance target | OD-06 / D-014 | Acceptance criteria use WCAG 2.2 AA as an internal target; no public conformance claim | Apply the internal target across all published pages and both locales; keep the D-003 caption exception documented |
 | OI-15 | Open | Teal button contrast resolution | Independent of D-014 | Primary button styling cannot be finalized; the site-wide target does not approve a token or exception | Documented concern only; no change or exception approved |
-| OI-16 | Open | Product detail page design approval | Extension | Walday/Walplay pages have no reference | Use the Proposed extension in §7 |
+| OI-16 | Resolved (owner approval 2026-12-03) | Product detail page design approval | Extension | Walday/Walplay pages have no Verified reference | Use the owner-approved Proposed extension in §7; validate visually, do not mark it Verified |
 | OI-17 | Open | Trust strip verified content | Content | Strip remains omitted unless verified | Omit by default |
 | OI-18 | Open | Analytics/measurement | OD-09 | Tracking scope | None by default |
 | OI-19 | Open | Responsive validation | D9 | Tablet/mobile are unverified proposals | Validate during visual review |

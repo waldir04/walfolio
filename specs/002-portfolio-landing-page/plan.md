@@ -4,6 +4,15 @@
 
 **Input**: Feature specification from `specs/002-portfolio-landing-page/spec.md`
 
+> **URL-strategy amendment 2026-12-03 (D-017):** This plan's in-memory locale and "no URL change"
+> statements describe the pre-D-017 Home implementation. The Home now uses `/` and `/es/` URLs, a
+> language link to the paired URL, self-canonical and reciprocal `hreflang`, and build-time
+> prerendering. See `docs/decisions/D-017-bilingual-urls-and-prerendering.md` and the Spec 007
+> implementation plan for the current approach.
+
+**Execution rule:** do not execute the in-memory/no-URL steps below; they are historical and
+superseded for execution.
+
 ## Summary
 
 Replace the Spec 001 shell with the complete landing page: eight ordered sections (Header, Hero,

@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-30
 
-**Status**: Draft — template implementation may proceed; publication is blocked until owner-supplied content and the shared gates in Section 13 are approved. OD-01 is resolved to full bilingual parity (D-010), so both product pages require equivalent, owner-approved English and Spanish content.
+**Status**: Draft — template implementation may proceed; publication is blocked until owner-supplied content and the shared gates in Section 13 are approved. OD-01 is resolved to full bilingual parity (D-010), so both product pages require equivalent, owner-approved English and Spanish content. OI-16 is resolved by owner approval of the Proposed composition on 2026-12-03, and D-017 resolves bilingual URLs: English root paths and Spanish `/es/` paths, with self-canonical, reciprocal `hreflang`, and build-time prerendering.
 
 **Input**: User description: "Create a specification for individual product detail pages for Walday and Walplay within Walfolio, defining a reusable and consistent product-detail experience that communicates each project's purpose, functionality, design, technical decisions, and development process, while preserving Walfolio's Airfolio-derived design system and content integrity."
 
@@ -101,11 +101,11 @@ accessibility behavior may be built and tested with pending records and test-onl
 - Q: When a required element depends on an unapproved owner decision, should a product page block release until that decision is approved, or may it release with the element omitted? → A: Block release until approved. No product page releases while the shared header/footer contains pending content or an unresolved contact target, or before an absolute base URL and approved share metadata exist.
 - Q: Does the spec's "content-blocked" status block engineering implementation until owner content is approved, or does it block only the publication of each product page? → A: Implementation and tests may proceed for the template and its guards; only publication is blocked. Test-only fixtures may stand in for unapproved content but must never ship.
 - Q: Where may approved product screenshots or visuals appear on a detail page, and are they tied to specific capabilities? → A: Only as one optional approved visual in the introduction/hero. No per-capability or per-section media, and no additional media region.
-- Q: Which URL pattern should the two product detail pages use? → A: `/products/walday` and `/products/walplay`; the pattern is `/products/{product}` for the two current products.
+- Q: Which URL pattern should the two product detail pages use? → A: Each logical product page has an English `/products/{product}` URL and a Spanish `/es/products/{product}` URL; D-017 (2026-12-03) supersedes the earlier English-only answer.
 
 ### Session 2026-12-01
 
-- Q: What depth of Spanish product content is required? → A: Full bilingual parity from the initial public release (OD-01 resolved by D-010). Each product page must present an equivalent, complete experience in English and Spanish, including status wording, metadata, and sharing content. Both locales require owner-approved copy; per-key English fallback is a defect safeguard only and does not satisfy publication. Natural translations are required; product names, technologies, and proper nouns remain unchanged. No router, distinct Spanish URL, `hreflang`, or i18n library is selected.
+- Q: What depth of Spanish product content is required? → A: Full bilingual parity from the initial public release (OD-01 resolved by D-010). Each product page must present an equivalent, complete experience in English and Spanish, including status wording, metadata, and sharing content. Both locales require owner-approved copy; per-key English fallback is a defect safeguard only and does not satisfy publication. Natural translations are required; product names, technologies, and proper nouns remain unchanged. No router or i18n library is selected. The owner resolved the URL strategy on 2026-12-03 (D-017): English root paths and Spanish `/es/` paths, with language links, self-canonical, reciprocal `hreflang`, and build-time prerendering.
 
 ## 2. Evidence, Authority, and Status Vocabulary
 
@@ -372,20 +372,18 @@ spacing are removed; no "coming soon", empty card, or lorem ipsum remains.
 ### 4.5 Design approval status
 
 The product-page extension is recorded as **Proposed** in
-`docs/design/implementation-decisions.md` §7 and `docs/design/component-inventory.md` §11, with
-OI-16 open. This specification adds the features, process, and project-links regions requested by
-the owner. Those additions constitute an expansion of the Proposed extension and require an approved
-update to the design documentation before those regions are composed for review or shipped. Until
-then, every layout in this feature remains Proposed and must not be described as a verified
-reference; template construction and tests may proceed with proposed layouts.
+`docs/design/implementation-decisions.md` §7 and `docs/design/component-inventory.md` §11. The owner
+approved the composition and the design-document update on 2026-12-03 (OI-16 resolved), so the
+features, process, and project-links regions may be composed for review and shipped. The layout
+remains an approved Proposed adaptation and must not be described as a Verified reference; visual
+validation against the approved proposal still applies.
 
 ## 5. Requirements
 
 ### 5.1 Shared template and structure
 
-- **FR-001**: The system MUST provide exactly two product-detail pages, one for Walday at
-  `/products/walday` and one for Walplay at `/products/walplay`, following the approved
-  `/products/{product}` pattern.
+- **FR-001**: The system MUST provide two logical product-detail pages, one for Walday and one for
+  Walplay, each served at `/products/{product}` in English and `/es/products/{product}` in Spanish.
 - **FR-002**: Both pages MUST render from one shared page template; no product may fork the layout.
 - **FR-003**: Product-specific variation MUST be limited to content records, approved media,
   publication state, sibling state, and approved metadata.
@@ -407,9 +405,10 @@ reference; template construction and tests may proceed with proposed layouts.
   editorial interface, or runtime content engine may be introduced.
 - **FR-011**: A direct visit to a published product URL MUST render that product's page without
   requiring prior navigation from the landing page.
-- **FR-012**: An unknown product URL MUST render the not-found experience with a route back to the
-  portfolio. An unpublished product URL MUST NOT be linked, published, or indexed; if a review build
-  renders it, it MUST provide a route back to the portfolio and MUST remain `noindex`.
+- **FR-012**: An unknown product URL in either language MUST render the language-appropriate
+  not-found experience with a route back to the portfolio. An unpublished product URL MUST NOT be
+  linked, published, or indexed; if a review build renders it, it MUST provide a route back and
+  remain `noindex`.
 - **FR-013**: The template MUST support these configurable regions: introduction, overview, features,
   technical implementation, design and development process, project links, and sibling navigation.
 - **FR-014**: No region may render unapproved content or a placeholder standing in for missing
@@ -512,16 +511,20 @@ reference; template construction and tests may proceed with proposed layouts.
 ### 5.7 Navigation
 
 - **FR-057**: Each page MUST provide a clear link back to the landing page's Wal Ecosystem section.
-- **FR-058**: The Walfolio brand in the shared header MUST return to the landing page's top.
+- **FR-058**: The Walfolio brand in the shared header MUST return to the landing page's top in the
+  current language (`/` or `/es/`).
 - **FR-059**: The shared header and footer MUST match the landing page's destination set, labels, and
   keyboard behavior. On product pages, destinations that target landing-page sections MUST resolve
-  to those sections on the landing page (for example, `/#about`), not to nonexistent local fragments.
-- **FR-060**: Sibling product navigation MUST appear only when the other product page is published.
+  to those sections on the landing page in the current language (for example, `/#about` or
+  `/es/#about`), not to nonexistent local fragments.
+- **FR-060**: Sibling product navigation MUST appear only when the other product page is published,
+  and MUST link to that product's page in the current language (`/products/{product}` or
+  `/es/products/{product}`).
 - **FR-061**: Sibling navigation MUST identify the other product by name and MUST be keyboard
   operable.
 - **FR-062**: A product landing card MUST NOT link to a detail page that is not published.
-- **FR-063**: Once a detail page is published, its landing card link MUST resolve to that page and
-  MUST have a meaningful accessible name.
+- **FR-063**: Once a detail page is published, its landing card link MUST resolve to that page in
+  the current language and MUST have a meaningful accessible name.
 - **FR-064**: The page MUST make the current product identifiable through its heading and back
   navigation, without relying on color alone.
 - **FR-065**: A not-found product URL MUST offer a route back to the portfolio.
@@ -588,10 +591,11 @@ reference; template construction and tests may proceed with proposed layouts.
 - **FR-093**: Share metadata MUST use approved values; unapproved share copy or images MUST NOT be
   replaced with the landing page's values. A product page MUST NOT release until its share metadata
   is approved and emitted.
-- **FR-094**: Language-alternate links MUST be emitted only when Spanish is approved for release, an
-  approved absolute base URL exists, and an approved distinct-Spanish-URL strategy exists. The
-  in-memory locale toggle does not create distinct URLs, so no `hreflang` is emitted until that
-  strategy is approved; a constructed `/es` path MUST NOT be used (DEF-15; distinct-Spanish-URL decision).
+- **FR-094**: English and Spanish product pages MUST use paired URLs: `/products/{product}` and
+  `/es/products/{product}`. Once an approved absolute base URL exists, each URL MUST emit one
+  self-referencing canonical and reciprocal `hreflang` links for `en`, `es`, and `x-default`
+  (English). No language query parameter or hash may be used. Document `lang` and locale-sensitive
+  metadata MUST match the URL's locale.
 - **FR-095**: Document title, description, share metadata, and language MUST follow the active
   locale and MUST NOT remain stale after a language switch.
 - **FR-096**: SEO copy MUST match visible page content and MUST NOT be keyword-stuffed or include
@@ -612,8 +616,10 @@ reference; template construction and tests may proceed with proposed layouts.
 - **FR-101**: Product names, technologies, and proper nouns MUST remain unchanged across languages;
   other terminology follows the approved translation policy and remains recognizable to a
   Spanish-speaking visitor.
-- **FR-102**: When the site exposes a language switcher, it MUST work on product pages without a full
-  application reload.
+- **FR-102**: The language switcher MUST link to the paired English or `/es/products/{product}` URL
+  and preserve the in-page fragment (D-017). The URL determines the rendered locale. Any redirect or
+  fallback preserves the requested language: a Spanish URL redirects only to `/es/`, never to
+  English, and vice versa.
 - **FR-103**: Spanish text expansion MUST NOT break headings, status tags, links, or buttons at any
   supported width.
 - **FR-104**: Spanish product content MUST provide full parity with English under OD-01 / D-010:
@@ -679,8 +685,9 @@ reference; template construction and tests may proceed with proposed layouts.
 
 ### 7.1 Template, structure, and navigation
 
-- **AC-001**: `/products/walday` and `/products/walplay` render the correct product page when
-  visited directly, are stable, and follow the approved `/products/{product}` pattern.
+- **AC-001**: `/products/walday` and `/es/products/walday`, and `/products/walplay` and
+  `/es/products/walplay`, render the correct product page on direct visit and reload, and follow the
+  approved URL pairs.
 - **AC-002**: Both pages render from the same template; structural parity holds apart from approved
   content, optional regions, and media.
 - **AC-003**: The landing page's Walday and Walplay cards link only to published pages, and every
@@ -690,14 +697,16 @@ reference; template construction and tests may proceed with proposed layouts.
   Every landing-section destination resolves from a product page.
 - **AC-005**: Each page has exactly one H1 containing the product name, and all section headings are
   H2 with no skipped levels.
-- **AC-006**: A back link reaches the landing page's Wal Ecosystem section from every published
-  product page.
-- **AC-007**: The brand link returns to the landing page's top from every published product page.
-- **AC-008**: Sibling product navigation appears only when both pages are published, names the other
-  product, and is keyboard operable.
-- **AC-009**: An unknown product URL renders the not-found experience with a route back to the
-  portfolio. An unpublished product URL is never published, linked, or indexed; a review build that
-  renders it stays `noindex` and offers a route back.
+- **AC-006**: A back link reaches the landing page's Wal Ecosystem section in the current language
+  from every published product page.
+- **AC-007**: The brand link returns to the landing page's top in the current language from every
+  published product page.
+- **AC-008**: Sibling product navigation appears only when both pages are published, links to the
+  other product's page in the current language, names the other product, and is keyboard operable.
+- **AC-009**: An unknown `/products/*` or `/es/products/*` URL renders the language-appropriate
+  not-found experience with a route back to the portfolio. An unpublished product URL is never
+  published, linked, or indexed; a review build that renders it stays `noindex` and offers a route
+  back.
 - **AC-010**: No editorial interface, CMS, or runtime content engine exists.
 
 ### 7.2 Introduction, status, and content accuracy
@@ -779,9 +788,9 @@ reference; template construction and tests may proceed with proposed layouts.
   base URL; no placeholder domain appears. A page without an approved base URL is not published.
 - **AC-051**: Share metadata uses only approved values; a page without approved share metadata is not
   published.
-- **AC-052**: Language alternates appear only when Spanish is released, an approved base URL exists,
-  and an approved distinct-Spanish-URL strategy exists; no `/es` path is constructed from an
-  in-memory locale toggle.
+- **AC-052**: English and Spanish product pages use `/products/{product}` and
+  `/es/products/{product}`; with an approved base URL each emits one self-canonical and reciprocal
+  `hreflang` links for `en`, `es`, and `x-default` (D-017). No language query or hash is used.
 - **AC-053**: Metadata follows the active locale and does not remain stale after a language switch.
 - **AC-054**: Metadata copy matches visible page content and contains no invented claim.
 
@@ -793,7 +802,8 @@ reference; template construction and tests may proceed with proposed layouts.
   empty string.
 - **AC-057**: English and Spanish product content provide equivalent experiences under OD-01 / D-010,
   are owner-approved in both languages, and contain no machine translation.
-- **AC-058**: The language switcher, when present, works on product pages without a full reload.
+- **AC-058**: The language switcher links to the paired English or `/es/products/{product}` URL and
+  preserves the in-page fragment (D-017).
 - **AC-059**: Automated tests cover the shared template, conditional omission, both products,
   navigation, sibling rules, metadata including the approved canonical/share branch and the
   base-URL/locale-URL guards, i18n fallback, link safety, content-state separation, and the single
@@ -879,10 +889,11 @@ evidence tasks.
   product's state, no product status is assigned (OD-04).
 - **A-008**: English is the default language. Full bilingual parity for product pages is required by
   D-010; both locales require owner-approved content, and fallback is a defect safeguard only.
-- **A-009**: Product-page design is a Proposed extension with no reference design. OI-16 approval and
-  the design-document update are required before the expanded Features/Process/Project-Links regions
-  are composed for review or shipped; template construction and tests may proceed while they are
-  proposed.
+- **A-009**: Product-page design is a Proposed Walfolio adaptation with no Verified reference design.
+  The owner approved the composition and the design-document update on 2026-12-03 (OI-16 resolved);
+  the expanded Features/Process/Project-Links regions may be composed for review and shipped.
+  Visual validation against the approved proposal still applies, and the composition remains
+  Proposed rather than Verified.
 - **A-010**: Contact uses direct contact links only (email `mailto:`, LinkedIn, GitHub, or another
   owner-approved channel); OD-02 is resolved by D-011 and no form is permitted. The individual contact
   destinations and labels remain open under OQ-05 / OI-09. A product page reuses the shared footer and
@@ -890,13 +901,13 @@ evidence tasks.
   the shared footer is final.
 - **A-011**: No analytics, tracking, backend, CMS, authentication, or third-party marketing service
   is introduced.
-- **A-012**: The URL path pattern is fixed by FR-001 (`/products/walday`, `/products/walplay`).
-  Rendering strategy, router implementation, i18n library, hosting, and base URL remain deferred;
-  those selections belong in planning and architecture decisions.
+- **A-012**: The URL pairs are fixed by FR-001 and D-017: English `/products/{product}` and Spanish
+  `/es/products/{product}`. Published pages use build-time prerendering with the existing
+  React/Vite stack; router, i18n library, hosting, and base URL remain deferred.
 - **A-013**: Design tokens, component patterns, and quality-gate definitions are not redefined here.
-- **A-014**: The requested features, process, and project-links regions expand the previously
-  Proposed extension and require design-document alignment; this specification does not edit those
-  documents.
+- **A-014**: The features, process, and project-links regions are part of the owner-approved
+  Proposed composition (OI-16 resolved 2026-12-03); the design documents are aligned and visual
+  validation still applies.
 - **A-015**: A product's absence of evidence is a content gap, not evidence of absence. The page must
   not claim that a feature, link, or capability does not exist unless that is itself approved.
 
@@ -909,14 +920,14 @@ separately per product because the two products must not be assumed to share con
 
 | ID | Required input | Why it blocks |
 | --- | --- | --- |
-| SHR-01 | Approve the shared product-page template and its region order, including the added features, process, and project-links regions (OI-16) | No reference design; layout is Proposed |
-| SHR-02 | URL pattern approved 2026-11-30: `/products/{product}` (`/products/walday`, `/products/walplay`) | Resolved; landing links and metadata use these destinations |
-| SHR-03 | Spanish depth resolved to full parity (D-010); product names, technologies, and proper nouns remain unchanged. Still open: whether Spanish has distinct URLs (required before `hreflang`) and owner-approved terminology beyond those categories | Determines metadata and alternate-link strategy; content still requires approval |
-| SHR-04 | Approve the absolute production base URL (OQ-24) | Canonical and language-alternate links, and therefore release, are blocked |
+| SHR-01 | Resolved 2026-12-03: owner approved the shared product-page template and its region order, including the added features, process, and project-links regions (OI-16) | Layout remains a Proposed adaptation, not a Verified reference; visual validation applies |
+| SHR-02 | URL pattern: English `/products/{product}`, Spanish `/es/products/{product}` (`/products/walday` ↔ `/es/products/walday`, `/products/walplay` ↔ `/es/products/walplay`) | Resolved by D-017; landing links and metadata use the paired destinations |
+| SHR-03 | Spanish depth resolved to full parity (D-010); product names, technologies, and proper nouns remain unchanged. Resolved 2026-12-03: English root paths and Spanish `/es/` paths, with reciprocal `hreflang` (D-017) | Content still requires owner approval; URL strategy resolved |
+| SHR-04 | Approve the absolute production base URL (OQ-24) | Self-canonical, reciprocal `hreflang`, and release are blocked until approved |
 | SHR-05 | Approve share metadata and share images; omission is not a release option | Share metadata may not be invented, and a page cannot release without it |
 | SHR-06 | Approve contact destinations and labels used by the shared footer (OD-02 resolved by D-011; OQ-05) | The required contact path and shared-chrome gate block release until finalized |
 | SHR-07 | Confirm whether product pages publish together or independently | Affects sibling navigation and landing-link activation; default is independent |
-| SHR-08 | Approve corresponding updates to the design documentation | OI-16 remains open otherwise |
+| SHR-08 | Resolved 2026-12-03: design documentation updated for the approved OI-16 composition | No remaining design-approval blocker; visual validation still applies |
 
 ### 10.2 Walday content gaps
 
@@ -961,13 +972,13 @@ separately per product because the two products must not be assumed to share con
 | ID | Decision needed | Related | Blocks |
 | --- | --- | --- | --- |
 | OQ-01 | Approve each product's availability state and whether any public destination exists. The three-state vocabulary is approved (D-012); no state is assigned yet | OD-04, D-012, OI-07 | AC-011, AC-012, AC-028–AC-032 |
-| OQ-02 | Approve the shared template and region order, including added regions | OI-16 | All layout acceptance |
-| OQ-03 | Spanish depth resolved to full parity (D-010); still open: whether Spanish has distinct URLs | OD-01, OI-10, D-010 | AC-052, AC-057, release |
+| OQ-02 | Resolved 2026-12-03: shared template and region order approved, including added regions (OI-16) | OI-16 | Nothing remains blocked for layout acceptance; visual validation applies |
+| OQ-03 | Resolved 2026-12-03: Spanish depth is full parity (D-010) and English `/products/{product}` / Spanish `/es/products/{product}` pairs are used with reciprocal `hreflang` (D-017) | OD-01, OI-10, D-010, D-017 | Content approval remains a release gate |
 | OQ-04 | Approve the production base URL | OQ-24, DEF-03 | AC-050, AC-052, release |
 | OQ-05 | Approve contact destination URLs and labels and footer links. The mechanism is resolved to direct links only (D-011) | OD-02, D-011, OI-09 | Shared footer consistency, AC-004, release |
 | OQ-06 | Confirm publication sequencing for the two products | A-005 | AC-008, AC-003 |
-| OQ-07 | Select and demonstrate the rendering approach for indexability | DEF-01 | AC-049 |
-| OQ-08 | Confirm not-found behavior for unknown `/products/*` URLs; unpublished product URLs remain `noindex` and unlinked. The route pattern is approved | Router DEF-14 | AC-009 |
+| OQ-07 | Resolved 2026-12-03 by D-017: build-time prerender with the existing React/Vite stack and `react-dom/server`, hydrated on the client; demonstrate indexability | DEF-01, DEF-16 | AC-049 |
+| OQ-08 | Confirm not-found behavior for unknown `/products/*` and `/es/products/*` URLs; unpublished product URLs remain `noindex` and unlinked. The URL pairs are approved | Router DEF-14 | AC-009 |
 | OQ-09 | Approve product asset rights | OI-13 | AC-033–AC-035 |
 | OQ-10 | Approve share metadata and images; omission is not a release option | OQ-23 | AC-051, release |
 | OQ-11 | **Resolved 2026-12-02 (D-014)**: WCAG 2.2 AA is the internal accessibility target; no public conformance claim is made; OI-15 remains open | OD-06, OI-14, D-014 | No longer blocks the target; OI-15 remains a separate open item and AC-046 continues to forbid a claim |
@@ -980,14 +991,14 @@ separately per product because the two products must not be assumed to share con
   can render and link.
 - **D-003**: The shared product status source must be established so the card and detail page cannot
   diverge.
-- **D-004**: The design documents must be updated to reflect the approved template expansion and
-  close OI-16.
+- **D-004**: Resolved 2026-12-03: the design documents record the approved template expansion and
+  OI-16 resolution.
 - **D-005**: Owner-supplied content, assets, rights, and links from Section 10 must be delivered and
   approved.
-- **D-006**: The approved absolute base URL is required before canonical links can be emitted. A
-  distinct-Spanish-URL decision is additionally required before any `hreflang` alternate is emitted.
-- **D-007**: An indexability-capable rendering approach must be selected and demonstrated before
-  release.
+- **D-006**: The approved absolute base URL is required before self-canonical and reciprocal
+  `hreflang` links can be emitted. D-017 establishes English root paths and Spanish `/es/` paths.
+- **D-007**: Resolved 2026-12-03 by D-017: build-time prerendering with the existing React/Vite
+  stack; demonstrate indexability before release.
 - **D-008**: Contact destinations must be approved before the footer contact path can be finalized.
 
 ### 11.3 Conflict and deviation register
@@ -1033,13 +1044,13 @@ A product page is release-ready only when:
 5. Its status wording matches the landing card and shares one source.
 6. Every capability, technical, and process claim has an evidence record and owner sign-off.
 7. All approved links are live and correctly labeled; no demo is simulated.
-8. The shared template and design-document update are approved (OI-16).
+8. The shared template and design-document update are approved (OI-16 resolved 2026-12-03).
 9. The page passes every acceptance criterion in Section 7, including the canonical quality gates.
 10. Visual evidence has been captured from the running implementation at the supported widths.
 11. No placeholder content remains.
-12. English and Spanish content provide equivalent experiences under D-010, metadata reflects the
-    active locale, and any `hreflang` alternates use an approved distinct-Spanish-URL strategy rather than a constructed
-    `/es` path.
+12. English and Spanish content provide equivalent experiences under D-010; each URL's metadata and
+    `lang` match its locale; English `/products/{product}` and Spanish `/es/products/{product}`
+    pages emit self-canonical and reciprocal `hreflang` once the base URL exists (D-017).
 
 The feature as a whole is release-ready only when **both** Walday and Walplay pages meet these
 conditions, because Product Overview E3 requires both product detail pages. Each page may be built

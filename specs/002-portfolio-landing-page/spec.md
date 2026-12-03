@@ -24,8 +24,8 @@ commercial site for the Wal products.
 
 - One complete landing page containing the eight approved sections in a documented order.
 - Personal brand, in-page navigation, and a clear path to contact.
-- Content structured so English and Spanish are both served from one page implementation with
-  equivalent, owner-approved content (D-010).
+- Content structured so English and Spanish are served from one shared implementation across `/`
+  and `/es/`, with equivalent, owner-approved content (D-010).
 - Desktop visual fidelity to the verified Airfolio exports, with documented responsive
   adaptations for tablet and mobile.
 - Accessible, keyboard-operable behavior for every interactive element on the page.
@@ -58,12 +58,12 @@ tooling, or deferred decisions.
 - Q: Does the 44 × 44 px minimum target area apply to every link, including inline paragraph links, or only to controls and standalone links? → A: Apply 44 × 44 CSS px to the effective area of controls and standalone links (header/nav, buttons, cards, footer link lists, contact actions); explicitly exempt links inside running text; measure activated area including padding; never waive a standalone-gate failure.
 - Q: Which sections must the page's primary navigation reach? → A: Only the five content sections (About Me, Skills & Capabilities, Professional Experience, Wal Ecosystem, Contact); the brand link returns to the top/Hero; the Footer is reached by scrolling and may carry its own Explore group; no further navigation entry without owner approval.
 - Q: How many capability cards and experience role cards must each section support without a layout redesign? → A: Counts follow approved content: 3–6 capability groups and every approved role (1–6 expected), with the reference counts as visual baselines only; no empty, duplicated, or invented cards; above those ranges requires an approved layout adaptation.
-- Q: Should the language switcher ship on this page? → A: Yes. It ships in the header at every supported width, labeled and keyboard operable, indicates the active language, and switches without a full reload. Spanish content depth was still open at this session; it is now resolved to full parity by D-010, so approved copy in both languages gates release. Missing keys fall back to English only as a runtime defect safeguard, and no `hreflang` is emitted while no approved base URL exists (OQ-24).
-- Q: With the switcher shipping, how should document metadata follow the active locale? → A: Use the active locale's approved metadata: update `lang` and approved locale-bearing tags on switch; use approved localized title/description/share values when they exist, otherwise fall back to the approved English record without machine translation; no canonical or `hreflang` until an approved base URL exists; release requires approved Spanish metadata for the enabled scope.
+- Q: Should the language switcher ship on this page? → A: Yes. It ships in the header at every supported width, labeled and keyboard operable, indicates the active language, and (per D-017) links to the paired English or `/es/` URL. Spanish depth is resolved to full parity by D-010, so approved copy in both languages gates release. Missing keys fall back to English only as a runtime defect safeguard; canonical and `hreflang` are emitted only once an approved base URL exists (OQ-24).
+- Q: With the switcher shipping, how should document metadata follow the active locale? → A: Each URL carries its own locale: `/` is English and `/es/` is Spanish. Use the URL locale's approved metadata for `lang`, title, description, share tags, self-canonical, and reciprocal `hreflang`; no canonical or `hreflang` appears without an approved base URL. Release requires approved Spanish metadata for the `/es/` page.
 
 ### Session 2026-12-01
 
-- Q: What depth of Spanish experience is required? → A: Full bilingual parity from the initial public release across every section, navigation and language switcher, metadata/SEO/social sharing, and footer/contact content (OD-01 resolved by D-010). Translations must read naturally rather than literally; product names, technologies, and proper nouns remain unchanged. Both language versions must be owner-approved; per-key English fallback is a defect safeguard only, not an approval or release path. No router, distinct Spanish URL, `hreflang`, or i18n library is selected by this decision.
+- Q: What depth of Spanish experience is required? → A: Full bilingual parity from the initial public release across every section, navigation and language switcher, metadata/SEO/social sharing, and footer/contact content (OD-01 resolved by D-010). Translations must read naturally rather than literally; product names, technologies, and proper nouns remain unchanged. Both language versions must be owner-approved; per-key English fallback is a defect safeguard only, not an approval or release path. No router or i18n library is selected; D-017 later approves distinct `/es/` URLs, required `hreflang`, and build-time prerendering.
 
 ## 2. Evidence, Authority, and Section-Order Validation
 
@@ -277,12 +277,12 @@ confirm document language and metadata switch without a second page implementati
 1. **Given** the page loads, **When** its user-facing text is inspected, **Then** no component
    contains hardcoded copy and all strings resolve from structured translation resources.
 2. **Given** the owner-approved English and Spanish resources exist, **When** the visitor uses the
-   header language switcher, **Then** the page presents the complete approved content in the
-   selected language without a full application reload. A missing key is a defect, not an approved
+   header language switcher, **Then** the paired `/es/` or English URL opens and presents the
+   complete approved content in that URL's language. A missing key is a defect, not an approved
    partial-Spanish state.
 3. **Given** the page is shared or indexed, **When** its metadata is inspected, **Then** there is
-   one accurate title, one accurate description, and share metadata for each locale reflecting the
-   active locale, with language alternates only when approved and a base URL exists.
+   one accurate title, one accurate description, and share metadata for each URL's locale, plus
+   self-canonical and reciprocal `hreflang` (`en`, `es`, `x-default`) only when a base URL exists.
 4. **Given** the approved rendering approach, **When** the page is fetched without client
    enhancement, **Then** it remains indexable and its primary content is present.
 
@@ -366,8 +366,8 @@ confirm document language and metadata switch without a second page implementati
   Contact section, and MUST not be a dead link.
 - **FR-016**: The header MUST include a language switcher for English and Spanish, visible at every
   supported width and not hidden inside the collapsed mobile menu. It MUST be labeled, keyboard
-  operable, indicate the active language programmatically and visually, and switch the page without
-  a full reload. It is a Proposed addition, absent from the reference. Full bilingual parity
+  operable, indicate the active language programmatically and visually, and link to the paired
+  English or `/es/` URL (D-017). It is a Proposed addition, absent from the reference. Full bilingual parity
   (OD-01 / D-010) and approved copy in both languages still gate release (see FR-108, FR-110).
   While content is pending, the switcher MUST NOT present invented Spanish; an English fallback is
   a defect safeguard only and does not satisfy release (FR-109).
@@ -635,20 +635,20 @@ handling and do not permit a partial Spanish release.
   mixed-language fragment is a single string or label that mixes languages or is half-translated;
   falling back a whole key to its complete English string is the required behavior and is not such
   a fragment. This fallback is a defect safeguard only and never satisfies FR-108 or release.
-- **FR-110**: The language switcher MUST switch the page without a full application reload and MUST
-  update document language, title, description, share metadata, and locale signals. On switch, the
-  document `lang` and approved locale-bearing metadata MUST reflect the active locale; approved
-  localized title/description/share values are used when available, otherwise the approved English
-  record is used without machine translation or invention. It MUST NOT change the URL, select a
-  routing strategy, or emit canonical/`hreflang` links while no approved base URL exists.
+- **FR-110**: The language switcher MUST link to the paired English or `/es/` URL and preserve the
+  in-page fragment. Each URL MUST render its own document language, title, description, share
+  metadata, and locale signals. A stored preference MUST NOT override the requested URL, and no
+  automatic redirect occurs. Any redirect or fallback preserves the requested language: a Spanish
+  URL redirects only to `/es/`, never to English, and vice versa. Canonical/`hreflang` are emitted
+  only when an approved base URL exists.
 - **FR-111**: Locale-sensitive values, including experience date ranges, MUST be presented from
   approved data in a locale-appropriate form rather than duplicated as language-specific strings.
-- **FR-112**: Metadata and language alternates MUST reflect the active locale; alternate language
-  links MUST be provided only when Spanish is implemented and approved for release AND an
-  owner-approved absolute base URL exists. While no approved base URL exists, no `hreflang` link
-  MAY be emitted.
-- **FR-113**: No i18n library or routing behavior may be selected by this specification; the
-  behavior above must be satisfiable once those deferred decisions are approved.
+- **FR-112**: Metadata MUST match the URL's locale. Once an approved absolute base URL exists, each
+  English and Spanish URL MUST emit one self-canonical and reciprocal `hreflang` links for `en`,
+  `es`, and `x-default` (English). While no approved base URL exists, no canonical or `hreflang` MAY
+  be emitted.
+- **FR-113**: No i18n library or router may be selected by this specification; D-017 approves the
+  static `/es/` URL pairs and build-time prerendering with the existing React/Vite stack.
 - **FR-114**: Navigation labels, headings, and button labels MUST tolerate Spanish text expansion
   without clipping or truncation.
 
@@ -662,10 +662,11 @@ handling and do not permit a partial Spanish release.
 - **FR-116**: The page MUST expose share metadata (including a share title, description, and image
   where an approved asset exists) for each locale, consistent with the visible content; both locale
   records are required for release (D-010).
-- **FR-117**: The page MUST emit at most one canonical destination, derived from a single
-  owner-approved absolute base URL, and MUST NOT emit conflicting canonical or duplicate-content
-  signals. While no approved base URL exists, no canonical link MAY be emitted and release remains
-  blocked; a placeholder, relative, or guessed domain MUST NOT be emitted.
+- **FR-117**: Each English and Spanish URL MUST emit at most one self-referencing canonical
+  destination derived from a single owner-approved absolute base URL, and MUST NOT emit conflicting
+  canonical or duplicate-content signals. While no approved base URL exists, no canonical link MAY
+  be emitted and release remains blocked; a placeholder, relative, or guessed domain MUST NOT be
+  emitted.
 - **FR-118**: The page MUST use semantic document structure so its main content, sections, and
   links are understandable without styling.
 - **FR-119**: The page MUST be indexable and its primary content must be available under the
@@ -754,15 +755,16 @@ version-controlled; no CMS or database is introduced.
   and diagonal transitions, with 0 undocumented deviations.
 - **SC-010**: A visitor can identify Waldir's role and reach a contact action from the opening
   screen without scrolling beyond the hero, confirmed in review.
-- **SC-011**: With the header language switcher set to Spanish, 100% of available keys render
-  Spanish, missing keys fall back to English, the page structure is unchanged, and the switch
-  happens without a full page reload.
-- **SC-012**: At release, the page exposes exactly one accurate title, exactly one approved
-  description, and the required share metadata for each active locale (approved localized copy, or
-  the approved English fallback, never machine translation); it emits at most one canonical derived
-  from the approved absolute base URL, and language alternates only when Spanish is implemented and
-  approved for release AND that base URL exists. While the base URL or metadata copy is unapproved,
-  no canonical, `hreflang`, or invented description is emitted and release stays blocked.
+- **SC-011**: With the header language switcher used to move from `/` to `/es/`, 100% of available
+  keys render Spanish, missing keys fall back to English, the shared page structure is unchanged,
+  and the URL is the Spanish counterpart.
+- **SC-012**: At release, each English and Spanish URL exposes exactly one accurate title, exactly
+  one approved description, and the required share metadata for its locale (approved localized copy,
+  or the approved English fallback, never machine translation). Each URL emits at most one
+  self-referencing canonical derived from the approved absolute base URL, plus reciprocal
+  `hreflang` for `en`, `es`, and `x-default` when Spanish is approved for release and that base URL
+  exists. While the base URL or metadata copy is unapproved, no canonical, `hreflang`, or invented
+  description is emitted and release stays blocked.
 - **SC-013**: The release candidate contains 0 unapproved assets and 0 placeholder images.
 
 ## 7. Acceptance Criteria *(mandatory)*
@@ -897,21 +899,22 @@ decision; the dependency is named.
 - **AC-048**: All user-facing text is externalized; eligible English and Spanish text is complete,
   and a missing translation falls back to English only as a defect safeguard, never rendering a key,
   blank, or mixed-language fragment.
-- **AC-049**: One page structure serves both languages with equivalent content; no duplicated page
-  implementation exists.
+- **AC-049**: One shared page structure serves both languages with equivalent content; no duplicated
+  page implementation exists, but each language has its own prerendered document and URL.
 - **AC-050**: The header language switcher is labeled, keyboard operable, indicates the active
-  language programmatically and visually, and switches the page without a full reload; document
-  `lang`, title, description, share metadata, and locale signals update, and no `hreflang` is
-  emitted while the base URL is unapproved.
-- **AC-051**: The page exposes one accurate title, description, and share metadata for the active
-  locale, and at most one canonical derived from the approved absolute base URL. Release requires
-  approved English and Spanish metadata records (D-010); English fallback is defect handling only,
-  never machine translation. No canonical and no `hreflang` appears while that base URL is
-  unapproved, and no placeholder domain is used.
-- **AC-052**: Language alternates are present only when full Spanish parity is approved for release
-  AND an approved absolute base URL exists; all emitted metadata reflects the active locale.
-- **AC-053**: The page is indexable under the approved rendering approach; this specification
-  asserts no rendering strategy and treats DEF-01 as open.
+  language programmatically and visually, and links to the paired English or `/es/` URL while
+  preserving the fragment. Document `lang`, title, description, share metadata, and locale signals
+  match the URL; no canonical or `hreflang` appears while the base URL is unapproved.
+- **AC-051**: Each English and Spanish URL exposes one accurate title, description, and share
+  metadata for its locale, and at most one self-canonical derived from the approved absolute base
+  URL. Release requires approved English and Spanish metadata records (D-010); English fallback is
+  defect handling only, never machine translation. No canonical or `hreflang` appears while that
+  base URL is unapproved, and no placeholder domain is used.
+- **AC-052**: With full Spanish parity approved for release and an approved absolute base URL,
+  each URL emits reciprocal `hreflang` links for `en`, `es`, and `x-default` (English); all emitted
+  metadata reflects the URL's locale.
+- **AC-053**: The page is indexable under the D-017 rendering approach (build-time prerender with
+  the existing React/Vite stack); DEF-01 measurement evidence remains open.
 - **AC-054**: Metadata contains no invented feature, product, or availability claim.
 
 ### 7.11 Quality Gates
@@ -987,7 +990,7 @@ convenience.
 | OQ-06 | Approve the contact destination URLs and the footer Connect destinations (email address, LinkedIn, GitHub, or another owner-approved channel). The mechanism is resolved to direct links only (D-011); the invitation and link labels remain OQ-13 | OD-02, D-011, OI-09, DEF-07 | AC-028, AC-030, AC-033 |
 | OQ-07 | **Implementation approved 2026-11-28** — use the provisional darker teal token. The final visual treatment remains open and independent of the site-wide accessibility target (D-014): approve the provisional token, a large-text label with the reference teal, or a documented exception | OI-15, DEF-06 | AC-060, final visual sign-off |
 | OQ-08 | **Resolved 2026-11-28** — the header is non-sticky for this release; no sticky behavior or scroll-margin work is required | OI-01 | none (AC-003/AC-038 satisfied by non-sticky) |
-| OQ-24 | Approve the absolute production base URL used to derive the canonical and language-alternate links. **No URL supplied as of 2026-11-28**; emit no canonical or `hreflang` until approved | DEF-03 | AC-051, AC-052, release |
+| OQ-24 | Approve the absolute production base URL used to derive self-canonical and reciprocal `hreflang` links for the English and `/es/` URLs. **No URL supplied as of 2026-11-28**; emit no canonical or `hreflang` until approved | DEF-03, D-017 | AC-051, AC-052, release |
 
 ### 9.2 Missing content
 
@@ -1049,7 +1052,7 @@ convenience.
 - Product detail destination approval before any product card link is activated.
 - An approved absolute production base URL before canonical or `hreflang` links can be emitted
   (OQ-24).
-- The deferred rendering decision before indexability can be demonstrated.
+- The D-017 prerendering implementation before indexability can be demonstrated.
 
 ## 12. Release Readiness
 

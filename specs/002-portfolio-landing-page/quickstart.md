@@ -6,6 +6,11 @@ A validation guide, not an implementation guide. It proves the page works end to
 which checks are automated and which are manual. Implementation details live in
 [tasks.md](./tasks.md) and the code.
 
+> **Bilingual URL amendment 2026-12-03 (D-017):** Checks below that expect an in-memory language
+> switch with no URL change are superseded. Validate `/` and `/es/`, the language link, and
+> self-canonical/reciprocal `hreflang` using the Spec 007 quickstart and plan. Do not run any check
+> below that expects same-URL switching or the absence of `hreflang`.
+
 ## Prerequisites
 
 - Node.js 26 LTS (owner decision D-001; `.nvmrc` value `26`).

@@ -4,6 +4,15 @@
 
 **Input**: Feature specification from `specs/003-product-detail-pages/spec.md`
 
+> **Bilingual URL amendment 2026-12-03 (D-017):** This plan's single-URL/no-`hreflang` statements
+> describe the pre-D-017 product pages. The product pages now use `/products/{product}` and
+> `/es/products/{product}` pairs, a language link, self-canonical/reciprocal `hreflang`, and
+> build-time prerendering. See `docs/decisions/D-017-bilingual-urls-and-prerendering.md` and the
+> Spec 007 plan for the current approach.
+
+**Execution rule:** do not execute the single-URL/no-`hreflang` steps below; they are historical and
+superseded for execution.
+
 ## Summary
 
 Deliver one reusable product-detail template and two routes, `/products/walday` and

@@ -27,14 +27,16 @@
 
 ## R-03 — Native dialog lightbox and scroll containment
 
-**Decision**: Keep the native `<dialog>` opened with `showModal()` and the existing `useImageDialog` opener/focus-return behavior. Add `overscroll-behavior: contain` to the modal dialog and `overflow: hidden; overscroll-behavior: contain` to `dialog::backdrop` so page scrolling does not chain behind the viewer. Do not add a manual focus trap, `aria-modal`, or root `overflow: hidden`/`position: fixed` scroll locking.
+**Decision**: Keep the native `<dialog>` opened with `showModal()` and the existing `useImageDialog` opener/focus-return behavior. Size the dialog to the dynamic viewport height minus a small token-driven gap, leaving equal breathing room above and below, and do not let it scroll internally. Structure the content as header / bounded image area / optional caption; the image area absorbs the remaining height and the active image scales with `object-fit: contain`, preserving aspect ratio and the media radius. Overlay previous/next on the image area at the sides, vertically centered, and keep close in the header. Add `overscroll-behavior: contain` to the modal dialog and `overflow: hidden; overscroll-behavior: contain` to `dialog::backdrop` so page scrolling does not chain behind the viewer. Do not add a manual focus trap, `aria-modal`, or root `overflow: hidden`/`position: fixed` scroll locking.
 
-**Rationale**: The native dialog provides the top layer, inert background, Escape dismissal, and focus containment. The current implementation already uses this pattern and passes its focus/escape tests. CSS scroll containment addresses background scroll without removing the root scrollbar or disturbing sticky layout.
+**Rationale**: The native dialog provides the top layer, inert background, Escape dismissal, and focus containment. The current implementation already uses this pattern and passes its focus/escape tests. The viewer must show the whole screenshot; letting the dialog scroll or sizing the image against the viewport rather than its bounded area clips or hides the image in short/landscape viewports. Overlaying the navigation on the image area preserves the full image width. CSS scroll containment addresses background scroll without removing the root scrollbar or disturbing sticky layout.
 
 **Alternatives considered**:
 - A custom overlay with `role="dialog"` and a manual focus trap — rejected; more code, more accessibility risk, and contrary to the existing pattern.
 - Locking `html`/`body` overflow — rejected; it causes scrollbar removal and layout shift and does not solve backdrop scroll chaining as cleanly.
 - A full-screen route lightbox — rejected; it would change routing and URL behavior.
+- Letting the dialog scroll when the image is taller than the viewport — rejected; it hides image content and controls and violates the viewport-fit requirement.
+- Placing previous/next in a row below the image — rejected; it consumes vertical space and can force image shrinkage or scrolling. Overlaying at the sides preserves image width.
 
 ## R-04 — Keyboard navigation
 
@@ -71,15 +73,18 @@
 
 ## R-07 — Architecture diagram
 
-**Decision**: Add an optional `ArchitectureDiagram` record with nodes, edges, localized labels, description, evidence id, and approval. Resolve it to a typed view and render a semantic `<figure>` containing an HTML/CSS diagram plus a readable text description of the nodes and relationships. Use CSS Grid/Flexbox, existing tokens, and no library.
+**Decision**: Add an optional `ArchitectureDiagram` record with nodes, edges, localized labels, description, evidence id, and approval. Resolve it to a typed view and render a semantic `<figure>` containing an HTML/CSS diagram plus a readable text description of the nodes and relationships. Derive dependency layers from the real edges with a topological pass, group sibling nodes at the same depth, and draw directional labeled connectors only for real edges. Use CSS Grid/Flexbox, existing tokens, and no library.
 
-**Rationale**: The diagram must adapt to each product's actual architecture. A small typed model supports product-specific structures without inventing layers. A figure and text alternative keep meaning available when the visual layout is not. CSS/HTML avoids canvas/SVG-chart dependencies and remains maintainable with the existing stack.
+**Rationale**: The diagram must adapt to each product's actual architecture. A small typed model supports product-specific structures without inventing layers. Deriving layers from the supplied edges communicates hierarchy and flow without storing invented layer names or coordinates. A figure and text alternative keep meaning available when the visual layout is not. CSS/HTML avoids canvas/SVG-chart dependencies and remains maintainable with the existing stack.
+
+**Evidence constraint**: No Walday or Walplay application source exists in this repository (Spec 008 A-011). The research therefore fixes the presentation and model, not the product facts. Preview diagrams remain review-only and production omits them until approved architecture evidence is supplied.
 
 **Alternatives considered**:
 - Hard-code one diagram per product in JSX — rejected; harder to keep approval/evidence-gated and less maintainable across content changes.
 - Use an SVG diagram library — rejected by the no-dependency constraint.
 - A raster architecture image — rejected; it would be harder to make responsive/accessible and could be mistaken for a product screenshot.
 - A generic fixed-layer diagram — rejected; it would invent architecture and force both products into one structure.
+- A flat grid of node cards followed by a separate edge text list — rejected; it reads as unrelated labeled boxes rather than a connected architecture.
 
 ## R-08 — Editorial description and introduction fallback
 

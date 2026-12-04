@@ -6,11 +6,18 @@ import { productContent, productEvidence } from './content';
 import {
   areRenderedRecordsApproved,
   derivePublication,
+  hasPublishableScreenshot,
   isMinimumPublishableSetApproved,
   publicationAgreesWithCatalog,
   type PublicationGateInput,
 } from './publication';
 
+import {
+  approvedArchitectureDiagram,
+  categorizedTechnical,
+  descriptiveProjectLink,
+  fourScreenshots,
+} from '@/test/fixtures/productRefinement';
 import {
   approvedEvidence,
   publishedCatalog,
@@ -73,6 +80,57 @@ describe('publication aggregate', () => {
     };
 
     expect(areRenderedRecordsApproved(unverified, approvedEvidence)).toBe(false);
+  });
+
+  it('does not treat optional refinement fields as publication requirements', () => {
+    expect(isMinimumPublishableSetApproved(waldayProductFixture, waldayContentFixture)).toBe(true);
+
+    const withoutOptional = {
+      ...waldayContentFixture,
+      editorialDescription: null,
+      architectureDiagram: null,
+      technical: waldayContentFixture.technical.map((record) => ({ ...record, categoryKey: null })),
+      links: waldayContentFixture.links.map((link) => ({ ...link, displayLabelKey: null })),
+    };
+    const withOptional = {
+      ...waldayContentFixture,
+      editorialDescription: {
+        key: 'product.featuresHeading',
+        approval: { status: 'approved' as const, approvalReference: 'OPT-1', notes: null },
+      },
+      architectureDiagram: approvedArchitectureDiagram,
+      technical: categorizedTechnical,
+      links: [descriptiveProjectLink],
+    };
+
+    expect(isMinimumPublishableSetApproved(waldayProductFixture, withoutOptional)).toBe(true);
+    expect(isMinimumPublishableSetApproved(waldayProductFixture, withOptional)).toBe(true);
+  });
+
+  it('keeps a product with zero approved screenshots unpublished', () => {
+    const noScreenshots = { ...waldayContentFixture, screenshots: [] };
+
+    expect(isMinimumPublishableSetApproved(waldayProductFixture, noScreenshots)).toBe(false);
+    expect(derivePublication({ ...completeGates, content: noScreenshots })).toBe(false);
+    expect(hasPublishableScreenshot(noScreenshots)).toBe(false);
+  });
+
+  it('does not require the four-image composition for publication', () => {
+    const singleScreenshot = {
+      ...waldayContentFixture,
+      screenshots: waldayContentFixture.screenshots.slice(0, 1),
+    };
+    const fourScreenshotsContent = {
+      ...waldayContentFixture,
+      screenshots: fourScreenshots,
+      gallerySequences: [],
+    };
+
+    expect(isMinimumPublishableSetApproved(waldayProductFixture, singleScreenshot)).toBe(true);
+    expect(isMinimumPublishableSetApproved(waldayProductFixture, fourScreenshotsContent)).toBe(
+      true,
+    );
+    expect(hasPublishableScreenshot(singleScreenshot)).toBe(true);
   });
 
   it('agrees with the catalog publication flag', () => {

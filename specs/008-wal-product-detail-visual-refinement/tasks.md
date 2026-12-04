@@ -29,11 +29,11 @@ Single static frontend application at the repository root. All paths are reposit
 
 **Purpose**: Confirm the baseline and add the shared labels needed by every refined region.
 
-- [ ] T001 Run `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run test`, and `npm run build` on the current branch; record any pre-existing failure in `package.json`-based verification notes before changing code.
-- [ ] T002 [P] Add English structural labels in `src/shared/i18n/en.ts`: change `product.featuresHeading` to `Features & Capabilities`, and add `product.challengeHeading`, `product.audienceHeading`, `product.architectureNodesLabel`, `product.architectureEdgesLabel`, `product.architectureConnectionLabel`, `product.processStepLabel`, and `product.siblingExplorePrefix`; register the same keys in `structuralLabelRecords` in `src/pages/product/model/content.ts`.
-- [ ] T003 Update the Spanish fallback snapshot in `src/shared/i18n/translation-inventory.test.ts` for every new English leaf added by T002 (do not add unapproved Spanish to `src/shared/i18n/es.ts`).
-- [ ] T004 [P] Add clearly provisional English and Spanish labels for the refined blocks and controls in `src/preview/i18n/index.ts` only: challenge, audience, Features & Capabilities, architecture nodes/edges/connection, process step, and Explore prefix. Update the existing preview Spanish `featuresHeading` from `Capacidades` to a natural equivalent of `Features & Capabilities` so preview Spanish does not keep the old heading.
-- [ ] T005 Update `src/shared/i18n/messages.test.ts` expectations for the new `product.featuresHeading` value and the new structural labels, including adding the new keys to the structural-fallback assertion list.
+- [x] T001 Run `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run test`, and `npm run build` on the current branch; record any pre-existing failure in `package.json`-based verification notes before changing code.
+- [x] T002 [P] Add English structural labels in `src/shared/i18n/en.ts`: change `product.featuresHeading` to `Features & Capabilities`, and add `product.challengeHeading`, `product.audienceHeading`, `product.architectureNodesLabel`, `product.architectureEdgesLabel`, `product.architectureConnectionLabel`, `product.processStepLabel`, and `product.siblingExplorePrefix`; register the same keys in `structuralLabelRecords` in `src/pages/product/model/content.ts`.
+- [x] T003 Update the Spanish fallback snapshot in `src/shared/i18n/translation-inventory.test.ts` for every new English leaf added by T002 (do not add unapproved Spanish to `src/shared/i18n/es.ts`).
+- [x] T004 [P] Add clearly provisional English and Spanish labels for the refined blocks and controls in `src/preview/i18n/index.ts` only: challenge, audience, Features & Capabilities, architecture nodes/edges/connection, process step, and Explore prefix. Update the existing preview Spanish `featuresHeading` from `Capacidades` to a natural equivalent of `Features & Capabilities` so preview Spanish does not keep the old heading.
+- [x] T005 Update `src/shared/i18n/messages.test.ts` expectations for the new `product.featuresHeading` value and the new structural labels, including adding the new keys to the structural-fallback assertion list.
 
 ---
 
@@ -43,11 +43,11 @@ Single static frontend application at the repository root. All paths are reposit
 
 **⚠️ CRITICAL**: No user-story implementation starts until this phase is complete.
 
-- [ ] T006 Extend `src/pages/product/model/content.ts` with the additive fields from `data-model.md`: `editorialDescription?: LocalizedCopy | null`, `architectureDiagram?: ArchitectureDiagram | null`, `ArchitectureDiagram`/`ArchitectureNode`/`ArchitectureEdge` types, optional `TechnicalRecord.categoryKey`, and optional `ProjectLink.displayLabelKey`; add the new fields as `null` to the existing Walday and Walplay content records.
-- [ ] T007 Extend the resolved types in `src/pages/product/model/presenters.ts`: keep `IntroductionView.description` as the resolved main description (do not add a duplicate `mainDescription` field), and add `ArchitectureDiagramView`, `TechnicalCategoryView`, and optional `TechnicalItemView.categoryLabel`; keep every existing field and export intact.
-- [ ] T008 Extend `src/pages/product/model/pageView.ts` with optional `ProductPageView.architecture`; reuse the existing `ProductPageView.description` field for the resolved main description and do not remove or rename existing fields.
-- [ ] T009 [P] Create `src/shared/ui/icons.tsx` with `ArrowLeftIcon`, `ChevronLeftIcon`, `ChevronRightIcon`, and `CloseIcon`: Lucide-style 24×24 inline SVG, `aria-hidden="true"`, no icon dependency.
-- [ ] T010 [P] Create `src/test/fixtures/productRefinement.ts` with approved fixtures for an editorial description, an architecture diagram (nodes and edges), categorized stack records, a link with `displayLabelKey`, and screenshot sets for 1, 2, 3, and 4 images.
+- [x] T006 Extend `src/pages/product/model/content.ts` with the additive fields from `data-model.md`: `editorialDescription?: LocalizedCopy | null`, `architectureDiagram?: ArchitectureDiagram | null`, `ArchitectureDiagram`/`ArchitectureNode`/`ArchitectureEdge` types, optional `TechnicalRecord.categoryKey`, and optional `ProjectLink.displayLabelKey`; add the new fields as `null` to the existing Walday and Walplay content records.
+- [x] T007 Extend the resolved types in `src/pages/product/model/presenters.ts`: keep `IntroductionView.description` as the resolved main description (do not add a duplicate `mainDescription` field), and add `ArchitectureDiagramView`, `TechnicalCategoryView`, and optional `TechnicalItemView.categoryLabel`; keep every existing field and export intact.
+- [x] T008 Extend `src/pages/product/model/pageView.ts` with optional `ProductPageView.architecture`; reuse the existing `ProductPageView.description` field for the resolved main description and do not remove or rename existing fields.
+- [x] T009 [P] Create `src/shared/ui/icons.tsx` with `ArrowLeftIcon`, `ChevronLeftIcon`, `ChevronRightIcon`, and `CloseIcon`: Lucide-style 24×24 inline SVG, `aria-hidden="true"`, no icon dependency.
+- [x] T010 [P] Create `src/test/fixtures/productRefinement.ts` with approved fixtures for an editorial description, an architecture diagram (nodes and edges), categorized stack records, a link with `displayLabelKey`, and screenshot sets for 1, 2, 3, and 4 images.
 
 **Checkpoint**: Types compile, icons exist, and fixtures are ready. Existing tests still pass.
 
@@ -61,15 +61,15 @@ Single static frontend application at the repository root. All paths are reposit
 
 ### Tests for User Story 2
 
-- [ ] T011 [P] [US2] Extend `src/pages/product/ui/sections/ProductHero.test.tsx` for the three-block editorial hierarchy, the visible-text back link with decorative arrow, optional audience omission, exactly one H1, and heading order.
-- [ ] T012 [P] [US2] Extend `src/pages/product/model/presenters.test.ts` for `toIntroductionView` choosing the approved editorial description first and falling back to the approved short summary, with `null` when neither is approved.
+- [x] T011 [P] [US2] Extend `src/pages/product/ui/sections/ProductHero.test.tsx` for the three-block editorial hierarchy, the visible-text back link with decorative arrow, optional audience omission, exactly one H1, and heading order.
+- [x] T012 [P] [US2] Extend `src/pages/product/model/presenters.test.ts` for `toIntroductionView` choosing the approved editorial description first and falling back to the approved short summary, with `null` when neither is approved.
 
 ### Implementation for User Story 2
 
-- [ ] T013 [US2] Add `toMainDescription` in `src/pages/product/model/presenters.ts` and use it to resolve the existing `IntroductionView.description`; never invent copy when both sources are absent.
-- [ ] T014 [US2] Keep the existing resolved `description` flowing through `src/pages/product/ui/ProductPage.tsx` into `ProductHero`; do not add a duplicate `mainDescription` page-view field.
-- [ ] T015 [US2] Rewrite the introduction composition in `src/pages/product/ui/sections/ProductHero.tsx`: decorative `ArrowLeftIcon` beside the visible back-link text, visually dominant main description, localized `The Challenge` secondary block using the approved problem copy, and optional localized `Who It's For` block that renders nothing when audience is absent; use the localized labels from T002/T004, no hardcoded visible copy, and no decorative cards.
-- [ ] T016 [US2] Extend `src/pages/product/ui/ProductPage.test.tsx` with an approved-content integration case proving the intro labels, back arrow, one H1, and challenge localization; prove no Challenge block appears in Technical Implementation.
+- [x] T013 [US2] Add `toMainDescription` in `src/pages/product/model/presenters.ts` and use it to resolve the existing `IntroductionView.description`; never invent copy when both sources are absent.
+- [x] T014 [US2] Keep the existing resolved `description` flowing through `src/pages/product/ui/ProductPage.tsx` into `ProductHero`; do not add a duplicate `mainDescription` page-view field.
+- [x] T015 [US2] Rewrite the introduction composition in `src/pages/product/ui/sections/ProductHero.tsx`: decorative `ArrowLeftIcon` beside the visible back-link text, visually dominant main description, localized `The Challenge` secondary block using the approved problem copy, and optional localized `Who It's For` block that renders nothing when audience is absent; use the localized labels from T002/T004, no hardcoded visible copy, and no decorative cards.
+- [x] T016 [US2] Extend `src/pages/product/ui/ProductPage.test.tsx` with an approved-content integration case proving the intro labels, back arrow, one H1, and challenge localization; prove no Challenge block appears in Technical Implementation.
 
 **Checkpoint**: Introduction is independently verifiable with approved fixtures and with audience absent.
 
@@ -83,17 +83,17 @@ Single static frontend application at the repository root. All paths are reposit
 
 ### Tests for User Story 3
 
-- [ ] T017 [P] [US3] Extend `src/features/product-gallery/model/gallery.test.ts` for a new `galleryComposition` helper across 0, 1, 2, 3, and 4+ images, and for the Walday/Walplay lightbox ordered set being `primary` followed by de-duplicated `secondary` when sequences resolve empty; keep the generic sequence support intact for other consumers.
-- [ ] T018 [P] [US3] Extend `src/features/product-gallery/ui/ProductGallery.test.tsx` for the single unified composition, 4-image asymmetric layout, 2–3 adaptive layout, primary-only layout, no duplicate sequence/carousel, primary eager/`fetchpriority="high"`, secondary lazy, and failed-image frame preservation.
-- [ ] T019 [P] [US3] Extend `src/features/product-gallery/ui/ImageLightbox.test.tsx` for the visible `Screenshot n / total` indicator, the visually hidden live-region announcement on every position change, icon-only named controls, Left/Right Arrow navigation, Escape close, first/last disabled boundaries, no wrap, focus containment, and focus return to the exact opener.
-- [ ] T020 [P] [US3] Extend `src/test/target-size.contract.test.ts` for the gallery and lightbox icon controls meeting the documented minimum target and retaining accessible names in English and Spanish.
+- [x] T017 [P] [US3] Extend `src/features/product-gallery/model/gallery.test.ts` for a new `galleryComposition` helper across 0, 1, 2, 3, and 4+ images, and for the Walday/Walplay lightbox ordered set being `primary` followed by de-duplicated `secondary` when sequences resolve empty; keep the generic sequence support intact for other consumers.
+- [x] T018 [P] [US3] Extend `src/features/product-gallery/ui/ProductGallery.test.tsx` for the single unified composition, 4-image asymmetric layout, 2–3 adaptive layout, primary-only layout, no duplicate sequence/carousel, primary eager/`fetchpriority="high"`, secondary lazy, and failed-image frame preservation.
+- [x] T019 [P] [US3] Extend `src/features/product-gallery/ui/ImageLightbox.test.tsx` for the visible `Screenshot n / total` indicator, the visually hidden live-region announcement on every position change, icon-only named controls, Left/Right Arrow navigation, Escape close, first/last disabled boundaries, no wrap, focus containment, and focus return to the exact opener.
+- [x] T020 [P] [US3] Extend `src/test/target-size.contract.test.ts` for the gallery and lightbox icon controls meeting the documented minimum target and retaining accessible names in English and Spanish.
 
 ### Implementation for User Story 3
 
-- [ ] T021 [US3] Add `galleryComposition(view)` to `src/features/product-gallery/model/gallery.ts`, returning `empty`, `primary-only`, `adaptive`, or `asymmetric` from the unique renderable image count; keep the existing `galleryShape` and sequence helpers for generic consumers.
-- [ ] T022 [US3] Update `src/features/product-gallery/ui/ProductGallery.tsx` to render one unified CSS Grid composition: primary visually dominant, secondary images beneath, no duplicate sequence on these pages, `data-gallery-composition`, `fetchPriority="high"` on the eager primary, and the existing failed-image frame behavior.
-- [ ] T023 [US3] Update `src/features/product-gallery/ui/ImageLightbox.tsx` to use `ChevronLeftIcon`, `ChevronRightIcon`, and `CloseIcon` with accessible names, a visible `Screenshot n / total` indicator, the visually hidden live-region announcement on change, a dialog-scoped `onKeyDown` handler for ArrowLeft/ArrowRight, disabled boundaries, 44 px targets, visible focus, and no manual Escape handler, focus trap, `role="dialog"`, `aria-modal`, or `inert` toggling.
-- [ ] T024 [US3] Add the native modal scroll-containment pattern to `src/app/styles/global.css` for `dialog:modal` and `dialog::backdrop` using `overscroll-behavior: contain` and backdrop `overflow: hidden`; do not lock root scrolling.
+- [x] T021 [US3] Add `galleryComposition(view)` to `src/features/product-gallery/model/gallery.ts`, returning `empty`, `primary-only`, `adaptive`, or `asymmetric` from the unique renderable image count; keep the existing `galleryShape` and sequence helpers for generic consumers.
+- [x] T022 [US3] Update `src/features/product-gallery/ui/ProductGallery.tsx` to render one unified CSS Grid composition: primary visually dominant, secondary images beneath, no duplicate sequence on these pages, `data-gallery-composition`, `fetchPriority="high"` on the eager primary, and the existing failed-image frame behavior.
+- [x] T023 [US3] Update `src/features/product-gallery/ui/ImageLightbox.tsx` to use `ChevronLeftIcon`, `ChevronRightIcon`, and `CloseIcon` with accessible names, a visible `Screenshot n / total` indicator, the visually hidden live-region announcement on change, a dialog-scoped `onKeyDown` handler for ArrowLeft/ArrowRight, disabled boundaries, 44 px targets, visible focus, and no manual Escape handler, focus trap, `role="dialog"`, `aria-modal`, or `inert` toggling.
+- [x] T024 [US3] Add the native modal scroll-containment pattern to `src/app/styles/global.css` for `dialog:modal` and `dialog::backdrop` using `overscroll-behavior: contain` and backdrop `overflow: hidden`; do not lock root scrolling.
 
 **Checkpoint**: Gallery and lightbox work independently with fixtures, including keyboard-only and four/fewer image compositions.
 
@@ -107,22 +107,22 @@ Single static frontend application at the repository root. All paths are reposit
 
 ### Tests for User Story 4
 
-- [ ] T025 [P] [US4] Extend `src/pages/product/ui/sections/ProductFeatures.test.tsx` for the `Features & Capabilities` heading, adaptive 1/2/3/4-card layouts without a forced full row, implemented default content, and optional statuses.
-- [ ] T026 [P] [US4] Extend `src/pages/product/ui/sections/ProductTechnical.test.tsx` for Technology/Architecture blocks, category grouping, Challenge suppression, diagram presence, diagram omission, and conditional section omission.
-- [ ] T027 [P] [US4] Extend `src/pages/product/ui/sections/ProductProcess.test.tsx` for the semantic ordered sequence, preserved source order, stage number/title/body, artifact link, and omission when no stages exist.
-- [ ] T028 [P] [US4] Create `src/pages/product/ui/sections/ArchitectureDiagram.test.tsx` for the `<figure>`/`<figcaption>`, node and edge text alternative, non-color-only meaning, long Spanish label wrapping, and no interactive/focusable diagram elements.
-- [ ] T029 [P] [US4] Extend `src/pages/product/model/presenters.test.ts` for `toArchitectureDiagramView`: approved evidence and labels resolve, missing/invalid edges omit the diagram, and `textAlternative` conveys nodes and relationships. Also cover `toTechnicalGroups`: `challenge` groups are excluded on these pages, stack records group by an approved `categoryKey` with source order preserved, and unapproved or absent categories fall back to the existing flat list.
+- [x] T025 [P] [US4] Extend `src/pages/product/ui/sections/ProductFeatures.test.tsx` for the `Features & Capabilities` heading, adaptive 1/2/3/4-card layouts without a forced full row, implemented default content, and optional statuses.
+- [x] T026 [P] [US4] Extend `src/pages/product/ui/sections/ProductTechnical.test.tsx` for Technology/Architecture blocks, category grouping, Challenge suppression, diagram presence, diagram omission, and conditional section omission.
+- [x] T027 [P] [US4] Extend `src/pages/product/ui/sections/ProductProcess.test.tsx` for the semantic ordered sequence, preserved source order, stage number/title/body, artifact link, and omission when no stages exist.
+- [x] T028 [P] [US4] Create `src/pages/product/ui/sections/ArchitectureDiagram.test.tsx` for the `<figure>`/`<figcaption>`, node and edge text alternative, non-color-only meaning, long Spanish label wrapping, and no interactive/focusable diagram elements.
+- [x] T029 [P] [US4] Extend `src/pages/product/model/presenters.test.ts` for `toArchitectureDiagramView`: approved evidence and labels resolve, missing/invalid edges omit the diagram, and `textAlternative` conveys nodes and relationships. Also cover `toTechnicalGroups`: `challenge` groups are excluded on these pages, stack records group by an approved `categoryKey` with source order preserved, and unapproved or absent categories fall back to the existing flat list.
 
 ### Implementation for User Story 4
 
-- [ ] T030 [US4] Add `toArchitectureDiagramView` in `src/pages/product/model/presenters.ts`, validating approval, resolved title/description/labels, at least one node, existing edge endpoints, and evidence; return `null` for invalid data.
-- [ ] T031 [US4] Update `toTechnicalGroups` in `src/pages/product/model/presenters.ts` to exclude `challenge` from the rendered page view and group stack records by approved `categoryKey` while preserving source order and the ungrouped fallback.
-- [ ] T032 [US4] Update `resolveProductionPageView` in `src/pages/product/model/pageView.ts` to expose the resolved `architecture` diagram and the filtered Technical groups.
-- [ ] T033 [P] [US4] Update `src/pages/product/ui/sections/ProductFeatures.tsx` to use an adaptive grid that fits the actual card count and never stretches one or two cards into a fake complete row; keep the shared `CapabilityCard` and optional textual status.
-- [ ] T034 [P] [US4] Create `src/pages/product/ui/sections/ArchitectureDiagram.tsx` as a semantic `<figure>` with visible title/caption, HTML/CSS node and relationship rendering using existing tokens, decorative connectors hidden from assistive technology, and a readable text alternative.
-- [ ] T035 [US4] Update `src/pages/product/ui/sections/ProductTechnical.tsx` to render categorized stack groups, the architecture narrative, and the optional `ArchitectureDiagram`; never render a Challenge block.
-- [ ] T036 [P] [US4] Update `src/pages/product/ui/sections/ProductProcess.tsx` to render an ordered editorial sequence with an `<ol>`, a stage number derived from the ordered source position (not a fabricated methodology label), stage title/body, and the existing artifact link.
-- [ ] T037 [US4] Update `src/pages/product/ui/ProductPage.tsx` to pass `view.architecture` into `ProductTechnical` without adding product-id branching.
+- [x] T030 [US4] Add `toArchitectureDiagramView` in `src/pages/product/model/presenters.ts`, validating approval, resolved title/description/labels, at least one node, existing edge endpoints, and evidence; return `null` for invalid data.
+- [x] T031 [US4] Update `toTechnicalGroups` in `src/pages/product/model/presenters.ts` to exclude `challenge` from the rendered page view and group stack records by approved `categoryKey` while preserving source order and the ungrouped fallback.
+- [x] T032 [US4] Update `resolveProductionPageView` in `src/pages/product/model/pageView.ts` to expose the resolved `architecture` diagram and the filtered Technical groups.
+- [x] T033 [P] [US4] Update `src/pages/product/ui/sections/ProductFeatures.tsx` to use an adaptive grid that fits the actual card count and never stretches one or two cards into a fake complete row; keep the shared `CapabilityCard` and optional textual status.
+- [x] T034 [P] [US4] Create `src/pages/product/ui/sections/ArchitectureDiagram.tsx` as a semantic `<figure>` with visible title/caption, HTML/CSS node and relationship rendering using existing tokens, decorative connectors hidden from assistive technology, and a readable text alternative.
+- [x] T035 [US4] Update `src/pages/product/ui/sections/ProductTechnical.tsx` to render categorized stack groups, the architecture narrative, and the optional `ArchitectureDiagram`; never render a Challenge block.
+- [x] T036 [P] [US4] Update `src/pages/product/ui/sections/ProductProcess.tsx` to render an ordered editorial sequence with an `<ol>`, a stage number derived from the ordered source position (not a fabricated methodology label), stage title/body, and the existing artifact link.
+- [x] T037 [US4] Update `src/pages/product/ui/ProductPage.tsx` to pass `view.architecture` into `ProductTechnical` without adding product-id branching.
 
 **Checkpoint**: Capabilities, Technical, diagram, and process sections are each independently testable and omit cleanly when content is absent.
 
@@ -136,15 +136,15 @@ Single static frontend application at the repository root. All paths are reposit
 
 ### Tests for User Story 5
 
-- [ ] T038 [P] [US5] Extend `src/pages/product/ui/sections/ProductLinks.test.tsx` for descriptive display labels, kind tags independent of the label, hidden unavailable links, and marked non-interactive preview rows with no `href`.
-- [ ] T039 [P] [US5] Create `src/pages/product/ui/sections/ProductSiblingNav.test.tsx` for the "Explore Walplay"/"Explore Walday" labels, natural Spanish equivalents via the preview catalogue, the resolved sibling `href` targeting the other preview in the current locale, bidirectional movement between the Walday and Walplay previews, keyboard operation, and the shared button treatment.
-- [ ] T040 [P] [US5] Extend `src/test/production-gating.contract.test.tsx` for independent Source/Demo enablement and for hiding unapproved, unverified, empty-`href`, or unpublished sibling destinations.
-- [ ] T041 [P] [US5] Extend `src/pages/product/model/presenters.test.ts` for `displayLabelKey` taking precedence when approved and falling back to `labelKey` when absent.
+- [x] T038 [P] [US5] Extend `src/pages/product/ui/sections/ProductLinks.test.tsx` for descriptive display labels, kind tags independent of the label, hidden unavailable links, and marked non-interactive preview rows with no `href`.
+- [x] T039 [P] [US5] Create `src/pages/product/ui/sections/ProductSiblingNav.test.tsx` for the "Explore Walplay"/"Explore Walday" labels, natural Spanish equivalents via the preview catalogue, the resolved sibling `href` targeting the other preview in the current locale, bidirectional movement between the Walday and Walplay previews, keyboard operation, and the shared button treatment.
+- [x] T040 [P] [US5] Extend `src/test/production-gating.contract.test.tsx` for independent Source/Demo enablement and for hiding unapproved, unverified, empty-`href`, or unpublished sibling destinations.
+- [x] T041 [P] [US5] Extend `src/pages/product/model/presenters.test.ts` for `displayLabelKey` taking precedence when approved and falling back to `labelKey` when absent.
 
 ### Implementation for User Story 5
 
-- [ ] T042 [US5] Update `toProjectLinkViews` and `toProductionLinkRows` in `src/pages/product/model/presenters.ts` to use the approved `displayLabelKey` when present and otherwise preserve the existing `labelKey` behavior.
-- [ ] T043 [US5] Update `toSiblingLink` in `src/pages/product/model/pageView.ts` and the preview sibling composition in `src/preview/model/previewProductPage.ts` to build `Explore {product}` from `product.siblingExplorePrefix` and the sibling name; keep production publication gating unchanged.
+- [x] T042 [US5] Update `toProjectLinkViews` and `toProductionLinkRows` in `src/pages/product/model/presenters.ts` to use the approved `displayLabelKey` when present and otherwise preserve the existing `labelKey` behavior.
+- [x] T043 [US5] Update `toSiblingLink` in `src/pages/product/model/pageView.ts` and the preview sibling composition in `src/preview/model/previewProductPage.ts` to build `Explore {product}` from `product.siblingExplorePrefix` and the sibling name; keep production publication gating unchanged.
 
 **Checkpoint**: Links and sibling navigation are independently testable and never expose fake or unavailable destinations.
 
@@ -160,19 +160,19 @@ Single static frontend application at the repository root. All paths are reposit
 
 ### Tests for User Story 1
 
-- [ ] T044 [P] [US1] Extend `src/preview/PreviewProductPage.test.tsx` for both products and both locales: editorial introduction, Overview, one gallery with no duplicate sequence, Features & Capabilities, Technology/Architecture with distinct diagrams, ordered process, non-interactive link examples, Explore sibling action, and review-only markers.
-- [ ] T045 [P] [US1] Extend `src/preview/preview-isolation.contract.test.ts` to prove preview content, provisional diagrams, preview labels, and preview assets never enter production modules or the production build.
-- [ ] T046 [P] [US1] Extend `src/test/accessibility.test.tsx` for each preview in both locales: one H1, logical heading order, diagram text alternative, icon accessible names, and no duplicate gallery landmarks.
-- [ ] T047 [P] [US1] Extend `src/test/responsive.contract.test.tsx` for 375, 768, 1024, 1280, and 1440 px with no horizontal overflow, clipped content, or broken lightbox/diagram layout.
-- [ ] T048 [P] [US1] Extend `src/test/bilingual-routing.test.tsx` and `src/shared/i18n/messages.test.ts` for English/Spanish parity of the refined labels and controls, including natural provisional preview Spanish and no raw keys.
-- [ ] T049 [P] [US1] Extend `src/test/prerender.contract.test.ts` to prove routes, URL pairs, canonical, `hreflang`, prerender entries, and preview `noindex` metadata are unchanged.
-- [ ] T050 [P] [US1] Extend `src/pages/product/ui/ProductPage.test.tsx` with a full refined fixture proving the region order, one gallery, no duplicate carousel, and clean omission of missing optional regions.
+- [x] T044 [P] [US1] Extend `src/preview/PreviewProductPage.test.tsx` for both products and both locales: editorial introduction, Overview, one gallery with no duplicate sequence, Features & Capabilities, Technology/Architecture with distinct diagrams, ordered process, non-interactive link examples, Explore sibling action, and review-only markers.
+- [x] T045 [P] [US1] Extend `src/preview/preview-isolation.contract.test.ts` to prove preview content, provisional diagrams, preview labels, and preview assets never enter production modules or the production build.
+- [x] T046 [P] [US1] Extend `src/test/accessibility.test.tsx` for each preview in both locales: one H1, logical heading order, diagram text alternative, icon accessible names, and no duplicate gallery landmarks.
+- [x] T047 [P] [US1] Extend `src/test/responsive.contract.test.tsx` for 375, 768, 1024, 1280, and 1440 px with no horizontal overflow, clipped content, or broken lightbox/diagram layout.
+- [x] T048 [P] [US1] Extend `src/test/bilingual-routing.test.tsx` and `src/shared/i18n/messages.test.ts` for English/Spanish parity of the refined labels and controls, including natural provisional preview Spanish and no raw keys.
+- [x] T049 [P] [US1] Extend `src/test/prerender.contract.test.ts` to prove routes, URL pairs, canonical, `hreflang`, prerender entries, and preview `noindex` metadata are unchanged.
+- [x] T050 [P] [US1] Extend `src/pages/product/ui/ProductPage.test.tsx` with a full refined fixture proving the region order, one gallery, no duplicate carousel, and clean omission of missing optional regions.
 
 ### Implementation for User Story 1
 
-- [ ] T051 [US1] Extend `src/preview/model/previewProductContent.ts` with refined provisional data: editorial description, four distinct screenshots, no resolved sequence, Features & Capabilities heading, technology categories, a distinct architecture diagram per product, ordered process stages, and descriptive example link labels.
-- [ ] T052 [US1] Update `src/preview/model/previewProductPage.ts` to resolve the main description into the existing `description` field, `architecture`, empty `sequences`, descriptive link labels, the sibling label already produced by T043, and the refined preview markers from `previewProductContent.ts`.
-- [ ] T053 [US1] Update `src/preview/ui/PreviewProductPage.tsx` only if the resolved view shape requires it; keep the shared `ProductPage` and the persistent preview banner unchanged.
+- [x] T051 [US1] Extend `src/preview/model/previewProductContent.ts` with refined provisional data: editorial description, four distinct screenshots, no resolved sequence, Features & Capabilities heading, technology categories, a distinct architecture diagram per product, ordered process stages, and descriptive example link labels.
+- [x] T052 [US1] Update `src/preview/model/previewProductPage.ts` to resolve the main description into the existing `description` field, `architecture`, empty `sequences`, descriptive link labels, the sibling label already produced by T043, and the refined preview markers from `previewProductContent.ts`.
+- [x] T053 [US1] Update `src/preview/ui/PreviewProductPage.tsx` only if the resolved view shape requires it; keep the shared `ProductPage` and the persistent preview banner unchanged.
 
 **Checkpoint**: Walday and Walplay previews are complete, distinct, bilingual, and reviewable at every supported width; production remains fail-closed.
 
@@ -182,11 +182,13 @@ Single static frontend application at the repository root. All paths are reposit
 
 **Purpose**: Validate the complete delta and capture real evidence without changing scope.
 
-- [ ] T054 Run every canonical gate on the final implementation: `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run test`, and `npm run build`; fix failures without lowering coverage or bypassing hooks, per `package.json` and `specs/008-wal-product-detail-visual-refinement/quickstart.md`.
+- [x] T054 Run every canonical gate on the final implementation: `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run test`, and `npm run build`; fix failures without lowering coverage or bypassing hooks, per `package.json` and `specs/008-wal-product-detail-visual-refinement/quickstart.md`.
 - [ ] T055 Perform the manual verification in `specs/008-wal-product-detail-visual-refinement/quickstart.md`: keyboard-only gallery/lightbox, focus return, touch, reduced motion, 200% zoom, and responsive behavior at all supported widths.
 - [ ] T056 Capture real browser evidence for both previews and both locales at 375, 768, 1024, 1280, and 1440 px following the capture list in `specs/008-wal-product-detail-visual-refinement/quickstart.md`; do not use design references, mockups, or fabricated captures.
-- [ ] T057 Confirm no route, URL pair, prerender entry, metadata strategy, publication gate, Home Page, Wal Ecosystem card, Walfolio case-study, dependency, or design token changed using `src/test/prerender.contract.test.ts`, `src/test/routing.contract.test.ts`, and `src/test/production-gating.contract.test.tsx`; update only the Spec 008 contract tests if an approved wording adjustment is required.
-- [ ] T058 [P] Extend `src/pages/product/model/publication.test.ts` to prove the optional `editorialDescription`, `architectureDiagram`, `categoryKey`, and `displayLabelKey` fields do not alter `isMinimumPublishableSetApproved`, that a product with zero approved screenshots remains unpublished, and that the four-image composition is not a publication requirement.
+- [x] T057 Confirm no route, URL pair, prerender entry, metadata strategy, publication gate, Home Page, Wal Ecosystem card, Walfolio case-study, dependency, or design token changed using `src/test/prerender.contract.test.ts`, `src/test/routing.contract.test.ts`, and `src/test/production-gating.contract.test.tsx`; update only the Spec 008 contract tests if an approved wording adjustment is required.
+- [x] T058 [P] Extend `src/pages/product/model/publication.test.ts` to prove the optional `editorialDescription`, `architectureDiagram`, `categoryKey`, and `displayLabelKey` fields do not alter `isMinimumPublishableSetApproved`, that a product with zero approved screenshots remains unpublished, and that the four-image composition is not a publication requirement.
+
+> **Pending owner evidence**: T055 (manual keyboard/focus/touch/reduced-motion/200% zoom/responsive verification) and T056 (real browser captures at every supported width) require a human-operated real browser and capture tooling. Automated structural, axe, focus-return, and keyboard tests were run, but these two manual/browser-evidence tasks remain unchecked and must be completed before release. No captures were fabricated.
 
 ---
 
@@ -290,3 +292,26 @@ Task: "Update src/pages/product/ui/sections/ProductProcess.tsx"
 - Do not render Technical Challenge on these pages; retain the type and records for compatibility.
 - Do not expose preview content, preview diagrams, or preview links in production.
 - Commit only after explicit user authorization and only the files for the task at hand.
+
+## Correction Pass — 2026-12-04
+
+Owner-requested correction of the Technical Implementation section before merge.
+
+- [x] C-T01 Review the existing Technical section and identify the layout, technology-treatment, and diagram-quality gaps.
+- [x] C-T02 Render Technology and Architecture as two balanced columns from `md` upward, with Technology left and Architecture right, stacking Technology first below `md`; render a single full-width column when only one block exists.
+- [x] C-T03 Present technology as concise category labels plus a restrained text list; remove badge/pill treatment for individual technologies.
+- [x] C-T04 Replace the box-plus-edge-list diagram with a dependency-layered HTML/CSS flow whose directional connectors and labels come only from real edges; handle cycles with a single readable layer.
+- [x] C-T05 Keep provisional Walday and Walplay preview flows distinct and mark them review-only; ensure natural English and Spanish narratives/labels.
+- [x] C-T06 Add/update component and responsive tests; run lint, format, typecheck, the full test suite, and the build.
+- [x] C-T07 Verify real browser geometry at 375, 768, 1024, 1280, and 1440 px for both products and Spanish: two columns side by side on desktop/tablet, stacked with Technology first on mobile, no horizontal overflow, diagram fitting its column.
+- [x] C-T08 Update the related Spec 008 documents (spec, plan, data model, contracts, quickstart, tasks) to record AM-16/C-13/A-011/C-14 and the corrected presentation.
+- [ ] C-T09 Verify the diagrams against each product's actual application source and replace provisional flows with approved architecture evidence.
+
+> **C-T09 is blocked, not skipped.** This repository contains no Walday or Walplay application source, module inventory, dependency manifest, or approved architecture record. Spec 003 A-002, Spec 008 A-003/A-011, C-11/C-14, and Section 17 record these as owner-supplied content dependencies. Preview diagrams remain review-only; production omits the diagram and section under FR-044. Supplying the product source or approved architecture evidence is required to close C-T09.
+
+### Lightbox viewport correction
+
+- [x] C-T10 Size the viewer to the dynamic viewport height minus a small equal gap above and below, and remove internal dialog scrolling; use a header / bounded image area / optional caption layout.
+- [x] C-T11 Scale the active image with `object-fit: contain` against the bounded image area, preserving aspect ratio and the media radius so the full image is visible on short and landscape viewports.
+- [x] C-T12 Overlay previous/next on the image area at the left/right, vertically centered, keeping close in the header; retain named controls, focus, targets, and disabled boundaries.
+- [x] C-T13 Add component and real-browser coverage for 375×500 and 844×390 portrait screenshots, no internal scroll, full-image fit, and overlay controls; update the related Spec 008 documents (AM-17/C-15, plan, research, contract, quickstart).

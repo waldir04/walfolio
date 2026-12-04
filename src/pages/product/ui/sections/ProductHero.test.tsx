@@ -95,6 +95,72 @@ describe('ProductHero', () => {
     expect(container.querySelector('figcaption')).toBeNull();
   });
 
+  it('renders the three-block editorial hierarchy with localized challenge and audience labels', () => {
+    renderWithProviders(
+      <ProductHero
+        view={toIntroductionView(waldayProductFixture, waldayContentFixture, messages)}
+        backLink={toBackLink(messages)}
+        onNavigate={onNavigate}
+      />,
+    );
+
+    expect(
+      screen.getByRole('heading', {
+        level: 2,
+        name: getMessage(messages, 'product.challengeHeading'),
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', {
+        level: 2,
+        name: getMessage(messages, 'product.audienceHeading'),
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(getMessage(messages, 'product.featuresHeading'))).toBeInTheDocument();
+  });
+
+  it('renders the back link with a visible label and a decorative leading arrow', () => {
+    const { container } = renderWithProviders(
+      <ProductHero
+        view={toIntroductionView(waldayProductFixture, waldayContentFixture, messages)}
+        backLink={toBackLink(messages)}
+        onNavigate={onNavigate}
+      />,
+    );
+
+    const link = container.querySelector('a[href]');
+    const icon = link?.querySelector('svg');
+
+    expect(link?.textContent).toContain(getMessage(messages, 'product.backToEcosystem'));
+    expect(icon).not.toBeNull();
+    expect(icon).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it('omits the Who It’s For block, heading, and gap when audience is absent', () => {
+    const { container } = renderWithProviders(
+      <ProductHero
+        view={{
+          name: 'Walplay',
+          status: null,
+          description: null,
+          problem: null,
+          audience: null,
+          media: null,
+        }}
+        backLink={toBackLink(messages)}
+        onNavigate={onNavigate}
+      />,
+    );
+
+    expect(
+      screen.queryByRole('heading', { name: getMessage(messages, 'product.audienceHeading') }),
+    ).toBeNull();
+    expect(
+      screen.queryByRole('heading', { name: getMessage(messages, 'product.challengeHeading') }),
+    ).toBeNull();
+    expect(container.querySelectorAll('p')).toHaveLength(0);
+  });
+
   it('renders no audience or media placeholder when absent', () => {
     const { container } = renderWithProviders(
       <ProductHero

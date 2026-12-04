@@ -13,6 +13,7 @@ import {
   type TechnicalRecord,
 } from './content';
 import {
+  toArchitectureDiagramView,
   toBackLink,
   toCapabilityGroups,
   toIntroductionView,
@@ -23,6 +24,11 @@ import {
   toTechnicalGroups,
 } from './presenters';
 
+import {
+  approvedArchitectureDiagram,
+  categorizedTechnical,
+  descriptiveProjectLink,
+} from '@/test/fixtures/productRefinement';
 import {
   approvedEvidence,
   waldayContentFixture,
@@ -44,7 +50,7 @@ describe('introduction presenter', () => {
 
     expect(view.name).toBe(getMessage(messages, 'ecosystem.products.walday.name'));
     expect(view.status).toBe(getMessage(messages, 'product.capabilityStates.implemented'));
-    expect(view.description).toBe(getMessage(messages, 'product.overviewHeading'));
+    expect(view.description).toBe(getMessage(messages, 'product.featuresHeading'));
     expect(view.problem).toBe(getMessage(messages, 'product.overviewHeading'));
     expect(view.audience).toBe(getMessage(messages, 'product.capabilityStates.planned'));
   });
@@ -65,7 +71,11 @@ describe('introduction presenter', () => {
       ...waldayProductFixture,
       approval: pendingMetadata,
     };
-    const view = toIntroductionView(unapprovedProduct, waldayContentFixture, messages);
+    const view = toIntroductionView(
+      unapprovedProduct,
+      { ...waldayContentFixture, editorialDescription: null },
+      messages,
+    );
 
     expect(view.status).toBeNull();
     expect(view.description).toBeNull();
@@ -76,6 +86,29 @@ describe('introduction presenter', () => {
 
     expect(view.audience).toBeNull();
     expect(view.problem).not.toBeNull();
+  });
+
+  it('prefers the approved editorial description over the approved summary', () => {
+    const view = toIntroductionView(waldayProductFixture, waldayContentFixture, messages);
+
+    expect(view.description).toBe(getMessage(messages, 'product.featuresHeading'));
+  });
+
+  it('falls back to the approved summary when editorial copy is absent', () => {
+    const view = toIntroductionView(walplayProductFixture, walplayContentFixture, messages);
+
+    expect(walplayContentFixture.editorialDescription).toBeNull();
+    expect(view.description).toBe(getMessage(messages, walplayProductFixture.summaryKey ?? ''));
+  });
+
+  it('returns no main description when neither editorial copy nor summary is approved', () => {
+    const view = toIntroductionView(
+      { ...waldayProductFixture, summaryKey: null },
+      { ...waldayContentFixture, editorialDescription: null },
+      messages,
+    );
+
+    expect(view.description).toBeNull();
   });
 
   it('exposes the back link to the landing ecosystem section', () => {
@@ -193,7 +226,7 @@ describe('technical presenter', () => {
     expect(groups[1]?.items[0]?.body).toBe(getMessage(messages, 'product.technicalHeading'));
   });
 
-  it('supports a challenge group and rejects unpublished records', () => {
+  it('excludes the challenge kind from the rendered page view but rejects unpublished records', () => {
     const record = waldayContentFixture.technical[1];
 
     if (record === undefined) {
@@ -201,15 +234,96 @@ describe('technical presenter', () => {
     }
 
     const challenge: TechnicalRecord = { ...record, id: 'challenge', kind: 'challenge' };
-    const groups = toTechnicalGroups(
+    const challengeOnly = toTechnicalGroups(
       { ...waldayContentFixture, technical: [challenge] },
       messages,
       approvedEvidence,
     );
+    const withChallenge = toTechnicalGroups(
+      { ...waldayContentFixture, technical: [...waldayContentFixture.technical, challenge] },
+      messages,
+      approvedEvidence,
+    );
 
-    expect(groups.map((group) => group.kind)).toEqual(['challenge']);
+    expect(challengeOnly).toEqual([]);
+    expect(withChallenge.map((group) => group.kind)).toEqual(['stack', 'architecture']);
     expect(toTechnicalGroups(waldayContentFixture, messages, [])).toEqual([]);
     expect(toTechnicalGroups(productContent.walday, messages, approvedEvidence)).toEqual([]);
+  });
+
+  it('groups stack records by an approved category and preserves source order', () => {
+    const groups = toTechnicalGroups(
+      { ...waldayContentFixture, technical: categorizedTechnical },
+      messages,
+      approvedEvidence,
+    );
+    const stack = groups.find((group) => group.kind === 'stack');
+
+    expect(stack?.categories.map((category) => category.label)).toEqual([
+      getMessage(messages, 'product.technicalKinds.stack'),
+      getMessage(messages, 'product.technicalKinds.architecture'),
+    ]);
+    expect(stack?.categories.flatMap((category) => category.items.map((item) => item.id))).toEqual([
+      'walday-stack-runtime',
+      'walday-stack-ui',
+    ]);
+  });
+
+  it('falls back to the flat stack list when no category is approved or present', () => {
+    const groups = toTechnicalGroups(waldayContentFixture, messages, approvedEvidence);
+    const stack = groups.find((group) => group.kind === 'stack');
+
+    expect(stack?.categories).toEqual([]);
+    expect(stack?.items).toHaveLength(1);
+  });
+});
+
+describe('architecture diagram presenter', () => {
+  it('resolves an approved evidence-backed diagram with node and relationship text', () => {
+    const view = toArchitectureDiagramView(approvedArchitectureDiagram, messages, approvedEvidence);
+
+    expect(view?.id).toBe('walday-architecture');
+    expect(view?.nodes.map((node) => node.label)).toEqual([
+      getMessage(messages, 'product.featuresHeading'),
+      getMessage(messages, 'product.technicalKinds.stack'),
+    ]);
+    expect(view?.edges[0]?.label).toBe(getMessage(messages, 'product.architectureConnectionLabel'));
+    expect(view?.textAlternative).toContain(getMessage(messages, 'product.featuresHeading'));
+    expect(view?.textAlternative).toContain(
+      getMessage(messages, 'product.architectureConnectionLabel'),
+    );
+  });
+
+  it('omits the diagram when evidence, approval, nodes, or edge endpoints are invalid', () => {
+    expect(toArchitectureDiagramView(approvedArchitectureDiagram, messages, [])).toBeNull();
+    expect(
+      toArchitectureDiagramView(
+        { ...approvedArchitectureDiagram, nodes: [] },
+        messages,
+        approvedEvidence,
+      ),
+    ).toBeNull();
+    expect(
+      toArchitectureDiagramView(
+        {
+          ...approvedArchitectureDiagram,
+          edges: [{ from: 'client', to: 'missing', labelKey: null }],
+        },
+        messages,
+        approvedEvidence,
+      ),
+    ).toBeNull();
+    expect(
+      toArchitectureDiagramView(
+        {
+          ...approvedArchitectureDiagram,
+          approval: pendingMetadata,
+        },
+        messages,
+        approvedEvidence,
+      ),
+    ).toBeNull();
+    expect(toArchitectureDiagramView(null, messages, approvedEvidence)).toBeNull();
   });
 });
 
@@ -222,6 +336,19 @@ describe('project link presenter', () => {
     expect(links[0]?.newContext).toBe(true);
     expect(links[1]?.kindLabel).toBe(getMessage(messages, 'product.linkKinds.docs'));
     expect(links[1]?.newContext).toBe(false);
+  });
+
+  it('prefers an approved descriptive display label and otherwise keeps the kind label', () => {
+    const withDisplay = toProjectLinkViews(
+      { ...waldayContentFixture, links: [descriptiveProjectLink] },
+      messages,
+    );
+
+    expect(withDisplay[0]?.label).toBe(getMessage(messages, 'product.featuresHeading'));
+
+    const fallback = toProjectLinkViews(waldayContentFixture, messages);
+
+    expect(fallback[0]?.label).toBe(getMessage(messages, 'product.linkKinds.source'));
   });
 
   it('rejects unapproved, unverified, or destination-less links', () => {

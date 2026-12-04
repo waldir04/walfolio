@@ -18,6 +18,7 @@ import { createChromeNavigation } from '@/widgets/site-chrome';
 
 import { productContent, productEvidence, type ProductDetailContent } from './content';
 import {
+  toArchitectureDiagramView,
   toCapabilityGroups,
   toGalleryView,
   toIntroductionView,
@@ -25,6 +26,7 @@ import {
   toProcessViews,
   toProductionLinkRows,
   toTechnicalGroups,
+  type ArchitectureDiagramView,
   type CapabilityGroupView,
   type GalleryView,
   type IntroductionView,
@@ -83,6 +85,7 @@ export type ProductPageView = {
   readonly overview: string | null;
   readonly capabilities: readonly CapabilityGroupView[];
   readonly gallery: GalleryView | null;
+  readonly architecture: ArchitectureDiagramView | null;
   readonly technical: readonly TechnicalGroupView[];
   readonly process: readonly ProcessItemView[];
   readonly links: readonly ProjectLinkRow[];
@@ -157,7 +160,10 @@ const toSiblingLink = (
 
   return {
     id: 'product-sibling',
-    label: getMessage(messages, sibling.nameKey),
+    label: `${getMessage(messages, 'product.siblingExplorePrefix')} ${getMessage(
+      messages,
+      sibling.nameKey,
+    )}`,
     href: productPathForLocale(sibling.id, locale),
     external: false,
     newContext: false,
@@ -194,6 +200,7 @@ export const resolveProductionPageView = (input: ProductionViewInput): ProductPa
     overview: toOverviewText(content, messages),
     capabilities: toCapabilityGroups(content, messages, evidence),
     gallery: toGalleryView(content, messages),
+    architecture: toArchitectureDiagramView(content.architectureDiagram, messages, evidence),
     technical: toTechnicalGroups(content, messages, evidence),
     process: toProcessViews(content, messages, evidence),
     links: toProductionLinkRows(content, messages),

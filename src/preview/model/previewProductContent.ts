@@ -35,11 +35,31 @@ export type PreviewTechnical = {
   readonly kind: TechnicalKind;
   readonly label: string;
   readonly body: string;
+  readonly category?: string;
 };
 
 export type PreviewProcess = {
   readonly title: string;
   readonly body: string;
+};
+
+export type PreviewDiagramNode = {
+  readonly id: string;
+  readonly label: string;
+  readonly description: string | null;
+};
+
+export type PreviewDiagramEdge = {
+  readonly from: string;
+  readonly to: string;
+  readonly label: string | null;
+};
+
+export type PreviewArchitecture = {
+  readonly title: string;
+  readonly description: string;
+  readonly nodes: readonly PreviewDiagramNode[];
+  readonly edges: readonly PreviewDiagramEdge[];
 };
 
 export type PreviewLink = {
@@ -62,6 +82,7 @@ export type PreviewProductLocale = {
   readonly galleryHeading: string;
   readonly capabilities: readonly PreviewCapability[];
   readonly technical: readonly PreviewTechnical[];
+  readonly architecture: PreviewArchitecture;
   readonly process: readonly PreviewProcess[];
   readonly links: readonly PreviewLink[];
   readonly primary: PreviewImage;
@@ -124,24 +145,48 @@ const walday: PreviewProductRecord = {
       technical: [
         {
           kind: 'stack',
-          label: 'Representative stack',
+          label: 'Representative UI stack',
           body: 'Placeholder stack description used only to review the technical region.',
+          category: 'Interface',
+        },
+        {
+          kind: 'stack',
+          label: 'Representative data stack',
+          body: 'Placeholder stack description used only to review the technical region.',
+          category: 'Data',
         },
         {
           kind: 'architecture',
-          label: 'Representative architecture',
-          body: 'Placeholder architecture description used only to review the technical region.',
+          label: 'Representative client flow',
+          body: 'Review-only flow: the daily view reads from a local plan store, which synchronizes with an external calendar.',
         },
       ],
+      architecture: {
+        title: 'Representative Walday architecture',
+        description: 'Review-only representation of the Walday flow; not production evidence.',
+        nodes: [
+          { id: 'daily', label: 'Daily view', description: 'Provisional interface layer.' },
+          { id: 'plan', label: 'Plan store', description: 'Provisional local data layer.' },
+          { id: 'calendar', label: 'Calendar sync', description: null },
+        ],
+        edges: [
+          { from: 'daily', to: 'plan', label: 'reads' },
+          { from: 'plan', to: 'calendar', label: 'syncs' },
+        ],
+      },
       process: [
         {
-          title: 'Representative process step',
+          title: 'Representative discovery step',
+          body: 'Placeholder process description used only to review the process region.',
+        },
+        {
+          title: 'Representative build step',
           body: 'Placeholder process description used only to review the process region.',
         },
       ],
       links: [
-        { kindLabel: 'Source code', label: 'Representative source example' },
-        { kindLabel: 'Live product', label: 'Representative live example' },
+        { kindLabel: 'Source code', label: 'Representative Walday source example' },
+        { kindLabel: 'Live product', label: 'Representative Walday live example' },
       ],
       primary: image(
         'walday-preview-primary',
@@ -229,24 +274,53 @@ const walday: PreviewProductRecord = {
       technical: [
         {
           kind: 'stack',
-          label: 'Stack representativo',
+          label: 'Stack de interfaz representativo',
           body: 'Descripción provisional usada solo para revisar la región técnica.',
+          category: 'Interfaz',
+        },
+        {
+          kind: 'stack',
+          label: 'Stack de datos representativo',
+          body: 'Descripción provisional usada solo para revisar la región técnica.',
+          category: 'Datos',
         },
         {
           kind: 'architecture',
-          label: 'Arquitectura representativa',
-          body: 'Descripción provisional usada solo para revisar la región técnica.',
+          label: 'Flujo de cliente representativo',
+          body: 'Flujo solo de revisión: la vista diaria lee de un almacén de planes local, que se sincroniza con un calendario externo.',
         },
       ],
+      architecture: {
+        title: 'Arquitectura representativa de Walday',
+        description:
+          'Representación solo de revisión del flujo de Walday; no es evidencia de producción.',
+        nodes: [
+          { id: 'daily', label: 'Vista diaria', description: 'Capa de interfaz provisional.' },
+          {
+            id: 'plan',
+            label: 'Almacén de planes',
+            description: 'Capa de datos local provisional.',
+          },
+          { id: 'calendar', label: 'Sincronización de calendario', description: null },
+        ],
+        edges: [
+          { from: 'daily', to: 'plan', label: 'lee' },
+          { from: 'plan', to: 'calendar', label: 'sincroniza' },
+        ],
+      },
       process: [
         {
-          title: 'Paso de proceso representativo',
+          title: 'Paso de descubrimiento representativo',
+          body: 'Descripción provisional usada solo para revisar la región de proceso.',
+        },
+        {
+          title: 'Paso de construcción representativo',
           body: 'Descripción provisional usada solo para revisar la región de proceso.',
         },
       ],
       links: [
-        { kindLabel: 'Código fuente', label: 'Ejemplo representativo de código' },
-        { kindLabel: 'Producto en vivo', label: 'Ejemplo representativo en vivo' },
+        { kindLabel: 'Código fuente', label: 'Ejemplo representativo de código de Walday' },
+        { kindLabel: 'Producto en vivo', label: 'Ejemplo representativo en vivo de Walday' },
       ],
       primary: image(
         'walday-preview-primary',
@@ -334,23 +408,50 @@ const walplay: PreviewProductRecord = {
       ],
       technical: [
         {
-          kind: 'architecture',
-          label: 'Representative session architecture',
-          body: 'Placeholder architecture description used only to review the technical region.',
+          kind: 'stack',
+          label: 'Representative session stack',
+          body: 'Placeholder stack description used only to review the technical region.',
+          category: 'Runtime',
         },
         {
-          kind: 'challenge',
-          label: 'Representative challenge',
-          body: 'Placeholder challenge description used only to review the technical region.',
+          kind: 'stack',
+          label: 'Representative score stack',
+          body: 'Placeholder stack description used only to review the technical region.',
+          category: 'Data',
+        },
+        {
+          kind: 'architecture',
+          label: 'Representative session flow',
+          body: 'Review-only flow: the session lobby hands control to the game engine, which records results in the score store.',
         },
       ],
+      architecture: {
+        title: 'Representative Walplay architecture',
+        description: 'Review-only representation of the Walplay flow; not production evidence.',
+        nodes: [
+          { id: 'lobby', label: 'Session lobby', description: 'Provisional entry layer.' },
+          { id: 'engine', label: 'Game engine', description: 'Provisional interaction layer.' },
+          { id: 'score', label: 'Score store', description: null },
+        ],
+        edges: [
+          { from: 'lobby', to: 'engine', label: 'starts' },
+          { from: 'engine', to: 'score', label: 'records' },
+        ],
+      },
       process: [
+        {
+          title: 'Representative prototype step',
+          body: 'Placeholder process description used only to review the process region.',
+        },
         {
           title: 'Representative design iteration',
           body: 'Placeholder process description used only to review the process region.',
         },
       ],
-      links: [{ kindLabel: 'Documentation', label: 'Representative documentation example' }],
+      links: [
+        { kindLabel: 'Source code', label: 'Representative Walplay source example' },
+        { kindLabel: 'Live product', label: 'Representative Walplay live example' },
+      ],
       primary: image(
         'walplay-preview-primary',
         walplayPrimary,
@@ -429,23 +530,55 @@ const walplay: PreviewProductRecord = {
       ],
       technical: [
         {
-          kind: 'architecture',
-          label: 'Arquitectura de sesión representativa',
+          kind: 'stack',
+          label: 'Stack de sesión representativo',
           body: 'Descripción provisional usada solo para revisar la región técnica.',
+          category: 'Ejecución',
         },
         {
-          kind: 'challenge',
-          label: 'Desafío representativo',
+          kind: 'stack',
+          label: 'Stack de puntuación representativo',
           body: 'Descripción provisional usada solo para revisar la región técnica.',
+          category: 'Datos',
+        },
+        {
+          kind: 'architecture',
+          label: 'Flujo de sesión representativo',
+          body: 'Flujo solo de revisión: la sala de sesiones cede el control al motor de juego, que registra los resultados en el almacén de puntuación.',
         },
       ],
+      architecture: {
+        title: 'Arquitectura representativa de Walplay',
+        description:
+          'Representación solo de revisión del flujo de Walplay; no es evidencia de producción.',
+        nodes: [
+          { id: 'lobby', label: 'Sala de sesiones', description: 'Capa de entrada provisional.' },
+          {
+            id: 'engine',
+            label: 'Motor de juego',
+            description: 'Capa de interacción provisional.',
+          },
+          { id: 'score', label: 'Almacén de puntuación', description: null },
+        ],
+        edges: [
+          { from: 'lobby', to: 'engine', label: 'inicia' },
+          { from: 'engine', to: 'score', label: 'registra' },
+        ],
+      },
       process: [
+        {
+          title: 'Paso de prototipo representativo',
+          body: 'Descripción provisional usada solo para revisar la región de proceso.',
+        },
         {
           title: 'Iteración de diseño representativa',
           body: 'Descripción provisional usada solo para revisar la región de proceso.',
         },
       ],
-      links: [{ kindLabel: 'Documentación', label: 'Ejemplo representativo de documentación' }],
+      links: [
+        { kindLabel: 'Código fuente', label: 'Ejemplo representativo de código de Walplay' },
+        { kindLabel: 'Producto en vivo', label: 'Ejemplo representativo en vivo de Walplay' },
+      ],
       primary: image(
         'walplay-preview-primary',
         walplayPrimary,

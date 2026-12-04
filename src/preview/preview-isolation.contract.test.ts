@@ -192,6 +192,29 @@ describe('preview product detail isolation', () => {
     expect(viteSource).not.toContain('preview/products');
   });
 
+  it('keeps provisional diagrams and labels out of production modules', () => {
+    for (const [path, source] of productionModules) {
+      expect(source, `${path} contains a preview diagram label`).not.toMatch(
+        /Representative (?:Walday|Walplay) architecture/,
+      );
+      expect(source, `${path} contains a preview diagram id`).not.toMatch(
+        /preview-(?:walday|walplay)-architecture/,
+      );
+    }
+  });
+
+  it('resolves a distinct, review-only architecture diagram per product', () => {
+    const messages = resolveMessages('en', previewCatalogues.en);
+    const walday = resolvePreviewProductPage({ productId: 'walday', locale: 'en', messages });
+    const walplay = resolvePreviewProductPage({ productId: 'walplay', locale: 'en', messages });
+
+    expect(walday.architecture).not.toBeNull();
+    expect(walplay.architecture).not.toBeNull();
+    expect(walday.architecture?.id).not.toBe(walplay.architecture?.id);
+    expect(walday.architecture?.nodes.length).toBeGreaterThan(0);
+    expect(walday.architecture?.textAlternative).toContain(walday.architecture?.title ?? '');
+  });
+
   it('resolves preview product views with no approval state or approved source', () => {
     const findings: SensitiveFinding[] = [];
 

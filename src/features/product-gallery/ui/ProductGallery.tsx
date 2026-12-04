@@ -2,7 +2,7 @@ import { useState, type ReactElement } from 'react';
 
 import type { GalleryItemView, GalleryView } from '@/pages/product/model/pageView';
 
-import { galleryImages, galleryShape } from '../model/gallery';
+import { galleryComposition, galleryImages, galleryShape } from '../model/gallery';
 import { useImageDialog } from '../model/useImageDialog';
 
 import { GallerySequence } from './GallerySequence';
@@ -37,7 +37,7 @@ const GalleryFigure = ({
         type="button"
         onClick={(event) => onOpen(index, event.currentTarget)}
         aria-label={imageOpenLabel(openLabel, image.alt)}
-        className="block w-full rounded-media focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-primary"
+        className="block min-h-(--layout-target-min) w-full rounded-media focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-primary"
       >
         {failed ? (
           <span
@@ -57,6 +57,7 @@ const GalleryFigure = ({
             style={{ aspectRatio: image.aspectRatio }}
             data-gallery-image={image.id}
             className="h-auto w-full rounded-media object-cover"
+            {...(image.loading === 'eager' ? { fetchPriority: 'high' as const } : {})}
             {...(image.srcSet === undefined ? {} : { srcSet: image.srcSet })}
             {...(image.sizes === undefined ? {} : { sizes: image.sizes })}
           />
@@ -79,11 +80,22 @@ export const ProductGallery = ({ view }: ProductGalleryProps): ReactElement => {
   const images = galleryImages(view);
   const dialog = useImageDialog(images.length);
   const shape = galleryShape(view);
+  const composition = galleryComposition(view);
   const primaryIndex = 0;
   const secondaryOffset = view.primary === null ? 0 : 1;
+  const secondaryColumns =
+    view.secondary.length >= 3
+      ? 'sm:grid-cols-2 lg:grid-cols-3'
+      : view.secondary.length === 2
+        ? 'sm:grid-cols-2'
+        : '';
 
   return (
-    <div className="flex flex-col gap-(--space-7)" data-gallery-shape={shape}>
+    <div
+      className="flex flex-col gap-(--space-7)"
+      data-gallery-shape={shape}
+      data-gallery-composition={composition}
+    >
       {view.primary === null ? null : (
         <GalleryFigure
           image={view.primary}
@@ -94,7 +106,7 @@ export const ProductGallery = ({ view }: ProductGalleryProps): ReactElement => {
         />
       )}
       {view.secondary.length === 0 ? null : (
-        <ul className="grid gap-(--layout-grid-gap-md) sm:grid-cols-2 lg:grid-cols-3">
+        <ul className={`grid gap-(--layout-grid-gap-md) ${secondaryColumns}`}>
           {view.secondary.map((image, offset) => (
             <li key={image.id}>
               <GalleryFigure

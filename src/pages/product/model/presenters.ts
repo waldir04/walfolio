@@ -6,6 +6,7 @@ import type { LinkView } from '@/shared/ui/ButtonLink';
 import {
   isApprovedCopy,
   resolvesEvidence,
+  type ArchitectureDiagram,
   type CapabilityClaim,
   type CapabilityState,
   type LocalizedCopy,
@@ -53,12 +54,43 @@ export type TechnicalItemView = {
   readonly id: string;
   readonly label: string;
   readonly body: string | null;
+  /** Optional resolved stack category; absent preserves the flat list. */
+  readonly categoryLabel?: string | null;
+};
+
+export type TechnicalCategoryView = {
+  readonly key: string;
+  readonly label: string;
+  readonly items: readonly TechnicalItemView[];
 };
 
 export type TechnicalGroupView = {
   readonly kind: TechnicalKind;
   readonly label: string;
   readonly items: readonly TechnicalItemView[];
+  /** Stack categories when approved; empty for the ungrouped fallback and non-stack groups. */
+  readonly categories: readonly TechnicalCategoryView[];
+};
+
+export type ArchitectureNodeView = {
+  readonly id: string;
+  readonly label: string;
+  readonly description: string | null;
+};
+
+export type ArchitectureEdgeView = {
+  readonly from: string;
+  readonly to: string;
+  readonly label: string | null;
+};
+
+export type ArchitectureDiagramView = {
+  readonly id: string;
+  readonly title: string;
+  readonly description: string;
+  readonly nodes: readonly ArchitectureNodeView[];
+  readonly edges: readonly ArchitectureEdgeView[];
+  readonly textAlternative: string;
 };
 
 export type ProcessItemView = {
@@ -109,6 +141,26 @@ export const toMediaView = (media: MediaAsset | null, messages: Messages): Media
   };
 };
 
+/**
+ * Resolves the main introduction description: approved editorial copy first, otherwise the
+ * approved short summary, otherwise `null`. It never invents copy.
+ */
+export const toMainDescription = (
+  product: ProductIdentity,
+  content: ProductDetailContent,
+  messages: Messages,
+): string | null => {
+  const editorial = copyText(content.editorialDescription, messages);
+
+  if (editorial !== null) {
+    return editorial;
+  }
+
+  return isApproved(product.approval) && product.summaryKey !== null
+    ? getMessage(messages, product.summaryKey)
+    : null;
+};
+
 export const toIntroductionView = (
   product: ProductIdentity,
   content: ProductDetailContent,
@@ -122,10 +174,7 @@ export const toIntroductionView = (
       approvedProduct && product.statusKey !== null
         ? getMessage(messages, product.statusKey)
         : null,
-    description:
-      approvedProduct && product.summaryKey !== null
-        ? getMessage(messages, product.summaryKey)
-        : null,
+    description: toMainDescription(product, content, messages),
     problem: copyText(content.problem, messages),
     audience: copyText(content.audience, messages),
     media: toMediaView(content.media, messages),
@@ -183,7 +232,15 @@ export const toCapabilityGroups = (
     ];
   });
 
-const TECHNICAL_KINDS: readonly TechnicalKind[] = ['stack', 'architecture', 'challenge'];
+const TECHNICAL_KINDS: readonly TechnicalKind[] = ['stack', 'architecture'];
+
+const safeMessage = (messages: Messages, key: string): string | null => {
+  try {
+    return getMessage(messages, key);
+  } catch {
+    return null;
+  }
+};
 
 const renderableTechnical = (
   record: TechnicalRecord,
@@ -194,40 +251,195 @@ const renderableTechnical = (
   resolvesEvidence(record.evidenceId, evidence) &&
   (record.kind === 'stack' || record.bodyKey !== null);
 
+const toTechnicalItem = (record: TechnicalRecord & { labelKey: string }, messages: Messages) => {
+  const categoryLabel =
+    record.categoryKey === undefined || record.categoryKey === null
+      ? null
+      : safeMessage(messages, record.categoryKey);
+
+  return {
+    id: record.id,
+    label: getMessage(messages, record.labelKey),
+    body: record.bodyKey === null ? null : getMessage(messages, record.bodyKey),
+    categoryLabel,
+  };
+};
+
+/**
+ * Groups renderable technical records into Technology and Architecture. The challenge kind is
+ * retained in the model but intentionally excluded from this page view. Stack records are grouped
+ * by a resolvable approved category while preserving source order; without categories the existing
+ * flat list is preserved.
+ */
 export const toTechnicalGroups = (
   content: ProductDetailContent,
   messages: Messages,
   evidence: readonly EvidenceRecord[],
 ): readonly TechnicalGroupView[] =>
-  TECHNICAL_KINDS.flatMap((kind) => {
-    const items = content.technical
-      .filter(
-        (record): record is TechnicalRecord & { labelKey: string } =>
-          record.kind === kind && renderableTechnical(record, evidence),
-      )
-      .map<TechnicalItemView>((record) => ({
-        id: record.id,
-        label: getMessage(messages, record.labelKey),
-        body: record.bodyKey === null ? null : getMessage(messages, record.bodyKey),
-      }));
+  TECHNICAL_KINDS.flatMap<TechnicalGroupView>((kind) => {
+    const records = content.technical.filter(
+      (record): record is TechnicalRecord & { labelKey: string } =>
+        record.kind === kind && renderableTechnical(record, evidence),
+    );
 
-    if (items.length === 0) {
+    if (records.length === 0) {
       return [];
     }
 
-    return [
-      {
-        kind,
-        label: getMessage(messages, `product.technicalKinds.${kind}`),
-        items,
-      },
-    ];
+    const items = records.map((record) => toTechnicalItem(record, messages));
+    const label = getMessage(messages, `product.technicalKinds.${kind}`);
+    const categories: TechnicalCategoryView[] = [];
+
+    if (kind === 'stack') {
+      const grouped = new Map<string, TechnicalCategoryView>();
+      const ungrouped: TechnicalItemView[] = [];
+
+      records.forEach((record, index) => {
+        const item = items[index];
+
+        if (item === undefined) {
+          return;
+        }
+
+        if (item.categoryLabel === null || item.categoryLabel === undefined) {
+          ungrouped.push(item);
+          return;
+        }
+
+        const existing = grouped.get(item.categoryLabel);
+
+        if (existing === undefined) {
+          grouped.set(item.categoryLabel, {
+            key: `${kind}-${grouped.size + 1}`,
+            label: item.categoryLabel,
+            items: [item],
+          });
+        } else {
+          grouped.set(item.categoryLabel, {
+            ...existing,
+            items: [...existing.items, item],
+          });
+        }
+      });
+
+      if (grouped.size > 0) {
+        categories.push(...grouped.values());
+
+        if (ungrouped.length > 0) {
+          categories.push({ key: `${kind}-ungrouped`, label, items: ungrouped });
+        }
+      }
+    }
+
+    return [{ kind, label, items, categories }];
   });
+
+/**
+ * Resolves one optional architecture diagram from approved, evidence-backed data. Invalid evidence,
+ * a missing node, or an edge that references an unknown node omits the diagram entirely.
+ */
+export const toArchitectureDiagramView = (
+  diagram: ArchitectureDiagram | null,
+  messages: Messages,
+  evidence: readonly EvidenceRecord[],
+): ArchitectureDiagramView | null => {
+  if (
+    diagram === null ||
+    !isApproved(diagram.approval) ||
+    !resolvesEvidence(diagram.evidenceId, evidence) ||
+    diagram.nodes.length === 0
+  ) {
+    return null;
+  }
+
+  const nodeIds = new Set<string>();
+
+  for (const node of diagram.nodes) {
+    if (nodeIds.has(node.id) || node.labelKey === null) {
+      return null;
+    }
+
+    nodeIds.add(node.id);
+  }
+
+  if (diagram.edges.some((edge) => !nodeIds.has(edge.from) || !nodeIds.has(edge.to))) {
+    return null;
+  }
+
+  const title = safeMessage(messages, diagram.titleKey);
+  const description = safeMessage(messages, diagram.descriptionKey);
+  const nodesLabel = safeMessage(messages, 'product.architectureNodesLabel');
+  const edgesLabel = safeMessage(messages, 'product.architectureEdgesLabel');
+  const connectionLabel = safeMessage(messages, 'product.architectureConnectionLabel');
+
+  if (title === null || description === null || nodesLabel === null || edgesLabel === null) {
+    return null;
+  }
+
+  const nodes: ArchitectureNodeView[] = [];
+
+  for (const node of diagram.nodes) {
+    const label = safeMessage(messages, node.labelKey);
+    const nodeDescription =
+      node.descriptionKey === null ? null : safeMessage(messages, node.descriptionKey);
+
+    if (label === null || (node.descriptionKey !== null && nodeDescription === null)) {
+      return null;
+    }
+
+    nodes.push({ id: node.id, label, description: nodeDescription });
+  }
+
+  const nodeLabelById = new Map(nodes.map((node) => [node.id, node.label]));
+  const edges: ArchitectureEdgeView[] = [];
+
+  for (const edge of diagram.edges) {
+    const label = edge.labelKey === null ? null : safeMessage(messages, edge.labelKey);
+
+    if (edge.labelKey !== null && label === null) {
+      return null;
+    }
+
+    edges.push({
+      from: nodeLabelById.get(edge.from) ?? edge.from,
+      to: nodeLabelById.get(edge.to) ?? edge.to,
+      label,
+    });
+  }
+
+  const nodeText = nodes
+    .map((node) => (node.description === null ? node.label : `${node.label}: ${node.description}`))
+    .join('; ');
+  const connector = connectionLabel ?? '->';
+  const edgeText =
+    edges
+      .map((edge) => `${edge.from} ${connector} ${edge.to}${edge.label ? ` (${edge.label})` : ''}`)
+      .join('; ') || edgesLabel;
+  const textAlternative = `${title}. ${description} ${nodesLabel}: ${nodeText}. ${edgesLabel}: ${edgeText}.`;
+
+  return { id: diagram.id, title, description, nodes, edges, textAlternative };
+};
 
 const renderableLink = (
   link: ProjectLink,
 ): link is ProjectLink & { href: string; lastVerified: string } =>
-  isApproved(link.approval) && link.href !== null && link.lastVerified !== null;
+  isApproved(link.approval) &&
+  link.href !== null &&
+  link.href.trim() !== '' &&
+  link.lastVerified !== null;
+
+/** Descriptive display label when present and resolvable, otherwise the existing label. */
+const linkDisplayLabel = (link: ProjectLink, messages: Messages): string => {
+  if (link.displayLabelKey !== undefined && link.displayLabelKey !== null) {
+    const display = safeMessage(messages, link.displayLabelKey);
+
+    if (display !== null) {
+      return display;
+    }
+  }
+
+  return getMessage(messages, link.labelKey);
+};
 
 export const toProjectLinkViews = (
   content: ProductDetailContent,
@@ -237,7 +449,7 @@ export const toProjectLinkViews = (
     id: link.id,
     kind: link.kind,
     kindLabel: getMessage(messages, `product.linkKinds.${link.kind}`),
-    label: getMessage(messages, link.labelKey),
+    label: linkDisplayLabel(link, messages),
     href: link.href,
     external: link.external,
     newContext: link.newContext,
@@ -429,7 +641,7 @@ export const toProductionLinkRows = (
     status: 'link',
     id: link.id,
     kindLabel: getMessage(messages, `product.linkKinds.${link.kind}`),
-    label: getMessage(messages, link.labelKey),
+    label: linkDisplayLabel(link, messages),
     href: link.href,
     external: link.external,
     newContext: link.newContext,

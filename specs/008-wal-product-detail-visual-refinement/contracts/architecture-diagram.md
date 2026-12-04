@@ -36,6 +36,12 @@ Validation before production rendering:
   - CSS Grid or Flexbox for layout.
   - Existing typography, spacing, border, surface, and focus tokens.
   - No canvas, SVG chart library, diagram library, or graph library.
+- Derive dependency layers from the diagram's own `edges` with a topological pass; do not store or invent layer names or coordinates.
+- Group sibling nodes at the same dependency depth into one layer.
+- Render a directional, labeled connector only for a real edge. Do not draw decorative arrows or connectors.
+- Render edges that do not join adjacent layers as additional real relationships rather than dropping them.
+- Fall back to one readable layer when the edges form a cycle or cannot be resolved; do not invent an order.
+- Fit the flow within the Architecture column at every supported width. The outer figure is not a card; only actual component nodes carry borders/surfaces.
 - The same visual language is shared by both products; node/edge structures may differ.
 - The diagram must remain readable at 375, 768, 1024, 1280, and 1440 px.
 - Do not use fixed heights that clip node labels.
@@ -66,6 +72,7 @@ Validation before production rendering:
 - Walday and Walplay preview diagrams must differ in content and may differ in structure.
 - Preview diagram labels and descriptions must exist in both locales.
 - Preview diagram content is review-only and never production evidence.
+- The repository contains no Walday/Walplay application source or approved architecture record (Spec 008 A-011). Provisional preview diagrams therefore cannot be verified against implementation and must not be presented as the actual architecture. Production omits the diagram and the affected section until the owner supplies approved evidence.
 
 ## Acceptance evidence
 

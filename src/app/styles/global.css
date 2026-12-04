@@ -42,6 +42,41 @@
   }
 }
 
+@layer components {
+  /* Intrinsic product grids: tracks fit the actual card count instead of forcing a full row. */
+  .product-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+
+  .product-grid-wide {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+
+  /* Full-height lightbox rows: header, bounded image area, optional caption. */
+  .lightbox-layout {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+
+  /* Keep a small breathing room above and below the viewer; never exceed the device height. */
+  .lightbox-dialog {
+    height: calc(100vh - 2 * var(--space-4));
+    height: calc(100dvh - 2 * var(--space-4));
+    max-height: calc(100vh - 2 * var(--space-4));
+    max-height: calc(100dvh - 2 * var(--space-4));
+    margin: var(--space-4) auto;
+    overflow: hidden;
+  }
+
+  /* The image area absorbs the remaining height; the image scales to fit the middle row. */
+  .lightbox-image-area {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    place-items: center;
+    overflow: hidden;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

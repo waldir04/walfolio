@@ -90,6 +90,18 @@ ArchitectureDiagramView
 
 The text alternative communicates the nodes and relationships without requiring the visual layout.
 
+### 3.1. View-only diagram layout
+
+The resolved view stores nodes and edges only; it stores no invented grouping, layer names, or coordinates. The UI derives a reading order from the real edges:
+
+- Nodes are assigned to dependency layers by a topological pass over `edges`.
+- Sibling nodes with the same dependency depth share a layer.
+- Directional connectors are rendered only for real edges, carrying the edge label.
+- Edges that do not connect adjacent layers are shown as additional real relationships.
+- A cyclic or unresolved graph falls back to one readable layer.
+
+This layout is presentation-only and adds no content or architectural claim. Because no Walday/Walplay application source exists in the repository (Spec 008 A-011), production diagrams remain omitted until approved architecture evidence is supplied; preview diagrams are review-only.
+
 ## 4. Technology Categories
 
 Existing `TechnicalRecord`:

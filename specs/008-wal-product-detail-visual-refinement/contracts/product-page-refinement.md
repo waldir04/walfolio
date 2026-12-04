@@ -52,10 +52,21 @@ Rules:
 
 Preserve the title and the two principal blocks:
 
+### Layout
+
+- Render Technology and Architecture as two balanced columns from `md` upward.
+- Technology is the left column; Architecture is the right column.
+- Below `md`, stack the columns vertically with Technology first.
+- When only one block has content, render it full width rather than leaving an empty companion column.
+- Both block headings use identical typography and top alignment; the two blocks read as one composition.
+- Avoid nested cards, unnecessary borders/backgrounds, oversized diagrams, inconsistent typography, and generic dashboard layouts.
+
 ### Technology
 
 - Show only technologies genuinely used by the product.
 - Group by approved categories when `categoryKey` exists; otherwise preserve the flat list.
+- Use concise category labels and a restrained text list.
+- Do not render individual technologies as badges or pills, and do not add decorative icons or descriptions to a technology name.
 - Do not infer a technology from the product category or Walfolio's stack.
 - Do not add a technology to fill a category.
 
@@ -64,7 +75,9 @@ Preserve the title and the two principal blocks:
 - Provide a concise explanation of the actual architecture.
 - Render the architecture diagram per [architecture-diagram.md](./architecture-diagram.md).
 - The two products share visual language but may have different node/edge structures.
+- Group diagram nodes into dependency layers derived from real edges and draw directional, labeled connectors only for real edges.
 - Do not invent layers, services, microservices, patterns, integrations, private endpoints, secrets, or internal hostnames.
+- No Walday/Walplay application source exists in this repository. Architecture facts are owner-supplied; preview diagrams are review-only and production omits the diagram/section until approved evidence exists.
 
 ### Challenge compatibility
 

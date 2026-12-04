@@ -41,6 +41,10 @@ Presentation rules:
 ## Lightbox interaction
 
 - Native `<dialog>` opened with `showModal()`.
+- The viewer is sized to the dynamic viewport height minus a small token-driven gap, with equal breathing room above and below, and never exceeds the device height.
+- The viewer MUST NOT scroll internally. The header and optional caption take natural height; the bounded image area absorbs the remaining height.
+- The active image uses `object-fit: contain` with `max-width`/`max-height` inside the image area, preserves its intrinsic aspect ratio, keeps the media radius, and is fully visible.
+- Do not size the image against the viewport directly; size it against the bounded image area so short and landscape viewports do not clip it.
 - Do not add `role="dialog"`, `aria-modal`, a manual focus trap, `inert` toggling, or an unconditional Escape handler.
 - Escape closes through native dialog behavior.
 - Selecting any screenshot opens the viewer at that screenshot.
@@ -57,6 +61,9 @@ Presentation rules:
 ## Controls
 
 - Icon-only visual presentation: `chevron-left` previous, `chevron-right` next, `x` close.
+- Previous and next controls overlay the image area at the left and right sides, vertically centered, so they do not consume image width.
+- The close control remains in the viewer header.
+- Overlay controls use a contrasting surface/border/shadow against the image and keep the shared focus treatment.
 - Inline SVG with Lucide-style geometry and a 24×24 viewBox. No icon dependency.
 - Decorative SVGs use `aria-hidden="true"`; the native `<button>` carries the accessible name.
 - Accessible names in English and Spanish:
@@ -72,7 +79,15 @@ Presentation rules:
 
 ## Scroll containment
 
-Apply the native modal scroll-containment pattern:
+The viewer itself MUST NOT scroll. Apply containment to the dialog and image area, not to the page:
+
+- Size the dialog with the dynamic viewport height minus a small token-driven gap (`calc(100dvh - 2 * var(--space-4))`), center it with equal space above and below, and contain its content with a dedicated CSS class.
+- Use a header / bounded image area / optional caption layout. The image area is the flexible row and shrinks first.
+- The image is `object-fit: contain` with `max-width: 100%` and `max-height: 100%` against the bounded image area, not the raw viewport.
+- Do not use `overflow: auto`/`overflow: scroll` inside the dialog, and do not lock `html`/`body` overflow.
+- Verify the dialog has no internal scrollbar and the image fits at 375×500 and landscape 844×390 with a portrait screenshot.
+
+Apply the native modal scroll-containment pattern for the page behind it:
 
 ```css
 dialog:modal {
@@ -90,8 +105,11 @@ dialog::backdrop {
 
 ## Responsive and reduced motion
 
-- Usable at 375, 768, 1024, 1280, and 1440 px.
+- Usable at 375, 768, 1024, 1280, and 1440 px, including short heights such as 375×500 and landscape 844×390.
 - Usable when opened or resized while open.
+- The viewer height never exceeds the viewport, keeps a small equal gap above and below, never scrolls internally, and the full image remains visible with its media radius.
+- Portrait and landscape screenshots both scale with `object-contain`; no image is cropped to fit.
+- Overlay previous/next remain reachable and do not cover the close control.
 - No horizontal scrolling, clipped controls, or unreadable images.
 - Respect `prefers-reduced-motion`; no essential transition or animation.
 - 200% text zoom does not clip the position indicator or controls.
@@ -113,6 +131,7 @@ Automated:
 - Primary/secondary loading and dimensions.
 - Lightbox open, visible position, previous/next boundaries, no wrap.
 - Left/Right Arrow, Escape, focus containment/return.
+- Viewer dialog capped to the viewport height with no internal scroll; image constrained with contain sizing and media radius; previous/next overlaid on the image area.
 - Icon accessible names and target sizes.
 - Reduced-motion source contract.
 - Failed-image frame preservation.
@@ -123,5 +142,6 @@ Manual:
 - Keyboard-only open/navigate/close at all supported widths.
 - Touch operation at mobile width.
 - Viewport resize/rotation with the viewer open.
-- Scroll containment over the backdrop and inside the dialog.
+- Scroll containment over the backdrop; no internal dialog scroll.
+- Portrait and landscape screenshots fully visible at 375×500 and 844×390; overlay previous/next reachable without reducing image width.
 - 200% text zoom and narrow reflow.

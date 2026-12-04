@@ -180,7 +180,7 @@ describe('product page navigation contract', () => {
     const siblingLink = published.container.querySelector('#sibling a[href]');
 
     expect(siblingLink).toHaveAttribute('href', '/products/walplay');
-    expect(siblingLink?.textContent).toBe('Walplay');
+    expect(siblingLink?.textContent).toBe('Explore Walplay');
   });
 
   it('adds rel safety to every new-context product link', () => {

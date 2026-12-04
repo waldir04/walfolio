@@ -11,6 +11,7 @@ import { ExperienceSection } from '@/pages/home/ui/sections/ExperienceSection';
 import { SkillsSection } from '@/pages/home/ui/sections/SkillsSection';
 import { toEmployerViews, type ProductView } from '@/pages/home/model/presenters';
 import { resolveMessages } from '@/shared/i18n/es';
+import { getMessage } from '@/shared/i18n/messages';
 import { previewCatalogues } from '@/preview/i18n';
 import { PreviewProductPage } from '@/preview/ui/PreviewProductPage';
 import { approvedExperienceEmployers } from '@/test/fixtures/experience';
@@ -344,4 +345,43 @@ describe('gallery and preview accessibility', () => {
 
     expect(results.violations).toEqual([]);
   });
+
+  it.each([
+    ['walday', 'en'],
+    ['walday', 'es'],
+    ['walplay', 'en'],
+    ['walplay', 'es'],
+  ] as const)(
+    'keeps headings, diagrams, and gallery landmarks sound for %s in %s',
+    (productId, locale) => {
+      const { container } = renderWithProviders(<PreviewProductPage productId={productId} />, {
+        localeProviderProps: { initialLocale: locale, overridesByLocale: previewCatalogues },
+      });
+
+      expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+      expect(container.querySelectorAll('#gallery')).toHaveLength(1);
+
+      const levels = Array.from(container.querySelectorAll('h1, h2, h3, h4')).map((heading) =>
+        Number(heading.tagName[1]),
+      );
+
+      levels.forEach((level, index) => {
+        if (index > 0) {
+          expect(level - (levels[index - 1] ?? 0)).toBeLessThanOrEqual(1);
+        }
+      });
+
+      expect(
+        container.querySelector('[data-architecture-diagram] .sr-only')?.textContent,
+      ).toContain('.');
+
+      const messages = resolveMessages(locale, previewCatalogues[locale]);
+      const gallery = container.querySelector('#gallery');
+      const opener = gallery?.querySelector<HTMLButtonElement>('button[aria-label]');
+
+      expect(opener?.getAttribute('aria-label')).toContain(
+        getMessage(messages, 'product.galleryOpenLabel'),
+      );
+    },
+  );
 });

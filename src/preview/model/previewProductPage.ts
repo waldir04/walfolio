@@ -1,8 +1,10 @@
 import type { ProductId } from '@/entities/product';
 import type {
+  ArchitectureDiagramView,
   CapabilityGroupView,
   CapabilityItemView,
   ProcessItemView,
+  TechnicalCategoryView,
   TechnicalGroupView,
   TechnicalItemView,
 } from '@/pages/product/model/presenters';
@@ -65,21 +67,78 @@ const toTechnicalGroups = (
   copy: ReturnType<typeof localeCopy>,
   messages: Messages,
 ): readonly TechnicalGroupView[] => {
-  const kinds = ['stack', 'architecture', 'challenge'] as const;
+  const kinds = ['stack', 'architecture'] as const;
 
   return kinds.flatMap<TechnicalGroupView>((kind) => {
-    const items = copy.technical
-      .filter((record) => record.kind === kind)
-      .map<TechnicalItemView>((record, index) => ({
-        id: `preview-${copy.name}-technical-${kind}-${index + 1}`,
-        label: record.label,
-        body: record.body,
-      }));
+    const records = copy.technical.filter((record) => record.kind === kind);
+    const items: TechnicalItemView[] = records.map((record, index) => ({
+      id: `preview-${copy.name}-technical-${kind}-${index + 1}`,
+      label: record.label,
+      body: record.body,
+      categoryLabel: record.category ?? null,
+    }));
 
-    return items.length === 0
-      ? []
-      : [{ kind, label: getMessage(messages, `product.technicalKinds.${kind}`), items }];
+    if (items.length === 0) {
+      return [];
+    }
+
+    const label = getMessage(messages, `product.technicalKinds.${kind}`);
+    const categories: TechnicalCategoryView[] = [];
+
+    if (kind === 'stack') {
+      const grouped = new Map<string, TechnicalCategoryView>();
+
+      items.forEach((item) => {
+        if (item.categoryLabel === null || item.categoryLabel === undefined) {
+          return;
+        }
+
+        const existing = grouped.get(item.categoryLabel);
+        grouped.set(item.categoryLabel, {
+          key: `${kind}-${item.categoryLabel}`,
+          label: item.categoryLabel,
+          items: existing === undefined ? [item] : [...existing.items, item],
+        });
+      });
+
+      categories.push(...grouped.values());
+    }
+
+    return [{ kind, label, items, categories }];
   });
+};
+
+const toArchitectureView = (
+  copy: ReturnType<typeof localeCopy>,
+  messages: Messages,
+  productId: ProductId,
+): ArchitectureDiagramView => {
+  const connector = getMessage(messages, 'product.architectureConnectionLabel');
+  const nodesLabel = getMessage(messages, 'product.architectureNodesLabel');
+  const edgesLabel = getMessage(messages, 'product.architectureEdgesLabel');
+  const nodeText = copy.architecture.nodes
+    .map((node) => (node.description === null ? node.label : `${node.label}: ${node.description}`))
+    .join('; ');
+  const edgeText = copy.architecture.edges
+    .map((edge) => `${edge.from} ${connector} ${edge.to}${edge.label ? ` (${edge.label})` : ''}`)
+    .join('; ');
+
+  return {
+    id: `preview-${productId}-architecture`,
+    title: copy.architecture.title,
+    description: copy.architecture.description,
+    nodes: copy.architecture.nodes.map((node) => ({
+      id: node.id,
+      label: node.label,
+      description: node.description,
+    })),
+    edges: copy.architecture.edges.map((edge) => ({
+      from: edge.from,
+      to: edge.to,
+      label: edge.label,
+    })),
+    textAlternative: `${copy.architecture.title}. ${copy.architecture.description} ${nodesLabel}: ${nodeText}. ${edgesLabel}: ${edgeText}.`,
+  };
 };
 
 const localeCopy = (productId: ProductId, locale: Locale) =>
@@ -109,14 +168,7 @@ export const resolvePreviewProductPage = ({
   const gallery: GalleryView = {
     primary: toGalleryItem(copy.primary, 'eager', previewMarker),
     secondary: copy.secondary.map((item) => toGalleryItem(item, 'lazy', previewMarker)),
-    sequences: [
-      {
-        id: `preview-${productId}-sequence`,
-        label: copy.sequence.label,
-        items: copy.sequence.items.map((item) => toGalleryItem(item, 'lazy', previewMarker)),
-        carouselJustified: true,
-      },
-    ],
+    sequences: [],
   };
 
   const links: readonly ProjectLinkRow[] = copy.links.map((link, index) => ({
@@ -149,6 +201,7 @@ export const resolvePreviewProductPage = ({
     overview: copy.overview,
     capabilities: toCapabilityGroups(copy, messages),
     gallery,
+    architecture: toArchitectureView(copy, messages, productId),
     technical: toTechnicalGroups(copy, messages),
     process,
     links,
@@ -161,7 +214,9 @@ export const resolvePreviewProductPage = ({
     },
     sibling: {
       id: 'preview-product-sibling',
-      label: previewProductContent[siblingId].localeContent[locale].name,
+      label: `${getMessage(messages, 'product.siblingExplorePrefix')} ${
+        previewProductContent[siblingId].localeContent[locale].name
+      }`,
       href: pathForLocale(siblingPair, locale),
       external: false,
       newContext: false,

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { getMessage, mergeMessages, type DeepPartialMessages, type Messages } from './messages';
 import { englishMessages, es, resolveMessages } from './es';
+import { previewCatalogues } from '@/preview/i18n';
 
 const spanishFixture: DeepPartialMessages<Messages> = {
   hero: { headline: 'Waldir — portafolio' },
@@ -67,11 +68,18 @@ describe('message resolver', () => {
     const english = resolveMessages('en');
 
     expect(english.product.overviewHeading).toBe('Overview');
-    expect(english.product.featuresHeading).toBe('Features');
+    expect(english.product.challengeHeading).toBe('The Challenge');
+    expect(english.product.audienceHeading).toBe("Who It's For");
+    expect(english.product.featuresHeading).toBe('Features & Capabilities');
     expect(english.product.technicalHeading).toBe('Technical Implementation');
+    expect(english.product.architectureNodesLabel).toBe('Nodes');
+    expect(english.product.architectureEdgesLabel).toBe('Connections');
+    expect(english.product.architectureConnectionLabel).toBe('connects to');
     expect(english.product.processHeading).toBe('Design and Development Process');
+    expect(english.product.processStepLabel).toBe('Step');
     expect(english.product.linksHeading).toBe('Project Links');
     expect(english.product.siblingHeading).toBe('Explore the Wal Ecosystem');
+    expect(english.product.siblingExplorePrefix).toBe('Explore');
     expect(english.product.capabilityStates['in-progress']).toBe('In Progress');
     expect(english.product.linkKinds.source).toBe('Source code');
     expect(english.notFound.backToPortfolio).toBe('Back to the portfolio');
@@ -122,11 +130,18 @@ describe('message resolver', () => {
     for (const key of [
       'product.backToEcosystem',
       'product.overviewHeading',
+      'product.challengeHeading',
+      'product.audienceHeading',
       'product.featuresHeading',
       'product.technicalHeading',
+      'product.architectureNodesLabel',
+      'product.architectureEdgesLabel',
+      'product.architectureConnectionLabel',
       'product.processHeading',
+      'product.processStepLabel',
       'product.linksHeading',
       'product.siblingHeading',
+      'product.siblingExplorePrefix',
       'notFound.heading',
       'notFound.description',
       'notFound.backToPortfolio',
@@ -176,5 +191,40 @@ describe('gallery labels and conformance honesty', () => {
     const shipped = [...flatten(englishMessages), ...flatten(es)].join(' ');
 
     expect(shipped).not.toMatch(/WCAG|conformance|fully accessible/i);
+  });
+});
+
+describe('refined label parity', () => {
+  const refinedKeys = [
+    'product.challengeHeading',
+    'product.audienceHeading',
+    'product.featuresHeading',
+    'product.architectureNodesLabel',
+    'product.architectureEdgesLabel',
+    'product.architectureConnectionLabel',
+    'product.processHeading',
+    'product.processStepLabel',
+    'product.siblingExplorePrefix',
+  ];
+
+  it('resolves every refined, non-preview label in both locales without a raw key', () => {
+    const english = resolveMessages('en');
+    const spanish = resolveMessages('es');
+
+    for (const key of refinedKeys) {
+      expect(getMessage(english, key)).not.toBe(key);
+      expect(getMessage(spanish, key)).not.toBe(key);
+    }
+  });
+
+  it('supplies natural provisional preview Spanish that differs from English', () => {
+    const english = resolveMessages('en', previewCatalogues.en);
+    const spanish = resolveMessages('es', previewCatalogues.es);
+
+    for (const key of refinedKeys) {
+      expect(getMessage(english, key)).not.toBe(key);
+      expect(getMessage(spanish, key)).not.toBe(key);
+      expect(getMessage(spanish, key)).not.toBe(getMessage(english, key));
+    }
   });
 });

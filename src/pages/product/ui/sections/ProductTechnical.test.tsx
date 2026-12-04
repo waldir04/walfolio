@@ -5,16 +5,24 @@ import { getMessage } from '@/shared/i18n/messages';
 import { resolveMessages } from '@/shared/i18n/es';
 import { renderWithProviders } from '@/test/render';
 
-import { toTechnicalGroups } from '../../model/presenters';
+import { toArchitectureDiagramView, toTechnicalGroups } from '../../model/presenters';
 
 import { ProductTechnical } from './ProductTechnical';
 
-import { approvedEvidence, waldayContentFixture } from '@/test/fixtures/products';
+import {
+  approvedArchitectureDiagram,
+  categorizedTechnical,
+} from '@/test/fixtures/productRefinement';
+import {
+  approvedEvidence,
+  waldayContentFixture,
+  walplayContentFixture,
+} from '@/test/fixtures/products';
 
 const messages = resolveMessages('en');
 
 describe('ProductTechnical', () => {
-  it('renders stack tags and documented architecture records without inferred technology', () => {
+  it('renders technology and architecture without inferred technology', () => {
     const groups = toTechnicalGroups(waldayContentFixture, messages, approvedEvidence);
 
     renderWithProviders(
@@ -51,5 +59,150 @@ describe('ProductTechnical', () => {
       within(architecture).getByText(getMessage(messages, 'product.technicalHeading')),
     ).toBeInTheDocument();
     expect(screen.queryByText(/secret|password|api key|internal hostname/i)).toBeNull();
+  });
+
+  it('places Technology before Architecture in one two-column desktop layout', () => {
+    const groups = toTechnicalGroups(waldayContentFixture, messages, approvedEvidence);
+    const { container } = renderWithProviders(
+      <ProductTechnical
+        heading={getMessage(messages, 'product.technicalHeading')}
+        groups={groups}
+      />,
+    );
+    const layout = container.querySelector('[data-technical-layout]');
+    const columns = Array.from(container.querySelectorAll('[data-technical-column]')).map(
+      (column) => column.getAttribute('data-technical-column'),
+    );
+
+    expect(layout).toHaveAttribute('data-technical-layout', 'two-column');
+    expect(layout?.className).toContain('md:grid-cols-2');
+    expect(columns).toEqual(['technology', 'architecture']);
+  });
+
+  it('uses a single column when only one technical block exists', () => {
+    const groups = toTechnicalGroups(walplayContentFixture, messages, approvedEvidence);
+    const { container } = renderWithProviders(
+      <ProductTechnical
+        heading={getMessage(messages, 'product.technicalHeading')}
+        groups={groups}
+      />,
+    );
+    const layout = container.querySelector('[data-technical-layout]');
+
+    expect(layout).toHaveAttribute('data-technical-layout', 'single-column');
+    expect(layout?.className).not.toContain('md:grid-cols-2');
+    expect(container.querySelector('[data-technical-column="technology"]')).toBeNull();
+    expect(container.querySelector('[data-technical-column="architecture"]')).not.toBeNull();
+  });
+
+  it('lists technology names under concise categories without badge treatments', () => {
+    const groups = toTechnicalGroups(
+      { ...waldayContentFixture, technical: categorizedTechnical },
+      messages,
+      approvedEvidence,
+    );
+    const { container } = renderWithProviders(
+      <ProductTechnical
+        heading={getMessage(messages, 'product.technicalHeading')}
+        groups={groups}
+      />,
+    );
+    const technology = container.querySelector('[data-technical-column="technology"]');
+
+    if (technology === null) {
+      throw new Error('Expected the technology column');
+    }
+
+    expect(
+      within(technology as HTMLElement).getAllByText(
+        getMessage(messages, 'product.technicalKinds.stack'),
+      ).length,
+    ).toBeGreaterThan(0);
+    expect(
+      within(technology as HTMLElement).getByText(
+        getMessage(messages, 'product.technicalKinds.architecture'),
+      ),
+    ).toBeInTheDocument();
+
+    const items = within(technology as HTMLElement).getAllByRole('listitem');
+
+    expect(items.map((item) => item.textContent?.trim())).toEqual([
+      'Technology',
+      'Features & Capabilities',
+    ]);
+  });
+
+  it('groups stack records by approved category while preserving source order', () => {
+    const groups = toTechnicalGroups(
+      { ...waldayContentFixture, technical: categorizedTechnical },
+      messages,
+      approvedEvidence,
+    );
+    const stack = groups.find((group) => group.kind === 'stack');
+
+    expect(stack?.categories.map((category) => category.label)).toEqual([
+      getMessage(messages, 'product.technicalKinds.stack'),
+      getMessage(messages, 'product.technicalKinds.architecture'),
+    ]);
+    expect(stack?.categories[0]?.items[0]?.label).toBe(
+      getMessage(messages, 'product.technicalKinds.stack'),
+    );
+  });
+
+  it('renders the approved architecture diagram and omits it when absent', () => {
+    const groups = toTechnicalGroups(waldayContentFixture, messages, approvedEvidence);
+    const diagram = toArchitectureDiagramView(
+      approvedArchitectureDiagram,
+      messages,
+      approvedEvidence,
+    );
+
+    const withDiagram = renderWithProviders(
+      <ProductTechnical
+        heading={getMessage(messages, 'product.technicalHeading')}
+        groups={groups}
+        architecture={diagram}
+      />,
+    );
+
+    expect(
+      withDiagram.container.querySelector('[data-architecture-diagram="walday-architecture"]'),
+    ).not.toBeNull();
+    withDiagram.unmount();
+
+    const withoutDiagram = renderWithProviders(
+      <ProductTechnical
+        heading={getMessage(messages, 'product.technicalHeading')}
+        groups={groups}
+        architecture={null}
+      />,
+    );
+
+    expect(withoutDiagram.container.querySelector('[data-architecture-diagram]')).toBeNull();
+  });
+
+  it('never renders a Challenge block from compatible records', () => {
+    const challengeOnly = toTechnicalGroups(
+      {
+        ...waldayContentFixture,
+        technical: waldayContentFixture.technical.map((record) => ({
+          ...record,
+          kind: 'challenge' as const,
+        })),
+      },
+      messages,
+      approvedEvidence,
+    );
+
+    const { container } = renderWithProviders(
+      <ProductTechnical
+        heading={getMessage(messages, 'product.technicalHeading')}
+        groups={challengeOnly}
+      />,
+    );
+
+    expect(container.textContent).not.toContain(
+      getMessage(messages, 'product.technicalKinds.challenge'),
+    );
   });
 });

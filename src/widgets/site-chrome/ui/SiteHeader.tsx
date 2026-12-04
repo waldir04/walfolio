@@ -2,6 +2,7 @@ import type { MouseEventHandler, ReactElement } from 'react';
 
 import { LanguageSwitcher } from '@/features/language-switcher';
 import { MobileNav, useMenuDialog, type MobileNavLabels } from '@/features/site-navigation';
+import type { LanguageLinks } from '@/shared/config/site';
 import { ButtonLink, type LinkView } from '@/shared/ui/ButtonLink';
 import { Container } from '@/shared/ui/Container';
 
@@ -11,6 +12,8 @@ export type SiteHeaderProps = {
   readonly contactCta: LinkView;
   readonly navLabel: string;
   readonly menuLabels: MobileNavLabels;
+  /** Paired EN/ES URLs; production entries supply them so the selector is a real link. */
+  readonly languageLinks?: LanguageLinks;
   readonly onNavigate: MouseEventHandler<HTMLAnchorElement>;
 };
 
@@ -27,6 +30,7 @@ export const SiteHeader = ({
   contactCta,
   navLabel,
   menuLabels,
+  languageLinks,
   onNavigate,
 }: SiteHeaderProps): ReactElement => {
   const menu = useMenuDialog();
@@ -65,13 +69,18 @@ export const SiteHeader = ({
             </div>
           </nav>
           <div className="flex items-center gap-(--space-2)">
-            {menu.isOpen ? null : <LanguageSwitcher />}
+            {menu.isOpen ? null : (
+              <LanguageSwitcher
+                {...(languageLinks === undefined ? {} : { links: languageLinks })}
+              />
+            )}
             <MobileNav
               navId="mobile-menu-dialog"
               links={links}
               contactCta={contactCta}
               labels={menuLabels}
               menu={menu}
+              {...(languageLinks === undefined ? {} : { languageLinks })}
               onNavigate={onNavigate}
             />
           </div>

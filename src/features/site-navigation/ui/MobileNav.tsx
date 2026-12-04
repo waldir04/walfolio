@@ -1,5 +1,6 @@
 import type { MouseEventHandler, ReactElement } from 'react';
 
+import type { LanguageLinks } from '@/shared/config/site';
 import type { LinkView } from '@/shared/ui/ButtonLink';
 
 import type { MenuDialog } from '../model/useMenuDialog';
@@ -19,6 +20,7 @@ export type MobileNavProps = {
   readonly contactCta: LinkView;
   readonly labels: MobileNavLabels;
   readonly menu: MenuDialog;
+  readonly languageLinks?: LanguageLinks;
   readonly onNavigate: MouseEventHandler<HTMLAnchorElement>;
 };
 
@@ -34,6 +36,7 @@ export const MobileNav = ({
   contactCta,
   labels,
   menu,
+  languageLinks,
   onNavigate,
 }: MobileNavProps): ReactElement => (
   <>
@@ -58,6 +61,7 @@ export const MobileNav = ({
       links={links}
       contactCta={contactCta}
       labels={{ dialogLabel: labels.dialogLabel, close: labels.close, open: labels.open }}
+      {...(languageLinks === undefined ? {} : { languageLinks })}
       onNavigate={onNavigate}
       onDestinationSelect={menu.closeAndFocusDestination}
       onClose={() => menu.close(true)}

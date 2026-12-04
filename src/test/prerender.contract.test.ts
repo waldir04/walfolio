@@ -1,0 +1,77 @@
+import { describe, expect, it } from 'vitest';
+
+import { injectPrerenderedHtml, prerenderPages, publishedTargets } from '../../scripts/prerender';
+import { renderPageForPath } from '@/prerender/renderPage';
+
+const shell = `<!doctype html>
+<html lang="en">
+  <head>
+    <title>Walfolio</title>
+    <meta name="robots" content="noindex" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>`;
+
+describe('prerendered published pages', () => {
+  it('renders Spanish home content with the Spanish catalogue', () => {
+    const html = renderPageForPath('home', 'es');
+
+    expect(html).toContain('La vida fuera del código');
+    expect(html).not.toContain('Life Outside Code');
+  });
+
+  it('renders English product content and paired language links per URL', () => {
+    const english = renderPageForPath('walday', 'en');
+    const spanish = renderPageForPath('walday', 'es');
+
+    expect(english).toContain('href="/products/walday"');
+    expect(english).toContain('href="/es/products/walday"');
+    expect(spanish).toContain('href="/es/products/walday"');
+  });
+
+  it('injects lang, title, robots, description, and markup without duplicate tags', () => {
+    const output = injectPrerenderedHtml(shell, '<h1>Walday</h1>', {
+      lang: 'es',
+      title: 'Walday — prueba',
+      description: 'Descripción de prueba',
+      robots: 'noindex',
+    });
+
+    expect(output).toContain('<html lang="es">');
+    expect(output).toContain('<title>Walday — prueba</title>');
+    expect(output).toContain('<div id="root" data-prerendered="true"><h1>Walday</h1></div>');
+    expect(output.match(/name="robots"/g)).toHaveLength(1);
+    expect(output.match(/name="description"/g)).toHaveLength(1);
+  });
+
+  it('writes each published target through the injected shell', async () => {
+    const writes: { path: string; contents: string }[] = [];
+
+    const written = await prerenderPages({
+      outDir: '/virtual/dist',
+      targets: publishedTargets,
+      readFileFn: () => Promise.resolve(shell),
+      writeFileFn: (path, contents) => {
+        writes.push({ path, contents });
+        return Promise.resolve();
+      },
+      render: (target) => Promise.resolve(`<main>${target.pairId}:${target.locale}</main>`),
+      metadata: (target) =>
+        Promise.resolve({
+          lang: target.locale,
+          title: `Title ${target.pairId}`,
+          description: null,
+          robots: target.pairId === 'home' ? 'index' : 'noindex',
+        }),
+    });
+
+    expect(written).toHaveLength(publishedTargets.length);
+    expect(writes).toHaveLength(publishedTargets.length);
+    expect(writes[0]?.path.replaceAll('\\', '/')).toContain('/virtual/dist/index.html');
+    expect(writes[1]?.contents).toContain('lang="es"');
+    expect(writes[1]?.contents).toContain('home:es');
+  });
+});

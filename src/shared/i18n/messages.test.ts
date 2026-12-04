@@ -136,3 +136,45 @@ describe('message resolver', () => {
     }
   });
 });
+
+describe('gallery labels and conformance honesty', () => {
+  const galleryKeys = [
+    'product.galleryHeading',
+    'product.gallerySequenceLabel',
+    'product.galleryPrevious',
+    'product.galleryNext',
+    'product.galleryClose',
+    'product.galleryViewerLabel',
+    'product.galleryPositionLabel',
+    'product.galleryOpenLabel',
+  ];
+
+  it('authors every gallery label in English and Spanish', () => {
+    const english = resolveMessages('en');
+    const spanish = resolveMessages('es');
+
+    for (const key of galleryKeys) {
+      expect(getMessage(english, key)).not.toBe(key);
+      expect(getMessage(spanish, key)).not.toBe(key);
+      expect(getMessage(spanish, key)).not.toBe(getMessage(english, key));
+    }
+  });
+
+  it('ships no public WCAG conformance claim', () => {
+    const flatten = (value: unknown): string[] => {
+      if (typeof value === 'string') {
+        return [value];
+      }
+
+      if (typeof value === 'object' && value !== null) {
+        return Object.values(value).flatMap(flatten);
+      }
+
+      return [];
+    };
+
+    const shipped = [...flatten(englishMessages), ...flatten(es)].join(' ');
+
+    expect(shipped).not.toMatch(/WCAG|conformance|fully accessible/i);
+  });
+});

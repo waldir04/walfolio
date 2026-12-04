@@ -1,13 +1,20 @@
 import type { ReactElement } from 'react';
 
 import { HomePage } from '@/pages/home';
-import { pageMetadata, type PageMetadata, type SpanishUrlStrategy } from '@/shared/config/site';
+import {
+  pageMetadata,
+  type LanguageLinks,
+  type PageMetadata,
+  type SpanishUrlStrategy,
+} from '@/shared/config/site';
 import { LocaleProvider, type LocaleOverrides } from '@/shared/i18n/locale';
-import type { DeepPartialMessages, Messages } from '@/shared/i18n/messages';
+import type { DeepPartialMessages, Locale, Messages } from '@/shared/i18n/messages';
 
 export type AppProps = {
   readonly page?: ReactElement;
   readonly metadata?: PageMetadata;
+  readonly initialLocale?: Locale;
+  readonly languageLinks?: LanguageLinks;
   readonly baseUrl?: string | null;
   readonly spanishUrlStrategy?: SpanishUrlStrategy;
   /** Test-only catalogue overrides for approved fixtures. */
@@ -23,6 +30,8 @@ export type AppProps = {
 export const App = ({
   page,
   metadata = pageMetadata.home,
+  initialLocale,
+  languageLinks,
   baseUrl,
   spanishUrlStrategy,
   overrides,
@@ -30,6 +39,8 @@ export const App = ({
 }: AppProps): ReactElement => (
   <LocaleProvider
     metadata={metadata}
+    {...(initialLocale !== undefined ? { initialLocale } : {})}
+    {...(languageLinks !== undefined ? { languageLinks } : {})}
     {...(baseUrl !== undefined ? { baseUrl } : {})}
     {...(spanishUrlStrategy !== undefined ? { spanishUrlStrategy } : {})}
     {...(overrides !== undefined ? { overrides } : {})}

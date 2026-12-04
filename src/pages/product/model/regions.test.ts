@@ -3,11 +3,12 @@ import { describe, expect, it } from 'vitest';
 import { deriveTemplateRegions, getTemplateRegion, templateRegions } from './regions';
 
 describe('product template regions', () => {
-  it('defines the exact ten-row order', () => {
+  it('defines the exact eleven-row order with the gallery after overview', () => {
     expect(templateRegions.map((region) => region.id)).toEqual([
       'header',
       'introduction',
       'overview',
+      'gallery',
       'features',
       'technical',
       'process',
@@ -16,7 +17,9 @@ describe('product template regions', () => {
       'sibling',
       'footer',
     ]);
-    expect(templateRegions.map((region) => region.order)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(templateRegions.map((region) => region.order)).toEqual([
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
+    ]);
   });
 
   it('makes the introduction the only level-1 heading and content regions level 2', () => {
@@ -25,7 +28,7 @@ describe('product template regions', () => {
 
     expect(
       templateRegions.filter((region) => region.headingLevel === 2).map((region) => region.id),
-    ).toEqual(['overview', 'features', 'technical', 'process', 'links', 'sibling']);
+    ).toEqual(['overview', 'gallery', 'features', 'technical', 'process', 'links', 'sibling']);
     expect(
       templateRegions.filter((region) => region.headingLevel === null).map((region) => region.id),
     ).toEqual(['header', 'contact', 'footer']);
@@ -55,6 +58,7 @@ describe('product template regions', () => {
   it('derives conditional presence from approved content', () => {
     const present = deriveTemplateRegions({
       overview: true,
+      gallery: true,
       features: true,
       technical: true,
       process: true,
@@ -63,6 +67,7 @@ describe('product template regions', () => {
     });
     const omitted = deriveTemplateRegions({
       overview: false,
+      gallery: false,
       features: false,
       technical: false,
       process: false,
@@ -72,6 +77,7 @@ describe('product template regions', () => {
 
     for (const id of [
       'overview',
+      'gallery',
       'features',
       'technical',
       'process',
@@ -83,7 +89,8 @@ describe('product template regions', () => {
     }
   });
 
-  it('looks up a region by id', () => {
+  it('uses the shared gallery heading key', () => {
+    expect(getTemplateRegion('gallery')?.headingKey).toBe('product.galleryHeading');
     expect(getTemplateRegion('overview')?.headingKey).toBe('product.overviewHeading');
     expect(getTemplateRegion('header')?.headingKey).toBeNull();
   });

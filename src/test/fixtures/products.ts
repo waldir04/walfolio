@@ -69,6 +69,28 @@ export const approvedEvidence: readonly EvidenceRecord[] = [
   },
 ];
 
+const screenshot = (
+  id: string,
+  role: 'primary' | 'secondary',
+  approvalReference: string,
+  loading: 'lazy' | 'eager',
+) => ({
+  id,
+  role,
+  src: `/media/${id}.png`,
+  altKey: 'product.overviewHeading',
+  captionKey: 'product.capabilityStates.implemented',
+  width: 1200,
+  height: 800,
+  aspectRatio: '3 / 2',
+  loading,
+  rights: 'Owner-approved fixture capture',
+  personalDataRedacted: true,
+  srcSet: `/media/${id}-640.png 640w, /media/${id}-1200.png 1200w`,
+  sizes: '(min-width: 768px) 50vw, 100vw',
+  approval: approved(approvalReference),
+});
+
 const waldayProduct: ProductIdentity = {
   id: 'walday',
   path: '/products/walday',
@@ -162,6 +184,8 @@ const waldayContent: ProductDetailContent = {
     aspectRatio: '4 / 3',
     approval: approved('WLD-11'),
   },
+  screenshots: [screenshot('walday-shot-1', 'primary', 'WLD-SHOT-1', 'eager')],
+  gallerySequences: [],
   metadata: {
     titleKey: 'meta.title',
     descriptionKey: 'product.overviewHeading',
@@ -245,6 +269,21 @@ const walplayContent: ProductDetailContent = {
     aspectRatio: '4 / 3',
     approval: approved('WLP-11'),
   },
+  screenshots: [
+    screenshot('walplay-shot-1', 'primary', 'WLP-SHOT-1', 'eager'),
+    screenshot('walplay-shot-2', 'secondary', 'WLP-SHOT-2', 'lazy'),
+    screenshot('walplay-shot-3', 'secondary', 'WLP-SHOT-3', 'lazy'),
+    screenshot('walplay-shot-4', 'secondary', 'WLP-SHOT-4', 'lazy'),
+  ],
+  gallerySequences: [
+    {
+      id: 'walplay-sequence-1',
+      labelKey: 'product.gallerySequenceLabel',
+      itemIds: ['walplay-shot-2', 'walplay-shot-3'],
+      carouselJustified: true,
+      approval: approved('WLP-SEQ-1'),
+    },
+  ],
   metadata: {
     titleKey: 'meta.title',
     descriptionKey: 'product.overviewHeading',

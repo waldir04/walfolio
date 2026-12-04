@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 
 import { App } from '@/app/App';
 import { HomePage } from '@/pages/home';
-import { pageMetadata } from '@/shared/config/site';
+import { getUrlPair, languageLinksFor, pageMetadata } from '@/shared/config/site';
 import '@/app/styles/global.css';
 
 const rootElement = document.getElementById('root');
@@ -14,6 +14,10 @@ if (!rootElement) {
 
 createRoot(rootElement).render(
   <StrictMode>
-    <App page={<HomePage />} metadata={pageMetadata.home} />
+    <App
+      page={<HomePage />}
+      metadata={pageMetadata.home}
+      languageLinks={languageLinksFor(getUrlPair('home'))}
+    />
   </StrictMode>,
 );

@@ -43,12 +43,26 @@ export const isMinimumPublishableSetApproved = (
   content.id === product.id &&
   hasApprovedCopy(content.problem) &&
   hasApprovedMetadata(content) &&
+  hasPublishableScreenshot(content) &&
   isApproved(content.approval);
 
 const resolves = (evidenceId: string | null, evidence: readonly EvidenceRecord[]): boolean =>
   evidenceId !== null && evidence.some((record) => record.id === evidenceId);
 
 const hasApprovedRequiredKey = (key: TranslationKey | null): boolean => key !== null;
+
+/** At least one real, rights-cleared, redacted, accurately described screenshot is required. */
+export const hasPublishableScreenshot = (content: ProductDetailContent): boolean =>
+  content.screenshots.some(
+    (item) =>
+      isApproved(item.approval) &&
+      item.src !== null &&
+      item.rights !== null &&
+      item.personalDataRedacted === true &&
+      item.altKey !== null &&
+      item.width > 0 &&
+      item.height > 0,
+  );
 
 export const areRenderedRecordsApproved = (
   content: ProductDetailContent,
@@ -91,7 +105,30 @@ export const areRenderedRecordsApproved = (
       media.rights !== null &&
       (media.role === 'decorative' || media.altKey !== null));
 
-  return capabilities && technical && process && links && mediaApproved;
+  const screenshotsApproved = content.screenshots.every(
+    (item) =>
+      isApproved(item.approval) &&
+      item.src !== null &&
+      item.rights !== null &&
+      item.personalDataRedacted === true &&
+      item.altKey !== null &&
+      item.width > 0 &&
+      item.height > 0,
+  );
+
+  const sequencesApproved = content.gallerySequences.every(
+    (sequence) => isApproved(sequence.approval) && sequence.labelKey.trim() !== '',
+  );
+
+  return (
+    capabilities &&
+    technical &&
+    process &&
+    links &&
+    mediaApproved &&
+    screenshotsApproved &&
+    sequencesApproved
+  );
 };
 
 /** Requires every Section 13 gate plus the content records; any missing input returns false. */

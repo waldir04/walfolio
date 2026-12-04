@@ -23,8 +23,8 @@ export type NavigationTarget = {
   readonly approval: 'pending' | 'approved';
 };
 
-/** `''` on the landing page, `'/'` on product and not-found pages. */
-export type HomePath = '' | '/';
+/** `''` on the landing page, `'/'` on English subpages, `'/es/'` on Spanish subpages. */
+export type HomePath = '' | '/' | '/es/';
 
 const fragment = (
   id: string,
@@ -87,6 +87,7 @@ export const createChromeNavigation = (homePath: HomePath): ChromeNavigation => 
 
 export const homeChromeNavigation = createChromeNavigation('');
 export const productChromeNavigation = createChromeNavigation('/');
+export const spanishProductChromeNavigation = createChromeNavigation('/es/');
 
 /** True when a destination is an in-page fragment. */
 export const isFragmentHref = (href: string): href is `#${string}` => href.startsWith('#');

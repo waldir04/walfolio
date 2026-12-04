@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
 import { App } from '@/app/App';
+import { ProductPage } from '@/pages/product';
+import { resolveProductionPageView } from '@/pages/product/model/pageView';
+import { resolveMessages } from '@/shared/i18n/es';
+import {
+  approvedEvidence,
+  waldayContentFixture,
+  waldayProductFixture,
+} from '@/test/fixtures/products';
 import { renderWithProviders } from '@/test/render';
 
 const modules = import.meta.glob<string>('../**/*.{ts,tsx}', {
@@ -60,5 +68,67 @@ describe('production gating', () => {
 
     expect(ecosystem?.querySelector('[data-review-availability]')).toBeNull();
     expect(ecosystem?.querySelectorAll('[data-detail-action="pending"]')).toHaveLength(2);
+  });
+});
+
+describe('production product gating', () => {
+  const messages = resolveMessages('en');
+
+  it('omits the gallery when screenshots are unapproved, unredacted, or missing rights', () => {
+    const unapprovedShots = {
+      ...waldayContentFixture,
+      screenshots: waldayContentFixture.screenshots.map((item) => ({
+        ...item,
+        approval: { status: 'pending' as const, approvalReference: null, notes: 'WLD-SHOT' },
+      })),
+    };
+    const view = resolveProductionPageView({
+      messages,
+      productId: 'walday',
+      product: waldayProductFixture,
+      content: unapprovedShots,
+      evidence: approvedEvidence,
+    });
+    const { container } = renderWithProviders(<ProductPage view={view} />);
+
+    expect(container.querySelector('#gallery')).toBeNull();
+    expect(container.querySelector('[data-gallery-image]')).toBeNull();
+  });
+
+  it('renders no link row for an unapproved or unverified destination', () => {
+    const unapprovedLinks = {
+      ...waldayContentFixture,
+      links: waldayContentFixture.links.map((link) => ({
+        ...link,
+        approval: { status: 'pending' as const, approvalReference: null, notes: 'WLD-08' },
+      })),
+    };
+    const view = resolveProductionPageView({
+      messages,
+      productId: 'walday',
+      product: waldayProductFixture,
+      content: unapprovedLinks,
+      evidence: approvedEvidence,
+    });
+    const { container } = renderWithProviders(<ProductPage view={view} />);
+
+    expect(container.querySelector('#links')).toBeNull();
+    expect(container.querySelector('[data-link-example]')).toBeNull();
+  });
+
+  it('conveys status, capability state, and link kind in text, not color alone', () => {
+    const view = resolveProductionPageView({
+      messages,
+      productId: 'walday',
+      product: waldayProductFixture,
+      content: waldayContentFixture,
+      evidence: approvedEvidence,
+    });
+    const { container } = renderWithProviders(<ProductPage view={view} />);
+
+    expect(container.textContent).toContain('Implemented');
+    expect(container.textContent).toContain('Planned');
+    expect(container.textContent).toContain('Source code');
+    expect(container.querySelector('[data-review-status]')).toBeNull();
   });
 });

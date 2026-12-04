@@ -1,0 +1,122 @@
+import { fireEvent, screen, within } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+
+import type { GalleryItemView, GalleryView } from '@/pages/product/model/pageView';
+import { renderWithProviders } from '@/test/render';
+
+import { ProductGallery } from './ProductGallery';
+
+const item = (
+  id: string,
+  role: 'primary' | 'secondary' = 'secondary',
+  loading: 'lazy' | 'eager' = 'lazy',
+): GalleryItemView => ({
+  id,
+  src: `/media/${id}.png`,
+  alt: `Fixture ${id}`,
+  caption: id.startsWith('secondary') ? null : `Caption ${id}`,
+  width: 1200,
+  height: 800,
+  aspectRatio: '3 / 2',
+  loading: role === 'primary' ? 'eager' : loading,
+  source: 'approved',
+  previewMarker: null,
+  srcSet: `/media/${id}-640.png 640w, /media/${id}-1200.png 1200w`,
+  sizes: '(min-width: 768px) 50vw, 100vw',
+});
+
+const primaryOnly: GalleryView = {
+  primary: item('primary', 'primary'),
+  secondary: [],
+  sequences: [],
+};
+
+const primaryAndGrid: GalleryView = {
+  primary: item('primary', 'primary'),
+  secondary: [item('secondary-1'), item('secondary-2')],
+  sequences: [],
+};
+
+const primaryAndSequence: GalleryView = {
+  primary: item('primary', 'primary'),
+  secondary: [],
+  sequences: [
+    {
+      id: 'sequence-1',
+      label: 'Related screens',
+      items: [item('secondary-1'), item('secondary-2')],
+      carouselJustified: true,
+    },
+  ],
+};
+
+describe('ProductGallery', () => {
+  it('renders a primary-only gallery without an empty secondary grid', () => {
+    const { container } = renderWithProviders(<ProductGallery view={primaryOnly} />);
+
+    expect(container.querySelector('[data-gallery-shape="primary-only"]')).not.toBeNull();
+    expect(container.querySelectorAll('img')).toHaveLength(1);
+    expect(container.querySelector('ul')).toBeNull();
+    expect(container.querySelector('[role="group"]')).toBeNull();
+  });
+
+  it('renders independent secondary screens as a grid, not a forced carousel', () => {
+    const { container } = renderWithProviders(<ProductGallery view={primaryAndGrid} />);
+
+    expect(container.querySelector('[data-gallery-shape="grid"]')).not.toBeNull();
+    expect(container.querySelectorAll('ul li img')).toHaveLength(2);
+    expect(container.querySelector('[role="group"]')).toBeNull();
+  });
+
+  it('renders a labeled sequence only when a sequence is justified', () => {
+    const { container } = renderWithProviders(<ProductGallery view={primaryAndSequence} />);
+
+    expect(container.querySelector('[data-gallery-shape="sequence"]')).not.toBeNull();
+
+    const group = screen.getByRole('group', { name: 'Related screens' });
+    expect(within(group).getByRole('button', { name: 'Previous screenshot' })).toBeDisabled();
+    expect(within(group).getByRole('button', { name: 'Next screenshot' })).toBeEnabled();
+    expect(within(group).getByText('Screenshot 1 / 2')).toBeInTheDocument();
+  });
+
+  it('declares dimensions, aspect ratio, loading, and responsive sources', () => {
+    const { container } = renderWithProviders(<ProductGallery view={primaryAndGrid} />);
+    const images = Array.from(container.querySelectorAll('img'));
+
+    expect(images[0]).toHaveAttribute('loading', 'eager');
+    expect(images[0]).toHaveAttribute('width', '1200');
+    expect(images[0]).toHaveAttribute('height', '800');
+    expect(images[0]).toHaveAttribute('srcset');
+    expect(images[0]).toHaveAttribute('sizes');
+    expect(images[0]?.style.aspectRatio).toBe('3 / 2');
+    expect(images[1]).toHaveAttribute('loading', 'lazy');
+  });
+
+  it('renders nothing when no screenshot is renderable', () => {
+    const { container } = renderWithProviders(
+      <ProductGallery view={{ primary: null, secondary: [], sequences: [] }} />,
+    );
+
+    expect(container.querySelector('img')).toBeNull();
+    expect(container.querySelector('[data-gallery-shape="empty"]')).not.toBeNull();
+  });
+
+  it('preserves the aspect-ratio frame on a failed load with no substitute image', () => {
+    const withSingleImage: GalleryView = {
+      primary: item('primary', 'primary'),
+      secondary: [],
+      sequences: [],
+    };
+    const { container } = renderWithProviders(<ProductGallery view={withSingleImage} />);
+    const image = container.querySelector('img');
+
+    if (image === null) {
+      throw new Error('Expected the primary image');
+    }
+
+    fireEvent.error(image);
+
+    expect(container.querySelector('img')).toBeNull();
+    expect(container.querySelector('[data-gallery-frame-preserved="primary"]')).not.toBeNull();
+  });
+});

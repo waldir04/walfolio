@@ -24,6 +24,10 @@ export const useImageDialog = (total: number): ImageDialog => {
   const [index, setIndex] = useState(0);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
+  const scrollYRef = useRef(0);
+  const previousOverflowRef = useRef<string | null>(null);
+  const maxIndex = Math.max(0, total - 1);
+  const safeIndex = Math.min(index, maxIndex);
 
   const open = useCallback((next: number, opener?: HTMLElement | null) => {
     openerRef.current = opener ?? null;
@@ -57,6 +61,34 @@ export const useImageDialog = (total: number): ImageDialog => {
   }, []);
 
   useEffect(() => {
+    if (index > maxIndex) {
+      setIndex(maxIndex);
+    }
+  }, [index, maxIndex]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof document === 'undefined') {
+      return undefined;
+    }
+
+    if (!isOpen) {
+      return undefined;
+    }
+
+    scrollYRef.current = window.scrollY;
+    previousOverflowRef.current = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    return () => {
+      document.body.style.overflow = previousOverflowRef.current ?? '';
+
+      if (typeof window.scrollTo === 'function' && window.scrollY !== scrollYRef.current) {
+        window.scrollTo(0, scrollYRef.current);
+      }
+    };
+  }, [isOpen]);
+
+  useEffect(() => {
     const dialog = dialogRef.current;
 
     if (dialog === null) {
@@ -74,5 +106,15 @@ export const useImageDialog = (total: number): ImageDialog => {
     }
   }, [isOpen]);
 
-  return { isOpen, index, total, dialogRef, open, close, showNext, showPrevious, onDialogClose };
+  return {
+    isOpen,
+    index: safeIndex,
+    total,
+    dialogRef,
+    open,
+    close,
+    showNext,
+    showPrevious,
+    onDialogClose,
+  };
 };

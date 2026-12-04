@@ -1,7 +1,7 @@
 import { isApproved, type Approval, type EvidenceRecord, type ProductId } from '@/entities/product';
 import type { PageMetadata } from '@/shared/config/site';
 import { pageMetadata } from '@/shared/config/site';
-import type { TranslationKey } from '@/shared/i18n/messages';
+import type { Locale, TranslationKey } from '@/shared/i18n/messages';
 
 /**
  * Product detail records.
@@ -26,6 +26,8 @@ export type ArchitectureEdge = {
   readonly from: string;
   readonly to: string;
   readonly labelKey: TranslationKey | null;
+  /** True when the relationship is reciprocal (request/response or read/write). */
+  readonly bidirectional?: boolean;
 };
 
 export type ArchitectureDiagram = {
@@ -99,10 +101,21 @@ export type MediaAsset = {
 
 export type ScreenshotRole = 'primary' | 'secondary';
 
+export type ScreenshotSize = {
+  readonly width: number;
+  readonly height: number;
+  readonly aspectRatio: string;
+};
+
 export type ScreenshotItem = {
   readonly id: string;
   readonly role: ScreenshotRole;
+  /** Fallback/monolingual source for preview, Walplay, and legacy fixtures. */
   readonly src: string | null;
+  /** Locale-specific production sources; when present they take precedence over `src`. */
+  readonly srcByLocale?: Readonly<Partial<Record<Locale, string>>>;
+  /** Locale-specific declared dimensions; when present they take precedence over the defaults. */
+  readonly sizeByLocale?: Readonly<Partial<Record<Locale, ScreenshotSize>>>;
   readonly altKey: TranslationKey | null;
   readonly captionKey: TranslationKey | null;
   readonly width: number;
@@ -155,51 +168,221 @@ const pendingCopy = (notes: string): LocalizedCopy => ({
   approval: pending(notes),
 });
 
+const approved = (reference: string): Approval => ({
+  status: 'approved',
+  approvalReference: reference,
+  notes: null,
+});
+
 const waldayContent: ProductDetailContent = {
   id: 'walday',
-  editorialDescription: pendingCopy('WLD-11: Walday editorial description pending owner approval.'),
-  problem: pendingCopy('WLD-01: Walday problem statement pending owner approval.'),
-  audience: pendingCopy('WLD-02: Walday audience statement pending verification and approval.'),
-  overview: pendingCopy('WLD-03: Walday overview copy pending owner approval.'),
+  editorialDescription: {
+    key: 'walday.intro.description',
+    approval: approved('v1.1'),
+  },
+  problem: {
+    key: 'walday.intro.problem',
+    approval: approved('v1.1'),
+  },
+  audience: {
+    key: 'walday.intro.audience',
+    approval: approved('v1.1'),
+  },
+  overview: {
+    key: 'walday.overview.body',
+    approval: approved('v1.1'),
+  },
   capabilities: [
     {
-      id: 'walday-capability-1',
+      id: 'walday-cap-task-management',
+      state: 'implemented',
+      titleKey: 'walday.capabilities.task-management.title',
+      descriptionKey: 'walday.capabilities.task-management.description',
+      evidenceId: 'walday-evidence-task-management',
+      approval: approved('v1.1'),
+    },
+    {
+      id: 'walday-cap-commitment-management',
+      state: 'implemented',
+      titleKey: 'walday.capabilities.commitment-management.title',
+      descriptionKey: 'walday.capabilities.commitment-management.description',
+      evidenceId: 'walday-evidence-commitment-management',
+      approval: approved('v1.1'),
+    },
+    {
+      id: 'walday-cap-daily-agenda',
+      state: 'implemented',
+      titleKey: 'walday.capabilities.daily-agenda.title',
+      descriptionKey: 'walday.capabilities.daily-agenda.description',
+      evidenceId: 'walday-evidence-daily-agenda',
+      approval: approved('v1.1'),
+    },
+    {
+      id: 'walday-cap-available-time',
+      state: 'implemented',
+      titleKey: 'walday.capabilities.available-time.title',
+      descriptionKey: 'walday.capabilities.available-time.description',
+      evidenceId: 'walday-evidence-available-time',
+      approval: approved('v1.1'),
+    },
+    {
+      id: 'walday-cap-planning-suggestions',
+      state: 'implemented',
+      titleKey: 'walday.capabilities.planning-suggestions.title',
+      descriptionKey: 'walday.capabilities.planning-suggestions.description',
+      evidenceId: 'walday-evidence-planning-suggestions',
+      approval: approved('v1.1'),
+    },
+    {
+      id: 'walday-cap-weather',
+      state: 'implemented',
+      titleKey: 'walday.capabilities.weather.title',
+      descriptionKey: 'walday.capabilities.weather.description',
+      evidenceId: 'walday-evidence-weather',
+      approval: approved('v1.1'),
+    },
+    {
+      id: 'walday-cap-preferences',
+      state: 'implemented',
+      titleKey: 'walday.capabilities.preferences.title',
+      descriptionKey: 'walday.capabilities.preferences.description',
+      evidenceId: 'walday-evidence-preferences',
+      approval: approved('v1.1'),
+    },
+    {
+      id: 'walday-cap-bilingual',
+      state: 'implemented',
+      titleKey: 'walday.capabilities.bilingual.title',
+      descriptionKey: 'walday.capabilities.bilingual.description',
+      evidenceId: 'walday-evidence-bilingual',
+      approval: approved('v1.1'),
+    },
+    {
+      id: 'walday-cap-authentication',
       state: 'planned',
-      titleKey: null,
-      descriptionKey: null,
-      evidenceId: null,
-      approval: pending('WLD-04: Walday capability claim pending evidence and owner approval.'),
+      titleKey: 'walday.capabilities.authentication.title',
+      descriptionKey: 'walday.capabilities.authentication.description',
+      evidenceId: 'walday-evidence-authentication',
+      approval: approved('v1.1'),
+    },
+    {
+      id: 'walday-cap-cloud-pwa',
+      state: 'planned',
+      titleKey: 'walday.capabilities.cloud-pwa.title',
+      descriptionKey: 'walday.capabilities.cloud-pwa.description',
+      evidenceId: 'walday-evidence-cloud-pwa',
+      approval: approved('v1.1'),
     },
   ],
-  architectureDiagram: null,
+  architectureDiagram: {
+    id: 'walday-architecture',
+    titleKey: 'walday.architecture.title',
+    descriptionKey: 'walday.architecture.description',
+    nodes: [
+      {
+        id: 'frontend',
+        labelKey: 'walday.architecture.nodes.frontend.label',
+        descriptionKey: 'walday.architecture.nodes.frontend.description',
+      },
+      {
+        id: 'storage',
+        labelKey: 'walday.architecture.nodes.storage.label',
+        descriptionKey: 'walday.architecture.nodes.storage.description',
+      },
+      {
+        id: 'express',
+        labelKey: 'walday.architecture.nodes.express.label',
+        descriptionKey: 'walday.architecture.nodes.express.description',
+      },
+      {
+        id: 'openMeteo',
+        labelKey: 'walday.architecture.nodes.openMeteo.label',
+        descriptionKey: 'walday.architecture.nodes.openMeteo.description',
+      },
+    ],
+    edges: [
+      {
+        from: 'frontend',
+        to: 'storage',
+        labelKey: 'walday.architecture.edges.frontendStorage',
+        bidirectional: true,
+      },
+      {
+        from: 'frontend',
+        to: 'express',
+        labelKey: 'walday.architecture.edges.frontendExpress',
+        bidirectional: true,
+      },
+      {
+        from: 'express',
+        to: 'openMeteo',
+        labelKey: 'walday.architecture.edges.expressOpenMeteo',
+        bidirectional: true,
+      },
+    ],
+    evidenceId: 'walday-evidence-architecture',
+    approval: approved('v1.1'),
+  },
   technical: [
     {
-      id: 'walday-technical-1',
+      id: 'walday-tech-frontend',
       kind: 'stack',
-      labelKey: null,
+      labelKey: 'walday.technical.frontend.label',
       bodyKey: null,
-      evidenceId: null,
-      approval: pending('WLD-05: Walday stack record pending documentation and owner approval.'),
+      categoryKey: 'walday.technical.categories.frontend',
+      evidenceId: 'walday-evidence-tech-frontend',
+      approval: approved('v1.1'),
     },
     {
-      id: 'walday-technical-2',
-      kind: 'architecture',
-      labelKey: null,
+      id: 'walday-tech-backend',
+      kind: 'stack',
+      labelKey: 'walday.technical.backend.label',
       bodyKey: null,
-      evidenceId: null,
-      approval: pending(
-        'WLD-06: Walday architecture record pending documentation and owner approval.',
-      ),
+      categoryKey: 'walday.technical.categories.backend',
+      evidenceId: 'walday-evidence-tech-backend',
+      approval: approved('v1.1'),
+    },
+    {
+      id: 'walday-tech-architecture',
+      kind: 'architecture',
+      labelKey: 'walday.technical.architecture.label',
+      bodyKey: 'walday.technical.architecture.body',
+      evidenceId: 'walday-evidence-tech-architecture',
+      approval: approved('v1.1'),
     },
   ],
   process: [
     {
-      id: 'walday-process-1',
-      titleKey: null,
-      bodyKey: null,
+      id: 'walday-process-discovery',
+      titleKey: 'walday.process.discovery.title',
+      bodyKey: 'walday.process.discovery.body',
       artifactLinkId: null,
-      evidenceId: null,
-      approval: pending('WLD-07: Walday process record pending approved artifacts.'),
+      evidenceId: 'walday-evidence-process-discovery',
+      approval: approved('v1.1'),
+    },
+    {
+      id: 'walday-process-design',
+      titleKey: 'walday.process.design.title',
+      bodyKey: 'walday.process.design.body',
+      artifactLinkId: null,
+      evidenceId: 'walday-evidence-process-design',
+      approval: approved('v1.1'),
+    },
+    {
+      id: 'walday-process-development',
+      titleKey: 'walday.process.development.title',
+      bodyKey: 'walday.process.development.body',
+      artifactLinkId: null,
+      evidenceId: 'walday-evidence-process-development',
+      approval: approved('v1.1'),
+    },
+    {
+      id: 'walday-process-testing',
+      titleKey: 'walday.process.testing.title',
+      bodyKey: 'walday.process.testing.body',
+      artifactLinkId: null,
+      evidenceId: 'walday-evidence-process-testing',
+      approval: approved('v1.1'),
     },
   ],
   links: [
@@ -207,13 +390,11 @@ const waldayContent: ProductDetailContent = {
       id: 'walday-link-source',
       kind: 'source',
       labelKey: 'product.linkKinds.source',
-      href: null,
+      href: 'https://github.com/waldir04/walday',
       external: true,
       newContext: true,
-      lastVerified: null,
-      approval: pending(
-        'WLD-08: Walday source destination pending owner approval and verification.',
-      ),
+      lastVerified: '2026-12-04',
+      approval: approved('v1.1'),
     },
     {
       id: 'walday-link-demo',
@@ -223,14 +404,105 @@ const waldayContent: ProductDetailContent = {
       external: true,
       newContext: true,
       lastVerified: null,
-      approval: pending('WLD-09: Walday demo destination pending approval; no demo is assumed.'),
+      approval: pending(
+        'v1.1: Walday live demo pending a real deployment; no destination is assumed.',
+      ),
     },
   ],
   media: null,
-  screenshots: [],
+  screenshots: [
+    {
+      id: 'walday-shot-home',
+      role: 'primary',
+      src: '/projects/walday/en/home.png',
+      srcByLocale: {
+        en: '/projects/walday/en/home.png',
+        es: '/projects/walday/es/home.png',
+      },
+      sizeByLocale: {
+        en: { width: 1425, height: 1495, aspectRatio: '1425 / 1495' },
+        es: { width: 1425, height: 1527, aspectRatio: '1425 / 1527' },
+      },
+      altKey: 'walday.gallery.home.alt',
+      captionKey: 'walday.gallery.home.caption',
+      width: 1425,
+      height: 1495,
+      aspectRatio: '1425 / 1495',
+      loading: 'eager',
+      rights: 'Owner-provided Walday product capture; approved for publication in the case study.',
+      personalDataRedacted: true,
+      approval: approved('v1.1'),
+    },
+    {
+      id: 'walday-shot-tasks',
+      role: 'secondary',
+      src: '/projects/walday/en/tasks.png',
+      srcByLocale: {
+        en: '/projects/walday/en/tasks.png',
+        es: '/projects/walday/es/tasks.png',
+      },
+      sizeByLocale: {
+        en: { width: 1425, height: 1265, aspectRatio: '1425 / 1265' },
+        es: { width: 1425, height: 1265, aspectRatio: '1425 / 1265' },
+      },
+      altKey: 'walday.gallery.tasks.alt',
+      captionKey: 'walday.gallery.tasks.caption',
+      width: 1425,
+      height: 1265,
+      aspectRatio: '1425 / 1265',
+      loading: 'lazy',
+      rights: 'Owner-provided Walday product capture; approved for publication in the case study.',
+      personalDataRedacted: true,
+      approval: approved('v1.1'),
+    },
+    {
+      id: 'walday-shot-commitments',
+      role: 'secondary',
+      src: '/projects/walday/en/commitments.png',
+      srcByLocale: {
+        en: '/projects/walday/en/commitments.png',
+        es: '/projects/walday/es/commitments.png',
+      },
+      sizeByLocale: {
+        en: { width: 1425, height: 1157, aspectRatio: '1425 / 1157' },
+        es: { width: 1425, height: 1177, aspectRatio: '1425 / 1177' },
+      },
+      altKey: 'walday.gallery.commitments.alt',
+      captionKey: 'walday.gallery.commitments.caption',
+      width: 1425,
+      height: 1157,
+      aspectRatio: '1425 / 1157',
+      loading: 'lazy',
+      rights: 'Owner-provided Walday product capture; approved for publication in the case study.',
+      personalDataRedacted: true,
+      approval: approved('v1.1'),
+    },
+    {
+      id: 'walday-shot-settings',
+      role: 'secondary',
+      src: '/projects/walday/en/settings.png',
+      srcByLocale: {
+        en: '/projects/walday/en/settings.png',
+        es: '/projects/walday/es/settings.png',
+      },
+      sizeByLocale: {
+        en: { width: 1425, height: 1441, aspectRatio: '1425 / 1441' },
+        es: { width: 1425, height: 1521, aspectRatio: '1425 / 1521' },
+      },
+      altKey: 'walday.gallery.settings.alt',
+      captionKey: 'walday.gallery.settings.caption',
+      width: 1425,
+      height: 1441,
+      aspectRatio: '1425 / 1441',
+      loading: 'lazy',
+      rights: 'Owner-provided Walday product capture; approved for publication in the case study.',
+      personalDataRedacted: true,
+      approval: approved('v1.1'),
+    },
+  ],
   gallerySequences: [],
   metadata: pageMetadata.walday,
-  approval: pending('WLD-10: Walday introduction and minimum publishable set pending sign-off.'),
+  approval: approved('v1.1'),
 };
 
 const walplayContent: ProductDetailContent = {
@@ -318,8 +590,35 @@ export const productContent: Readonly<Record<ProductId, ProductDetailContent>> =
   walplay: walplayContent,
 };
 
-/** No evidence record exists before any claim is approved. */
-export const productEvidence: readonly EvidenceRecord[] = [];
+const waldayEvidence = (id: string, subjectId: string, section: string): EvidenceRecord => ({
+  id,
+  subjectId,
+  source: `docs/content/walday-content-v1.md v1.1 (${section})`,
+  verifiedOn: '2026-12-04',
+  approvalReference: 'v1.1',
+});
+
+/** Approved evidence backing every rendered Walday claim. */
+export const productEvidence: readonly EvidenceRecord[] = [
+  waldayEvidence('walday-evidence-task-management', 'walday-cap-task-management', '§6'),
+  waldayEvidence('walday-evidence-commitment-management', 'walday-cap-commitment-management', '§6'),
+  waldayEvidence('walday-evidence-daily-agenda', 'walday-cap-daily-agenda', '§6'),
+  waldayEvidence('walday-evidence-available-time', 'walday-cap-available-time', '§6'),
+  waldayEvidence('walday-evidence-planning-suggestions', 'walday-cap-planning-suggestions', '§6'),
+  waldayEvidence('walday-evidence-weather', 'walday-cap-weather', '§6'),
+  waldayEvidence('walday-evidence-preferences', 'walday-cap-preferences', '§6'),
+  waldayEvidence('walday-evidence-bilingual', 'walday-cap-bilingual', '§6'),
+  waldayEvidence('walday-evidence-authentication', 'walday-cap-authentication', '§6'),
+  waldayEvidence('walday-evidence-cloud-pwa', 'walday-cap-cloud-pwa', '§6'),
+  waldayEvidence('walday-evidence-tech-frontend', 'walday-tech-frontend', '§6.2'),
+  waldayEvidence('walday-evidence-tech-backend', 'walday-tech-backend', '§6.2'),
+  waldayEvidence('walday-evidence-tech-architecture', 'walday-tech-architecture', '§7'),
+  waldayEvidence('walday-evidence-architecture', 'walday-architecture', '§7'),
+  waldayEvidence('walday-evidence-process-discovery', 'walday-process-discovery', '§8'),
+  waldayEvidence('walday-evidence-process-design', 'walday-process-design', '§8'),
+  waldayEvidence('walday-evidence-process-development', 'walday-process-development', '§8'),
+  waldayEvidence('walday-evidence-process-testing', 'walday-process-testing', '§8'),
+];
 
 /** Structural interface labels are approved English text; Spanish labels remain owner-gated. */
 export type StructuralLabelRecord = {
@@ -390,6 +689,22 @@ export const isApprovedCopy = (
   copy: LocalizedCopy | null,
 ): copy is LocalizedCopy & { key: TranslationKey } =>
   copy !== null && copy.key !== null && isApproved(copy.approval);
+
+/**
+ * Resolves a screenshot source for the active locale. When a locale map is present, only the exact
+ * active-locale entry is valid; a missing entry resolves to `null` and never to `src` or another
+ * locale. Legacy records without a map keep their monolingual `src`.
+ */
+export const resolveScreenshotSrc = (item: ScreenshotItem, locale: Locale): string | null =>
+  item.srcByLocale === undefined ? item.src : (item.srcByLocale[locale] ?? null);
+
+/** Resolves declared screenshot dimensions for the active locale, with the base size as fallback. */
+export const resolveScreenshotSize = (item: ScreenshotItem, locale: Locale): ScreenshotSize =>
+  item.sizeByLocale?.[locale] ?? {
+    width: item.width,
+    height: item.height,
+    aspectRatio: item.aspectRatio,
+  };
 
 /** Evidence resolves only when the id is present in the approved evidence set. */
 export const resolvesEvidence = (

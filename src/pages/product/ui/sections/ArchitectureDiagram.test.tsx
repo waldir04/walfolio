@@ -1,10 +1,12 @@
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
+import { productContent, productEvidence } from '@/pages/product/model/content';
 import { getMessage } from '@/shared/i18n/messages';
 import { resolveMessages } from '@/shared/i18n/es';
 import { renderWithProviders } from '@/test/render';
 
+import { layoutArchitectureDiagram } from '../../model/architectureLayout';
 import { toArchitectureDiagramView, type ArchitectureDiagramView } from '../../model/presenters';
 
 import { ArchitectureDiagram } from './ArchitectureDiagram';
@@ -92,8 +94,8 @@ describe('ArchitectureDiagram', () => {
         { id: 'gamma', label: 'Gamma', description: null },
       ],
       edges: [
-        { from: 'alpha', to: 'beta', label: 'reads' },
-        { from: 'beta', to: 'gamma', label: 'syncs' },
+        { from: 'alpha', to: 'beta', label: 'reads', bidirectional: false },
+        { from: 'beta', to: 'gamma', label: 'syncs', bidirectional: false },
       ],
       textAlternative: 'Alpha reads Beta. Beta syncs Gamma.',
     };
@@ -119,8 +121,8 @@ describe('ArchitectureDiagram', () => {
         { id: 'right', label: 'Right', description: null },
       ],
       edges: [
-        { from: 'root', to: 'left', label: null },
-        { from: 'root', to: 'right', label: null },
+        { from: 'root', to: 'left', label: null, bidirectional: false },
+        { from: 'root', to: 'right', label: null, bidirectional: false },
       ],
       textAlternative: 'Root connects to Left and Right.',
     };
@@ -141,8 +143,8 @@ describe('ArchitectureDiagram', () => {
         { id: 'b', label: 'B', description: null },
       ],
       edges: [
-        { from: 'a', to: 'b', label: 'next' },
-        { from: 'b', to: 'a', label: 'back' },
+        { from: 'a', to: 'b', label: 'next', bidirectional: false },
+        { from: 'b', to: 'a', label: 'back', bidirectional: false },
       ],
       textAlternative: 'A and B reference each other.',
     };
@@ -164,5 +166,82 @@ describe('ArchitectureDiagram', () => {
     const { container } = renderWithProviders(<ArchitectureDiagram diagram={view} />);
 
     expect(container.querySelectorAll('[data-architecture-node]')).toHaveLength(2);
+  });
+});
+
+describe('Walday production architecture diagram', () => {
+  const productionView = (): ArchitectureDiagramView => {
+    const view = toArchitectureDiagramView(
+      productContent.walday.architectureDiagram,
+      messages,
+      productEvidence,
+    );
+
+    if (view === null) {
+      throw new Error('Expected the approved Walday diagram');
+    }
+
+    return view;
+  };
+
+  it('renders the four approved nodes and a double-headed connector for every reciprocal flow', () => {
+    const { container } = renderWithProviders(<ArchitectureDiagram diagram={productionView()} />);
+
+    expect(
+      container.querySelector('[data-architecture-diagram="walday-architecture"]'),
+    ).not.toBeNull();
+    expect(container.querySelectorAll('[data-architecture-node]')).toHaveLength(4);
+    expect(screen.getByText('React Frontend')).toBeInTheDocument();
+    expect(screen.getByText('Local Storage')).toBeInTheDocument();
+    expect(screen.getByText('Express API')).toBeInTheDocument();
+    expect(screen.getByText('Open-Meteo')).toBeInTheDocument();
+    expect(
+      container.querySelectorAll('[data-architecture-connector="bidirectional"]'),
+    ).toHaveLength(2);
+    expect(container.querySelectorAll('[data-architecture-connector="forward"]')).toHaveLength(0);
+  });
+
+  it('keeps the reciprocal relationships layered instead of collapsing into one cycle', () => {
+    const layout = layoutArchitectureDiagram(productionView());
+
+    expect(layout.layers.map((layer) => layer.level)).toEqual([0, 1, 2]);
+    expect(layout.layers.map((layer) => layer.nodes.map((node) => node.id))).toEqual([
+      ['frontend'],
+      ['storage', 'express'],
+      ['openMeteo'],
+    ]);
+    expect(layout.crossEdges).toEqual([]);
+  });
+
+  it('states both directions with resolved node labels in the text alternative', () => {
+    const view = productionView();
+
+    expect(view.textAlternative).toContain(
+      'React Frontend connects to Local Storage (Reads and writes local data)',
+    );
+    expect(view.textAlternative).toContain('Local Storage connects to React Frontend');
+    expect(view.textAlternative).toContain(
+      'Express API connects to Open-Meteo (Weather and geocoding requests and responses)',
+    );
+    expect(view.textAlternative).toContain('Open-Meteo connects to Express API');
+  });
+
+  it('resolves visible endpoint names from node ids when a relationship label is absent', () => {
+    const view: ArchitectureDiagramView = {
+      id: 'unlabeled',
+      title: 'Unlabeled',
+      description: 'Fallback connector',
+      nodes: [
+        { id: 'alpha', label: 'Alpha', description: null },
+        { id: 'beta', label: 'Beta', description: null },
+      ],
+      edges: [{ from: 'alpha', to: 'beta', label: null, bidirectional: false }],
+      textAlternative: 'Alpha connects to Beta.',
+    };
+
+    const { container } = renderWithProviders(<ArchitectureDiagram diagram={view} />);
+
+    expect(container.textContent).toContain('Alpha connects to Beta');
+    expect(container.textContent).not.toContain('alpha connects to beta');
   });
 });

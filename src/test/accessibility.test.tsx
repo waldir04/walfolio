@@ -385,3 +385,38 @@ describe('gallery and preview accessibility', () => {
     },
   );
 });
+
+describe('Walday production accessibility', () => {
+  it.each(['en', 'es'] as const)('has no axe violations in %s', async (locale) => {
+    const { container } = renderWithProviders(<ProductPage productId="walday" />, {
+      localeProviderProps: { initialLocale: locale },
+    });
+
+    const results = await runAxe(container);
+
+    expect(results.violations).toEqual([]);
+    expect(screen.getAllByRole('main')).toHaveLength(1);
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(container.querySelectorAll('[data-architecture-node]')).toHaveLength(4);
+    expect(container.querySelectorAll('#gallery [data-gallery-image]')).toHaveLength(4);
+  });
+
+  it('has no axe violations on the open Walday production lightbox', async () => {
+    const { container } = renderWithProviders(<ProductPage productId="walday" />);
+    const opener = container.querySelector<HTMLButtonElement>(
+      '#gallery button[aria-label^="Enlarge screenshot"]',
+    );
+
+    if (opener === null) {
+      throw new Error('Expected a gallery opener');
+    }
+
+    fireEvent.click(opener);
+
+    const dialog = screen.getByRole('dialog', { name: 'Enlarged screenshot' });
+    const results = await runAxe(dialog);
+
+    expect(results.violations).toEqual([]);
+    expect(dialog.querySelector('img')?.getAttribute('alt')).not.toBe('');
+  });
+});

@@ -44,6 +44,23 @@ const pendingMetadata = {
   notes: 'OQ-99',
 };
 
+const pendingCopy = { key: null, approval: pendingMetadata };
+
+/** Production content reduced to pending records, preserving the pending-path coverage. */
+const pendingWaldayContent = {
+  ...productContent.walday,
+  editorialDescription: pendingCopy,
+  problem: pendingCopy,
+  audience: pendingCopy,
+  overview: pendingCopy,
+  links: productContent.walday.links.map((link) => ({
+    ...link,
+    href: null,
+    lastVerified: null,
+    approval: pendingMetadata,
+  })),
+};
+
 describe('introduction presenter', () => {
   it('resolves the approved introduction fields through the active catalogue', () => {
     const view = toIntroductionView(waldayProductFixture, waldayContentFixture, messages);
@@ -56,7 +73,7 @@ describe('introduction presenter', () => {
   });
 
   it('drops every pending record instead of rendering placeholder copy', () => {
-    const view = toIntroductionView(getProduct('walday'), productContent.walday, messages);
+    const view = toIntroductionView(getProduct('walday'), pendingWaldayContent, messages);
 
     expect(view.name).toBe(getMessage(messages, 'ecosystem.products.walday.name'));
     expect(view.status).toBeNull();
@@ -162,7 +179,7 @@ describe('overview presenter', () => {
     expect(toOverviewText(waldayContentFixture, messages)).toBe(
       getMessage(messages, 'product.overviewHeading'),
     );
-    expect(toOverviewText(productContent.walday, messages)).toBeNull();
+    expect(toOverviewText(pendingWaldayContent, messages)).toBeNull();
     expect(toOverviewText(walplayContentFixture, messages)).toBeNull();
   });
 });
@@ -358,7 +375,7 @@ describe('project link presenter', () => {
       throw new Error('Expected fixture link');
     }
 
-    expect(toProjectLinkViews(productContent.walday, messages)).toEqual([]);
+    expect(toProjectLinkViews(pendingWaldayContent, messages)).toEqual([]);
 
     const unapproved: ProjectLink = { ...link, approval: pendingMetadata };
     expect(toProjectLinkViews({ ...waldayContentFixture, links: [unapproved] }, messages)).toEqual(

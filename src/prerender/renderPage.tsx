@@ -5,7 +5,6 @@ import { App } from '@/app/App';
 import { HomePage } from '@/pages/home';
 import { NotFoundPage } from '@/pages/not-found';
 import { ProductPage } from '@/pages/product';
-import { resolveProductionPageView } from '@/pages/product/model/pageView';
 import {
   getUrlPair,
   languageLinksFor,
@@ -14,7 +13,6 @@ import {
   type PageKey,
   type UrlPairId,
 } from '@/shared/config/site';
-import { resolveMessages } from '@/shared/i18n/es';
 import type { Locale } from '@/shared/i18n/messages';
 
 export type PrerenderPairId = Extract<UrlPairId, 'home' | 'walday' | 'walplay' | 'notFound'>;
@@ -35,11 +33,7 @@ const metadataKey = (pairId: PrerenderPairId, locale: Locale): PageKey => {
   return locale === 'es' ? 'notFoundEs' : 'notFound';
 };
 
-const pageFor = (
-  pairId: PrerenderPairId,
-  locale: Locale,
-  messages: ReturnType<typeof resolveMessages>,
-): ReactElement => {
+const pageFor = (pairId: PrerenderPairId, locale: Locale): ReactElement => {
   if (pairId === 'home') {
     return <HomePage />;
   }
@@ -48,7 +42,7 @@ const pageFor = (
     return <NotFoundPage locale={locale} />;
   }
 
-  return <ProductPage view={resolveProductionPageView({ productId: pairId, locale, messages })} />;
+  return <ProductPage productId={pairId} />;
 };
 
 /**
@@ -57,12 +51,11 @@ const pageFor = (
  * so document metadata is applied by the caller from the same record.
  */
 export const renderPageForPath = (pairId: PrerenderPairId, locale: Locale): string => {
-  const messages = resolveMessages(locale);
   const pair = getUrlPair(pairId);
 
   return renderToString(
     <App
-      page={pageFor(pairId, locale, messages)}
+      page={pageFor(pairId, locale)}
       metadata={pageMetadata[metadataKey(pairId, locale)]}
       initialLocale={locale}
       languageLinks={languageLinksFor(pair)}

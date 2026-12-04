@@ -9,6 +9,12 @@ import { renderWithProviders } from '@/test/render';
 import { ProductPage } from './ProductPage';
 
 import {
+  approvedArchitectureDiagram,
+  categorizedTechnical,
+  descriptiveProjectLink,
+  fourScreenshots,
+} from '@/test/fixtures/productRefinement';
+import {
   approvedEvidence,
   publishedCatalog,
   waldayContentFixture,
@@ -126,7 +132,10 @@ describe('ProductPage', () => {
     if (sibling !== null) {
       expect(
         within(sibling as HTMLElement).getByRole('link', {
-          name: getMessage(messages, 'ecosystem.products.walplay.name'),
+          name: `${getMessage(messages, 'product.siblingExplorePrefix')} ${getMessage(
+            messages,
+            'ecosystem.products.walplay.name',
+          )}`,
         }),
       ).toHaveAttribute('href', '/products/walplay');
     }
@@ -135,6 +144,82 @@ describe('ProductPage', () => {
 
     const unpublished = renderWalday();
     expect(unpublished.container.querySelector('#sibling')).toBeNull();
+  });
+
+  it('composes the complete refined fixture with one gallery and a distinct diagram', () => {
+    const refinedContent = {
+      ...waldayContentFixture,
+      screenshots: fourScreenshots,
+      gallerySequences: [],
+      technical: categorizedTechnical,
+      architectureDiagram: approvedArchitectureDiagram,
+      links: [descriptiveProjectLink],
+    };
+    const { container } = renderWithProviders(
+      <ProductPage
+        productId="walday"
+        product={waldayProductFixture}
+        content={refinedContent}
+        evidence={approvedEvidence}
+      />,
+    );
+
+    expect(sectionIds(container)).toEqual([
+      'introduction',
+      'overview',
+      'gallery',
+      'features',
+      'technical',
+      'process',
+      'links',
+    ]);
+
+    const gallery = container.querySelector('#gallery');
+    expect(gallery).not.toBeNull();
+    expect(gallery?.querySelectorAll('[data-gallery-image]')).toHaveLength(4);
+    expect(gallery?.querySelector('[role="group"]')).toBeNull();
+    expect(container.querySelectorAll('#gallery')).toHaveLength(1);
+
+    expect(
+      container.querySelector('[data-architecture-diagram="walday-architecture"]'),
+    ).not.toBeNull();
+    expect(container.querySelector('#technical')?.textContent).toContain(
+      getMessage(messages, 'product.technicalKinds.stack'),
+    );
+  });
+
+  it('renders the editorial introduction labels and never repeats The Challenge in Technical', () => {
+    const { container } = renderWalday();
+    const introduction = container.querySelector('#introduction');
+    const technical = container.querySelector('#technical');
+
+    expect(introduction).not.toBeNull();
+    expect(technical).not.toBeNull();
+
+    if (introduction === null || technical === null) {
+      return;
+    }
+
+    const intro = within(introduction as HTMLElement);
+    expect(intro.getByRole('heading', { level: 1 })).toBeInTheDocument();
+    expect(
+      intro.getByRole('heading', {
+        level: 2,
+        name: getMessage(messages, 'product.challengeHeading'),
+      }),
+    ).toBeInTheDocument();
+    expect(
+      intro.getByRole('heading', {
+        level: 2,
+        name: getMessage(messages, 'product.audienceHeading'),
+      }),
+    ).toBeInTheDocument();
+    expect(introduction.querySelector('a[href] svg')).not.toBeNull();
+    expect(
+      within(technical as HTMLElement).queryByText(
+        getMessage(messages, 'product.challengeHeading'),
+      ),
+    ).toBeNull();
   });
 
   it('renders no demo action when only a source link is approved', () => {

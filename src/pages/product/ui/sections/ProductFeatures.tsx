@@ -28,7 +28,7 @@ export const ProductFeatures = ({ heading, groups }: ProductFeaturesProps): Reac
             <p id={labelId} className="text-sm font-nav tracking-wide text-navy-700 uppercase">
               {group.label}
             </p>
-            <ul className="mt-(--space-4) grid gap-(--layout-grid-gap-md) md:grid-cols-2 lg:grid-cols-3">
+            <ul className="product-grid mt-(--space-4) grid gap-(--layout-grid-gap-md)">
               {group.items.map((item) => (
                 <li key={item.id}>
                   <CapabilityCard

@@ -37,6 +37,12 @@ const primaryAndGrid: GalleryView = {
   sequences: [],
 };
 
+const primaryAndThreeSecondary: GalleryView = {
+  primary: item('primary', 'primary'),
+  secondary: [item('secondary-1'), item('secondary-2'), item('secondary-3')],
+  sequences: [],
+};
+
 const primaryAndSequence: GalleryView = {
   primary: item('primary', 'primary'),
   secondary: [],
@@ -77,6 +83,45 @@ describe('ProductGallery', () => {
     expect(within(group).getByRole('button', { name: 'Previous screenshot' })).toBeDisabled();
     expect(within(group).getByRole('button', { name: 'Next screenshot' })).toBeEnabled();
     expect(within(group).getByText('Screenshot 1 / 2')).toBeInTheDocument();
+  });
+
+  it('renders four images as one asymmetric primary-plus-three composition', () => {
+    const { container } = renderWithProviders(<ProductGallery view={primaryAndThreeSecondary} />);
+
+    expect(container.querySelector('[data-gallery-composition="asymmetric"]')).not.toBeNull();
+    expect(container.querySelectorAll('img')).toHaveLength(4);
+    expect(container.querySelectorAll('[data-gallery-figure]')).toHaveLength(4);
+    expect(container.querySelectorAll('[role="group"]')).toHaveLength(0);
+  });
+
+  it('classifies two or three images as adaptive and four as asymmetric', () => {
+    const two: GalleryView = {
+      primary: item('primary', 'primary'),
+      secondary: [item('secondary-1')],
+      sequences: [],
+    };
+    const twoRender = renderWithProviders(<ProductGallery view={two} />);
+    expect(
+      twoRender.container.querySelector('[data-gallery-composition="adaptive"]'),
+    ).not.toBeNull();
+    twoRender.unmount();
+
+    const three = renderWithProviders(<ProductGallery view={primaryAndGrid} />);
+    expect(three.container.querySelector('[data-gallery-composition="adaptive"]')).not.toBeNull();
+    three.unmount();
+
+    const four = renderWithProviders(<ProductGallery view={primaryAndThreeSecondary} />);
+    expect(four.container.querySelector('[data-gallery-composition="asymmetric"]')).not.toBeNull();
+  });
+
+  it('prioritizes the eager primary and lazy-loads secondary images', () => {
+    const { container } = renderWithProviders(<ProductGallery view={primaryAndThreeSecondary} />);
+    const images = Array.from(container.querySelectorAll('img'));
+
+    expect(images[0]).toHaveAttribute('loading', 'eager');
+    expect(images[0]).toHaveAttribute('fetchpriority', 'high');
+    expect(images.slice(1).every((image) => image.getAttribute('loading') === 'lazy')).toBe(true);
+    expect(images.slice(1).every((image) => !image.hasAttribute('fetchpriority'))).toBe(true);
   });
 
   it('declares dimensions, aspect ratio, loading, and responsive sources', () => {

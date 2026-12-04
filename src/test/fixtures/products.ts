@@ -113,6 +113,7 @@ const walplayProduct: ProductIdentity = {
 
 const waldayContent: ProductDetailContent = {
   id: 'walday',
+  editorialDescription: approvedCopy('product.featuresHeading', 'WLD-EDITORIAL'),
   problem: approvedCopy('product.overviewHeading', 'WLD-01'),
   audience: approvedCopy('product.capabilityStates.planned', 'WLD-02'),
   overview: approvedCopy('product.overviewHeading', 'WLD-03'),
@@ -134,6 +135,18 @@ const waldayContent: ProductDetailContent = {
       approval: approved('WLD-04b'),
     },
   ],
+  architectureDiagram: {
+    id: 'walday-architecture',
+    titleKey: 'product.technicalKinds.architecture',
+    descriptionKey: 'product.technicalHeading',
+    nodes: [
+      { id: 'client', labelKey: 'product.featuresHeading', descriptionKey: null },
+      { id: 'service', labelKey: 'product.technicalKinds.stack', descriptionKey: null },
+    ],
+    edges: [{ from: 'client', to: 'service', labelKey: 'product.architectureConnectionLabel' }],
+    evidenceId: 'evidence-walday-3',
+    approval: approved('WLD-DIAGRAM'),
+  },
   technical: [
     {
       id: 'walday-technical-1',
@@ -204,6 +217,7 @@ const waldayContent: ProductDetailContent = {
 
 const walplayContent: ProductDetailContent = {
   id: 'walplay',
+  editorialDescription: null,
   problem: approvedCopy('product.overviewHeading', 'WLP-01'),
   audience: null,
   overview: null,
@@ -217,6 +231,7 @@ const walplayContent: ProductDetailContent = {
       approval: approved('WLP-04'),
     },
   ],
+  architectureDiagram: null,
   technical: [
     {
       id: 'walplay-technical-1',

@@ -6,6 +6,7 @@ import lightboxSource from '../ui/ImageLightbox.tsx?raw';
 import gallerySource from '../ui/ProductGallery.tsx?raw';
 
 import {
+  galleryComposition,
   galleryImages,
   galleryShape,
   hasNext,
@@ -53,6 +54,35 @@ describe('gallery shape helpers', () => {
 
     expect(ids).toEqual(['primary', 'secondary-1', 'secondary-2', 'secondary-3']);
     expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('orders primary followed by de-duplicated secondary when no sequence resolves', () => {
+    const duplicate = item('secondary-1');
+    const ids = galleryImages({
+      primary,
+      secondary: [secondary[0] as GalleryItemView, duplicate, secondary[1] as GalleryItemView],
+      sequences: [],
+    }).map((image) => image.id);
+
+    expect(ids).toEqual(['primary', 'secondary-1', 'secondary-2']);
+  });
+
+  it('classifies 0, 1, 2, 3, and 4+ images into the unified compositions', () => {
+    const build = (count: number): GalleryView => ({
+      primary: count === 0 ? null : primary,
+      secondary: Array.from({ length: Math.max(count - 1, 0) }, (_value, index) =>
+        item(`secondary-${index + 1}`),
+      ),
+      sequences: [],
+    });
+
+    expect(galleryComposition(null)).toBe('empty');
+    expect(galleryComposition(build(0))).toBe('empty');
+    expect(galleryComposition(build(1))).toBe('primary-only');
+    expect(galleryComposition(build(2))).toBe('adaptive');
+    expect(galleryComposition(build(3))).toBe('adaptive');
+    expect(galleryComposition(build(4))).toBe('asymmetric');
+    expect(galleryComposition(build(6))).toBe('asymmetric');
   });
 
   it('disables previous at the first image and next at the last image', () => {

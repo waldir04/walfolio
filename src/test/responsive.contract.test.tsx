@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { ProductPage } from '@/pages/product';
 import { resolveProductionPageView } from '@/pages/product/model/pageView';
+import { previewCatalogues } from '@/preview/i18n';
+import { PreviewProductPage } from '@/preview/ui/PreviewProductPage';
 import { resolveMessages } from '@/shared/i18n/es';
 import { renderWithProviders } from '@/test/render';
 
@@ -61,5 +63,41 @@ describe('responsive gallery structural contract', () => {
     // jsdom cannot measure horizontal overflow or clipping; this contract records structure only.
     // Manual browser verification at these widths remains required.
     expect(container.querySelector('#gallery')).not.toBeNull();
+  });
+});
+
+describe('responsive preview refinement structure', () => {
+  it.each(widths)('keeps gallery, process, and diagram structure at %i px', (width) => {
+    Object.defineProperty(window, 'innerWidth', {
+      configurable: true,
+      writable: true,
+      value: width,
+    });
+
+    const { container } = renderWithProviders(<PreviewProductPage productId="walday" />, {
+      localeProviderProps: { initialLocale: 'es', overridesByLocale: previewCatalogues },
+    });
+
+    expect(
+      container.querySelector('#gallery [data-gallery-composition="asymmetric"]'),
+    ).not.toBeNull();
+    expect(container.querySelectorAll('#gallery [data-gallery-image]')).toHaveLength(4);
+    expect(container.querySelector('#process ol')).not.toBeNull();
+    expect(container.querySelector('[data-architecture-diagram]')).not.toBeNull();
+
+    const technical = container.querySelector('#technical');
+    const columns = Array.from(container.querySelectorAll('[data-technical-column]')).map(
+      (column) => column.getAttribute('data-technical-column'),
+    );
+
+    expect(technical?.querySelector('[data-technical-layout="two-column"]')).not.toBeNull();
+    expect(columns).toEqual(['technology', 'architecture']);
+
+    const nodes = Array.from(container.querySelectorAll('[data-architecture-node]'));
+
+    expect(nodes.length).toBeGreaterThan(0);
+    for (const node of nodes) {
+      expect(node.className).toContain('break-words');
+    }
   });
 });

@@ -28,6 +28,8 @@ describe('bilingual URL pairs', () => {
     expect(pathForLocale(getUrlPair('walday'), 'es')).toBe('/es/products/walday');
     expect(pathForLocale(getUrlPair('walplay'), 'es')).toBe('/es/products/walplay');
     expect(pathForLocale(getUrlPair('previewWalday'), 'es')).toBe('/es/preview/products/walday/');
+    expect(pathForLocale(getUrlPair('previewWalplay'), 'en')).toBe('/preview/products/walplay/');
+    expect(pathForLocale(getUrlPair('previewWalplay'), 'es')).toBe('/es/preview/products/walplay/');
   });
 
   it('derives the locale from the URL only', () => {

@@ -2,6 +2,8 @@ import { fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { previewCatalogues } from '@/preview/i18n';
+import { resolveMessages } from '@/shared/i18n/es';
+import { getMessage } from '@/shared/i18n/messages';
 import { renderWithProviders } from '@/test/render';
 
 import { PreviewProductPage } from './ui/PreviewProductPage';
@@ -43,6 +45,54 @@ describe('Development Review Mode product pages', () => {
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
   });
 
+  it('renders the complete refined review surface with one gallery and distinct diagrams', () => {
+    const walday = renderPreview('walday', 'en');
+    const messages = resolveMessages('en', previewCatalogues.en);
+    const main = walday.container.querySelector('main');
+
+    expect(main).not.toBeNull();
+    expect(
+      within(main as HTMLElement).getByRole('heading', {
+        name: getMessage(messages, 'product.challengeHeading'),
+      }),
+    ).toBeInTheDocument();
+    expect(
+      within(main as HTMLElement).getByRole('heading', {
+        name: getMessage(messages, 'product.featuresHeading'),
+      }),
+    ).toBeInTheDocument();
+
+    const gallery = walday.container.querySelector('#gallery');
+    expect(gallery).not.toBeNull();
+    expect(gallery?.querySelectorAll('[data-gallery-composition]')).toHaveLength(1);
+    expect(gallery?.querySelectorAll('[data-gallery-image]')).toHaveLength(4);
+    expect(gallery?.querySelector('[role="group"]')).toBeNull();
+
+    const process = walday.container.querySelector('#process');
+    expect(process?.querySelectorAll('ol > li')).toHaveLength(2);
+
+    const links = walday.container.querySelector('#links');
+    expect(links?.querySelectorAll('a')).toHaveLength(0);
+    expect(links?.querySelectorAll('[data-link-example="true"]').length).toBeGreaterThan(0);
+
+    expect(walday.container.querySelector('[data-review-status="true"]')).not.toBeNull();
+    expect(walday.container.querySelectorAll('[data-architecture-diagram]')).toHaveLength(1);
+
+    const waldayDiagram = walday.container
+      .querySelector('[data-architecture-diagram]')
+      ?.getAttribute('data-architecture-diagram');
+    walday.unmount();
+
+    const walplay = renderPreview('walplay', 'en');
+    const walplayDiagram = walplay.container
+      .querySelector('[data-architecture-diagram]')
+      ?.getAttribute('data-architecture-diagram');
+    const walplaySibling = walplay.container.querySelector('#sibling');
+
+    expect(walplayDiagram).not.toBe(waldayDiagram);
+    expect(walplaySibling?.textContent).toContain('Walday');
+  });
+
   it('gives each product distinct provisional content and gallery composition', () => {
     const walday = renderPreview('walday', 'en');
     const waldayText = walday.container.querySelector('main')?.textContent ?? '';
@@ -55,6 +105,23 @@ describe('Development Review Mode product pages', () => {
     expect(waldayText).toContain('daily-planning');
     expect(walplayText).toContain('session-based');
     expect(walday.container).toBeDefined();
+  });
+
+  it('links the sibling previews bidirectionally in the current locale', () => {
+    const walday = renderPreview('walday', 'en');
+
+    expect(walday.container.querySelector('#sibling a[href]')).toHaveAttribute(
+      'href',
+      '/preview/products/walplay/',
+    );
+    walday.unmount();
+
+    const walplayEs = renderPreview('walplay', 'es');
+
+    expect(walplayEs.container.querySelector('#sibling a[href]')).toHaveAttribute(
+      'href',
+      '/es/preview/products/walday/',
+    );
   });
 
   it('links each language option to the paired preview URL', () => {

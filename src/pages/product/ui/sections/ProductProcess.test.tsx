@@ -41,4 +41,45 @@ describe('ProductProcess', () => {
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
     expect(screen.queryByText(/mockup/i)).toBeNull();
   });
+
+  it('renders the real process as an ordered sequence in source order', () => {
+    const items = [
+      {
+        id: 'stage-1',
+        title: 'First stage',
+        body: 'First body',
+        artifact: null,
+      },
+      {
+        id: 'stage-2',
+        title: 'Second stage',
+        body: 'Second body',
+        artifact: null,
+      },
+    ];
+    const { container } = renderWithProviders(
+      <ProductProcess heading={getMessage(messages, 'product.processHeading')} items={items} />,
+    );
+
+    const list = container.querySelector('ol');
+    expect(list).not.toBeNull();
+    expect(container.querySelector('ul')).toBeNull();
+
+    const stageTexts = Array.from(container.querySelectorAll('li')).map((item) =>
+      item.textContent?.trim(),
+    );
+
+    expect(stageTexts[0]).toContain('First stage');
+    expect(stageTexts[0]).toContain(`${getMessage(messages, 'product.processStepLabel')} 1`);
+    expect(stageTexts[1]).toContain('Second stage');
+    expect(stageTexts[1]).toContain(`${getMessage(messages, 'product.processStepLabel')} 2`);
+  });
+
+  it('renders nothing when no approved stages exist', () => {
+    const { container } = renderWithProviders(
+      <ProductProcess heading={getMessage(messages, 'product.processHeading')} items={[]} />,
+    );
+
+    expect(container.querySelectorAll('li')).toHaveLength(0);
+  });
 });

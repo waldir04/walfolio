@@ -107,6 +107,7 @@ export const ProductPage = ({
           <ProductTechnical
             heading={getMessage(messages, 'product.technicalHeading')}
             groups={view.technical}
+            architecture={view.architecture}
           />
         ) : null}
         {view.process.length > 0 ? (

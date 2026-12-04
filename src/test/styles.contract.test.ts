@@ -168,6 +168,13 @@ describe('global stylesheet', () => {
     expect(globalCss).not.toMatch(/overflow-x\s*:\s*hidden/);
     expect(globalCss).not.toMatch(/(?:^|[^-])height\s*:\s*\d/m);
   });
+
+  it('keeps breathing room around the lightbox inside the dynamic viewport', () => {
+    expect(globalCss).toMatch(
+      /\.lightbox-dialog\s*\{[^}]*height:\s*calc\(100dvh\s*-\s*2\s*\*\s*var\(--space-4\)\)/,
+    );
+    expect(globalCss).toMatch(/\.lightbox-dialog\s*\{[^}]*margin:\s*var\(--space-4\)\s+auto/);
+  });
 });
 
 describe('foundation components', () => {

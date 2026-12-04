@@ -6,7 +6,7 @@
 
 ## Summary
 
-Refine the existing Walday and Walplay product detail pages without rebuilding the shared page foundation. The implementation adds an editorial introduction composition, preserves the current Overview composition, replaces the duplicated gallery/carousel with one unified asymmetric gallery and a refined native-dialog lightbox, renames Features to Features & Capabilities with an adaptive card layout, restructures Technical Implementation into Technology and Architecture with a React/CSS diagram, converts the process cards into an ordered editorial sequence, adds descriptive project-link labels, and gives the sibling action bidirectional "Explore …" labels.
+Refine the existing Walday and Walplay product detail pages without rebuilding the shared page foundation. The implementation adds an editorial introduction composition, preserves the current Overview composition, replaces the duplicated gallery/carousel with one unified asymmetric gallery and a refined native-dialog lightbox, renames Features to Features & Capabilities with an adaptive card layout, restructures Technical Implementation into two balanced Technology/Architecture columns (stacked with Technology first on mobile) with a dependency-layered React/CSS diagram, converts the process cards into an ordered editorial sequence, adds descriptive project-link labels, and gives the sibling action bidirectional "Explore …" labels.
 
 The work is a delta over Specs 003 and 007. It reuses the existing `ProductPage` composition, `SectionShell`, `SectionHeader`, `CapabilityCard`, `StatusTag`, `ButtonLink`, gallery view model, `useImageDialog`, and preview isolation. It adds only optional data-model fields and backward-compatible resolver/presenter behavior. No route, URL pair, prerender entry, metadata strategy, publication gate, Home Page behavior, or case-study page changes.
 
@@ -38,8 +38,13 @@ Content and assets remain owner dependencies: real editorial copy, screenshots, 
 - No production content invention; missing optional content is omitted.
 - No new design token or arbitrary visual value; use documented tokens and the approved Proposed composition.
 - Native `<dialog>` supplies modal semantics, focus containment, Escape, and top-layer behavior. Do not add a manual focus trap or unconditional Esc handler. Arrow-key handling is scoped to the open viewer.
+- The viewer is sized to the dynamic viewport height minus a small token-driven gap, leaving equal space above and below, and never scrolls internally. The header and optional caption stay natural-height; the bounded image area absorbs the remaining height and the active image scales with `object-contain` and its media radius. Previous/next overlay the image area at the sides, vertically centered, so they do not reduce image width; close stays in the header.
 - Icon-only controls must have accessible names, visible focus, 44 px minimum targets, disabled boundaries, and sufficient contrast.
 - The architecture diagram must have an accessible text equivalent; no diagram library.
+- Technical Implementation uses two balanced columns from `md` upward, with Technology left and Architecture right, and stacks with Technology first below `md`. A single block renders full width instead of leaving an empty column.
+- Technology uses concise category labels and a restrained text list; individual technologies are not badge pills.
+- The diagram groups nodes into dependency layers derived from real edges and draws directional, labeled connectors only for real edges. Cycles fall back to one readable layer; no decorative arrows or invented layers.
+- No Walday/Walplay application source exists in this repository. Architecture facts remain owner-supplied; preview diagrams stay review-only and production omits the diagram/section until approved evidence exists.
 
 **Scale/Scope**: Two product pages in two locales, one shared refined introduction composition, one unified gallery and refined lightbox, one adaptive Features composition, one Technology/Architecture composition with two product-specific diagram datasets, one process sequence, one link-label refinement, one sibling-label refinement, optional content-model additions, preview content updates, and updated tests/contracts. No new routes, no third product, no Walfolio detail page, no Home Page redesign.
 
@@ -110,6 +115,7 @@ src/
 │       │   ├── content.ts             # Optional editorial/diagram/category/link fields
 │       │   ├── presenters.ts          # Resolve approved/preview views
 │       │   ├── pageView.ts            # Resolved page view additions
+│       │   ├── architectureLayout.ts  # Derive dependency layers/connectors from real edges
 │       │   └── publication.ts         # Unchanged minimum gates
 │       └── ui/
 │           ├── ProductPage.tsx        # Existing composition, no rebuild

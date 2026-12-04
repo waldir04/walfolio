@@ -6,8 +6,11 @@ import { resolveProductionPageView } from '@/pages/product/model/pageView';
 import { resolveMessages } from '@/shared/i18n/es';
 import {
   approvedEvidence,
+  publishedCatalog,
   waldayContentFixture,
   waldayProductFixture,
+  walplayContentFixture,
+  walplayProductFixture,
 } from '@/test/fixtures/products';
 import { renderWithProviders } from '@/test/render';
 
@@ -130,5 +133,102 @@ describe('production product gating', () => {
     expect(container.textContent).toContain('Planned');
     expect(container.textContent).toContain('Source code');
     expect(container.querySelector('[data-review-status]')).toBeNull();
+  });
+
+  it('enables Source and Demo independently and hides each unavailable kind', () => {
+    const both = {
+      ...waldayContentFixture,
+      links: [
+        ...waldayContentFixture.links,
+        {
+          id: 'walday-link-demo',
+          kind: 'demo' as const,
+          labelKey: 'product.linkKinds.demo' as const,
+          href: 'https://example.test/walday/demo',
+          external: true,
+          newContext: true,
+          lastVerified: '2026-11-30',
+          approval: { status: 'approved' as const, approvalReference: 'WLD-DEMO', notes: null },
+        },
+      ],
+    };
+    const bothView = resolveProductionPageView({
+      messages,
+      productId: 'walday',
+      product: waldayProductFixture,
+      content: both,
+      evidence: approvedEvidence,
+    });
+
+    expect(bothView.links.filter((row) => row.status === 'link')).toHaveLength(2);
+
+    const sourceOnly = {
+      ...both,
+      links: both.links.map((link) =>
+        link.kind === 'demo'
+          ? {
+              ...link,
+              approval: { status: 'pending' as const, approvalReference: null, notes: 'x' },
+            }
+          : link,
+      ),
+    };
+    const sourceView = resolveProductionPageView({
+      messages,
+      productId: 'walday',
+      product: waldayProductFixture,
+      content: sourceOnly,
+      evidence: approvedEvidence,
+    });
+
+    expect(sourceView.links.filter((row) => row.status === 'link')).toHaveLength(1);
+  });
+
+  it('hides unapproved, unverified, and empty-href destinations', () => {
+    const variants = [
+      { approval: { status: 'pending' as const, approvalReference: null, notes: 'x' } },
+      { lastVerified: null },
+      { href: '' },
+    ];
+
+    for (const variant of variants) {
+      const content = {
+        ...walplayContentFixture,
+        links: walplayContentFixture.links.map((link) => ({ ...link, ...variant })),
+      };
+      const view = resolveProductionPageView({
+        messages,
+        productId: 'walplay',
+        content,
+        evidence: approvedEvidence,
+      });
+
+      expect(view.links).toEqual([]);
+    }
+  });
+
+  it('exposes the sibling only when it is published', () => {
+    const unpublished = resolveProductionPageView({
+      messages,
+      productId: 'walday',
+      product: waldayProductFixture,
+      content: waldayContentFixture,
+      evidence: approvedEvidence,
+      catalog: [waldayProductFixture, { ...walplayProductFixture, publication: 'unpublished' }],
+    });
+
+    expect(unpublished.sibling).toBeNull();
+
+    const published = resolveProductionPageView({
+      messages,
+      productId: 'walday',
+      product: waldayProductFixture,
+      content: waldayContentFixture,
+      evidence: approvedEvidence,
+      catalog: publishedCatalog,
+    });
+
+    expect(published.sibling?.label).toBe('Explore Walplay');
+    expect(published.sibling?.href).toBe('/products/walplay');
   });
 });

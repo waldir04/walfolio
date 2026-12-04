@@ -59,6 +59,36 @@ describe('ProductFeatures', () => {
     ).toBeNull();
   });
 
+  it('uses an intrinsic adaptive grid that fits the actual card count', () => {
+    for (const count of [1, 2, 3, 4]) {
+      const groups = [
+        {
+          state: 'implemented' as const,
+          label: getMessage(messages, 'product.capabilityStates.implemented'),
+          items: Array.from({ length: count }, (_value, index) => ({
+            id: `cap-${count}-${index}`,
+            title: `Capability ${index + 1}`,
+            description: 'Description',
+            state: 'implemented' as const,
+            stateLabel: getMessage(messages, 'product.capabilityStates.implemented'),
+          })),
+        },
+      ];
+      const { container, unmount } = renderWithProviders(
+        <ProductFeatures
+          heading={getMessage(messages, 'product.featuresHeading')}
+          groups={groups}
+        />,
+      );
+      const list = container.querySelector('ul');
+
+      expect(list?.className).toContain('product-grid');
+      expect(container.querySelectorAll('li')).toHaveLength(count);
+      expect(container.querySelectorAll('h3')).toHaveLength(count);
+      unmount();
+    }
+  });
+
   it('renders implemented and planned items in separate structural groups', () => {
     const groups = toCapabilityGroups(waldayContentFixture, messages, approvedEvidence);
 

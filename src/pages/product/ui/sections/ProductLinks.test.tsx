@@ -9,6 +9,7 @@ import { toProductionLinkRows, toProjectLinkViews } from '../../model/presenters
 
 import { ProductLinks } from './ProductLinks';
 
+import { descriptiveProjectLink } from '@/test/fixtures/productRefinement';
 import { waldayContentFixture, walplayContentFixture } from '@/test/fixtures/products';
 
 const messages = resolveMessages('en');
@@ -50,6 +51,24 @@ describe('ProductLinks', () => {
     expect(source).toHaveAttribute('target', '_blank');
     expect(source).toHaveAttribute('rel', 'noopener noreferrer');
     expect(docs).not.toHaveAttribute('target');
+  });
+
+  it('uses the descriptive display label while the kind tag stays independent', () => {
+    const links = toProjectLinkViews(
+      { ...waldayContentFixture, links: [descriptiveProjectLink] },
+      messages,
+    );
+
+    renderWithProviders(
+      <ProductLinks heading={getMessage(messages, 'product.linksHeading')} links={links} />,
+    );
+
+    expect(
+      screen.getByRole('link', {
+        name: new RegExp(getMessage(messages, 'product.featuresHeading')),
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText(getMessage(messages, 'product.linkKinds.source')).length).toBe(1);
   });
 
   it('renders no demo substitute when no demo is approved', () => {

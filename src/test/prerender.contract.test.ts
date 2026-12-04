@@ -32,6 +32,26 @@ describe('prerendered published pages', () => {
     expect(spanish).toContain('href="/es/products/walday"');
   });
 
+  it('keeps the published target routes and URL pairs unchanged', () => {
+    expect(
+      publishedTargets.map((target) => `${target.pairId}:${target.locale}:${target.outFile}`),
+    ).toEqual([
+      'home:en:index.html',
+      'home:es:es/index.html',
+      'walday:en:products/walday/index.html',
+      'walday:es:es/products/walday/index.html',
+      'walplay:en:products/walplay/index.html',
+      'walplay:es:es/products/walplay/index.html',
+    ]);
+  });
+
+  it('keeps unpublished product metadata without canonical or hreflang links', () => {
+    const html = renderPageForPath('walday', 'en');
+
+    expect(html).not.toContain('rel="canonical"');
+    expect(html).not.toContain('hreflang');
+  });
+
   it('injects lang, title, robots, description, and markup without duplicate tags', () => {
     const output = injectPrerenderedHtml(shell, '<h1>Walday</h1>', {
       lang: 'es',

@@ -54,6 +54,26 @@ export const galleryImages = (view: GalleryView | null): readonly GalleryItemVie
   });
 };
 
+export type GalleryComposition = 'empty' | 'primary-only' | 'adaptive' | 'asymmetric';
+
+/**
+ * Classifies the unified gallery by unique renderable image count. Four or more images use the
+ * preferred one-primary-plus-secondary asymmetric composition; fewer adapt without empty slots.
+ */
+export const galleryComposition = (view: GalleryView | null): GalleryComposition => {
+  const count = galleryImages(view).length;
+
+  if (count === 0) {
+    return 'empty';
+  }
+
+  if (count === 1) {
+    return 'primary-only';
+  }
+
+  return count < 4 ? 'adaptive' : 'asymmetric';
+};
+
 const clamp = (value: number, total: number): number => {
   if (total <= 0) {
     return 0;

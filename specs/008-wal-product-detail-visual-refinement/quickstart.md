@@ -89,17 +89,20 @@ Expected: a clear three-block editorial hierarchy without cards; no Challenge du
 ## Scenario 4 — Lightbox
 
 1. Activate each of the four screenshots; confirm the viewer opens at that image.
-2. Confirm a visible "Screenshot n / 4" indicator (localized).
-3. Navigate previous/next with pointer, touch, and Left/Right Arrow.
-4. Confirm previous disables at the first image and next at the last; no wrap.
-5. Confirm Escape and the close icon close the viewer.
-6. Confirm focus is contained while open and returns to the exact triggering screenshot.
-7. Confirm every icon control has an accessible name in English and Spanish, a visible focus state, and at least a 44 px target.
-8. Confirm hover, focus, and disabled states are distinguishable.
-9. Confirm background page scrolling does not chain behind the viewer.
-10. Repeat at 375, 768, 1024, 1280, and 1440 px, including resize/rotation while open.
-11. Enable reduced motion and confirm no essential motion is required.
-12. Test at 200% text zoom.
+2. Confirm the viewer never exceeds the device height, keeps a small equal space above and below, and has no internal scrollbar.
+3. Confirm the active image is fully visible with its rounded media radius and preserved aspect ratio, including a portrait screenshot at a short or landscape viewport.
+4. Confirm previous/next overlay the image area at the left/right, vertically centered, and do not reduce the image width; the close control stays in the header.
+5. Confirm a visible "Screenshot n / 4" indicator (localized).
+6. Navigate previous/next with pointer, touch, and Left/Right Arrow.
+7. Confirm previous disables at the first image and next at the last; no wrap.
+8. Confirm Escape and the close icon close the viewer.
+9. Confirm focus is contained while open and returns to the exact triggering screenshot.
+10. Confirm every icon control has an accessible name in English and Spanish, a visible focus state, and at least a 44 px target.
+11. Confirm hover, focus, and disabled states are distinguishable.
+12. Confirm background page scrolling does not chain behind the viewer.
+13. Repeat at 375, 768, 1024, 1280, and 1440 px, including resize/rotation while open, and at 375×500 and 844×390 with a portrait screenshot.
+14. Enable reduced motion and confirm no essential motion is required.
+15. Test at 200% text zoom.
 
 ## Scenario 5 — Features & Capabilities
 
@@ -114,14 +117,20 @@ Expected: a clear three-block editorial hierarchy without cards; no Challenge du
 ## Scenario 6 — Technical Implementation
 
 1. Confirm the title is preserved.
-2. Confirm Technology shows only genuinely used technologies, grouped by approved categories when present, with a flat fallback.
-3. Confirm Architecture has a concise real explanation and a React/CSS diagram.
-4. Confirm the diagram differs appropriately between products while sharing visual language.
-5. Confirm no Challenge block renders.
-6. Confirm existing challenge data remains in the model without appearing in Technical.
-7. Confirm the diagram is responsive, has a text equivalent, and has no horizontal overflow.
-8. Confirm no invented layers, services, microservices, integrations, private endpoints, secrets, or hostnames.
-9. Remove diagram data and confirm the diagram is omitted, not replaced with a placeholder.
+2. Confirm Technology and Architecture render as two balanced columns from `md` upward, with Technology left and Architecture right, and that both headings align.
+3. Confirm the columns stack below `md` with Technology first, and that a single remaining block renders full width without an empty companion column.
+4. Confirm Technology shows only genuinely used technologies, grouped by approved categories when present, with a flat fallback.
+5. Confirm technology names use a restrained text list, not badge pills, and that category labels are concise.
+6. Confirm Architecture has a concise real explanation and a React/CSS diagram.
+7. Confirm the diagram groups nodes into dependency layers derived from its own edges, draws directional connectors only for real edges, and labels them.
+8. Confirm the diagram differs appropriately between products while sharing visual language.
+9. Confirm a cyclic or unresolved diagram falls back to one readable layer instead of inventing an order.
+10. Confirm no Challenge block renders.
+11. Confirm existing challenge data remains in the model without appearing in Technical.
+12. Confirm the diagram fits its column, is responsive, has a text equivalent, wraps long Spanish labels, and has no horizontal overflow.
+13. Confirm no invented layers, services, microservices, integrations, private endpoints, secrets, or hostnames.
+14. Remove diagram data and confirm the diagram is omitted, not replaced with a placeholder.
+15. Confirm the repository has no product application source or approved architecture record: preview diagrams must stay clearly review-only and production must omit the diagram/section. Do not treat provisional flow labels as verified architecture.
 
 ## Scenario 7 — Process, links, and sibling
 

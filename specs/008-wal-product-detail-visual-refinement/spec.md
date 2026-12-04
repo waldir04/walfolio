@@ -78,6 +78,8 @@ The identifiers below are new to Spec 008. They do not renumber or replace 007's
 | **AM-13** | Extends | Use bidirectional "Explore Walplay"/"Explore Walday" labels while preserving production publication gating. | 003 FR-060; 007 FR-009, FR-053 |
 | **AM-14** | Extends | Add an optional longer editorial description distinct from the existing short summary, without creating a new publication blocker. | 003 FR-018, FR-105; 007 FR-027 |
 | **AM-15** | Clarifies | Confirm the preview-only exception for representative provisional gallery, capability, process, and link examples, while production remains real and approved. | 007 AM-03, FR-044, FR-058–FR-072 |
+| **AM-16** | Clarifies | Present Technology and Architecture as two balanced columns on tablet/desktop, stacked with Technology first on mobile; use a restrained technology list without badge treatments and a dependency-layered diagram whose directional connectors are derived only from real edges. | 003 FR-038–FR-043; 008 FR-039–FR-045, FR-069 |
+| **AM-17** | Clarifies | Bound the enlarged viewer within the dynamic viewport with a small, equal breathing room above and below; scale the active image to fit with its media radius; and overlay previous/next controls on the image area so the viewer never scrolls or exceeds the device and the image keeps its width. | 007 FR-032–FR-035, FR-084–FR-089; 008 FR-021–FR-030, FR-070–FR-071 |
 
 ### 3.3. Explicit non-amendments
 
@@ -247,6 +249,17 @@ The effect tags below identify whether a requirement **amends**, **extends**, or
 - **FR-029** *(Clarifies 007 FR-037–FR-038)*: Gallery images MUST preserve aspect ratio, declare intrinsic dimensions or an aspect ratio, remain readable at all supported widths, avoid horizontal overflow, and load below-the-fold images lazily. A failed image MUST preserve its frame without a stock, fabricated, or misleading substitute.
 - **FR-030** *(Extends 007 FR-032; clarifies 007 FR-034)*: Closing the enlarged viewer through any supported method MUST return the visitor to the original page composition with the gallery in its previous state.
 
+#### Correction clarification — 2026-12-04 (lightbox viewport fit)
+
+These clarifications constrain FR-021–FR-030 without changing the gallery model or the native-dialog behavior:
+
+- The enlarged viewer MUST NOT exceed the device viewport height. Size the dialog to the dynamic viewport height minus a small token-driven gap, leaving equal breathing room above and below; the dialog itself MUST NOT scroll internally.
+- The active image MUST occupy a bounded, flexible image area between the header and the optional caption. It MUST scale with `object-fit: contain`, preserve its intrinsic aspect ratio, stay within the area's width and height, and retain the media radius so the full image is visible.
+- The header and optional caption take their natural height and MUST NOT push the dialog beyond the viewport. The image area absorbs the remaining height and shrinks before any content is forced out.
+- Previous and next controls MUST overlay the image area at the left and right sides, vertically centered, so they do not consume image width. The close control remains in the header.
+- Overlay controls MUST keep their accessible names, visible focus, minimum target area, contrast, and disabled boundary behavior.
+- No internal viewer scrollbar, clipped control, or horizontally overflowing image is introduced at any supported width, including short and landscape viewports with portrait screenshots.
+
 ### 5.5. Features & Capabilities
 
 - **FR-031** *(AM-09; amends the visible 003/007 section label)*: The visible section heading MUST be "Features & Capabilities" in English and its approved natural Spanish equivalent.
@@ -267,6 +280,19 @@ The effect tags below identify whether a requirement **amends**, **extends**, or
 - **FR-043** *(AM-10; amends the rendering of 003 FR-041)*: Technical Challenge content MUST NOT render in Technical Implementation on these product pages. The existing technical data type and contract MAY remain for compatibility, but the Challenge content belongs in the introduction's "The Challenge" block and MUST NOT be duplicated.
 - **FR-044** *(AM-10; clarifies 007 FR-023)*: If approved technology or architecture evidence is absent, the affected block or the entire section MUST be omitted according to the existing conditional-region rules. No placeholder diagram, layer, or service may be shown in production.
 - **FR-045** *(Extends 007 FR-122)*: The architecture diagram MUST NOT introduce a chart, diagram, graph, canvas, or visualization library. It MUST use the existing React, CSS, design tokens, and accessibility primitives.
+
+#### Correction clarification — 2026-12-04 (owner request)
+
+These clarifications constrain the presentation of FR-039–FR-045 without changing their content rules:
+
+- Technical Implementation MUST render Technology and Architecture as two balanced columns from `md`/tablet upward, with Technology on the left and Architecture on the right. Below `md`, the columns MUST stack vertically with Technology first.
+- When only one technical block has approved content, the section MUST render a single full-width column rather than an empty companion column.
+- Both block headings MUST use the same typography and top alignment so the two blocks read as one composition.
+- Technology MUST use concise category labels and a restrained text list. Individual technologies MUST NOT be rendered as badges or pills, and no decorative icon or description is added to a technology name.
+- Architecture MUST pair the approved concise explanation with the diagram. The diagram MUST group nodes into dependency layers derived from its own edges, render directional connectors only for real edges, and label those connectors with the real relationship. No decorative arrows or invented layers are permitted.
+- A cycle or unresolved graph MUST fall back to a readable single layer; the component MUST NOT invent a hierarchy that the data does not support.
+- The diagram MUST fit within the Architecture column at every supported width, and long English or Spanish labels MUST wrap without overlap or horizontal overflow.
+- **No product application source exists in this repository.** Actual Walday/Walplay modules, boundaries, data flow, persistence, integrations, and dependency relationships therefore remain owner-supplied architecture evidence under A-003, A-011, C-11, and Section 17. The preview diagrams remain clearly marked review-only examples; production MUST omit the diagram and the section as required by FR-044 until approved evidence is supplied.
 
 ### 5.7. Design and Development Process
 
@@ -586,7 +612,7 @@ The existing technical record identifies a technology with `kind: 'stack'` but d
 - **AC-019**: Previous disables at the first screenshot, next disables at the last, and navigation never wraps circularly.
 - **AC-020**: Closing the viewer by any supported method returns focus to the exact screenshot that opened it and returns the page to the previous gallery composition.
 - **AC-021**: The viewer contains focus while open, every control has a visible focus indicator, and controls meet the documented minimum target area.
-- **AC-022**: The gallery and viewer support touch, reduced motion, responsive resizing, 200% zoom, accurate alt text, and redacted production screenshots; a failed image preserves its frame without a fabricated substitute.
+- **AC-022**: The gallery and viewer support touch, reduced motion, responsive resizing, 200% zoom, accurate alt text, and redacted production screenshots; a failed image preserves its frame without a fabricated substitute. The viewer never exceeds the viewport height, keeps a small equal gap above and below, never scrolls internally, scales the active image to fit with its media radius, and overlays previous/next on the image area without reducing image width.
 
 ### 12.4. Features, Technical, and Process
 
@@ -682,6 +708,9 @@ The existing technical record identifies a technology with `kind: 'stack'` but d
 | **C-10** Longer main description and richer Overview | Add an optional editorial description with fallback to the approved short summary; keep Overview as a concise paragraph with unchanged composition. No new publication blocker. | Extension and clarification |
 | **C-11** No real product documentation | The specification does not invent content. Real copy, screenshots, architecture, process, links, status, metadata, and base URL remain owner-supplied content dependencies. | Content dependency; unresolved as product input |
 | **C-12** No recorded visual evidence or 007 release record | Spec 008 does not claim prior validation. It requires new visual evidence, and 007's missing evidence remains a traceability gap rather than being retroactively asserted. | Process clarification; evidence action remains pending |
+| **C-13** Technical block stacking versus the approved two-block composition | Technology and Architecture render as two balanced columns on tablet/desktop and stack with Technology first on mobile. Technology uses a restrained categorized list; Architecture uses a dependency-layered flow whose connectors represent real edges only. | Presentation clarification (AM-16) |
+| **C-14** Request to diagram the products' actual architecture versus missing product source | The repository contains no Walday or Walplay application source or approved architecture records. The diagram content therefore cannot be verified or finalized here; preview remains provisional and production is omitted. Owner-supplied source or approved architecture evidence is required. | Content dependency; unresolved as product input |
+| **C-15** Viewer scroll and image width | Size the viewer to the dynamic viewport height minus a small equal gap above and below, never scroll it internally, scale the active image with `object-fit: contain` and the media radius, and overlay previous/next on the image area so image width is preserved. | Presentation clarification (AM-17) |
 
 ## 15. Dependencies and Implementation Constraints
 
@@ -708,6 +737,7 @@ The existing technical record identifies a technology with `kind: 'stack'` but d
 - **A-008**: The exact production Spanish wording for new structural labels other than the back link will be owner-approved before release; preview may use provisional Spanish.
 - **A-009**: The existing base URL, canonical, `hreflang`, and share metadata gates remain unchanged; no placeholder domain or metadata is introduced.
 - **A-010**: The visual refinement remains a Proposed Walfolio adaptation, not a Verified reference design.
+- **A-011**: No Walday or Walplay application source, module inventory, dependency manifest, or approved architecture record exists in this repository. Therefore architecture diagrams cannot be verified against implementation here; preview diagrams are review-only and production remains omitted until the owner supplies source or approved architecture evidence. This confirms Spec 003 A-002 and Section 17 item 3 for implementation work.
 
 ## 17. Unresolved Decisions
 
@@ -715,7 +745,7 @@ The following are not unresolved **specification** choices that block this docum
 
 1. **Real production content**: approved main description, editorial description, challenge, audience, capabilities, technology, architecture facts, process stages, links, status, metadata, and base URL for each product.
 2. **Real screenshots**: approved captures, rights, descriptions, captions, redaction confirmation, and the number available per product. The preferred four-image composition does not create a new minimum.
-3. **Architecture diagram facts**: the actual nodes, relationships, labels, and approved evidence for each product. The model is defined; the content is not.
+3. **Architecture diagram facts**: the actual nodes, relationships, labels, and approved evidence for each product. The model is defined; the content is not. No product application source exists in this repository (A-011), so the diagrams cannot be verified here and remain review-only preview examples.
 4. **Production Spanish copy**: natural, owner-approved Spanish for new structural labels and all product content. The back-link Spanish label is explicitly approved in this specification; other labels remain subject to the existing approval process.
 5. **Visual evidence baseline**: Spec 007 has no recorded release evidence; Spec 008 requires new captures and manual verification rather than claiming the earlier validation occurred.
 6. **Status and publication**: neither product's availability state, publication status, or external destinations are assigned by this specification.

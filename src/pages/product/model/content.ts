@@ -16,6 +16,28 @@ export type LocalizedCopy = {
   readonly approval: Approval;
 };
 
+export type ArchitectureNode = {
+  readonly id: string;
+  readonly labelKey: TranslationKey;
+  readonly descriptionKey: TranslationKey | null;
+};
+
+export type ArchitectureEdge = {
+  readonly from: string;
+  readonly to: string;
+  readonly labelKey: TranslationKey | null;
+};
+
+export type ArchitectureDiagram = {
+  readonly id: string;
+  readonly titleKey: TranslationKey;
+  readonly descriptionKey: TranslationKey;
+  readonly nodes: readonly ArchitectureNode[];
+  readonly edges: readonly ArchitectureEdge[];
+  readonly evidenceId: string | null;
+  readonly approval: Approval;
+};
+
 export type CapabilityState = 'implemented' | 'in-progress' | 'planned';
 
 export type CapabilityClaim = {
@@ -34,6 +56,8 @@ export type TechnicalRecord = {
   readonly kind: TechnicalKind;
   readonly labelKey: TranslationKey | null;
   readonly bodyKey: TranslationKey | null;
+  /** Optional localized category for stack records; absence preserves the flat list. */
+  readonly categoryKey?: TranslationKey | null;
   readonly evidenceId: string | null;
   readonly approval: Approval;
 };
@@ -53,6 +77,8 @@ export type ProjectLink = {
   readonly id: string;
   readonly kind: ProjectLinkKind;
   readonly labelKey: TranslationKey;
+  /** Optional descriptive visible label; falls back to `labelKey` when absent. */
+  readonly displayLabelKey?: TranslationKey | null;
   readonly href: string | null;
   readonly external: boolean;
   readonly newContext: boolean;
@@ -102,10 +128,12 @@ export type GallerySequence = {
 
 export type ProductDetailContent = {
   readonly id: ProductId;
+  readonly editorialDescription: LocalizedCopy | null;
   readonly problem: LocalizedCopy | null;
   readonly audience: LocalizedCopy | null;
   readonly overview: LocalizedCopy | null;
   readonly capabilities: readonly CapabilityClaim[];
+  readonly architectureDiagram: ArchitectureDiagram | null;
   readonly technical: readonly TechnicalRecord[];
   readonly process: readonly ProcessRecord[];
   readonly links: readonly ProjectLink[];
@@ -129,6 +157,7 @@ const pendingCopy = (notes: string): LocalizedCopy => ({
 
 const waldayContent: ProductDetailContent = {
   id: 'walday',
+  editorialDescription: pendingCopy('WLD-11: Walday editorial description pending owner approval.'),
   problem: pendingCopy('WLD-01: Walday problem statement pending owner approval.'),
   audience: pendingCopy('WLD-02: Walday audience statement pending verification and approval.'),
   overview: pendingCopy('WLD-03: Walday overview copy pending owner approval.'),
@@ -142,6 +171,7 @@ const waldayContent: ProductDetailContent = {
       approval: pending('WLD-04: Walday capability claim pending evidence and owner approval.'),
     },
   ],
+  architectureDiagram: null,
   technical: [
     {
       id: 'walday-technical-1',
@@ -205,6 +235,9 @@ const waldayContent: ProductDetailContent = {
 
 const walplayContent: ProductDetailContent = {
   id: 'walplay',
+  editorialDescription: pendingCopy(
+    'WLP-11: Walplay editorial description pending owner approval.',
+  ),
   problem: pendingCopy('WLP-01: Walplay problem statement pending owner approval.'),
   audience: pendingCopy('WLP-02: Walplay audience statement pending verification and approval.'),
   overview: pendingCopy('WLP-03: Walplay overview copy pending owner approval.'),
@@ -218,6 +251,7 @@ const walplayContent: ProductDetailContent = {
       approval: pending('WLP-04: Walplay capability claim pending evidence and owner approval.'),
     },
   ],
+  architectureDiagram: null,
   technical: [
     {
       id: 'walplay-technical-1',
@@ -302,10 +336,17 @@ export const structuralLabelRecords: readonly StructuralLabelRecord[] = [
       'product.overviewHeading',
       'product.galleryHeading',
       'product.featuresHeading',
+      'product.challengeHeading',
+      'product.audienceHeading',
       'product.technicalHeading',
+      'product.architectureNodesLabel',
+      'product.architectureEdgesLabel',
+      'product.architectureConnectionLabel',
       'product.processHeading',
+      'product.processStepLabel',
       'product.linksHeading',
       'product.siblingHeading',
+      'product.siblingExplorePrefix',
       'product.backToEcosystem',
     ],
     status: 'approved',

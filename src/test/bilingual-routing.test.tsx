@@ -48,7 +48,7 @@ describe('language selector as a link', () => {
       </LocaleProvider>,
     );
 
-    const english = screen.getByRole('link', { name: 'English' });
+    const english = screen.getByRole('link', { name: /Inglés/ });
     const spanish = screen.getByRole('link', { name: /Español/ });
 
     expect(english).toHaveAttribute('href', '/products/walday');
@@ -115,6 +115,6 @@ describe('locale metadata follows the URL', () => {
 
     expect(document.documentElement.lang).toBe('es');
     expect(screen.getByText('La vida fuera del código')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'English' })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: /Inglés/ })).toHaveAttribute('href', '/');
   });
 });

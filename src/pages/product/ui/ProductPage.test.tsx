@@ -2,6 +2,8 @@ import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import type { ProductIdentity } from '@/entities/product';
+import type { ProductDetailContent } from '../model/content';
+import { pageMetadata } from '@/shared/config/site';
 import { getMessage } from '@/shared/i18n/messages';
 import { resolveMessages } from '@/shared/i18n/es';
 import { renderWithProviders } from '@/test/render';
@@ -24,6 +26,30 @@ import {
 } from '@/test/fixtures/products';
 
 const messages = resolveMessages('en');
+
+const pendingApproval = {
+  status: 'pending' as const,
+  approvalReference: null,
+  notes: 'Test pending record',
+};
+const pendingCopy = { key: null, approval: pendingApproval };
+const pendingContent: ProductDetailContent = {
+  id: 'walday',
+  editorialDescription: pendingCopy,
+  problem: pendingCopy,
+  audience: pendingCopy,
+  overview: pendingCopy,
+  capabilities: [],
+  architectureDiagram: null,
+  technical: [],
+  process: [],
+  links: [],
+  media: null,
+  screenshots: [],
+  gallerySequences: [],
+  metadata: pageMetadata.walday,
+  approval: pendingApproval,
+};
 
 const sectionIds = (container: HTMLElement): string[] => {
   const main = container.querySelector('main');
@@ -115,7 +141,9 @@ describe('ProductPage', () => {
   });
 
   it('omits every conditional region and heading when only pending content exists', () => {
-    const { container } = renderWithProviders(<ProductPage productId="walday" />);
+    const { container } = renderWithProviders(
+      <ProductPage productId="walday" product={waldayProductFixture} content={pendingContent} />,
+    );
 
     expect(sectionIds(container)).toEqual(['introduction']);
     expect(within(screen.getByRole('main')).queryAllByRole('heading', { level: 2 })).toEqual([]);

@@ -1,6 +1,6 @@
 import { fireEvent, screen } from '@testing-library/react';
-import type { ReactElement } from 'react';
-import { describe, expect, it } from 'vitest';
+import { useState, type ReactElement } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { GalleryItemView } from '@/pages/product/model/pageView';
 import { renderWithProviders } from '@/test/render';
@@ -25,6 +25,18 @@ const item = (id: string): GalleryItemView => ({
 
 const images = [item('one'), item('two'), item('three')];
 
+const scrollToSpy = vi.fn();
+
+beforeEach(() => {
+  Object.defineProperty(window, 'scrollY', { configurable: true, value: 120 });
+  Object.defineProperty(window, 'scrollTo', { configurable: true, value: scrollToSpy });
+});
+
+afterEach(() => {
+  scrollToSpy.mockReset();
+  Object.defineProperty(window, 'scrollY', { configurable: true, value: 0 });
+});
+
 const Harness = (): ReactElement => {
   const dialog = useImageDialog(images.length);
   const labels = useGalleryLabels();
@@ -38,6 +50,39 @@ const Harness = (): ReactElement => {
       >
         Open
       </button>
+      <ImageLightbox
+        open={dialog.isOpen}
+        dialogRef={dialog.dialogRef}
+        images={images}
+        index={dialog.index}
+        labels={labels}
+        onClose={() => dialog.close()}
+        onDialogClose={dialog.onDialogClose}
+        onPrevious={dialog.showPrevious}
+        onNext={dialog.showNext}
+      />
+    </>
+  );
+};
+
+const ShrinkHarness = (): ReactElement => {
+  const [total, setTotal] = useState(images.length);
+  const dialog = useImageDialog(total);
+  const labels = useGalleryLabels();
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={(event) => dialog.open(images.length - 1, event.currentTarget)}
+        aria-label="Open last"
+      >
+        Open last
+      </button>
+      <button type="button" onClick={() => setTotal(2)} aria-label="Shrink viewer">
+        Shrink
+      </button>
+      <span>{`${dialog.index + 1} / ${dialog.total}`}</span>
       <ImageLightbox
         open={dialog.isOpen}
         dialogRef={dialog.dialogRef}
@@ -158,6 +203,32 @@ describe('ImageLightbox', () => {
       expect(control.className).toContain('min-h-(--layout-target-min)');
       expect(control.className).toContain('min-w-(--layout-target-min)');
     }
+  });
+
+  it('locks background scroll while open and restores it on close', () => {
+    renderWithProviders(<Harness />);
+    fireEvent.click(screen.getByRole('button', { name: 'Open viewer' }));
+
+    expect(document.body.style.overflow).toBe('hidden');
+
+    fireEvent.keyDown(screen.getByRole('dialog', { name: 'Enlarged screenshot' }), {
+      key: 'Escape',
+    });
+
+    expect(document.body.style.overflow).toBe('');
+    expect(scrollToSpy).toHaveBeenCalledWith(0, 120);
+  });
+
+  it('clamps the index when the open image set shrinks', () => {
+    renderWithProviders(<ShrinkHarness />);
+    fireEvent.click(screen.getByRole('button', { name: 'Open last' }));
+
+    expect(screen.getByRole('img', { name: 'Screenshot three' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Shrink viewer' }));
+
+    expect(screen.getByRole('img', { name: 'Screenshot two' })).toBeInTheDocument();
+    expect(screen.getAllByText('2 / 2').length).toBeGreaterThanOrEqual(1);
   });
 
   it('closes on Escape and returns focus to the triggering control', () => {

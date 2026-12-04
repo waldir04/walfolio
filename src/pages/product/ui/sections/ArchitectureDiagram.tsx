@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react';
 
 import { useMessages } from '@/shared/i18n/locale';
-import { ChevronDownIcon, ChevronRightIcon } from '@/shared/ui/icons';
+import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from '@/shared/ui/icons';
 
 import { layoutArchitectureDiagram } from '../../model/architectureLayout';
 import type {
@@ -39,29 +39,45 @@ const NodeCard = ({
 const Connector = ({
   edges,
   connectionLabel,
+  labelFor,
 }: {
   readonly edges: readonly ArchitectureEdgeView[];
   readonly connectionLabel: string;
-}): ReactElement => (
-  <div className="flex flex-col items-center gap-(--space-1) py-(--space-2)">
-    <span className="h-(--space-4) w-px bg-teal-primary" />
-    {edges.length === 0 ? null : (
-      <p className="flex flex-wrap justify-center gap-(--space-2) text-xs text-text-muted">
-        {edges.map((edge) => (
-          <span key={`${edge.from}-${edge.to}-${edge.label ?? ''}`} className="break-words">
-            {edge.label ?? `${edge.from} ${connectionLabel} ${edge.to}`}
-          </span>
-        ))}
-      </p>
-    )}
-    <ChevronDownIcon className="text-teal-primary" width={16} height={16} />
-  </div>
-);
+  readonly labelFor: (id: string) => string;
+}): ReactElement => {
+  const bidirectional = edges.some((edge) => edge.bidirectional);
+
+  return (
+    <div className="flex flex-col items-center gap-(--space-1) py-(--space-2)">
+      <span className="h-(--space-4) w-px bg-teal-primary" />
+      {edges.length === 0 ? null : (
+        <p className="flex flex-wrap justify-center gap-(--space-2) text-xs text-text-muted">
+          {edges.map((edge) => (
+            <span key={`${edge.from}-${edge.to}-${edge.label ?? ''}`} className="break-words">
+              {edge.label ?? `${labelFor(edge.from)} ${connectionLabel} ${labelFor(edge.to)}`}
+            </span>
+          ))}
+        </p>
+      )}
+      <div
+        className="flex flex-col items-center"
+        data-architecture-connector={bidirectional ? 'bidirectional' : 'forward'}
+      >
+        {bidirectional ? (
+          <ChevronDownIcon className="rotate-180 text-teal-primary" width={16} height={16} />
+        ) : null}
+        <ChevronDownIcon className="text-teal-primary" width={16} height={16} />
+      </div>
+    </div>
+  );
+};
 
 const CrossConnections = ({
   edges,
+  labelFor,
 }: {
   readonly edges: readonly ArchitectureEdgeView[];
+  readonly labelFor: (id: string) => string;
 }): ReactElement | null => {
   if (edges.length === 0) {
     return null;
@@ -74,9 +90,16 @@ const CrossConnections = ({
           key={`${edge.from}-${edge.to}-${edge.label ?? ''}`}
           className="flex flex-wrap items-center gap-(--space-1) break-words text-xs text-text-muted"
         >
-          <span>{edge.from}</span>
-          <ChevronRightIcon width={12} height={12} />
-          <span>{edge.to}</span>
+          <span>{labelFor(edge.from)}</span>
+          {edge.bidirectional ? (
+            <span className="inline-flex items-center" data-architecture-cross="bidirectional">
+              <ChevronLeftIcon width={12} height={12} />
+              <ChevronRightIcon width={12} height={12} />
+            </span>
+          ) : (
+            <ChevronRightIcon width={12} height={12} />
+          )}
+          <span>{labelFor(edge.to)}</span>
           {edge.label === null ? null : <span>({edge.label})</span>}
         </li>
       ))}
@@ -95,6 +118,8 @@ export const ArchitectureDiagram = ({ diagram }: ArchitectureDiagramProps): Reac
   const messages = useMessages();
   const titleId = `architecture-diagram-${diagram.id}`;
   const layout = layoutArchitectureDiagram(diagram);
+  const labelsById = new Map(diagram.nodes.map((node) => [node.id, node.label]));
+  const labelFor = (id: string): string => labelsById.get(id) ?? id;
 
   return (
     <figure
@@ -120,11 +145,12 @@ export const ArchitectureDiagram = ({ diagram }: ArchitectureDiagramProps): Reac
               <Connector
                 edges={layer.connectorEdges}
                 connectionLabel={messages.product.architectureConnectionLabel}
+                labelFor={labelFor}
               />
             )}
           </div>
         ))}
-        <CrossConnections edges={layout.crossEdges} />
+        <CrossConnections edges={layout.crossEdges} labelFor={labelFor} />
       </div>
       <p className="sr-only">{diagram.textAlternative}</p>
     </figure>

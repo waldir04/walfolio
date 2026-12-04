@@ -101,3 +101,44 @@ describe('responsive preview refinement structure', () => {
     }
   });
 });
+
+describe('responsive Walday production gallery structure', () => {
+  it.each(widths)('preserves the four-capture composition at %i px', (width) => {
+    Object.defineProperty(window, 'innerWidth', {
+      configurable: true,
+      writable: true,
+      value: width,
+    });
+
+    const { container } = renderWithProviders(<ProductPage productId="walday" />);
+    const images = Array.from(container.querySelectorAll<HTMLImageElement>('[data-gallery-image]'));
+
+    expect(
+      container.querySelector('#gallery [data-gallery-composition="asymmetric"]'),
+    ).not.toBeNull();
+    expect(images).toHaveLength(4);
+
+    for (const image of images) {
+      expect(image.getAttribute('width')).toBe('1425');
+      expect(Number(image.getAttribute('height'))).toBeGreaterThan(0);
+      expect(image.style.aspectRatio).not.toBe('');
+    }
+
+    expect(images[0]).toHaveAttribute('loading', 'eager');
+    expect(images.slice(1).every((image) => image.getAttribute('loading') === 'lazy')).toBe(true);
+
+    const controls = Array.from(
+      container.querySelectorAll<HTMLButtonElement>(
+        '#gallery button[aria-label^="Enlarge screenshot"]',
+      ),
+    );
+    expect(controls).toHaveLength(4);
+
+    for (const control of controls) {
+      expect(control.className).toContain('min-h-(--layout-target-min)');
+    }
+
+    // jsdom cannot measure horizontal overflow or clipping; this contract records structure only.
+    // Manual browser verification at these widths remains required.
+  });
+});

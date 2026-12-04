@@ -124,7 +124,7 @@ describe('message resolver', () => {
     }
   });
 
-  it('falls back structural product labels to English until Spanish is approved', () => {
+  it('resolves approved Spanish product labels while unauthored keys still fall back', () => {
     const spanish = resolveMessages('es');
 
     for (const key of [
@@ -142,11 +142,17 @@ describe('message resolver', () => {
       'product.linksHeading',
       'product.siblingHeading',
       'product.siblingExplorePrefix',
+    ]) {
+      expect(getMessage(spanish, key)).not.toBe(key);
+      expect(getMessage(spanish, key)).not.toBe(getMessage(englishMessages, key));
+    }
+
+    for (const key of [
       'notFound.heading',
       'notFound.description',
       'notFound.backToPortfolio',
+      'common.pendingContent',
     ]) {
-      expect(getMessage(spanish, key)).not.toBe(key);
       expect(getMessage(spanish, key)).toBe(getMessage(englishMessages, key));
     }
   });

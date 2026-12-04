@@ -1,10 +1,17 @@
 import { isApproved, type EvidenceRecord, type ProductIdentity } from '@/entities/product';
-import { getMessage, type Messages, type TranslationKey } from '@/shared/i18n/messages';
+import {
+  getMessage,
+  type Locale,
+  type Messages,
+  type TranslationKey,
+} from '@/shared/i18n/messages';
 import type { AssetView } from '@/shared/ui/AssetSlot';
 import type { LinkView } from '@/shared/ui/ButtonLink';
 
 import {
   isApprovedCopy,
+  resolveScreenshotSize,
+  resolveScreenshotSrc,
   resolvesEvidence,
   type ArchitectureDiagram,
   type CapabilityClaim,
@@ -16,6 +23,7 @@ import {
   type ProjectLink,
   type ProjectLinkKind,
   type ScreenshotItem,
+  type ScreenshotSize,
   type TechnicalKind,
   type TechnicalRecord,
 } from './content';
@@ -82,6 +90,7 @@ export type ArchitectureEdgeView = {
   readonly from: string;
   readonly to: string;
   readonly label: string | null;
+  readonly bidirectional: boolean;
 };
 
 export type ArchitectureDiagramView = {
@@ -389,7 +398,6 @@ export const toArchitectureDiagramView = (
 
     nodes.push({ id: node.id, label, description: nodeDescription });
   }
-
   const nodeLabelById = new Map(nodes.map((node) => [node.id, node.label]));
   const edges: ArchitectureEdgeView[] = [];
 
@@ -401,9 +409,10 @@ export const toArchitectureDiagramView = (
     }
 
     edges.push({
-      from: nodeLabelById.get(edge.from) ?? edge.from,
-      to: nodeLabelById.get(edge.to) ?? edge.to,
+      from: edge.from,
+      to: edge.to,
       label,
+      bidirectional: edge.bidirectional ?? false,
     });
   }
 
@@ -413,7 +422,13 @@ export const toArchitectureDiagramView = (
   const connector = connectionLabel ?? '->';
   const edgeText =
     edges
-      .map((edge) => `${edge.from} ${connector} ${edge.to}${edge.label ? ` (${edge.label})` : ''}`)
+      .map((edge) => {
+        const from = nodeLabelById.get(edge.from) ?? edge.from;
+        const to = nodeLabelById.get(edge.to) ?? edge.to;
+        const forward = `${from} ${connector} ${to}${edge.label ? ` (${edge.label})` : ''}`;
+
+        return edge.bidirectional ? `${forward}; ${to} ${connector} ${from}` : forward;
+      })
       .join('; ') || edgesLabel;
   const textAlternative = `${title}. ${description} ${nodesLabel}: ${nodeText}. ${edgesLabel}: ${edgeText}.`;
 
@@ -533,21 +548,53 @@ export type GalleryView = {
   readonly sequences: readonly GallerySequenceView[];
 };
 
-const renderableScreenshot = (
-  item: ScreenshotItem,
-): item is ScreenshotItem & { src: string; rights: string; altKey: TranslationKey } =>
-  isApproved(item.approval) &&
-  item.src !== null &&
-  item.rights !== null &&
-  item.personalDataRedacted === true &&
-  item.altKey !== null &&
-  item.width > 0 &&
-  item.height > 0;
+type RenderableScreenshot = ScreenshotItem & {
+  readonly src: string;
+  readonly altKey: TranslationKey;
+  readonly width: number;
+  readonly height: number;
+  readonly aspectRatio: string;
+};
 
-const toGalleryItemView = (
-  item: ScreenshotItem & { src: string; altKey: TranslationKey },
-  messages: Messages,
-): GalleryItemView => ({
+/**
+ * Resolves the active locale's source and dimensions before applying the shared renderability rules.
+ * When a locale map is present the exact active-locale entry is required; nothing falls back to
+ * `src` or another locale.
+ */
+const resolveRenderableScreenshot = (
+  item: ScreenshotItem,
+  locale: Locale,
+): RenderableScreenshot | null => {
+  const src = resolveScreenshotSrc(item, locale);
+
+  if (
+    !isApproved(item.approval) ||
+    src === null ||
+    src.trim() === '' ||
+    item.rights === null ||
+    item.personalDataRedacted !== true ||
+    item.altKey === null
+  ) {
+    return null;
+  }
+
+  const size: ScreenshotSize = resolveScreenshotSize(item, locale);
+
+  if (size.width <= 0 || size.height <= 0) {
+    return null;
+  }
+
+  return {
+    ...item,
+    src,
+    altKey: item.altKey,
+    width: size.width,
+    height: size.height,
+    aspectRatio: size.aspectRatio,
+  };
+};
+
+const toGalleryItemView = (item: RenderableScreenshot, messages: Messages): GalleryItemView => ({
   id: item.id,
   src: item.src,
   alt: getMessage(messages, item.altKey),
@@ -563,14 +610,20 @@ const toGalleryItemView = (
 });
 
 /**
- * Resolves the shared gallery view from approved screenshots. A sequence is omitted entirely when
- * any referenced item is not renderable, so a misleading partial sequence is never produced.
+ * Resolves the shared gallery view from approved screenshots for the active locale. A sequence is
+ * omitted entirely when any referenced item is not renderable, so a misleading partial sequence is
+ * never produced.
  */
 export const toGalleryView = (
   content: ProductDetailContent,
   messages: Messages,
+  locale: Locale,
 ): GalleryView | null => {
-  const renderable = content.screenshots.filter(renderableScreenshot);
+  const renderable = content.screenshots.flatMap((item) => {
+    const resolved = resolveRenderableScreenshot(item, locale);
+
+    return resolved === null ? [] : [resolved];
+  });
 
   if (renderable.length === 0) {
     return null;

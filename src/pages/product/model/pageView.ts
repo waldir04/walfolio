@@ -199,7 +199,7 @@ export const resolveProductionPageView = (input: ProductionViewInput): ProductPa
     media: introduction.media,
     overview: toOverviewText(content, messages),
     capabilities: toCapabilityGroups(content, messages, evidence),
-    gallery: toGalleryView(content, messages),
+    gallery: toGalleryView(content, messages, locale),
     architecture: toArchitectureDiagramView(content.architectureDiagram, messages, evidence),
     technical: toTechnicalGroups(content, messages, evidence),
     process: toProcessViews(content, messages, evidence),

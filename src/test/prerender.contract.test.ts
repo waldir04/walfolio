@@ -30,6 +30,18 @@ describe('prerendered published pages', () => {
     expect(english).toContain('href="/products/walday"');
     expect(english).toContain('href="/es/products/walday"');
     expect(spanish).toContain('href="/es/products/walday"');
+    expect(english).toContain('Walday is a daily planning application');
+    expect(spanish).toContain('Walday es una aplicación de planificación diaria');
+    expect(english).toContain('/projects/walday/en/home.png');
+    expect(spanish).toContain('/projects/walday/es/home.png');
+    expect(english).toContain('Cloud Synchronization and PWA Support');
+    expect(spanish).toContain('Funciones y capacidades');
+    expect(english).toContain('Features &amp; Capabilities');
+    expect(spanish).not.toContain('Features &amp; Capabilities');
+    expect(english).not.toContain('Content pending owner approval');
+    expect(spanish).not.toContain('Content pending owner approval');
+    expect(english.match(/data-gallery-image=/g)).toHaveLength(4);
+    expect(spanish.match(/data-gallery-image=/g)).toHaveLength(4);
   });
 
   it('keeps the published target routes and URL pairs unchanged', () => {

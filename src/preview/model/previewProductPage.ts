@@ -136,6 +136,7 @@ const toArchitectureView = (
       from: edge.from,
       to: edge.to,
       label: edge.label,
+      bidirectional: false,
     })),
     textAlternative: `${copy.architecture.title}. ${copy.architecture.description} ${nodesLabel}: ${nodeText}. ${edgesLabel}: ${edgeText}.`,
   };

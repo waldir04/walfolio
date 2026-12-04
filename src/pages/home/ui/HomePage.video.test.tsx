@@ -80,7 +80,7 @@ describe('HomePage published video section', () => {
     renderWithProviders(<HomePage />, { localeProviderProps: { initialLocale: 'es' } });
 
     expect(screen.getByRole('group', { name: 'Fixture language group' })).toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: /English|Español/ })).toHaveLength(4);
+    expect(screen.getAllByRole('button', { name: /English|Español|Inglés/ })).toHaveLength(4);
   });
 
   it('keeps the heading hierarchy sequential without a skip', () => {

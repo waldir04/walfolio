@@ -63,9 +63,9 @@ describe('LanguageSwitcher', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Español' }));
 
-    expect(screen.getByRole('button', { name: /Español/ })).toHaveAccessibleName(/Active language/);
-    expect(screen.getByRole('button', { name: 'English' })).not.toHaveAccessibleName(
-      /Active language/,
+    expect(screen.getByRole('button', { name: /Español/ })).toHaveAccessibleName(/Idioma activo/);
+    expect(screen.getByRole('button', { name: /Inglés/ })).not.toHaveAccessibleName(
+      /Idioma activo/,
     );
   });
 
@@ -76,10 +76,7 @@ describe('LanguageSwitcher', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Español' }));
 
     expect(screen.getByRole('button', { name: /Español/ })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('button', { name: /English/ })).toHaveAttribute(
-      'aria-pressed',
-      'false',
-    );
+    expect(screen.getByRole('button', { name: /Inglés/ })).toHaveAttribute('aria-pressed', 'false');
     expect(document.documentElement.lang).toBe('es');
     expect(window.location.href).toBe(urlBefore);
   });

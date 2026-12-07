@@ -16,6 +16,7 @@ import {
   type ArchitectureDiagram,
   type CapabilityClaim,
   type CapabilityState,
+  type LightboxPresentation,
   type LocalizedCopy,
   type MediaAsset,
   type ProcessRecord,
@@ -198,7 +199,7 @@ export const toBackLink = (messages: Messages): LinkView => ({
   newContext: false,
 });
 
-const CAPABILITY_STATES: readonly CapabilityState[] = ['implemented', 'in-progress', 'planned'];
+const CAPABILITY_STATES: readonly CapabilityState[] = ['implemented', 'planned', 'exploration'];
 
 const renderableClaim = (
   claim: CapabilityClaim,
@@ -520,6 +521,14 @@ export const toProcessViews = (
 export const toOverviewText = (content: ProductDetailContent, messages: Messages): string | null =>
   copyText(content.overview, messages);
 
+/** Approved process introduction, or `null` so it is omitted before the ordered stages. */
+export const toProcessIntro = (content: ProductDetailContent, messages: Messages): string | null =>
+  copyText(content.processIntro, messages);
+
+/** Approved Explore Wal Ecosystem copy, or `null` so only an existing sibling link renders. */
+export const toEcosystemText = (content: ProductDetailContent, messages: Messages): string | null =>
+  copyText(content.ecosystem, messages);
+
 export type GalleryItemView = {
   readonly id: string;
   readonly src: string;
@@ -546,6 +555,7 @@ export type GalleryView = {
   readonly primary: GalleryItemView | null;
   readonly secondary: readonly GalleryItemView[];
   readonly sequences: readonly GallerySequenceView[];
+  readonly presentation: LightboxPresentation;
 };
 
 type RenderableScreenshot = ScreenshotItem & {
@@ -664,6 +674,7 @@ export const toGalleryView = (
     primary: primaryItem === null ? null : toGalleryItemView(primaryItem, messages),
     secondary: secondaryItems.map((item) => toGalleryItemView(item, messages)),
     sequences,
+    presentation: content.galleryPresentation,
   };
 };
 

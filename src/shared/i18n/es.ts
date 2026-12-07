@@ -210,6 +210,202 @@ export const es: DeepPartialMessages<typeof en> = {
       },
     },
   },
+  walplay: {
+    intro: {
+      description:
+        'Conoce Walplay\n\nTu compañero personal para descubrir qué ver.\n\nWalplay es una aplicación de descubrimiento de entretenimiento que reúne películas y series en un solo lugar. Te permite explorar títulos, consultar información relevante, descubrir en qué plataformas están disponibles y organizar el contenido que quieres ver.\n\nCon una experiencia sencilla y accesible, Walplay combina el descubrimiento de entretenimiento con la organización personal para facilitar la búsqueda de tu próxima película o serie.',
+      problem:
+        'Encontrar algo para ver puede convertirse en una experiencia fragmentada.\n\nLas películas y series están distribuidas entre diferentes plataformas de streaming, cada una con su propio catálogo y experiencia de descubrimiento. Explorar lo que está disponible suele implicar cambiar entre servicios, buscar información en distintos lugares y llevar el registro de los títulos mediante listas o notas separadas.\n\nWalplay explora un enfoque más sencillo: reunir en un mismo lugar el descubrimiento de entretenimiento, la información de los títulos, la disponibilidad en plataformas y las colecciones personales.\n\nEl objetivo es facilitar la exploración de opciones, la decisión sobre qué ver y la organización de títulos interesantes, sin añadir complejidad innecesaria.',
+      audience:
+        'Walplay está diseñado para personas que disfrutan de las películas y series y utilizan una o varias plataformas de streaming para encontrar qué ver.\n\nEs especialmente útil para quienes:\n\n- Disfrutan explorando películas y series de diferentes géneros y categorías.\n- Utilizan varias plataformas de streaming y buscan una forma práctica de consultar dónde está disponible el contenido.\n- Les gusta llevar un registro de los títulos que quieren ver o guardar como favoritos.\n- Prefieren una experiencia sencilla y organizada, sin distracciones innecesarias.\n- Valoran tener la información del entretenimiento y sus colecciones personales en un mismo lugar.\n\nWalplay está enfocado en espectadores individuales que buscan una forma más organizada de descubrir y llevar un registro del entretenimiento que les interesa.',
+    },
+    overview: {
+      body: 'Walplay reúne en una sola aplicación los principales pasos para descubrir y organizar contenido de entretenimiento.\n\nLos usuarios pueden explorar películas y series mediante secciones de catálogo, buscar títulos específicos y consultar información detallada para conocer más sobre cada uno.\n\nAl decidir qué ver, pueden consultar la disponibilidad en plataformas cuando esta información está disponible y guardar títulos interesantes en su lista de pendientes o favoritos. Estas colecciones personales están disponibles para usuarios invitados y se almacenan localmente en el navegador.\n\nLa experiencia está organizada alrededor de una interfaz adaptable, con soporte para inglés y español, que facilita el descubrimiento de entretenimiento tanto en computadores como en dispositivos móviles.\n\nWalplay es un proyecto en evolución, cuya experiencia actual se centra en el descubrimiento y la organización personal. Las funcionalidades basadas en cuentas y una mayor personalización forman parte de su evolución planificada.',
+    },
+    capabilities: {
+      'movie-tv-discovery': {
+        title: 'Descubrimiento de películas y series',
+        description:
+          'Explorar películas y series mediante secciones de catálogo de tendencias, popularidad y mejor valoradas.',
+      },
+      'category-browsing': {
+        title: 'Exploración por categorías',
+        description: 'Explorar categorías del catálogo y cargar títulos adicionales.',
+      },
+      'unified-search': {
+        title: 'Búsqueda unificada',
+        description: 'Buscar películas y series mediante una experiencia de búsqueda unificada.',
+      },
+      'detailed-title-information': {
+        title: 'Información detallada de títulos',
+        description:
+          'Consultar descripciones, datos principales, reparto, equipo de producción, temporadas, episodios, títulos similares y colecciones cuando estén disponibles.',
+      },
+      'guest-collections': {
+        title: 'Colecciones personales para usuarios invitados',
+        description:
+          'Mantener listas separadas de pendientes y favoritos sin necesidad de crear una cuenta.',
+      },
+      'responsive-experience': {
+        title: 'Experiencia adaptable',
+        description:
+          'Utilizar la aplicación en diferentes tamaños de pantalla, tanto en computadores como en dispositivos móviles.',
+      },
+      'bilingual-experience': {
+        title: 'Experiencia bilingüe',
+        description: 'Utilizar la aplicación en inglés o español.',
+      },
+      'accessibility-foundations': {
+        title: 'Fundamentos de accesibilidad',
+        description:
+          'Contar con fundamentos de estructura semántica e interacción mediante teclado.',
+      },
+      'provider-attribution': {
+        title: 'Atribución de proveedores',
+        description:
+          'Mostrar la atribución correspondiente a los proveedores de acuerdo con los requisitos aplicables.',
+      },
+      'streaming-availability': {
+        title: 'Disponibilidad en plataformas de streaming',
+        description:
+          'Consultar la disponibilidad en plataformas según la región seleccionada, cuando existan datos del proveedor.',
+      },
+      'promotional-trailers': {
+        title: 'Tráilers promocionales',
+        description:
+          'Acceder a vistas previas promocionales integradas desde YouTube cuando estén disponibles y sean activadas explícitamente por el usuario. Son vistas previas promocionales, no reproducción de películas o series dentro de la aplicación.',
+      },
+      'discovery-recommendations': {
+        title: 'Recomendaciones de descubrimiento',
+        description:
+          'Explorar recomendaciones de títulos basadas en la popularidad de los proveedores. Estas sugerencias no son personalizadas.',
+      },
+      'user-accounts': {
+        title: 'Cuentas de usuario y autenticación',
+        description:
+          'Incorporar cuentas de usuario y autenticación para permitir una experiencia basada en cuentas.',
+      },
+      'user-preferences': {
+        title: 'Preferencias de usuario',
+        description:
+          'Ampliar la aplicación con preferencias adicionales y opciones de personalización.',
+      },
+      'live-tv': {
+        title: 'Televisión en vivo (Live TV)',
+        description:
+          'Explorar la viabilidad y conveniencia de integrar funcionalidades de televisión en vivo. Esta posibilidad requiere una validación técnica y de producto adicional antes de considerarse una funcionalidad comprometida.',
+      },
+    },
+    technical: {
+      categories: {
+        frontend: 'Frontend',
+        backend: 'Backend',
+      },
+      frontend: {
+        label:
+          'React 19, React DOM 19, TypeScript 5.9, Vite 7, Tailwind CSS 4, React Router 7, TanStack Query 5, Zod 4, i18next, Feature-Sliced Design, Inter',
+      },
+      backend: {
+        label:
+          'Node.js 22 LTS, Express 5, TypeScript 5.9, Zod 4, Adaptadores de proveedores para TMDB, Caché en memoria con TTL',
+      },
+      architecture: {
+        label: 'Arquitectura',
+        body: 'Walplay utiliza una aplicación frontend basada en React, respaldada por una API backend desarrollada con Node.js y Express.\n\nEl frontend es responsable de la interfaz de usuario, la navegación, la exploración del catálogo, los detalles de los títulos y las colecciones personales de usuarios invitados.\n\nEl backend proporciona el límite de acceso a los datos de entretenimiento y se comunica con TMDB mediante adaptadores de proveedores. También gestiona la validación y la caché en memoria con límites definidos.\n\nLa arquitectura actual mantiene los datos personales de usuarios invitados en el navegador, mientras que la información externa de entretenimiento se obtiene a través del backend.\n\nLa aplicación utiliza localStorage versionado para almacenar localmente los datos relacionados con los usuarios invitados.\n\nLas colecciones personales son gestionadas por el frontend y no se envían al backend.\n\nLa implementación actual no utiliza una base de datos ni persistencia de colecciones personales en el servidor. Tampoco proporciona autenticación, sesiones de usuario ni sincronización entre dispositivos.',
+      },
+    },
+    process: {
+      intro:
+        'Walplay se desarrolló mediante un proceso iterativo que combinó exploración del producto, planificación técnica, decisiones de arquitectura, implementación y mejora continua.\n\nEl proyecto permitió aplicar Spec-Driven Development a una aplicación full-stack, utilizando especificaciones estructuradas y planes de implementación para mantener alineados los requisitos del producto, las decisiones técnicas y el código.\n\nEl proyecto se desarrolló de manera independiente, integrando la definición del producto, la arquitectura frontend y backend, la implementación, las pruebas y CI dentro de un mismo proceso de desarrollo.',
+      discovery: {
+        title: 'Discovery & Planning',
+        body: 'El trabajo inicial se enfocó en definir el propósito del producto, sus capacidades principales y el alcance de la primera versión.\n\nLos requisitos del producto y los límites de cada funcionalidad se organizaron progresivamente mediante especificaciones estructuradas para orientar la implementación.',
+      },
+      design: {
+        title: 'Design & Architecture',
+        body: 'La estructura de la aplicación, la experiencia de usuario, los fundamentos técnicos y los flujos de datos se definieron y refinaron durante el desarrollo.\n\nLa arquitectura separa los datos personales almacenados en el navegador de la información externa de entretenimiento obtenida mediante el backend y las integraciones con proveedores.\n\nLa base técnica se diseñó para soportar la experiencia actual de descubrimiento y organización personal sin introducir requisitos de cuentas o datos personales almacenados en el servidor.',
+      },
+      development: {
+        title: 'Development',
+        body: 'La aplicación se construyó de manera iterativa, implementando capacidades frontend y backend mediante especificaciones estructuradas de funcionalidades.\n\nEl proceso incluyó planificación técnica, descomposición de tareas, integraciones con API, estructuras reutilizables de la aplicación e implementación progresiva de las funcionalidades definidas.',
+      },
+      testing: {
+        title: 'Testing & Refinement',
+        body: 'Las pruebas y el refinamiento formaron parte del proceso de desarrollo.\n\nEl proyecto incluye pruebas automatizadas de frontend y backend, validación de tipos, linting, verificación de builds y controles de CI.\n\nLa aplicación se refinó de manera iterativa para mejorar la consistencia y confiabilidad de sus principales funcionalidades.\n\nEl proceso sigue siendo exploratorio e iterativo, en lugar de seguir una metodología rígida y predefinida.',
+      },
+    },
+    architecture: {
+      title: 'Diagrama de arquitectura',
+      description: 'Los cinco componentes arquitectónicos principales y sus relaciones.',
+      nodes: {
+        frontend: {
+          label: 'Frontend — React SPA',
+          description:
+            'Renderiza la interfaz, gestiona la navegación y la exploración del catálogo, proporciona la búsqueda unificada, muestra los detalles de los títulos, gestiona las colecciones de usuarios invitados, el idioma y la región, lee y escribe datos locales y solicita información de entretenimiento mediante el backend. No accede a TMDB con credenciales del proveedor.',
+        },
+        storage: {
+          label: 'Local Storage',
+          description:
+            'Persistencia versionada en el navegador para títulos de la lista de pendientes, favoritos, preferencia de idioma y región seleccionada. No es una base de datos remota ni almacenamiento en la nube, y las colecciones personales permanecen en el navegador.',
+        },
+        express: {
+          label: 'Backend — Express API',
+          description:
+            'Gestiona solicitudes de catálogo, búsqueda, títulos, información relacionada y disponibilidad, valida datos, se comunica con TMDB mediante adaptadores de proveedores y aplica caché en memoria con TTL y límites definidos. No gestiona colecciones de usuarios invitados, autenticación ni datos personales en el servidor.',
+        },
+        tmdb: {
+          label: 'TMDB',
+          description:
+            'Proveedor externo de metadatos de entretenimiento al que se accede mediante la API Express para información de catálogo, búsqueda, títulos, reparto, temporadas, títulos similares y disponibilidad.',
+        },
+        youtube: {
+          label: 'Integración de videos promocionales — YouTube',
+          description:
+            'Embed con protección de privacidad que el usuario activa explícitamente solo para vistas previas promocionales. Es independiente del flujo de datos de TMDB y no proporciona reproducción dentro de la aplicación.',
+        },
+      },
+      edges: {
+        frontendStorage: 'Lee y escribe datos locales',
+        frontendExpress: 'Solicitudes y respuestas de la API',
+        expressTmdb: 'Solicitudes y respuestas de metadatos',
+        frontendYoutube: 'Activación explícita del tráiler',
+      },
+    },
+    ecosystem:
+      'Walplay forma parte del ecosistema Wal, una colección de proyectos independientes creados para explorar el desarrollo de productos, la tecnología y las experiencias de usuario.\n\nCada proyecto tiene su propio propósito e identidad, aunque comparten el interés por construir productos digitales bien pensados.\n\nWalday es otro proyecto del ecosistema, enfocado en la planificación diaria y la organización personal.\n\nWalfolio reúne estos proyectos mediante un portafolio personal que presenta su propósito, proceso de desarrollo y fundamentos técnicos.\n\nExplora otros proyectos del ecosistema Wal a medida que estén disponibles.',
+    gallery: {
+      home: {
+        alt: 'Pantalla de inicio de Walplay con la experiencia de descubrimiento de entretenimiento y las secciones del catálogo de películas y series.',
+        caption:
+          'Vista principal de la aplicación y experiencia de descubrimiento de entretenimiento',
+      },
+      browse: {
+        alt: 'Pantalla de exploración de Walplay con la exploración del catálogo de películas y series.',
+        caption: 'Exploración del catálogo de películas y series',
+      },
+      search: {
+        alt: 'Pantalla de búsqueda de Walplay con la experiencia de búsqueda unificada de películas y series.',
+        caption: 'Experiencia de búsqueda unificada de películas y series',
+      },
+      saved: {
+        alt: 'Pantalla de guardados de Walplay con las listas de pendientes y favoritos para usuarios invitados.',
+        caption: 'Experiencia de listas de pendientes y favoritos para usuarios invitados',
+      },
+      settings: {
+        alt: 'Pantalla de configuración de Walplay con la configuración y las preferencias de la aplicación.',
+        caption: 'Configuración y preferencias de la aplicación',
+      },
+      details: {
+        alt: 'Pantalla de detalles de Walplay con información detallada de una película o serie seleccionada.',
+        caption: 'Información detallada de una película o serie seleccionada',
+      },
+      details_trailer: {
+        alt: 'Vista del área visible de Walplay con los detalles de un título y su tráiler promocional.',
+        caption:
+          'Vista del área visible de la aplicación que muestra los detalles de un título junto con su tráiler promocional',
+      },
+    },
+  },
   product: {
     backToEcosystem: 'Volver al ecosistema Wal',
     overviewHeading: 'Resumen',
@@ -231,13 +427,16 @@ export const es: DeepPartialMessages<typeof en> = {
     galleryViewerLabel: 'Captura ampliada',
     galleryPositionLabel: 'Captura',
     galleryOpenLabel: 'Ampliar captura',
+    galleryEnlarge: 'Ampliar imagen',
+    galleryReturnToFit: 'Volver a la vista ajustada',
+    galleryScrollRegionLabel: 'Captura desplazable',
     siblingHeading: 'Explora el ecosistema Wal',
     siblingExplorePrefix: 'Explorar',
     siblingLinkLabel: 'Ver el otro producto',
     capabilityStates: {
       implemented: 'Implementado',
-      'in-progress': 'En progreso',
       planned: 'Planificado',
+      exploration: 'Exploración futura',
     },
     technicalKinds: {
       stack: 'Tecnología',
@@ -296,7 +495,6 @@ export const approvedSpanishStructuralKeys: readonly string[] = [
   'product.audienceHeading',
   'product.backToEcosystem',
   'product.capabilityStates.implemented',
-  'product.capabilityStates.in-progress',
   'product.capabilityStates.planned',
   'product.challengeHeading',
   'product.featuresHeading',
@@ -382,6 +580,90 @@ export const approvedSpanishStructuralKeys: readonly string[] = [
   'walday.architecture.nodes.storage.description',
   'walday.architecture.nodes.express.description',
   'walday.architecture.nodes.openMeteo.description',
+  'product.capabilityStates.exploration',
+  'product.galleryEnlarge',
+  'product.galleryReturnToFit',
+  'product.galleryScrollRegionLabel',
+  'walplay.intro.description',
+  'walplay.intro.problem',
+  'walplay.intro.audience',
+  'walplay.overview.body',
+  'walplay.capabilities.movie-tv-discovery.title',
+  'walplay.capabilities.movie-tv-discovery.description',
+  'walplay.capabilities.category-browsing.title',
+  'walplay.capabilities.category-browsing.description',
+  'walplay.capabilities.unified-search.title',
+  'walplay.capabilities.unified-search.description',
+  'walplay.capabilities.detailed-title-information.title',
+  'walplay.capabilities.detailed-title-information.description',
+  'walplay.capabilities.guest-collections.title',
+  'walplay.capabilities.guest-collections.description',
+  'walplay.capabilities.responsive-experience.title',
+  'walplay.capabilities.responsive-experience.description',
+  'walplay.capabilities.bilingual-experience.title',
+  'walplay.capabilities.bilingual-experience.description',
+  'walplay.capabilities.accessibility-foundations.title',
+  'walplay.capabilities.accessibility-foundations.description',
+  'walplay.capabilities.provider-attribution.title',
+  'walplay.capabilities.provider-attribution.description',
+  'walplay.capabilities.streaming-availability.title',
+  'walplay.capabilities.streaming-availability.description',
+  'walplay.capabilities.promotional-trailers.title',
+  'walplay.capabilities.promotional-trailers.description',
+  'walplay.capabilities.discovery-recommendations.title',
+  'walplay.capabilities.discovery-recommendations.description',
+  'walplay.capabilities.user-accounts.title',
+  'walplay.capabilities.user-accounts.description',
+  'walplay.capabilities.user-preferences.title',
+  'walplay.capabilities.user-preferences.description',
+  'walplay.capabilities.live-tv.title',
+  'walplay.capabilities.live-tv.description',
+  'walplay.technical.categories.frontend',
+  'walplay.technical.categories.backend',
+  'walplay.technical.frontend.label',
+  'walplay.technical.backend.label',
+  'walplay.technical.architecture.label',
+  'walplay.technical.architecture.body',
+  'walplay.process.intro',
+  'walplay.process.discovery.title',
+  'walplay.process.discovery.body',
+  'walplay.process.design.title',
+  'walplay.process.design.body',
+  'walplay.process.development.title',
+  'walplay.process.development.body',
+  'walplay.process.testing.title',
+  'walplay.process.testing.body',
+  'walplay.architecture.title',
+  'walplay.architecture.description',
+  'walplay.architecture.nodes.frontend.label',
+  'walplay.architecture.nodes.frontend.description',
+  'walplay.architecture.nodes.storage.label',
+  'walplay.architecture.nodes.storage.description',
+  'walplay.architecture.nodes.express.label',
+  'walplay.architecture.nodes.express.description',
+  'walplay.architecture.nodes.tmdb.label',
+  'walplay.architecture.nodes.tmdb.description',
+  'walplay.architecture.nodes.youtube.label',
+  'walplay.architecture.nodes.youtube.description',
+  'walplay.architecture.edges.frontendStorage',
+  'walplay.architecture.edges.frontendExpress',
+  'walplay.architecture.edges.expressTmdb',
+  'walplay.architecture.edges.frontendYoutube',
+  'walplay.ecosystem',
+  'walplay.gallery.home.alt',
+  'walplay.gallery.home.caption',
+  'walplay.gallery.browse.alt',
+  'walplay.gallery.browse.caption',
+  'walplay.gallery.search.alt',
+  'walplay.gallery.search.caption',
+  'walplay.gallery.saved.alt',
+  'walplay.gallery.saved.caption',
+  'walplay.gallery.settings.alt',
+  'walplay.gallery.settings.caption',
+  'walplay.gallery.details.alt',
+  'walplay.gallery.details.caption',
+  'walplay.gallery.details_trailer.alt',
+  'walplay.gallery.details_trailer.caption',
 ];
 
 /**

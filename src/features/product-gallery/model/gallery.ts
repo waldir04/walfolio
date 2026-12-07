@@ -94,3 +94,13 @@ export const hasNext = (current: number, total: number): boolean => current < to
 /** Human-readable position for the visually hidden live region. */
 export const positionLabel = (prefix: string, current: number, total: number): string =>
   `${prefix} ${current + 1} / ${total}`;
+
+export type GallerySecondaryLayout = 'grid' | 'masonry';
+
+/**
+ * Supporting-image layout. Four or more supporting screenshots use the masonry composition so
+ * natural aspect ratios reduce vertical whitespace; fewer keep the existing adaptive grid.
+ * Walday has three supporting screenshots and therefore keeps its grid unchanged.
+ */
+export const gallerySecondaryLayout = (view: GalleryView | null): GallerySecondaryLayout =>
+  view !== null && view.secondary.length >= 4 ? 'masonry' : 'grid';

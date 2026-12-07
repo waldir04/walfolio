@@ -133,8 +133,8 @@ const walday: PreviewProductRecord = {
         },
         {
           title: 'Planning assistant placeholder',
-          description: 'Representative in-progress capability description for layout review.',
-          state: 'in-progress',
+          description: 'Representative planned capability description for layout review.',
+          state: 'planned',
         },
         {
           title: 'Shared routines placeholder',
@@ -262,8 +262,8 @@ const walday: PreviewProductRecord = {
         },
         {
           title: 'Asistente de planificación provisional',
-          description: 'Descripción representativa en progreso para revisar el diseño.',
-          state: 'in-progress',
+          description: 'Descripción representativa planificada para revisar el diseño.',
+          state: 'planned',
         },
         {
           title: 'Rutinas compartidas provisionales',
@@ -398,7 +398,7 @@ const walplay: PreviewProductRecord = {
         {
           title: 'Session flow placeholder',
           description: 'Representative capability description for layout review only.',
-          state: 'in-progress',
+          state: 'planned',
         },
         {
           title: 'Playful interaction placeholder',
@@ -520,7 +520,7 @@ const walplay: PreviewProductRecord = {
         {
           title: 'Flujo de sesión provisional',
           description: 'Descripción representativa para revisar el diseño únicamente.',
-          state: 'in-progress',
+          state: 'planned',
         },
         {
           title: 'Interacción lúdica provisional',

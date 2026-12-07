@@ -16,6 +16,7 @@ describe('ProductSiblingNav', () => {
     renderWithProviders(
       <ProductSiblingNav
         heading={getMessage(english, 'product.siblingHeading')}
+        ecosystem={null}
         link={{
           id: 'sibling',
           label: `${getMessage(english, 'product.siblingExplorePrefix')} Walplay`,
@@ -36,6 +37,7 @@ describe('ProductSiblingNav', () => {
     renderWithProviders(
       <ProductSiblingNav
         heading={getMessage(spanish, 'product.siblingHeading')}
+        ecosystem={null}
         link={{
           id: 'sibling',
           label: `${getMessage(spanish, 'product.siblingExplorePrefix')} Walday`,
@@ -56,6 +58,7 @@ describe('ProductSiblingNav', () => {
     renderWithProviders(
       <ProductSiblingNav
         heading={getMessage(english, 'product.siblingHeading')}
+        ecosystem={null}
         link={{
           id: 'sibling',
           label: 'Explore Walday',

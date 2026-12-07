@@ -117,6 +117,8 @@ const waldayContent: ProductDetailContent = {
   problem: approvedCopy('product.overviewHeading', 'WLD-01'),
   audience: approvedCopy('product.capabilityStates.planned', 'WLD-02'),
   overview: approvedCopy('product.overviewHeading', 'WLD-03'),
+  processIntro: null,
+  ecosystem: null,
   capabilities: [
     {
       id: 'walday-capability-1',
@@ -199,6 +201,7 @@ const waldayContent: ProductDetailContent = {
   },
   screenshots: [screenshot('walday-shot-1', 'primary', 'WLD-SHOT-1', 'eager')],
   gallerySequences: [],
+  galleryPresentation: 'fit',
   metadata: {
     titleKey: 'meta.title',
     descriptionKey: 'product.overviewHeading',
@@ -221,6 +224,8 @@ const walplayContent: ProductDetailContent = {
   problem: approvedCopy('product.overviewHeading', 'WLP-01'),
   audience: null,
   overview: null,
+  processIntro: null,
+  ecosystem: null,
   capabilities: [
     {
       id: 'walplay-capability-1',
@@ -299,6 +304,7 @@ const walplayContent: ProductDetailContent = {
       approval: approved('WLP-SEQ-1'),
     },
   ],
+  galleryPresentation: 'fit',
   metadata: {
     titleKey: 'meta.title',
     descriptionKey: 'product.overviewHeading',

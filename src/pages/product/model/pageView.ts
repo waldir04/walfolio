@@ -20,9 +20,11 @@ import { productContent, productEvidence, type ProductDetailContent } from './co
 import {
   toArchitectureDiagramView,
   toCapabilityGroups,
+  toEcosystemText,
   toGalleryView,
   toIntroductionView,
   toOverviewText,
+  toProcessIntro,
   toProcessViews,
   toProductionLinkRows,
   toTechnicalGroups,
@@ -42,6 +44,8 @@ export type {
   GalleryView,
   ProjectLinkRow,
 } from './presenters';
+
+export type { LightboxPresentation } from './content';
 
 export type ReviewStatus = {
   readonly label: string;
@@ -83,6 +87,10 @@ export type ProductPageView = {
   readonly audience: string | null;
   readonly media: MediaView | null;
   readonly overview: string | null;
+  /** Resolved process introduction, or `null`. */
+  readonly processIntro: string | null;
+  /** Resolved Explore Wal Ecosystem copy, or `null`. */
+  readonly ecosystem: string | null;
   readonly capabilities: readonly CapabilityGroupView[];
   readonly gallery: GalleryView | null;
   readonly architecture: ArchitectureDiagramView | null;
@@ -198,6 +206,8 @@ export const resolveProductionPageView = (input: ProductionViewInput): ProductPa
     audience: introduction.audience,
     media: introduction.media,
     overview: toOverviewText(content, messages),
+    processIntro: toProcessIntro(content, messages),
+    ecosystem: toEcosystemText(content, messages),
     capabilities: toCapabilityGroups(content, messages, evidence),
     gallery: toGalleryView(content, messages, locale),
     architecture: toArchitectureDiagramView(content.architectureDiagram, messages, evidence),

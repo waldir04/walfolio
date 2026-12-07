@@ -8,6 +8,9 @@ export type GalleryLabels = {
   readonly close: string;
   readonly viewerLabel: string;
   readonly position: string;
+  readonly enlarge: string;
+  readonly returnToFit: string;
+  readonly scrollRegion: string;
 };
 
 /** Structural gallery/lightbox labels from the active catalogue. */
@@ -22,6 +25,9 @@ export const useGalleryLabels = (): GalleryLabels => {
     close: messages.product.galleryClose,
     viewerLabel: messages.product.galleryViewerLabel,
     position: messages.product.galleryPositionLabel,
+    enlarge: messages.product.galleryEnlarge,
+    returnToFit: messages.product.galleryReturnToFit,
+    scrollRegion: messages.product.galleryScrollRegionLabel,
   };
 };
 

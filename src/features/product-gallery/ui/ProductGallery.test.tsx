@@ -29,18 +29,28 @@ const primaryOnly: GalleryView = {
   primary: item('primary', 'primary'),
   secondary: [],
   sequences: [],
+  presentation: 'fit',
 };
 
 const primaryAndGrid: GalleryView = {
   primary: item('primary', 'primary'),
   secondary: [item('secondary-1'), item('secondary-2')],
   sequences: [],
+  presentation: 'fit',
 };
 
 const primaryAndThreeSecondary: GalleryView = {
   primary: item('primary', 'primary'),
   secondary: [item('secondary-1'), item('secondary-2'), item('secondary-3')],
   sequences: [],
+  presentation: 'fit',
+};
+
+const primaryAndSixSecondary: GalleryView = {
+  primary: item('primary', 'primary'),
+  secondary: Array.from({ length: 6 }, (_value, index) => item(`secondary-${index + 1}`)),
+  sequences: [],
+  presentation: 'fit',
 };
 
 const primaryAndSequence: GalleryView = {
@@ -54,6 +64,7 @@ const primaryAndSequence: GalleryView = {
       carouselJustified: true,
     },
   ],
+  presentation: 'fit',
 };
 
 describe('ProductGallery', () => {
@@ -89,6 +100,7 @@ describe('ProductGallery', () => {
     const { container } = renderWithProviders(<ProductGallery view={primaryAndThreeSecondary} />);
 
     expect(container.querySelector('[data-gallery-composition="asymmetric"]')).not.toBeNull();
+    expect(container.querySelector('[data-gallery-secondary-layout="grid"]')).not.toBeNull();
     expect(container.querySelectorAll('img')).toHaveLength(4);
     expect(container.querySelectorAll('[data-gallery-figure]')).toHaveLength(4);
     expect(container.querySelectorAll('[role="group"]')).toHaveLength(0);
@@ -99,6 +111,7 @@ describe('ProductGallery', () => {
       primary: item('primary', 'primary'),
       secondary: [item('secondary-1')],
       sequences: [],
+      presentation: 'fit',
     };
     const twoRender = renderWithProviders(<ProductGallery view={two} />);
     expect(
@@ -139,7 +152,9 @@ describe('ProductGallery', () => {
 
   it('renders nothing when no screenshot is renderable', () => {
     const { container } = renderWithProviders(
-      <ProductGallery view={{ primary: null, secondary: [], sequences: [] }} />,
+      <ProductGallery
+        view={{ primary: null, secondary: [], sequences: [], presentation: 'fit' }}
+      />,
     );
 
     expect(container.querySelector('img')).toBeNull();
@@ -151,6 +166,7 @@ describe('ProductGallery', () => {
       primary: item('primary', 'primary'),
       secondary: [],
       sequences: [],
+      presentation: 'fit',
     };
     const { container } = renderWithProviders(<ProductGallery view={withSingleImage} />);
     const image = container.querySelector('img');
@@ -163,5 +179,83 @@ describe('ProductGallery', () => {
 
     expect(container.querySelector('img')).toBeNull();
     expect(container.querySelector('[data-gallery-frame-preserved="primary"]')).not.toBeNull();
+  });
+
+  it('passes the fit presentation to the lightbox without zoom controls', () => {
+    const { container } = renderWithProviders(<ProductGallery view={primaryAndGrid} />);
+    const opener = container.querySelector<HTMLButtonElement>(
+      'button[aria-label^="Enlarge screenshot"]',
+    );
+
+    if (opener === null) {
+      throw new Error('Expected a gallery opener');
+    }
+
+    fireEvent.click(opener);
+
+    const dialog = screen.getByRole('dialog', { name: 'Enlarged screenshot' });
+
+    expect(dialog).toHaveAttribute('data-lightbox-presentation', 'fit');
+    expect(screen.queryByRole('button', { name: 'Enlarge image' })).toBeNull();
+  });
+
+  it('passes the width-scroll-zoom presentation to the lightbox', () => {
+    const view: GalleryView = { ...primaryAndGrid, presentation: 'width-scroll-zoom' };
+    const { container } = renderWithProviders(<ProductGallery view={view} />);
+    const opener = container.querySelector<HTMLButtonElement>(
+      'button[aria-label^="Enlarge screenshot"]',
+    );
+
+    if (opener === null) {
+      throw new Error('Expected a gallery opener');
+    }
+
+    fireEvent.click(opener);
+
+    const dialog = screen.getByRole('dialog', { name: 'Enlarged screenshot' });
+
+    expect(dialog).toHaveAttribute('data-lightbox-presentation', 'width-scroll-zoom');
+    expect(screen.getByRole('button', { name: 'Enlarge image' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Return to fitted view' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Scrollable screenshot' })).toBeInTheDocument();
+  });
+
+  it('arranges six supporting screenshots in a responsive masonry composition in order', () => {
+    const { container } = renderWithProviders(<ProductGallery view={primaryAndSixSecondary} />);
+    const list = container.querySelector('ul');
+
+    expect(container.querySelector('[data-gallery-secondary-layout="masonry"]')).not.toBeNull();
+    expect(list?.className).toContain('columns-1');
+    expect(list?.className).toContain('sm:columns-2');
+    expect(list?.className).toContain('lg:columns-3');
+    expect(list?.className).not.toContain('grid-cols');
+
+    const items = Array.from(list?.querySelectorAll(':scope > li') ?? []);
+
+    expect(items).toHaveLength(6);
+
+    for (const item of items) {
+      expect(item.className).toContain('break-inside-avoid');
+      expect(item.className).toContain('mb-(--layout-grid-gap-md)');
+    }
+
+    expect(
+      Array.from(container.querySelectorAll('img')).map((image) => image.getAttribute('src')),
+    ).toEqual([
+      '/media/primary.png',
+      '/media/secondary-1.png',
+      '/media/secondary-2.png',
+      '/media/secondary-3.png',
+      '/media/secondary-4.png',
+      '/media/secondary-5.png',
+      '/media/secondary-6.png',
+    ]);
+  });
+
+  it('keeps fewer than four supporting screenshots on the existing grid', () => {
+    const { container } = renderWithProviders(<ProductGallery view={primaryAndThreeSecondary} />);
+
+    expect(container.querySelector('[data-gallery-secondary-layout="grid"]')).not.toBeNull();
+    expect(container.querySelector('ul')?.className).not.toContain('columns-');
   });
 });

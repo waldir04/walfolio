@@ -98,6 +98,35 @@ const ShrinkHarness = (): ReactElement => {
   );
 };
 
+const ScrollHarness = (): ReactElement => {
+  const dialog = useImageDialog(images.length);
+  const labels = useGalleryLabels();
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={(event) => dialog.open(0, event.currentTarget)}
+        aria-label="Open scroll viewer"
+      >
+        Open
+      </button>
+      <ImageLightbox
+        open={dialog.isOpen}
+        dialogRef={dialog.dialogRef}
+        images={images}
+        index={dialog.index}
+        labels={labels}
+        presentation="width-scroll-zoom"
+        onClose={() => dialog.close()}
+        onDialogClose={dialog.onDialogClose}
+        onPrevious={dialog.showPrevious}
+        onNext={dialog.showNext}
+      />
+    </>
+  );
+};
+
 describe('ImageLightbox', () => {
   it('opens with a visible accessible name, description, and close control', () => {
     renderWithProviders(<Harness />);
@@ -241,6 +270,129 @@ describe('ImageLightbox', () => {
     fireEvent.keyDown(dialog, { key: 'Escape' });
 
     expect(dialog).not.toHaveAttribute('open');
+    expect(trigger).toHaveFocus();
+  });
+
+  it('keeps the shared fit mode free of zoom controls and scroll regions', () => {
+    renderWithProviders(<Harness />);
+    fireEvent.click(screen.getByRole('button', { name: 'Open viewer' }));
+
+    const dialog = screen.getByRole('dialog', { name: 'Enlarged screenshot' });
+
+    expect(dialog).toHaveAttribute('data-lightbox-presentation', 'fit');
+    expect(screen.queryByRole('button', { name: 'Enlarge image' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Return to fitted view' })).toBeNull();
+    expect(dialog.querySelector('[data-lightbox-scroll]')).toBeNull();
+  });
+
+  it('renders a focusable overflow scroll region in width-scroll-zoom mode', () => {
+    renderWithProviders(<ScrollHarness />);
+    fireEvent.click(screen.getByRole('button', { name: 'Open scroll viewer' }));
+
+    const dialog = screen.getByRole('dialog', { name: 'Enlarged screenshot' });
+    const region = screen.getByRole('region', { name: 'Scrollable screenshot' });
+    const image = screen.getByRole('img', { name: 'Screenshot one' });
+
+    expect(dialog).toHaveAttribute('data-lightbox-presentation', 'width-scroll-zoom');
+    expect(region).toHaveAttribute('tabindex', '0');
+    expect(region.className).toContain('overflow-auto');
+    expect(region.className).toContain('h-full');
+    expect(image.style.width).toBe('100%');
+    expect(image.style.height).toBe('auto');
+    // Tailwind Preflight's `img { max-width: 100% }` must not clamp the zoomed width.
+    expect(image.style.maxWidth).toBe('none');
+    expect(image.className).toContain('max-w-none');
+    expect(image.className).not.toContain('max-h-full');
+    expect(image.className).not.toContain('max-w-full');
+    expect(screen.getByText('Caption one')).toBeInTheDocument();
+  });
+
+  it('cycles 100/200/300 percent, disables enlarge at 300, and returns to fit', () => {
+    renderWithProviders(<ScrollHarness />);
+    fireEvent.click(screen.getByRole('button', { name: 'Open scroll viewer' }));
+
+    const enlarge = screen.getByRole('button', { name: 'Enlarge image' });
+    const returnToFit = screen.getByRole('button', { name: 'Return to fitted view' });
+    const region = screen.getByRole('region', { name: 'Scrollable screenshot' });
+
+    expect(region).toHaveAttribute('data-lightbox-zoom', '1');
+    expect(enlarge).toBeEnabled();
+
+    fireEvent.click(enlarge);
+
+    expect(region).toHaveAttribute('data-lightbox-zoom', '2');
+    expect(screen.getByRole('img').style.width).toBe('200%');
+
+    fireEvent.click(enlarge);
+
+    expect(region).toHaveAttribute('data-lightbox-zoom', '3');
+    expect(screen.getByRole('img').style.width).toBe('300%');
+    expect(enlarge).toBeDisabled();
+
+    fireEvent.click(returnToFit);
+
+    expect(region).toHaveAttribute('data-lightbox-zoom', '1');
+    expect(screen.getByRole('img').style.width).toBe('100%');
+    expect(returnToFit).toBeEnabled();
+  });
+
+  it('resets zoom per image when navigating', () => {
+    renderWithProviders(<ScrollHarness />);
+    fireEvent.click(screen.getByRole('button', { name: 'Open scroll viewer' }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Enlarge image' }));
+    expect(screen.getByRole('region', { name: 'Scrollable screenshot' })).toHaveAttribute(
+      'data-lightbox-zoom',
+      '2',
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Next screenshot' }));
+
+    expect(screen.getByRole('img', { name: 'Screenshot two' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Scrollable screenshot' })).toHaveAttribute(
+      'data-lightbox-zoom',
+      '1',
+    );
+  });
+
+  it('scrolls the focused region with the keyboard without navigating images', () => {
+    renderWithProviders(<ScrollHarness />);
+    fireEvent.click(screen.getByRole('button', { name: 'Open scroll viewer' }));
+
+    const region = screen.getByRole('region', { name: 'Scrollable screenshot' });
+
+    Object.defineProperty(region, 'scrollHeight', { configurable: true, value: 2000 });
+    Object.defineProperty(region, 'clientHeight', { configurable: true, value: 400 });
+
+    fireEvent.keyDown(region, { key: 'ArrowDown' });
+    expect(region.scrollTop).toBe(48);
+
+    fireEvent.keyDown(region, { key: 'PageDown' });
+    expect(region.scrollTop).toBe(448);
+
+    fireEvent.keyDown(region, { key: 'End' });
+    expect(region.scrollTop).toBe(2000);
+
+    fireEvent.keyDown(region, { key: 'Home' });
+    expect(region.scrollTop).toBe(0);
+
+    fireEvent.keyDown(region, { key: 'ArrowUp' });
+    expect(screen.getByRole('img', { name: 'Screenshot one' })).toBeInTheDocument();
+  });
+
+  it('locks background scroll and restores focus in width-scroll-zoom mode', () => {
+    renderWithProviders(<ScrollHarness />);
+    const trigger = screen.getByRole('button', { name: 'Open scroll viewer' });
+
+    fireEvent.click(trigger);
+    expect(document.body.style.overflow).toBe('hidden');
+
+    fireEvent.keyDown(screen.getByRole('dialog', { name: 'Enlarged screenshot' }), {
+      key: 'Escape',
+    });
+
+    expect(document.body.style.overflow).toBe('');
+    expect(scrollToSpy).toHaveBeenCalledWith(0, 120);
     expect(trigger).toHaveFocus();
   });
 });

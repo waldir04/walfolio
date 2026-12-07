@@ -1,3 +1,4 @@
+import { fireEvent, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { ProductPage } from '@/pages/product';
@@ -140,5 +141,62 @@ describe('responsive Walday production gallery structure', () => {
 
     // jsdom cannot measure horizontal overflow or clipping; this contract records structure only.
     // Manual browser verification at these widths remains required.
+  });
+});
+
+const walplayProductionView = resolveProductionPageView({
+  messages,
+  productId: 'walplay',
+});
+
+describe('responsive Walplay production gallery structure', () => {
+  it.each(widths)('renders seven images and the scroll/zoom viewer at %i px', (width) => {
+    Object.defineProperty(window, 'innerWidth', {
+      configurable: true,
+      writable: true,
+      value: width,
+    });
+
+    const { container, unmount } = renderWithProviders(
+      <ProductPage view={walplayProductionView} />,
+    );
+    const images = Array.from(
+      container.querySelectorAll<HTMLImageElement>('#gallery [data-gallery-image]'),
+    );
+
+    expect(
+      container.querySelector('#gallery [data-gallery-composition="asymmetric"]'),
+    ).not.toBeNull();
+    expect(
+      container.querySelector('#gallery [data-gallery-secondary-layout="masonry"]'),
+    ).not.toBeNull();
+    expect(images).toHaveLength(7);
+
+    for (const image of images) {
+      expect(image.getAttribute('width')).toBeTruthy();
+      expect(image.getAttribute('height')).toBeTruthy();
+      expect(image.style.aspectRatio).not.toBe('');
+    }
+
+    expect(images[0]).toHaveAttribute('loading', 'eager');
+    expect(images.slice(1).every((image) => image.getAttribute('loading') === 'lazy')).toBe(true);
+
+    const opener = container.querySelector<HTMLButtonElement>(
+      '#gallery button[aria-label^="Enlarge screenshot"]',
+    );
+
+    if (opener === null) {
+      throw new Error('Expected a gallery opener');
+    }
+
+    fireEvent.click(opener);
+
+    expect(screen.getByRole('dialog', { name: 'Enlarged screenshot' })).toHaveAttribute(
+      'data-lightbox-presentation',
+      'width-scroll-zoom',
+    );
+
+    // jsdom cannot measure overflow or viewport fit; real browser validation remains manual.
+    unmount();
   });
 });

@@ -8,6 +8,7 @@ import gallerySource from '../ui/ProductGallery.tsx?raw';
 import {
   galleryComposition,
   galleryImages,
+  gallerySecondaryLayout,
   galleryShape,
   hasNext,
   hasPrevious,
@@ -41,15 +42,23 @@ const sequence = {
 describe('gallery shape helpers', () => {
   it('classifies empty, primary-only, grid, sequence, and combined views', () => {
     expect(galleryShape(null)).toBe('empty');
-    expect(galleryShape({ primary: null, secondary: [], sequences: [] })).toBe('empty');
-    expect(galleryShape({ primary, secondary: [], sequences: [] })).toBe('primary-only');
-    expect(galleryShape({ primary, secondary, sequences: [] })).toBe('grid');
-    expect(galleryShape({ primary: null, secondary, sequences: [sequence] })).toBe('sequence');
-    expect(galleryShape({ primary, secondary, sequences: [sequence] })).toBe('grid-and-sequence');
+    expect(galleryShape({ primary: null, secondary: [], sequences: [], presentation: 'fit' })).toBe(
+      'empty',
+    );
+    expect(galleryShape({ primary, secondary: [], sequences: [], presentation: 'fit' })).toBe(
+      'primary-only',
+    );
+    expect(galleryShape({ primary, secondary, sequences: [], presentation: 'fit' })).toBe('grid');
+    expect(
+      galleryShape({ primary: null, secondary, sequences: [sequence], presentation: 'fit' }),
+    ).toBe('sequence');
+    expect(galleryShape({ primary, secondary, sequences: [sequence], presentation: 'fit' })).toBe(
+      'grid-and-sequence',
+    );
   });
 
   it('orders and de-duplicates lightbox images', () => {
-    const view: GalleryView = { primary, secondary, sequences: [sequence] };
+    const view: GalleryView = { primary, secondary, sequences: [sequence], presentation: 'fit' };
     const ids = galleryImages(view).map((image) => image.id);
 
     expect(ids).toEqual(['primary', 'secondary-1', 'secondary-2', 'secondary-3']);
@@ -62,6 +71,7 @@ describe('gallery shape helpers', () => {
       primary,
       secondary: [secondary[0] as GalleryItemView, duplicate, secondary[1] as GalleryItemView],
       sequences: [],
+      presentation: 'fit',
     }).map((image) => image.id);
 
     expect(ids).toEqual(['primary', 'secondary-1', 'secondary-2']);
@@ -74,6 +84,7 @@ describe('gallery shape helpers', () => {
         item(`secondary-${index + 1}`),
       ),
       sequences: [],
+      presentation: 'fit',
     });
 
     expect(galleryComposition(null)).toBe('empty');
@@ -83,6 +94,21 @@ describe('gallery shape helpers', () => {
     expect(galleryComposition(build(3))).toBe('adaptive');
     expect(galleryComposition(build(4))).toBe('asymmetric');
     expect(galleryComposition(build(6))).toBe('asymmetric');
+  });
+
+  it('uses masonry for four or more supporting screenshots and the grid below that', () => {
+    const build = (count: number): GalleryView => ({
+      primary,
+      secondary: Array.from({ length: count }, (_value, index) => item(`secondary-${index + 1}`)),
+      sequences: [],
+      presentation: 'fit',
+    });
+
+    expect(gallerySecondaryLayout(null)).toBe('grid');
+    expect(gallerySecondaryLayout(build(0))).toBe('grid');
+    expect(gallerySecondaryLayout(build(3))).toBe('grid');
+    expect(gallerySecondaryLayout(build(4))).toBe('masonry');
+    expect(gallerySecondaryLayout(build(6))).toBe('masonry');
   });
 
   it('disables previous at the first image and next at the last image', () => {

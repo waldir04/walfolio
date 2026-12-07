@@ -44,7 +44,7 @@ const toCapabilityGroups = (
   copy: ReturnType<typeof localeCopy>,
   messages: Messages,
 ): readonly CapabilityGroupView[] => {
-  const states = ['implemented', 'in-progress', 'planned'] as const;
+  const states = ['implemented', 'planned', 'exploration'] as const;
 
   return states.flatMap<CapabilityGroupView>((state) => {
     const items = copy.capabilities
@@ -170,6 +170,7 @@ export const resolvePreviewProductPage = ({
     primary: toGalleryItem(copy.primary, 'eager', previewMarker),
     secondary: copy.secondary.map((item) => toGalleryItem(item, 'lazy', previewMarker)),
     sequences: [],
+    presentation: 'fit',
   };
 
   const links: readonly ProjectLinkRow[] = copy.links.map((link, index) => ({
@@ -200,6 +201,8 @@ export const resolvePreviewProductPage = ({
     audience: copy.audience,
     media: null,
     overview: copy.overview,
+    processIntro: null,
+    ecosystem: null,
     capabilities: toCapabilityGroups(copy, messages),
     gallery,
     architecture: toArchitectureView(copy, messages, productId),

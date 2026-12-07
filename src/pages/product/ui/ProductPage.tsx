@@ -113,15 +113,17 @@ export const ProductPage = ({
         {view.process.length > 0 ? (
           <ProductProcess
             heading={getMessage(messages, 'product.processHeading')}
+            intro={view.processIntro}
             items={view.process}
           />
         ) : null}
         {view.links.length > 0 ? (
           <ProductLinks heading={getMessage(messages, 'product.linksHeading')} links={view.links} />
         ) : null}
-        {view.sibling !== null ? (
+        {view.ecosystem !== null || view.sibling !== null ? (
           <ProductSiblingNav
             heading={getMessage(messages, 'product.siblingHeading')}
+            ecosystem={view.ecosystem}
             link={view.sibling}
           />
         ) : null}

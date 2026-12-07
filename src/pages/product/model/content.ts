@@ -40,7 +40,10 @@ export type ArchitectureDiagram = {
   readonly approval: Approval;
 };
 
-export type CapabilityState = 'implemented' | 'in-progress' | 'planned';
+export type CapabilityState = 'implemented' | 'planned' | 'exploration';
+
+/** Opt-in gallery viewer behaviour. `fit` preserves the shared full-image mode. */
+export type LightboxPresentation = 'fit' | 'width-scroll-zoom';
 
 export type CapabilityClaim = {
   readonly id: string;
@@ -145,6 +148,10 @@ export type ProductDetailContent = {
   readonly problem: LocalizedCopy | null;
   readonly audience: LocalizedCopy | null;
   readonly overview: LocalizedCopy | null;
+  /** Approved process introduction rendered before the ordered stages; `null` omits it. */
+  readonly processIntro: LocalizedCopy | null;
+  /** Approved Explore Wal Ecosystem copy; rendered even without a sibling detail link. */
+  readonly ecosystem: LocalizedCopy | null;
   readonly capabilities: readonly CapabilityClaim[];
   readonly architectureDiagram: ArchitectureDiagram | null;
   readonly technical: readonly TechnicalRecord[];
@@ -153,6 +160,8 @@ export type ProductDetailContent = {
   readonly media: MediaAsset | null;
   readonly screenshots: readonly ScreenshotItem[];
   readonly gallerySequences: readonly GallerySequence[];
+  /** Viewer behaviour for this product's gallery. */
+  readonly galleryPresentation: LightboxPresentation;
   readonly metadata: PageMetadata;
   readonly approval: Approval;
 };
@@ -161,11 +170,6 @@ const pending = (notes: string): Approval => ({
   status: 'pending',
   approvalReference: null,
   notes,
-});
-
-const pendingCopy = (notes: string): LocalizedCopy => ({
-  key: null,
-  approval: pending(notes),
 });
 
 const approved = (reference: string): Approval => ({
@@ -192,6 +196,8 @@ const waldayContent: ProductDetailContent = {
     key: 'walday.overview.body',
     approval: approved('v1.1'),
   },
+  processIntro: null,
+  ecosystem: null,
   capabilities: [
     {
       id: 'walday-cap-task-management',
@@ -501,57 +507,279 @@ const waldayContent: ProductDetailContent = {
     },
   ],
   gallerySequences: [],
+  galleryPresentation: 'fit',
   metadata: pageMetadata.walday,
   approval: approved('v1.1'),
 };
 
 const walplayContent: ProductDetailContent = {
   id: 'walplay',
-  editorialDescription: pendingCopy(
-    'WLP-11: Walplay editorial description pending owner approval.',
-  ),
-  problem: pendingCopy('WLP-01: Walplay problem statement pending owner approval.'),
-  audience: pendingCopy('WLP-02: Walplay audience statement pending verification and approval.'),
-  overview: pendingCopy('WLP-03: Walplay overview copy pending owner approval.'),
+  editorialDescription: {
+    key: 'walplay.intro.description',
+    approval: approved('v1.0'),
+  },
+  problem: {
+    key: 'walplay.intro.problem',
+    approval: approved('v1.0'),
+  },
+  audience: {
+    key: 'walplay.intro.audience',
+    approval: approved('v1.0'),
+  },
+  overview: {
+    key: 'walplay.overview.body',
+    approval: approved('v1.0'),
+  },
+  processIntro: {
+    key: 'walplay.process.intro',
+    approval: approved('v1.0'),
+  },
+  ecosystem: {
+    key: 'walplay.ecosystem',
+    approval: approved('v1.0'),
+  },
   capabilities: [
     {
-      id: 'walplay-capability-1',
+      id: 'walplay-cap-discovery',
+      state: 'implemented',
+      titleKey: 'walplay.capabilities.movie-tv-discovery.title',
+      descriptionKey: 'walplay.capabilities.movie-tv-discovery.description',
+      evidenceId: 'walplay-evidence-cap-discovery',
+      approval: approved('v1.0'),
+    },
+    {
+      id: 'walplay-cap-category-browsing',
+      state: 'implemented',
+      titleKey: 'walplay.capabilities.category-browsing.title',
+      descriptionKey: 'walplay.capabilities.category-browsing.description',
+      evidenceId: 'walplay-evidence-cap-category-browsing',
+      approval: approved('v1.0'),
+    },
+    {
+      id: 'walplay-cap-unified-search',
+      state: 'implemented',
+      titleKey: 'walplay.capabilities.unified-search.title',
+      descriptionKey: 'walplay.capabilities.unified-search.description',
+      evidenceId: 'walplay-evidence-cap-unified-search',
+      approval: approved('v1.0'),
+    },
+    {
+      id: 'walplay-cap-title-details',
+      state: 'implemented',
+      titleKey: 'walplay.capabilities.detailed-title-information.title',
+      descriptionKey: 'walplay.capabilities.detailed-title-information.description',
+      evidenceId: 'walplay-evidence-cap-title-details',
+      approval: approved('v1.0'),
+    },
+    {
+      id: 'walplay-cap-streaming-availability',
+      state: 'implemented',
+      titleKey: 'walplay.capabilities.streaming-availability.title',
+      descriptionKey: 'walplay.capabilities.streaming-availability.description',
+      evidenceId: 'walplay-evidence-cap-streaming-availability',
+      approval: approved('v1.0'),
+    },
+    {
+      id: 'walplay-cap-guest-collections',
+      state: 'implemented',
+      titleKey: 'walplay.capabilities.guest-collections.title',
+      descriptionKey: 'walplay.capabilities.guest-collections.description',
+      evidenceId: 'walplay-evidence-cap-guest-collections',
+      approval: approved('v1.0'),
+    },
+    {
+      id: 'walplay-cap-trailers',
+      state: 'implemented',
+      titleKey: 'walplay.capabilities.promotional-trailers.title',
+      descriptionKey: 'walplay.capabilities.promotional-trailers.description',
+      evidenceId: 'walplay-evidence-cap-trailers',
+      approval: approved('v1.0'),
+    },
+    {
+      id: 'walplay-cap-recommendations',
+      state: 'implemented',
+      titleKey: 'walplay.capabilities.discovery-recommendations.title',
+      descriptionKey: 'walplay.capabilities.discovery-recommendations.description',
+      evidenceId: 'walplay-evidence-cap-recommendations',
+      approval: approved('v1.0'),
+    },
+    {
+      id: 'walplay-cap-responsive',
+      state: 'implemented',
+      titleKey: 'walplay.capabilities.responsive-experience.title',
+      descriptionKey: 'walplay.capabilities.responsive-experience.description',
+      evidenceId: 'walplay-evidence-cap-responsive',
+      approval: approved('v1.0'),
+    },
+    {
+      id: 'walplay-cap-bilingual',
+      state: 'implemented',
+      titleKey: 'walplay.capabilities.bilingual-experience.title',
+      descriptionKey: 'walplay.capabilities.bilingual-experience.description',
+      evidenceId: 'walplay-evidence-cap-bilingual',
+      approval: approved('v1.0'),
+    },
+    {
+      id: 'walplay-cap-accessibility',
+      state: 'implemented',
+      titleKey: 'walplay.capabilities.accessibility-foundations.title',
+      descriptionKey: 'walplay.capabilities.accessibility-foundations.description',
+      evidenceId: 'walplay-evidence-cap-accessibility',
+      approval: approved('v1.0'),
+    },
+    {
+      id: 'walplay-cap-provider-attribution',
+      state: 'implemented',
+      titleKey: 'walplay.capabilities.provider-attribution.title',
+      descriptionKey: 'walplay.capabilities.provider-attribution.description',
+      evidenceId: 'walplay-evidence-cap-provider-attribution',
+      approval: approved('v1.0'),
+    },
+    {
+      id: 'walplay-cap-accounts',
       state: 'planned',
-      titleKey: null,
-      descriptionKey: null,
-      evidenceId: null,
-      approval: pending('WLP-04: Walplay capability claim pending evidence and owner approval.'),
+      titleKey: 'walplay.capabilities.user-accounts.title',
+      descriptionKey: 'walplay.capabilities.user-accounts.description',
+      evidenceId: 'walplay-evidence-cap-accounts',
+      approval: approved('v1.0'),
+    },
+    {
+      id: 'walplay-cap-preferences',
+      state: 'planned',
+      titleKey: 'walplay.capabilities.user-preferences.title',
+      descriptionKey: 'walplay.capabilities.user-preferences.description',
+      evidenceId: 'walplay-evidence-cap-preferences',
+      approval: approved('v1.0'),
+    },
+    {
+      id: 'walplay-cap-live-tv',
+      state: 'exploration',
+      titleKey: 'walplay.capabilities.live-tv.title',
+      descriptionKey: 'walplay.capabilities.live-tv.description',
+      evidenceId: 'walplay-evidence-cap-live-tv',
+      approval: approved('v1.0'),
     },
   ],
-  architectureDiagram: null,
   technical: [
     {
-      id: 'walplay-technical-1',
+      id: 'walplay-tech-frontend',
       kind: 'stack',
-      labelKey: null,
+      labelKey: 'walplay.technical.frontend.label',
       bodyKey: null,
-      evidenceId: null,
-      approval: pending('WLP-05: Walplay stack record pending documentation and owner approval.'),
+      categoryKey: 'walplay.technical.categories.frontend',
+      evidenceId: 'walplay-evidence-tech-frontend',
+      approval: approved('v1.0'),
     },
     {
-      id: 'walplay-technical-2',
-      kind: 'architecture',
-      labelKey: null,
+      id: 'walplay-tech-backend',
+      kind: 'stack',
+      labelKey: 'walplay.technical.backend.label',
       bodyKey: null,
-      evidenceId: null,
-      approval: pending(
-        'WLP-06: Walplay architecture record pending documentation and owner approval.',
-      ),
+      categoryKey: 'walplay.technical.categories.backend',
+      evidenceId: 'walplay-evidence-tech-backend',
+      approval: approved('v1.0'),
+    },
+    {
+      id: 'walplay-tech-architecture',
+      kind: 'architecture',
+      labelKey: 'walplay.technical.architecture.label',
+      bodyKey: 'walplay.technical.architecture.body',
+      evidenceId: 'walplay-evidence-tech-architecture',
+      approval: approved('v1.0'),
     },
   ],
+  architectureDiagram: {
+    id: 'walplay-architecture',
+    titleKey: 'walplay.architecture.title',
+    descriptionKey: 'walplay.architecture.description',
+    nodes: [
+      {
+        id: 'frontend',
+        labelKey: 'walplay.architecture.nodes.frontend.label',
+        descriptionKey: 'walplay.architecture.nodes.frontend.description',
+      },
+      {
+        id: 'storage',
+        labelKey: 'walplay.architecture.nodes.storage.label',
+        descriptionKey: 'walplay.architecture.nodes.storage.description',
+      },
+      {
+        id: 'express',
+        labelKey: 'walplay.architecture.nodes.express.label',
+        descriptionKey: 'walplay.architecture.nodes.express.description',
+      },
+      {
+        id: 'tmdb',
+        labelKey: 'walplay.architecture.nodes.tmdb.label',
+        descriptionKey: 'walplay.architecture.nodes.tmdb.description',
+      },
+      {
+        id: 'youtube',
+        labelKey: 'walplay.architecture.nodes.youtube.label',
+        descriptionKey: 'walplay.architecture.nodes.youtube.description',
+      },
+    ],
+    edges: [
+      {
+        from: 'frontend',
+        to: 'storage',
+        labelKey: 'walplay.architecture.edges.frontendStorage',
+        bidirectional: true,
+      },
+      {
+        from: 'frontend',
+        to: 'express',
+        labelKey: 'walplay.architecture.edges.frontendExpress',
+        bidirectional: true,
+      },
+      {
+        from: 'express',
+        to: 'tmdb',
+        labelKey: 'walplay.architecture.edges.expressTmdb',
+        bidirectional: true,
+      },
+      {
+        from: 'frontend',
+        to: 'youtube',
+        labelKey: 'walplay.architecture.edges.frontendYoutube',
+        bidirectional: false,
+      },
+    ],
+    evidenceId: 'walplay-evidence-architecture',
+    approval: approved('v1.0'),
+  },
   process: [
     {
-      id: 'walplay-process-1',
-      titleKey: null,
-      bodyKey: null,
+      id: 'walplay-process-discovery',
+      titleKey: 'walplay.process.discovery.title',
+      bodyKey: 'walplay.process.discovery.body',
       artifactLinkId: null,
-      evidenceId: null,
-      approval: pending('WLP-07: Walplay process record pending approved artifacts.'),
+      evidenceId: 'walplay-evidence-process-discovery',
+      approval: approved('v1.0'),
+    },
+    {
+      id: 'walplay-process-design',
+      titleKey: 'walplay.process.design.title',
+      bodyKey: 'walplay.process.design.body',
+      artifactLinkId: null,
+      evidenceId: 'walplay-evidence-process-design',
+      approval: approved('v1.0'),
+    },
+    {
+      id: 'walplay-process-development',
+      titleKey: 'walplay.process.development.title',
+      bodyKey: 'walplay.process.development.body',
+      artifactLinkId: null,
+      evidenceId: 'walplay-evidence-process-development',
+      approval: approved('v1.0'),
+    },
+    {
+      id: 'walplay-process-testing',
+      titleKey: 'walplay.process.testing.title',
+      bodyKey: 'walplay.process.testing.body',
+      artifactLinkId: null,
+      evidenceId: 'walplay-evidence-process-testing',
+      approval: approved('v1.0'),
     },
   ],
   links: [
@@ -559,13 +787,11 @@ const walplayContent: ProductDetailContent = {
       id: 'walplay-link-source',
       kind: 'source',
       labelKey: 'product.linkKinds.source',
-      href: null,
+      href: 'https://github.com/waldir04/walplay',
       external: true,
       newContext: true,
-      lastVerified: null,
-      approval: pending(
-        'WLP-08: Walplay source destination pending owner approval and verification.',
-      ),
+      lastVerified: '2026-12-07',
+      approval: approved('v1.0'),
     },
     {
       id: 'walplay-link-demo',
@@ -579,10 +805,166 @@ const walplayContent: ProductDetailContent = {
     },
   ],
   media: null,
-  screenshots: [],
+  screenshots: [
+    {
+      id: 'walplay-shot-home',
+      role: 'primary',
+      src: '/projects/walplay/en/home.png',
+      srcByLocale: {
+        en: '/projects/walplay/en/home.png',
+        es: '/projects/walplay/es/home.png',
+      },
+      sizeByLocale: {
+        en: { width: 1425, height: 1892, aspectRatio: '1425 / 1892' },
+        es: { width: 1425, height: 1892, aspectRatio: '1425 / 1892' },
+      },
+      altKey: 'walplay.gallery.home.alt',
+      captionKey: 'walplay.gallery.home.caption',
+      width: 1425,
+      height: 1892,
+      aspectRatio: '1425 / 1892',
+      loading: 'eager',
+      rights: 'Owner-provided Walplay product capture; approved for publication in the case study.',
+      personalDataRedacted: true,
+      approval: approved('v1.0'),
+    },
+    {
+      id: 'walplay-shot-browse',
+      role: 'secondary',
+      src: '/projects/walplay/en/browse.png',
+      srcByLocale: {
+        en: '/projects/walplay/en/browse.png',
+        es: '/projects/walplay/es/browse.png',
+      },
+      sizeByLocale: {
+        en: { width: 1425, height: 5887, aspectRatio: '1425 / 5887' },
+        es: { width: 1425, height: 5935, aspectRatio: '1425 / 5935' },
+      },
+      altKey: 'walplay.gallery.browse.alt',
+      captionKey: 'walplay.gallery.browse.caption',
+      width: 1425,
+      height: 5887,
+      aspectRatio: '1425 / 5887',
+      loading: 'lazy',
+      rights: 'Owner-provided Walplay product capture; approved for publication in the case study.',
+      personalDataRedacted: true,
+      approval: approved('v1.0'),
+    },
+    {
+      id: 'walplay-shot-search',
+      role: 'secondary',
+      src: '/projects/walplay/en/search.png',
+      srcByLocale: {
+        en: '/projects/walplay/en/search.png',
+        es: '/projects/walplay/es/search.png',
+      },
+      sizeByLocale: {
+        en: { width: 1425, height: 2357, aspectRatio: '1425 / 2357' },
+        es: { width: 1425, height: 2357, aspectRatio: '1425 / 2357' },
+      },
+      altKey: 'walplay.gallery.search.alt',
+      captionKey: 'walplay.gallery.search.caption',
+      width: 1425,
+      height: 2357,
+      aspectRatio: '1425 / 2357',
+      loading: 'lazy',
+      rights: 'Owner-provided Walplay product capture; approved for publication in the case study.',
+      personalDataRedacted: true,
+      approval: approved('v1.0'),
+    },
+    {
+      id: 'walplay-shot-saved',
+      role: 'secondary',
+      src: '/projects/walplay/en/saved.png',
+      srcByLocale: {
+        en: '/projects/walplay/en/saved.png',
+        es: '/projects/walplay/es/saved.png',
+      },
+      sizeByLocale: {
+        en: { width: 1425, height: 1351, aspectRatio: '1425 / 1351' },
+        es: { width: 1425, height: 1351, aspectRatio: '1425 / 1351' },
+      },
+      altKey: 'walplay.gallery.saved.alt',
+      captionKey: 'walplay.gallery.saved.caption',
+      width: 1425,
+      height: 1351,
+      aspectRatio: '1425 / 1351',
+      loading: 'lazy',
+      rights: 'Owner-provided Walplay product capture; approved for publication in the case study.',
+      personalDataRedacted: true,
+      approval: approved('v1.0'),
+    },
+    {
+      id: 'walplay-shot-settings',
+      role: 'secondary',
+      src: '/projects/walplay/en/settings.png',
+      srcByLocale: {
+        en: '/projects/walplay/en/settings.png',
+        es: '/projects/walplay/es/settings.png',
+      },
+      sizeByLocale: {
+        en: { width: 1440, height: 900, aspectRatio: '1440 / 900' },
+        es: { width: 1440, height: 900, aspectRatio: '1440 / 900' },
+      },
+      altKey: 'walplay.gallery.settings.alt',
+      captionKey: 'walplay.gallery.settings.caption',
+      width: 1440,
+      height: 900,
+      aspectRatio: '1440 / 900',
+      loading: 'lazy',
+      rights: 'Owner-provided Walplay product capture; approved for publication in the case study.',
+      personalDataRedacted: true,
+      approval: approved('v1.0'),
+    },
+    {
+      id: 'walplay-shot-details',
+      role: 'secondary',
+      src: '/projects/walplay/en/details.png',
+      srcByLocale: {
+        en: '/projects/walplay/en/details.png',
+        es: '/projects/walplay/es/details.png',
+      },
+      sizeByLocale: {
+        en: { width: 1425, height: 5610, aspectRatio: '1425 / 5610' },
+        es: { width: 1425, height: 5582, aspectRatio: '1425 / 5582' },
+      },
+      altKey: 'walplay.gallery.details.alt',
+      captionKey: 'walplay.gallery.details.caption',
+      width: 1425,
+      height: 5610,
+      aspectRatio: '1425 / 5610',
+      loading: 'lazy',
+      rights: 'Owner-provided Walplay product capture; approved for publication in the case study.',
+      personalDataRedacted: true,
+      approval: approved('v1.0'),
+    },
+    {
+      id: 'walplay-shot-details-trailer',
+      role: 'secondary',
+      src: '/projects/walplay/en/details_trailer.png',
+      srcByLocale: {
+        en: '/projects/walplay/en/details_trailer.png',
+        es: '/projects/walplay/es/details_trailer.png',
+      },
+      sizeByLocale: {
+        en: { width: 1440, height: 900, aspectRatio: '1440 / 900' },
+        es: { width: 1440, height: 900, aspectRatio: '1440 / 900' },
+      },
+      altKey: 'walplay.gallery.details_trailer.alt',
+      captionKey: 'walplay.gallery.details_trailer.caption',
+      width: 1440,
+      height: 900,
+      aspectRatio: '1440 / 900',
+      loading: 'lazy',
+      rights: 'Owner-provided Walplay product capture; approved for publication in the case study.',
+      personalDataRedacted: true,
+      approval: approved('v1.0'),
+    },
+  ],
   gallerySequences: [],
+  galleryPresentation: 'width-scroll-zoom',
   metadata: pageMetadata.walplay,
-  approval: pending('WLP-10: Walplay introduction and minimum publishable set pending sign-off.'),
+  approval: approved('v1.0'),
 };
 
 export const productContent: Readonly<Record<ProductId, ProductDetailContent>> = {
@@ -599,7 +981,7 @@ const waldayEvidence = (id: string, subjectId: string, section: string): Evidenc
 });
 
 /** Approved evidence backing every rendered Walday claim. */
-export const productEvidence: readonly EvidenceRecord[] = [
+const waldayEvidenceRecords: readonly EvidenceRecord[] = [
   waldayEvidence('walday-evidence-task-management', 'walday-cap-task-management', '§6'),
   waldayEvidence('walday-evidence-commitment-management', 'walday-cap-commitment-management', '§6'),
   waldayEvidence('walday-evidence-daily-agenda', 'walday-cap-daily-agenda', '§6'),
@@ -618,6 +1000,50 @@ export const productEvidence: readonly EvidenceRecord[] = [
   waldayEvidence('walday-evidence-process-design', 'walday-process-design', '§8'),
   waldayEvidence('walday-evidence-process-development', 'walday-process-development', '§8'),
   waldayEvidence('walday-evidence-process-testing', 'walday-process-testing', '§8'),
+];
+
+const walplayEvidence = (id: string, subjectId: string, section: string): EvidenceRecord => ({
+  id,
+  subjectId,
+  source: `docs/content/walplay-content-en-v1.md v1.0 (${section})`,
+  verifiedOn: '2026-12-07',
+  approvalReference: 'v1.0',
+});
+
+/** Approved evidence backing every rendered Walplay claim. */
+export const productEvidence: readonly EvidenceRecord[] = [
+  ...waldayEvidenceRecords,
+  walplayEvidence('walplay-evidence-tech-frontend', 'walplay-tech-frontend', '§7'),
+  walplayEvidence('walplay-evidence-tech-backend', 'walplay-tech-backend', '§7'),
+  walplayEvidence('walplay-evidence-tech-architecture', 'walplay-tech-architecture', '§7'),
+  walplayEvidence('walplay-evidence-architecture', 'walplay-architecture', '§7'),
+  walplayEvidence('walplay-evidence-process-discovery', 'walplay-process-discovery', '§8'),
+  walplayEvidence('walplay-evidence-process-design', 'walplay-process-design', '§8'),
+  walplayEvidence('walplay-evidence-process-development', 'walplay-process-development', '§8'),
+  walplayEvidence('walplay-evidence-process-testing', 'walplay-process-testing', '§8'),
+  walplayEvidence('walplay-evidence-cap-discovery', 'walplay-cap-discovery', '§6'),
+  walplayEvidence('walplay-evidence-cap-category-browsing', 'walplay-cap-category-browsing', '§6'),
+  walplayEvidence('walplay-evidence-cap-unified-search', 'walplay-cap-unified-search', '§6'),
+  walplayEvidence('walplay-evidence-cap-title-details', 'walplay-cap-title-details', '§6'),
+  walplayEvidence('walplay-evidence-cap-guest-collections', 'walplay-cap-guest-collections', '§6'),
+  walplayEvidence('walplay-evidence-cap-responsive', 'walplay-cap-responsive', '§6'),
+  walplayEvidence('walplay-evidence-cap-bilingual', 'walplay-cap-bilingual', '§6'),
+  walplayEvidence('walplay-evidence-cap-accessibility', 'walplay-cap-accessibility', '§6'),
+  walplayEvidence(
+    'walplay-evidence-cap-provider-attribution',
+    'walplay-cap-provider-attribution',
+    '§6',
+  ),
+  walplayEvidence(
+    'walplay-evidence-cap-streaming-availability',
+    'walplay-cap-streaming-availability',
+    '§6',
+  ),
+  walplayEvidence('walplay-evidence-cap-trailers', 'walplay-cap-trailers', '§6'),
+  walplayEvidence('walplay-evidence-cap-recommendations', 'walplay-cap-recommendations', '§6'),
+  walplayEvidence('walplay-evidence-cap-accounts', 'walplay-cap-accounts', '§6'),
+  walplayEvidence('walplay-evidence-cap-preferences', 'walplay-cap-preferences', '§6'),
+  walplayEvidence('walplay-evidence-cap-live-tv', 'walplay-cap-live-tv', '§6'),
 ];
 
 /** Structural interface labels are approved English text; Spanish labels remain owner-gated. */
@@ -656,8 +1082,8 @@ export const structuralLabelRecords: readonly StructuralLabelRecord[] = [
     id: 'product-state-labels',
     fields: [
       'product.capabilityStates.implemented',
-      'product.capabilityStates.in-progress',
       'product.capabilityStates.planned',
+      'product.capabilityStates.exploration',
     ],
     status: 'approved',
     notes:

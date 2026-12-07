@@ -89,7 +89,6 @@ const sharedChromeKeys: readonly string[] = [
   'product.audienceHeading',
   'product.backToEcosystem',
   'product.capabilityStates.implemented',
-  'product.capabilityStates.in-progress',
   'product.capabilityStates.planned',
   'product.challengeHeading',
   'product.featuresHeading',

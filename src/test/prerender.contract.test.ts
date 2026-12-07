@@ -107,3 +107,35 @@ describe('prerendered published pages', () => {
     expect(writes[1]?.contents).toContain('home:es');
   });
 });
+
+describe('prerendered Walplay detail pages', () => {
+  it('renders locale-correct Walplay content, sources, and seven gallery images', () => {
+    const english = renderPageForPath('walplay', 'en');
+    const spanish = renderPageForPath('walplay', 'es');
+
+    expect(english).toContain('Your personal companion for discovering what to watch.');
+    expect(spanish).toContain('Tu compañero personal para descubrir qué ver.');
+    expect(english).toContain('Features &amp; Capabilities');
+    expect(spanish).toContain('Funciones y capacidades');
+    expect(english).toContain('/projects/walplay/en/home.png');
+    expect(spanish).toContain('/projects/walplay/es/home.png');
+    expect(english).not.toContain('/projects/walplay/es/home.png');
+    expect(spanish).not.toContain('/projects/walplay/en/home.png');
+    expect(english.match(/data-gallery-image=/g)).toHaveLength(7);
+    expect(spanish.match(/data-gallery-image=/g)).toHaveLength(7);
+  });
+
+  it('keeps the pending placeholder, canonical, hreflang, and Walday detail link absent', () => {
+    const english = renderPageForPath('walplay', 'en');
+    const spanish = renderPageForPath('walplay', 'es');
+
+    for (const html of [english, spanish]) {
+      expect(html).not.toContain('Content pending owner approval');
+      expect(html).not.toContain('rel="canonical"');
+      expect(html).not.toContain('hreflang');
+    }
+
+    expect(english).not.toContain('href="/products/walday"');
+    expect(spanish).not.toContain('href="/es/products/walday"');
+  });
+});

@@ -39,6 +39,8 @@ const pendingContent: ProductDetailContent = {
   problem: pendingCopy,
   audience: pendingCopy,
   overview: pendingCopy,
+  processIntro: null,
+  ecosystem: null,
   capabilities: [],
   architectureDiagram: null,
   technical: [],
@@ -47,6 +49,7 @@ const pendingContent: ProductDetailContent = {
   media: null,
   screenshots: [],
   gallerySequences: [],
+  galleryPresentation: 'fit',
   metadata: pageMetadata.walday,
   approval: pendingApproval,
 };

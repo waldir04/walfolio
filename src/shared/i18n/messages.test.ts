@@ -80,7 +80,6 @@ describe('message resolver', () => {
     expect(english.product.linksHeading).toBe('Project Links');
     expect(english.product.siblingHeading).toBe('Explore the Wal Ecosystem');
     expect(english.product.siblingExplorePrefix).toBe('Explore');
-    expect(english.product.capabilityStates['in-progress']).toBe('In Progress');
     expect(english.product.linkKinds.source).toBe('Source code');
     expect(english.notFound.backToPortfolio).toBe('Back to the portfolio');
   });

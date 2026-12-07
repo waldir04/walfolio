@@ -105,7 +105,6 @@ const previewEs = {
     siblingExplorePrefix: 'Explorar',
     capabilityStates: {
       implemented: 'Implementado',
-      'in-progress': 'En progreso',
       planned: 'Planificado',
     },
     technicalKinds: {

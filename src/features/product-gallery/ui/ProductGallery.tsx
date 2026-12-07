@@ -2,7 +2,12 @@ import { useState, type ReactElement } from 'react';
 
 import type { GalleryItemView, GalleryView } from '@/pages/product/model/pageView';
 
-import { galleryComposition, galleryImages, galleryShape } from '../model/gallery';
+import {
+  galleryComposition,
+  galleryImages,
+  gallerySecondaryLayout,
+  galleryShape,
+} from '../model/gallery';
 import { useImageDialog } from '../model/useImageDialog';
 
 import { GallerySequence } from './GallerySequence';
@@ -81,6 +86,7 @@ export const ProductGallery = ({ view }: ProductGalleryProps): ReactElement => {
   const dialog = useImageDialog(images.length);
   const shape = galleryShape(view);
   const composition = galleryComposition(view);
+  const secondaryLayout = gallerySecondaryLayout(view);
   const primaryIndex = 0;
   const secondaryOffset = view.primary === null ? 0 : 1;
   const secondaryColumns =
@@ -89,6 +95,12 @@ export const ProductGallery = ({ view }: ProductGalleryProps): ReactElement => {
       : view.secondary.length === 2
         ? 'sm:grid-cols-2'
         : '';
+  const secondaryListClassName =
+    secondaryLayout === 'masonry'
+      ? 'columns-1 gap-x-(--layout-grid-gap-md) sm:columns-2 lg:columns-3'
+      : `grid gap-(--layout-grid-gap-md) ${secondaryColumns}`;
+  const secondaryItemClassName =
+    secondaryLayout === 'masonry' ? 'mb-(--layout-grid-gap-md) break-inside-avoid' : '';
 
   return (
     <div
@@ -106,9 +118,9 @@ export const ProductGallery = ({ view }: ProductGalleryProps): ReactElement => {
         />
       )}
       {view.secondary.length === 0 ? null : (
-        <ul className={`grid gap-(--layout-grid-gap-md) ${secondaryColumns}`}>
+        <ul className={secondaryListClassName} data-gallery-secondary-layout={secondaryLayout}>
           {view.secondary.map((image, offset) => (
-            <li key={image.id}>
+            <li key={image.id} className={secondaryItemClassName}>
               <GalleryFigure
                 image={image}
                 index={secondaryOffset + offset}
@@ -129,6 +141,7 @@ export const ProductGallery = ({ view }: ProductGalleryProps): ReactElement => {
         images={images}
         index={dialog.index}
         labels={labels}
+        presentation={view.presentation}
         onClose={() => dialog.close()}
         onDialogClose={dialog.onDialogClose}
         onPrevious={dialog.showPrevious}

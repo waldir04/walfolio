@@ -9,6 +9,7 @@ import type { ProcessItemView } from '../../model/presenters';
 
 export type ProductProcessProps = {
   readonly heading: string;
+  readonly intro?: string | null;
   readonly items: readonly ProcessItemView[];
 };
 
@@ -17,12 +18,21 @@ export type ProductProcessProps = {
  * order; no methodology, metric, or ceremony is fabricated. Each stage renders only approved copy
  * and an existing approved artifact link.
  */
-export const ProductProcess = ({ heading, items }: ProductProcessProps): ReactElement => {
+export const ProductProcess = ({
+  heading,
+  intro = null,
+  items,
+}: ProductProcessProps): ReactElement => {
   const messages = useMessages();
 
   return (
     <SectionShell id="process" labelledBy="process-heading" surface="light" topBoundary="straight">
       <SectionHeader headingId="process-heading" heading={heading} variant="split" />
+      {intro === null ? null : (
+        <p data-process-intro="true" className="mt-(--space-5) text-md text-text-muted">
+          {intro}
+        </p>
+      )}
       <ol className="mt-(--space-6) flex flex-col gap-(--space-6)">
         {items.map((item, index) => (
           <li

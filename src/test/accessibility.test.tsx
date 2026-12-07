@@ -420,3 +420,42 @@ describe('Walday production accessibility', () => {
     expect(dialog.querySelector('img')?.getAttribute('alt')).not.toBe('');
   });
 });
+
+describe('Walplay production accessibility', () => {
+  it.each(['en', 'es'] as const)('has no axe violations in %s', async (locale) => {
+    const { container } = renderWithProviders(<ProductPage productId="walplay" />, {
+      localeProviderProps: { initialLocale: locale },
+    });
+
+    const results = await runAxe(container);
+
+    expect(results.violations).toEqual([]);
+    expect(screen.getAllByRole('main')).toHaveLength(1);
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(container.querySelectorAll('[data-architecture-node]')).toHaveLength(5);
+    expect(container.querySelectorAll('#gallery [data-gallery-image]')).toHaveLength(7);
+  });
+
+  it('has no axe violations on the open Walplay width-scroll-zoom lightbox', async () => {
+    const { container } = renderWithProviders(<ProductPage productId="walplay" />);
+    const opener = container.querySelector<HTMLButtonElement>(
+      '#gallery button[aria-label^="Enlarge screenshot"]',
+    );
+
+    if (opener === null) {
+      throw new Error('Expected a gallery opener');
+    }
+
+    fireEvent.click(opener);
+
+    const dialog = screen.getByRole('dialog', { name: 'Enlarged screenshot' });
+    const results = await runAxe(dialog);
+
+    expect(results.violations).toEqual([]);
+    expect(dialog).toHaveAttribute('data-lightbox-presentation', 'width-scroll-zoom');
+    expect(screen.getByRole('region', { name: 'Scrollable screenshot' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Enlarge image' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Return to fitted view' })).toBeInTheDocument();
+    expect(dialog.querySelector('img')?.getAttribute('alt')).not.toBe('');
+  });
+});

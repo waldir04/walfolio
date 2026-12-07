@@ -173,7 +173,11 @@ describe('Walday production content', () => {
       ...(content.architectureDiagram === null ? [] : [content.architectureDiagram]),
     ];
 
-    expect(productEvidence.length).toBe(18);
+    const waldayEvidence = productEvidence.filter((record) =>
+      record.subjectId.startsWith('walday-'),
+    );
+
+    expect(waldayEvidence).toHaveLength(18);
 
     for (const claim of claims) {
       expect(claim.evidenceId).not.toBeNull();
@@ -181,7 +185,7 @@ describe('Walday production content', () => {
       expect(isApproved(claim.approval)).toBe(true);
     }
 
-    for (const record of productEvidence) {
+    for (const record of waldayEvidence) {
       expect(record.source).toContain('docs/content/walday-content-v1.md v1.1');
       expect(record.verifiedOn).toBe('2026-12-04');
       expect(record.approvalReference).toBe('v1.1');

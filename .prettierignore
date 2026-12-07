@@ -5,6 +5,9 @@ package-lock.json
 .specify/
 specs/
 docs/design/references/
+# Approved content source documents are authority documents and are not reformatted by tooling.
+docs/content/walplay-content-en-v1.md
+docs/content/walplay-content-es-v1.md
 
 # Pre-existing files are outside the foundation's formatting scope; they are ignored
 # individually rather than mass-reformatted (tasks.md T005).

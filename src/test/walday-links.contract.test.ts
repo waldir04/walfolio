@@ -5,12 +5,12 @@ import { derivePublication } from '@/pages/product/model/publication';
 import { productContent, productEvidence } from '@/pages/product/model/content';
 import { resolveMessages } from '@/shared/i18n/es';
 
-import { toProjectLinkViews } from '@/pages/product/model/presenters';
+import { toProductionLinkRows } from '@/pages/product/model/presenters';
 
 const messages = resolveMessages('en');
 
 describe('Walday project links and publication contract', () => {
-  it('enables the approved source link and keeps the demo pending', () => {
+  it('enables the approved GitHub card and keeps the demo pending', () => {
     const source = productContent.walday.links.find((link) => link.kind === 'source');
     const demo = productContent.walday.links.find((link) => link.kind === 'demo');
 
@@ -22,10 +22,18 @@ describe('Walday project links and publication contract', () => {
     expect(demo?.lastVerified).toBeNull();
     expect(demo?.approval.status).toBe('pending');
 
-    const rows = toProjectLinkViews(productContent.walday, messages);
+    const rows = toProductionLinkRows(productContent.walday, messages, 'Walday');
 
     expect(rows).toHaveLength(1);
-    expect(rows[0]?.id).toBe('walday-link-source');
+    expect(rows[0]).toMatchObject({
+      status: 'link',
+      id: 'walday-link-source',
+      cardLabel: 'GitHub',
+      description: 'Explore the source code and development history.',
+      icon: 'github',
+      href: 'https://github.com/waldir04/walday',
+      accessibleName: 'GitHub, Walday, opens in a new tab',
+    });
   });
 
   it('keeps Walday unpublished while owner gates remain open', () => {

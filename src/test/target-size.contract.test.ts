@@ -27,6 +27,7 @@ const targetSources = [
   'features/video-introductions/ui/VideoPlayer.tsx',
   'shared/ui/ProductCard.tsx',
   'pages/product/ui/sections/ProductHero.tsx',
+  'pages/product/ui/sections/ProductLinkCard.tsx',
   'features/product-gallery/ui/ProductGallery.tsx',
   'features/product-gallery/ui/ImageLightbox.tsx',
 ];

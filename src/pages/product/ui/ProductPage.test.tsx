@@ -261,10 +261,10 @@ describe('ProductPage', () => {
 
     if (links !== null) {
       const scope = within(links as HTMLElement);
-      expect(scope.getByRole('link', { name: /Source code/ })).toHaveAttribute(
-        'href',
-        'https://example.test/walday/source',
-      );
+      const source = scope.getByRole('link', { name: /GitHub/ });
+
+      expect(source).toHaveAttribute('data-project-link-card');
+      expect(source).toHaveAttribute('href', 'https://example.test/walday/source');
       expect(scope.queryByText(getMessage(messages, 'product.linkKinds.demo'))).toBeNull();
       expect(scope.queryAllByRole('link')).toHaveLength(1);
     }

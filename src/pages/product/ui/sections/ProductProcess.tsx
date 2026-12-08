@@ -5,6 +5,7 @@ import { ButtonLink } from '@/shared/ui/ButtonLink';
 import { SectionHeader } from '@/shared/ui/SectionHeader';
 import { SectionShell } from '@/shared/ui/SectionShell';
 
+import { splitParagraphs } from '../../model/paragraphs';
 import type { ProcessItemView } from '../../model/presenters';
 
 export type ProductProcessProps = {
@@ -16,7 +17,7 @@ export type ProductProcessProps = {
 /**
  * Process region as an ordered editorial sequence. The stage number comes from the resolved source
  * order; no methodology, metric, or ceremony is fabricated. Each stage renders only approved copy
- * and an existing approved artifact link.
+ * and an existing approved artifact link. The introduction preserves approved paragraph breaks.
  */
 export const ProductProcess = ({
   heading,
@@ -24,14 +25,20 @@ export const ProductProcess = ({
   items,
 }: ProductProcessProps): ReactElement => {
   const messages = useMessages();
+  const introParagraphs = intro === null ? [] : splitParagraphs(intro);
 
   return (
     <SectionShell id="process" labelledBy="process-heading" surface="light" topBoundary="straight">
       <SectionHeader headingId="process-heading" heading={heading} variant="split" />
-      {intro === null ? null : (
-        <p data-process-intro="true" className="mt-(--space-5) text-md text-text-muted">
-          {intro}
-        </p>
+      {introParagraphs.length === 0 ? null : (
+        <div
+          data-process-intro="true"
+          className="mt-(--space-5) flex flex-col gap-(--space-3) text-md text-text-muted"
+        >
+          {introParagraphs.map((paragraph, index) => (
+            <p key={`${index}-${paragraph.slice(0, 24)}`}>{paragraph}</p>
+          ))}
+        </div>
       )}
       <ol className="mt-(--space-6) flex flex-col gap-(--space-6)">
         {items.map((item, index) => (

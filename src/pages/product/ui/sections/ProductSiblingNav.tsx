@@ -4,6 +4,8 @@ import { ButtonLink, type LinkView } from '@/shared/ui/ButtonLink';
 import { SectionHeader } from '@/shared/ui/SectionHeader';
 import { SectionShell } from '@/shared/ui/SectionShell';
 
+import { splitParagraphs } from '../../model/paragraphs';
+
 export type ProductSiblingNavProps = {
   readonly heading: string;
   /** Approved Explore Wal Ecosystem copy; rendered even without a sibling detail link. */
@@ -11,23 +13,31 @@ export type ProductSiblingNavProps = {
   readonly link: LinkView | null;
 };
 
-/** Ecosystem region: approved copy plus an optional sibling link only when it is published. */
+/** Ecosystem region: approved paragraphs plus an optional sibling link only when it is published. */
 export const ProductSiblingNav = ({
   heading,
   ecosystem,
   link,
-}: ProductSiblingNavProps): ReactElement => (
-  <SectionShell id="sibling" labelledBy="sibling-heading" surface="light" topBoundary="straight">
-    <SectionHeader headingId="sibling-heading" heading={heading} variant="split" />
-    {ecosystem === null ? null : (
-      <p className="mt-(--space-5) max-w-(--layout-faq-measure) text-md text-text-muted">
-        {ecosystem}
-      </p>
-    )}
-    {link === null ? null : (
-      <div className="mt-(--space-5)">
-        <ButtonLink {...link} variant="secondary" />
-      </div>
-    )}
-  </SectionShell>
-);
+}: ProductSiblingNavProps): ReactElement => {
+  const paragraphs = ecosystem === null ? [] : splitParagraphs(ecosystem);
+
+  return (
+    <SectionShell id="sibling" labelledBy="sibling-heading" surface="light" topBoundary="straight">
+      <SectionHeader headingId="sibling-heading" heading={heading} variant="split" />
+      {paragraphs.length === 0 ? null : (
+        <div className="mt-(--space-5) flex max-w-(--layout-faq-measure) flex-col gap-(--space-4)">
+          {paragraphs.map((paragraph, index) => (
+            <p key={`${index}-${paragraph.slice(0, 24)}`} className="text-md text-text-muted">
+              {paragraph}
+            </p>
+          ))}
+        </div>
+      )}
+      {link === null ? null : (
+        <div className="mt-(--space-5)">
+          <ButtonLink {...link} variant="secondary" />
+        </div>
+      )}
+    </SectionShell>
+  );
+};

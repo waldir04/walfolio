@@ -183,6 +183,39 @@ describe('product page navigation contract', () => {
     expect(siblingLink?.textContent).toBe('Explore Walplay');
   });
 
+  it('renders the ecosystem region copy-only after Project Links and before the footer', () => {
+    const { container } = renderWithProviders(<ProductPage productId="walday" />);
+    const main = container.querySelector('main');
+
+    if (main === null) {
+      throw new Error('Expected a main landmark');
+    }
+
+    const sectionIds = Array.from(main.querySelectorAll(':scope > section')).map(
+      (section) => section.id,
+    );
+
+    expect(sectionIds.indexOf('sibling')).toBe(sectionIds.indexOf('links') + 1);
+    expect(sectionIds.at(-1)).toBe('sibling');
+
+    const sibling = container.querySelector('#sibling');
+
+    if (sibling === null) {
+      throw new Error('Expected the ecosystem region');
+    }
+
+    expect(sibling.querySelector('#sibling-heading')).toHaveTextContent(
+      'Explore the Wal Ecosystem',
+    );
+    expect(sibling.textContent).toContain(
+      'Walday is part of the Wal ecosystem, a collection of independent projects',
+    );
+    expect(sibling.querySelectorAll('p')).toHaveLength(5);
+    expect(sibling.querySelector('a[href]')).toBeNull();
+    expect(sibling.querySelector('a[href*="/products/walday"]')).toBeNull();
+    expect(sibling.querySelector('a[href*="/products/walplay"]')).toBeNull();
+  });
+
   it('adds rel safety to every new-context product link', () => {
     const { container } = renderProduct();
 

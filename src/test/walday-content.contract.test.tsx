@@ -96,6 +96,60 @@ describe('Walday production content', () => {
     expect(view.process[3]?.body).toContain('automated frontend and backend tests');
   });
 
+  it('resolves the approved five-paragraph ecosystem copy in both locales', () => {
+    for (const locale of ['en', 'es'] as const) {
+      const view = viewFor(locale);
+      const ecosystem = view.ecosystem;
+
+      expect(ecosystem).not.toBeNull();
+      expect(ecosystem?.split(/\n\n/)).toHaveLength(5);
+
+      if (locale === 'en') {
+        expect(ecosystem).toContain(
+          'Walday is part of the Wal ecosystem, a collection of independent projects',
+        );
+        expect(ecosystem).toContain(
+          'Walplay is another project within the ecosystem, focused on entertainment discovery and personal organization.',
+        );
+        expect(ecosystem?.trim().endsWith('as they become available.')).toBe(true);
+      } else {
+        expect(ecosystem).toContain(
+          'Walday forma parte del ecosistema Wal, una colección de proyectos independientes',
+        );
+        expect(ecosystem).toContain(
+          'Walplay es otro proyecto del ecosistema, enfocado en el descubrimiento de entretenimiento y la organización personal.',
+        );
+        expect(ecosystem?.trim().endsWith('a medida que estén disponibles.')).toBe(true);
+      }
+    }
+  });
+
+  it('resolves the approved three-paragraph process introduction in both locales', () => {
+    for (const locale of ['en', 'es'] as const) {
+      const view = viewFor(locale);
+      const intro = view.processIntro;
+
+      expect(intro).not.toBeNull();
+      expect(intro?.split(/\n\n/)).toHaveLength(3);
+
+      if (locale === 'en') {
+        expect(intro).toContain(
+          'Walday was developed through an iterative process that combined product definition, user experience exploration, technical planning, implementation, and continuous improvement.',
+        );
+        expect(intro).toContain('The project used Spec-Driven Development');
+        expect(intro).toContain('integrating product definition, architectural decisions');
+      } else {
+        expect(intro).toContain(
+          'Walday se desarrolló mediante un proceso iterativo que combinó la definición del producto, la exploración de la experiencia de usuario, la planificación técnica, la implementación y la mejora continua.',
+        );
+        expect(intro).toContain('El proyecto utilizó Spec-Driven Development');
+        expect(intro).toContain(
+          'integrando la definición del producto, las decisiones de arquitectura',
+        );
+      }
+    }
+  });
+
   it('renders four approved locale-specific screenshots with distinct descriptions', () => {
     const english = viewFor('en');
     const spanish = viewFor('es');

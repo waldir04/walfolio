@@ -121,6 +121,24 @@ export type ProjectLinkView = {
   readonly lastVerified: string;
 };
 
+export type ProjectLinkIcon = 'github' | 'link';
+
+export type ProjectLinkCardView = {
+  readonly id: string;
+  readonly kind: ProjectLinkKind;
+  readonly kindLabel: string;
+  readonly label: string;
+  readonly cardLabel: string;
+  readonly description: string | null;
+  readonly href: string;
+  readonly external: boolean;
+  readonly newContext: boolean;
+  readonly lastVerified: string;
+  readonly icon: ProjectLinkIcon;
+  readonly projectName: string;
+  readonly accessibleName: string;
+};
+
 const copyText = (copy: LocalizedCopy | null, messages: Messages): string | null =>
   isApprovedCopy(copy) ? getMessage(messages, copy.key) : null;
 
@@ -457,6 +475,70 @@ const linkDisplayLabel = (link: ProjectLink, messages: Messages): string => {
   return getMessage(messages, link.labelKey);
 };
 
+/** Card primary label precedence: explicit card label, descriptive label, then kind label. */
+const linkCardLabel = (link: ProjectLink, messages: Messages): string => {
+  if (link.cardLabelKey !== undefined && link.cardLabelKey !== null) {
+    const cardLabel = safeMessage(messages, link.cardLabelKey);
+
+    if (cardLabel !== null) {
+      return cardLabel;
+    }
+  }
+
+  return linkDisplayLabel(link, messages);
+};
+
+const linkDescription = (link: ProjectLink, messages: Messages): string | null =>
+  link.descriptionKey === undefined || link.descriptionKey === null
+    ? null
+    : safeMessage(messages, link.descriptionKey);
+
+const linkIcon = (link: ProjectLink): ProjectLinkIcon =>
+  link.cardLabelKey === 'product.linkCards.github.label' ||
+  (link.kind === 'source' && link.href !== null && /^https?:\/\/github\.com\//.test(link.href))
+    ? 'github'
+    : 'link';
+
+const linkAccessibleName = (
+  link: ProjectLink,
+  cardLabel: string,
+  projectName: string,
+  messages: Messages,
+): string => {
+  const newContext =
+    link.external && link.newContext
+      ? `, ${getMessage(messages, 'common.externalNewContext')}`
+      : '';
+
+  return `${cardLabel}, ${projectName}${newContext}`;
+};
+
+/** Approved project-link card views; pending or unrepresentable records never appear. */
+export const toProjectLinkCardViews = (
+  content: ProductDetailContent,
+  messages: Messages,
+  projectName: string,
+): readonly ProjectLinkCardView[] =>
+  content.links.filter(renderableLink).map<ProjectLinkCardView>((link) => {
+    const cardLabel = linkCardLabel(link, messages);
+
+    return {
+      id: link.id,
+      kind: link.kind,
+      kindLabel: getMessage(messages, `product.linkKinds.${link.kind}`),
+      label: linkDisplayLabel(link, messages),
+      cardLabel,
+      description: linkDescription(link, messages),
+      href: link.href,
+      external: link.external,
+      newContext: link.newContext,
+      lastVerified: link.lastVerified,
+      icon: linkIcon(link),
+      projectName,
+      accessibleName: linkAccessibleName(link, cardLabel, projectName, messages),
+    };
+  });
+
 export const toProjectLinkViews = (
   content: ProductDetailContent,
   messages: Messages,
@@ -682,17 +764,26 @@ export type ProjectLinkRow =
   | {
       readonly status: 'link';
       readonly id: string;
+      readonly kind: ProjectLinkKind;
       readonly kindLabel: string;
       readonly label: string;
+      readonly cardLabel: string;
+      readonly description: string | null;
       readonly href: string;
       readonly external: boolean;
       readonly newContext: boolean;
+      readonly lastVerified: string;
+      readonly icon: ProjectLinkIcon;
+      readonly projectName: string;
+      readonly accessibleName: string;
     }
   | {
       readonly status: 'example';
       readonly id: string;
       readonly kindLabel: string;
       readonly label: string;
+      readonly description: string | null;
+      readonly icon: ProjectLinkIcon;
       readonly marker: string;
     };
 
@@ -700,13 +791,9 @@ export type ProjectLinkRow =
 export const toProductionLinkRows = (
   content: ProductDetailContent,
   messages: Messages,
+  projectName: string,
 ): readonly ProjectLinkRow[] =>
-  content.links.filter(renderableLink).map<ProjectLinkRow>((link) => ({
+  toProjectLinkCardViews(content, messages, projectName).map<ProjectLinkRow>((card) => ({
     status: 'link',
-    id: link.id,
-    kindLabel: getMessage(messages, `product.linkKinds.${link.kind}`),
-    label: linkDisplayLabel(link, messages),
-    href: link.href,
-    external: link.external,
-    newContext: link.newContext,
+    ...card,
   }));

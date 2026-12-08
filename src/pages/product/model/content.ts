@@ -84,6 +84,10 @@ export type ProjectLink = {
   readonly labelKey: TranslationKey;
   /** Optional descriptive visible label; falls back to `labelKey` when absent. */
   readonly displayLabelKey?: TranslationKey | null;
+  /** Optional card primary label; takes precedence over `displayLabelKey` and `labelKey`. */
+  readonly cardLabelKey?: TranslationKey | null;
+  /** Optional visible card description; omitted when absent. */
+  readonly descriptionKey?: TranslationKey | null;
   readonly href: string | null;
   readonly external: boolean;
   readonly newContext: boolean;
@@ -196,8 +200,14 @@ const waldayContent: ProductDetailContent = {
     key: 'walday.overview.body',
     approval: approved('v1.1'),
   },
-  processIntro: null,
-  ecosystem: null,
+  processIntro: {
+    key: 'walday.process.intro',
+    approval: approved('spec-011:2026-12-07'),
+  },
+  ecosystem: {
+    key: 'walday.ecosystem',
+    approval: approved('spec-011:2026-12-07'),
+  },
   capabilities: [
     {
       id: 'walday-cap-task-management',
@@ -396,6 +406,8 @@ const waldayContent: ProductDetailContent = {
       id: 'walday-link-source',
       kind: 'source',
       labelKey: 'product.linkKinds.source',
+      cardLabelKey: 'product.linkCards.github.label',
+      descriptionKey: 'product.linkCards.github.description',
       href: 'https://github.com/waldir04/walday',
       external: true,
       newContext: true,
@@ -406,6 +418,8 @@ const waldayContent: ProductDetailContent = {
       id: 'walday-link-demo',
       kind: 'demo',
       labelKey: 'product.linkKinds.demo',
+      cardLabelKey: 'product.linkCards.demo.label',
+      descriptionKey: 'product.linkCards.demo.description',
       href: null,
       external: true,
       newContext: true,
@@ -507,7 +521,7 @@ const waldayContent: ProductDetailContent = {
     },
   ],
   gallerySequences: [],
-  galleryPresentation: 'fit',
+  galleryPresentation: 'width-scroll-zoom',
   metadata: pageMetadata.walday,
   approval: approved('v1.1'),
 };
@@ -787,6 +801,8 @@ const walplayContent: ProductDetailContent = {
       id: 'walplay-link-source',
       kind: 'source',
       labelKey: 'product.linkKinds.source',
+      cardLabelKey: 'product.linkCards.github.label',
+      descriptionKey: 'product.linkCards.github.description',
       href: 'https://github.com/waldir04/walplay',
       external: true,
       newContext: true,
@@ -797,6 +813,8 @@ const walplayContent: ProductDetailContent = {
       id: 'walplay-link-demo',
       kind: 'demo',
       labelKey: 'product.linkKinds.demo',
+      cardLabelKey: 'product.linkCards.demo.label',
+      descriptionKey: 'product.linkCards.demo.description',
       href: null,
       external: true,
       newContext: true,

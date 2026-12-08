@@ -14,7 +14,7 @@ const renderWalplay = () =>
   });
 
 describe('Walplay project links and publication posture', () => {
-  it('renders only the approved Source link with safe external behavior', () => {
+  it('renders only the approved GitHub card with safe external behavior', () => {
     const { container } = renderWalplay();
     const links = container.querySelector('#links');
 
@@ -22,13 +22,19 @@ describe('Walplay project links and publication posture', () => {
       throw new Error('Expected the project links region');
     }
 
-    const source = within(links as HTMLElement).getByRole('link', { name: /Source code/ });
+    const scope = within(links as HTMLElement);
+    const source = scope.getByRole('link', {
+      name: 'GitHub, Walplay, opens in a new tab',
+    });
 
     expect(source).toHaveAttribute('href', 'https://github.com/waldir04/walplay');
     expect(source).toHaveAttribute('target', '_blank');
     expect(source).toHaveAttribute('rel', 'noopener noreferrer');
     expect(source).toHaveAttribute('data-external', 'true');
-    expect(within(links as HTMLElement).getAllByRole('link')).toHaveLength(1);
+    expect(source).toHaveAttribute('data-project-link-card');
+    expect(scope.getAllByRole('link')).toHaveLength(1);
+    expect(links.textContent).toContain('Explore the source code and development history.');
+    expect(links.textContent).not.toContain('Source code');
   });
 
   it('omits the Live Demo row and any placeholder destination', () => {

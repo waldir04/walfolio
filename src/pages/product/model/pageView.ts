@@ -213,7 +213,7 @@ export const resolveProductionPageView = (input: ProductionViewInput): ProductPa
     architecture: toArchitectureDiagramView(content.architectureDiagram, messages, evidence),
     technical: toTechnicalGroups(content, messages, evidence),
     process: toProcessViews(content, messages, evidence),
-    links: toProductionLinkRows(content, messages),
+    links: toProductionLinkRows(content, messages, introduction.name),
     backLink: {
       id: 'product-back',
       label: getMessage(messages, 'product.backToEcosystem'),

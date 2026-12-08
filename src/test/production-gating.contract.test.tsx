@@ -119,7 +119,7 @@ describe('production product gating', () => {
     expect(container.querySelector('[data-link-example]')).toBeNull();
   });
 
-  it('conveys status, capability state, and link kind in text, not color alone', () => {
+  it('conveys status, capability state, and link destination in text, not color alone', () => {
     const view = resolveProductionPageView({
       messages,
       productId: 'walday',
@@ -131,7 +131,7 @@ describe('production product gating', () => {
 
     expect(container.textContent).toContain('Implemented');
     expect(container.textContent).toContain('Planned');
-    expect(container.textContent).toContain('Source code');
+    expect(container.querySelector('[data-project-link-card]')).not.toBeNull();
     expect(container.querySelector('[data-review-status]')).toBeNull();
   });
 

@@ -3,6 +3,7 @@ import type { ReactElement } from 'react';
 import { describe, expect, it } from 'vitest';
 
 import { ProductPage } from '@/pages/product';
+import { productContent } from '@/pages/product/model/content';
 import { useLocale } from '@/shared/i18n/locale';
 import { renderWithProviders } from '@/test/render';
 
@@ -37,6 +38,10 @@ const LocaleHarness = (): ReactElement => {
 };
 
 describe('Walplay seven-screenshot gallery contract', () => {
+  it('keeps the approved width-scroll-zoom presentation', () => {
+    expect(productContent.walplay.galleryPresentation).toBe('width-scroll-zoom');
+  });
+
   it('renders seven English captures in the approved order as one asymmetric gallery', () => {
     const { container } = renderWalplay('en');
     const images = galleryImages(container);

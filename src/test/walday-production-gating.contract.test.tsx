@@ -47,10 +47,10 @@ describe('Walday production gating', () => {
     expect(screen.queryByText(/testimonial/i)).toBeNull();
     expect(screen.queryByText(/trusted by/i)).toBeNull();
     expect(screen.queryByText(/%/)).toBeNull();
-    expect(screen.getByRole('link', { name: /Source code/ })).toHaveAttribute(
-      'href',
-      'https://github.com/waldir04/walday',
-    );
+    expect(
+      screen.getByRole('link', { name: 'GitHub, Walday, opens in a new tab' }),
+    ).toHaveAttribute('href', 'https://github.com/waldir04/walday');
+    expect(screen.getByRole('link', { name: /GitHub/ })).toHaveAttribute('data-project-link-card');
   });
 
   it('does not render English fallback copy inside the Spanish production view', () => {

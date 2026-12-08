@@ -20,6 +20,7 @@ import {
   toMediaView,
   toOverviewText,
   toProcessViews,
+  toProductionLinkRows,
   toProjectLinkViews,
   toTechnicalGroups,
 } from './presenters';
@@ -390,6 +391,78 @@ describe('project link presenter', () => {
     const sourceless: ProjectLink = { ...link, href: null };
     expect(toProjectLinkViews({ ...waldayContentFixture, links: [sourceless] }, messages)).toEqual(
       [],
+    );
+  });
+});
+
+describe('project link card presenter', () => {
+  it('resolves the card label, description, icon, and accessible name for a GitHub source', () => {
+    const rows = toProductionLinkRows(productContent.walday, messages, 'Walday');
+    const row = rows[0];
+
+    expect(row?.status).toBe('link');
+
+    if (row?.status !== 'link') {
+      throw new Error('Expected an approved link row');
+    }
+
+    expect(row.cardLabel).toBe(getMessage(messages, 'product.linkCards.github.label'));
+    expect(row.description).toBe(getMessage(messages, 'product.linkCards.github.description'));
+    expect(row.icon).toBe('github');
+    expect(row.projectName).toBe('Walday');
+    expect(row.accessibleName).toBe('GitHub, Walday, opens in a new tab');
+    expect(row.kindLabel).toBe(getMessage(messages, 'product.linkKinds.source'));
+  });
+
+  it('prefers cardLabelKey, then displayLabelKey, then the kind label', () => {
+    const [cardLabel, displayLabel, kindFallback] = toProductionLinkRows(
+      {
+        ...walplayContentFixture,
+        links: [
+          {
+            ...(walplayContentFixture.links[0] as ProjectLink),
+            cardLabelKey: 'product.linkCards.demo.label',
+          },
+          descriptiveProjectLink,
+          walplayContentFixture.links[1] as ProjectLink,
+        ],
+      },
+      messages,
+      'Walplay',
+    );
+
+    expect(cardLabel?.status === 'link' ? cardLabel.cardLabel : null).toBe(
+      getMessage(messages, 'product.linkCards.demo.label'),
+    );
+    expect(displayLabel?.status === 'link' ? displayLabel.cardLabel : null).toBe(
+      getMessage(messages, 'product.featuresHeading'),
+    );
+    expect(kindFallback?.status === 'link' ? kindFallback.cardLabel : null).toBe(
+      getMessage(messages, 'product.linkKinds.docs'),
+    );
+    expect(kindFallback?.status === 'link' ? kindFallback.icon : null).toBe('link');
+  });
+
+  it('omits a description when no descriptionKey is approved', () => {
+    const rows = toProductionLinkRows(
+      { ...waldayContentFixture, links: [descriptiveProjectLink] },
+      messages,
+      'Walday',
+    );
+
+    expect(rows[0]?.status === 'link' ? rows[0].description : 'missing').toBeNull();
+  });
+
+  it('composes the accessible name in the active locale', () => {
+    const spanish = resolveMessages('es');
+    const rows = toProductionLinkRows(productContent.walday, spanish, 'Walday');
+    const row = rows[0];
+
+    expect(row?.status === 'link' ? row.accessibleName : null).toBe(
+      `GitHub, Walday, ${getMessage(spanish, 'common.externalNewContext')}`,
+    );
+    expect(row?.status === 'link' ? row.description : null).toBe(
+      getMessage(spanish, 'product.linkCards.github.description'),
     );
   });
 });

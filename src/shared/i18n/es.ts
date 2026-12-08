@@ -143,6 +143,8 @@ export const es: DeepPartialMessages<typeof en> = {
       },
     },
     process: {
+      intro:
+        'Walday se desarrolló mediante un proceso iterativo que combinó la definición del producto, la exploración de la experiencia de usuario, la planificación técnica, la implementación y la mejora continua.\n\nEl proyecto utilizó Spec-Driven Development para traducir las necesidades del producto en especificaciones estructuradas y planes de implementación, manteniendo alineados los requisitos funcionales, las decisiones técnicas y el desarrollo. Este enfoque permitió el desarrollo progresivo de una aplicación de planificación diaria, con especial atención a la experiencia de usuario, la organización de tareas y compromisos, y la claridad de la información presentada.\n\nEl proyecto se desarrolló de manera independiente, integrando la definición del producto, las decisiones de arquitectura, la implementación, las pruebas y el refinamiento de la experiencia dentro de un mismo proceso de desarrollo.',
       discovery: {
         title: 'Descubrimiento y planificación',
         body: 'El trabajo inicial se centró en identificar el problema de la planificación cotidiana y definir los objetivos principales del producto.\n\nLos requisitos y las decisiones de producto se organizaron progresivamente para establecer un alcance claro y guiar la implementación.',
@@ -160,6 +162,8 @@ export const es: DeepPartialMessages<typeof en> = {
         body: 'Las pruebas y el refinamiento formaron parte del proceso de desarrollo.\n\nEl proyecto incluye pruebas automatizadas de frontend y backend, junto con mejoras iterativas del comportamiento y la fiabilidad de la aplicación.\n\nEl proceso sigue siendo exploratorio e iterativo, en lugar de seguir una metodología rígida y predefinida.',
       },
     },
+    ecosystem:
+      'Walday forma parte del ecosistema Wal, una colección de proyectos independientes creados para explorar el desarrollo de productos, la tecnología y las experiencias de usuario.\n\nCada proyecto tiene su propio propósito e identidad, aunque comparten el interés por construir productos digitales bien pensados.\n\nWalplay es otro proyecto del ecosistema, enfocado en el descubrimiento de entretenimiento y la organización personal.\n\nWalfolio reúne estos proyectos mediante un portafolio personal que presenta su propósito, proceso de desarrollo y fundamentos técnicos.\n\nExplora otros proyectos del ecosistema Wal a medida que estén disponibles.',
     architecture: {
       title: 'Diagrama de arquitectura',
       description: 'Los cuatro componentes arquitectónicos principales y sus relaciones.',
@@ -449,6 +453,16 @@ export const es: DeepPartialMessages<typeof en> = {
       docs: 'Documentación',
       other: 'Otro',
     },
+    linkCards: {
+      github: {
+        label: 'GitHub',
+        description: 'Explora el código fuente y el historial de desarrollo.',
+      },
+      demo: {
+        label: 'Demo en vivo',
+        description: 'Explora la aplicación desplegada.',
+      },
+    },
   },
 };
 
@@ -506,6 +520,10 @@ export const approvedSpanishStructuralKeys: readonly string[] = [
   'product.galleryPrevious',
   'product.gallerySequenceLabel',
   'product.galleryViewerLabel',
+  'product.linkCards.demo.description',
+  'product.linkCards.demo.label',
+  'product.linkCards.github.description',
+  'product.linkCards.github.label',
   'product.linkKinds.demo',
   'product.linkKinds.docs',
   'product.linkKinds.other',
@@ -529,6 +547,7 @@ export const approvedSpanishStructuralKeys: readonly string[] = [
   'walday.architecture.nodes.openMeteo.label',
   'walday.architecture.nodes.storage.label',
   'walday.architecture.title',
+  'walday.ecosystem',
   'walday.capabilities.authentication.title',
   'walday.capabilities.available-time.description',
   'walday.capabilities.available-time.title',
@@ -553,6 +572,7 @@ export const approvedSpanishStructuralKeys: readonly string[] = [
   'walday.gallery.tasks.alt',
   'walday.gallery.tasks.caption',
   'walday.overview.body',
+  'walday.process.intro',
   'walday.process.design.body',
   'walday.process.design.title',
   'walday.process.development.body',

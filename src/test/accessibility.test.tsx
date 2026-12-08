@@ -401,7 +401,7 @@ describe('Walday production accessibility', () => {
     expect(container.querySelectorAll('#gallery [data-gallery-image]')).toHaveLength(4);
   });
 
-  it('has no axe violations on the open Walday production lightbox', async () => {
+  it('has no axe violations on the open Walday width-scroll-zoom lightbox', async () => {
     const { container } = renderWithProviders(<ProductPage productId="walday" />);
     const opener = container.querySelector<HTMLButtonElement>(
       '#gallery button[aria-label^="Enlarge screenshot"]',
@@ -417,6 +417,13 @@ describe('Walday production accessibility', () => {
     const results = await runAxe(dialog);
 
     expect(results.violations).toEqual([]);
+    expect(dialog).toHaveAttribute('data-lightbox-presentation', 'width-scroll-zoom');
+    expect(screen.getByRole('region', { name: 'Scrollable screenshot' })).toHaveAttribute(
+      'tabindex',
+      '0',
+    );
+    expect(screen.getByRole('button', { name: 'Enlarge image' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Return to fitted view' })).toBeInTheDocument();
     expect(dialog.querySelector('img')?.getAttribute('alt')).not.toBe('');
   });
 });

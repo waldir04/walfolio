@@ -178,6 +178,8 @@ export const resolvePreviewProductPage = ({
     id: `preview-${productId}-link-${index + 1}`,
     kindLabel: link.kindLabel,
     label: link.label,
+    description: null,
+    icon: 'link',
     marker: copy.statusMarker,
   }));
 

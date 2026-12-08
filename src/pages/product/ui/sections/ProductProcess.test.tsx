@@ -82,4 +82,42 @@ describe('ProductProcess', () => {
 
     expect(container.querySelectorAll('li')).toHaveLength(0);
   });
+
+  it('renders the introduction as paragraph blocks before the ordered stages', () => {
+    const items = [{ id: 'stage-1', title: 'First stage', body: 'First body', artifact: null }];
+    const intro = 'First intro block.\n\nSecond intro block.\n\nThird intro block.';
+    const { container } = renderWithProviders(
+      <ProductProcess
+        heading={getMessage(messages, 'product.processHeading')}
+        intro={intro}
+        items={items}
+      />,
+    );
+
+    const wrapper = container.querySelector('[data-process-intro="true"]');
+    const list = container.querySelector('ol');
+
+    expect(wrapper).not.toBeNull();
+    expect(wrapper?.querySelectorAll('p')).toHaveLength(3);
+    expect(wrapper?.textContent).toContain('First intro block.');
+    expect(wrapper?.textContent).toContain('Third intro block.');
+    expect(wrapper?.tagName).toBe('DIV');
+    expect(
+      (wrapper as Element).compareDocumentPosition(list as Node) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(wrapper?.className).toContain('text-md');
+    expect(wrapper?.className).toContain('text-text-muted');
+  });
+
+  it('omits the introduction wrapper when the intro is null', () => {
+    const { container } = renderWithProviders(
+      <ProductProcess
+        heading={getMessage(messages, 'product.processHeading')}
+        intro={null}
+        items={[{ id: 'stage-1', title: 'First stage', body: 'First body', artifact: null }]}
+      />,
+    );
+
+    expect(container.querySelector('[data-process-intro="true"]')).toBeNull();
+  });
 });

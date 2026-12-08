@@ -147,6 +147,8 @@ export const en = {
       },
     },
     process: {
+      intro:
+        'Walday was developed through an iterative process that combined product definition, user experience exploration, technical planning, implementation, and continuous improvement.\n\nThe project used Spec-Driven Development to translate product needs into structured specifications and implementation plans, keeping functional requirements, technical decisions, and development aligned. This approach supported the progressive development of a daily planning application, with particular attention to user experience, the organization of tasks and commitments, and the clarity of the information presented.\n\nThe project was developed independently, integrating product definition, architectural decisions, implementation, testing, and experience refinement within a single development process.',
       discovery: {
         title: 'Discovery & Planning',
         body: "The initial work focused on identifying the everyday planning problem and defining the product's main goals.\n\nRequirements and product decisions were progressively organized to establish a clear scope and guide implementation.",
@@ -164,6 +166,8 @@ export const en = {
         body: 'Testing and refinement were part of the development process.\n\nThe project includes automated frontend and backend tests, along with iterative improvements to application behavior and reliability.\n\nThe process remains exploratory and iterative rather than following a rigid, predefined methodology.',
       },
     },
+    ecosystem:
+      'Walday is part of the Wal ecosystem, a collection of independent projects built to explore product development, technology, and user experiences.\n\nEach project has its own purpose and identity while sharing an interest in building thoughtful digital products.\n\nWalplay is another project within the ecosystem, focused on entertainment discovery and personal organization.\n\nWalfolio brings these projects together through a personal portfolio that presents their purpose, development process, and technical foundations.\n\nExplore more projects from the Wal ecosystem as they become available.',
     architecture: {
       title: 'Architecture Diagram',
       description: 'The four main architectural components and their relationships.',
@@ -448,6 +452,16 @@ export const en = {
       demo: 'Live product',
       docs: 'Documentation',
       other: 'Other',
+    },
+    linkCards: {
+      github: {
+        label: 'GitHub',
+        description: 'Explore the source code and development history.',
+      },
+      demo: {
+        label: 'Live Demo',
+        description: 'Explore the deployed application.',
+      },
     },
   },
   notFound: {

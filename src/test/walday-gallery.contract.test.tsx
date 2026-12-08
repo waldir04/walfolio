@@ -136,32 +136,98 @@ describe('Walday production gallery contract', () => {
     expect(scrollToSpy).toHaveBeenCalledWith(0, 240);
   });
 
-  it('fits the full image inside the viewport without an internal scroll container', () => {
+  it('opens every capture in the shared width-scroll-zoom viewer with zoom controls', () => {
     const { container } = renderWithProviders(<Harness />);
-    const gallery = container.querySelector('#gallery');
-
-    if (gallery === null) {
-      throw new Error('Expected the gallery region');
-    }
-
-    fireEvent.click(
-      within(gallery as HTMLElement).getAllByRole('button', {
-        name: /Enlarge screenshot/,
-      })[0] as HTMLElement,
+    const openers = within(container.querySelector('#gallery') as HTMLElement).getAllByRole(
+      'button',
+      { name: /Enlarge screenshot/ },
     );
 
-    const dialog = screen.getByRole('dialog', { name: 'Enlarged screenshot' });
-    const image = within(dialog).getByRole('img');
-    const layout = dialog.querySelector('.lightbox-layout');
-    const imageArea = dialog.querySelector('.lightbox-image-area');
+    expect(openers).toHaveLength(4);
 
-    expect(layout).not.toBeNull();
-    expect(imageArea).not.toBeNull();
-    expect(layout?.className).not.toContain('overflow-auto');
-    expect(imageArea?.className).not.toContain('overflow-auto');
-    expect(image.className).toContain('max-h-full');
-    expect(image.className).toContain('max-w-full');
-    expect(image.className).toContain('object-contain');
-    expect(image.className).not.toContain('max-h-dvh');
+    openers.forEach((opener) => {
+      fireEvent.click(opener);
+
+      const dialog = screen.getByRole('dialog', { name: 'Enlarged screenshot' });
+
+      expect(dialog).toHaveAttribute('data-lightbox-presentation', 'width-scroll-zoom');
+      expect(
+        within(dialog).getByRole('region', { name: 'Scrollable screenshot' }),
+      ).toBeInTheDocument();
+      expect(within(dialog).getByRole('button', { name: 'Enlarge image' })).toBeEnabled();
+      expect(
+        within(dialog).getByRole('button', { name: 'Return to fitted view' }),
+      ).toBeInTheDocument();
+      expect(document.body.style.overflow).toBe('hidden');
+
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Close screenshot viewer' }));
+
+      expect(document.body.style.overflow).toBe('');
+      expect(opener).toHaveFocus();
+    });
+  });
+
+  it('cycles 100/200/300% zoom, disables at 300%, and resets on image change and reopen', () => {
+    const { container } = renderWithProviders(<Harness />);
+    const openers = within(container.querySelector('#gallery') as HTMLElement).getAllByRole(
+      'button',
+      { name: /Enlarge screenshot/ },
+    );
+
+    fireEvent.click(openers[0] as HTMLElement);
+
+    let dialog = screen.getByRole('dialog', { name: 'Enlarged screenshot' });
+    const scrollRegion = () => dialog.querySelector('[data-lightbox-scroll="true"]');
+    const enlarge = () => within(dialog).getByRole('button', { name: 'Enlarge image' });
+
+    expect(scrollRegion()).toHaveAttribute('data-lightbox-zoom', '1');
+
+    fireEvent.click(enlarge());
+    expect(scrollRegion()).toHaveAttribute('data-lightbox-zoom', '2');
+
+    fireEvent.click(enlarge());
+    expect(scrollRegion()).toHaveAttribute('data-lightbox-zoom', '3');
+    expect(enlarge()).toBeDisabled();
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Next screenshot' }));
+    expect(scrollRegion()).toHaveAttribute('data-lightbox-zoom', '1');
+    expect(enlarge()).toBeEnabled();
+
+    fireEvent.click(enlarge());
+    expect(scrollRegion()).toHaveAttribute('data-lightbox-zoom', '2');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Return to fitted view' }));
+    expect(scrollRegion()).toHaveAttribute('data-lightbox-zoom', '1');
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Close screenshot viewer' }));
+    fireEvent.click(openers[0] as HTMLElement);
+
+    dialog = screen.getByRole('dialog', { name: 'Enlarged screenshot' });
+    expect(dialog.querySelector('[data-lightbox-scroll="true"]')).toHaveAttribute(
+      'data-lightbox-zoom',
+      '1',
+    );
+  });
+
+  it('restores focus and background scroll on Escape after zooming', () => {
+    const { container } = renderWithProviders(<Harness />);
+    const openers = within(container.querySelector('#gallery') as HTMLElement).getAllByRole(
+      'button',
+      { name: /Enlarge screenshot/ },
+    );
+
+    fireEvent.click(openers[1] as HTMLElement);
+
+    const dialog = screen.getByRole('dialog', { name: 'Enlarged screenshot' });
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Enlarge image' }));
+    expect(document.body.style.overflow).toBe('hidden');
+
+    Object.defineProperty(window, 'scrollY', { configurable: true, value: 640 });
+
+    fireEvent.keyDown(dialog, { key: 'Escape' });
+
+    expect(document.body.style.overflow).toBe('');
+    expect(scrollToSpy).toHaveBeenCalledWith(0, 240);
+    expect(openers[1]).toHaveFocus();
   });
 });

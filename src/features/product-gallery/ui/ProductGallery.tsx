@@ -1,6 +1,7 @@
 import { useState, type ReactElement } from 'react';
 
 import type { GalleryItemView, GalleryView } from '@/pages/product/model/pageView';
+import { RevealItem } from '@/features/section-motion';
 
 import {
   galleryComposition,
@@ -78,7 +79,8 @@ const GalleryFigure = ({
 /**
  * Primary product visual plus an independent secondary grid, followed by any approved labeled
  * sequence. There is no empty grid, and a failed image preserves its aspect-ratio frame without a
- * substitute visual.
+ * substitute visual. Primary and secondary figures are wrapped by presentation-only fade/translate
+ * items inside their existing list items; the bitmap itself never animates.
  */
 export const ProductGallery = ({ view }: ProductGalleryProps): ReactElement => {
   const labels = useGalleryLabels();
@@ -109,25 +111,29 @@ export const ProductGallery = ({ view }: ProductGalleryProps): ReactElement => {
       data-gallery-composition={composition}
     >
       {view.primary === null ? null : (
-        <GalleryFigure
-          image={view.primary}
-          index={primaryIndex}
-          openLabel={labels.open}
-          onOpen={dialog.open}
-          prominent
-        />
+        <RevealItem index={primaryIndex} variant="fade-translate" hoverLift>
+          <GalleryFigure
+            image={view.primary}
+            index={primaryIndex}
+            openLabel={labels.open}
+            onOpen={dialog.open}
+            prominent
+          />
+        </RevealItem>
       )}
       {view.secondary.length === 0 ? null : (
         <ul className={secondaryListClassName} data-gallery-secondary-layout={secondaryLayout}>
           {view.secondary.map((image, offset) => (
             <li key={image.id} className={secondaryItemClassName}>
-              <GalleryFigure
-                image={image}
-                index={secondaryOffset + offset}
-                openLabel={labels.open}
-                onOpen={dialog.open}
-                prominent={false}
-              />
+              <RevealItem index={secondaryOffset + offset} variant="fade-translate" hoverLift>
+                <GalleryFigure
+                  image={image}
+                  index={secondaryOffset + offset}
+                  openLabel={labels.open}
+                  onOpen={dialog.open}
+                  prominent={false}
+                />
+              </RevealItem>
             </li>
           ))}
         </ul>

@@ -82,23 +82,50 @@ describe('shared motion server rendering', () => {
   });
 
   it.each(['walday', 'walplay'] as const)(
-    'renders every rendered %s section visible with no motion on Hero or Gallery',
+    'renders the %s hero and content boundaries plus items visible in prerendered HTML',
     (productId) => {
       const html = renderPageForPath(productId, 'en');
       const boundaries = boundaryTags(html);
+      const keys = sectionKeys(html);
+      const contentBoundaries = keys.filter((key) => key !== 'top');
 
       expect(boundaries.length).toBeGreaterThan(0);
+      expect(keys[0]).toBe('top');
+      expect(keys).toContain('gallery');
+      expect(contentBoundaries).toHaveLength(7);
 
-      for (const key of sectionKeys(html)) {
-        expect(['overview', 'features', 'technical', 'process', 'links', 'sibling']).toContain(key);
+      for (const key of keys) {
+        expect([
+          'top',
+          'overview',
+          'gallery',
+          'features',
+          'technical',
+          'process',
+          'links',
+          'sibling',
+        ]).toContain(key);
       }
 
-      expect(html).not.toMatch(/data-motion-section="(?:introduction|gallery)"/);
+      expect(html).not.toMatch(/data-motion-section="introduction"/);
 
       for (const boundary of boundaries) {
         expect(boundary).not.toMatch(/opacity:\s*0(?:[;\s"]|$)/);
         expect(boundary).not.toContain('translateY(24px)');
         expect(boundary).not.toContain('visibility:hidden');
+      }
+
+      const itemTags = html.match(/<div[^>]*data-motion-item="true"[^>]*>/g) ?? [];
+      const heroGroupTags = html.match(/<div[^>]*data-hero-group="[^"]+"[^>]*>/g) ?? [];
+
+      expect(itemTags.length).toBeGreaterThan(0);
+      expect(heroGroupTags.length).toBeGreaterThan(0);
+
+      for (const tag of [...itemTags, ...heroGroupTags]) {
+        expect(tag).not.toMatch(/opacity:\s*0(?:[;\s"]|$)/);
+        expect(tag).not.toContain('translateY(24px)');
+        expect(tag).not.toContain('scale(0.98)');
+        expect(tag).not.toContain('visibility:hidden');
       }
     },
   );

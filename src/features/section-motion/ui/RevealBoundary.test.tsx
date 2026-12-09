@@ -13,6 +13,7 @@ import { installMatchMedia, restoreMatchMedia, setMediaQueryMatches } from '@/te
 import type { RevealSectionKey } from '../model/motionTypes';
 
 import { RevealBoundary } from './RevealBoundary';
+import { RevealItem } from './RevealItem';
 import { SectionMotionProvider } from './SectionMotionProvider';
 
 const reducedMotionQuery = '(prefers-reduced-motion: reduce)';
@@ -31,6 +32,21 @@ const renderBoundary = (
 
   return render(options.strict === true ? <StrictMode>{tree}</StrictMode> : tree);
 };
+
+const renderStagger = (): ReturnType<typeof render> =>
+  render(
+    <SectionMotionProvider>
+      <RevealBoundary sectionKey="features" recipe="stagger">
+        <p>Section body</p>
+        <RevealItem index={0} variant="fade-translate">
+          First item
+        </RevealItem>
+        <RevealItem index={1} variant="fade-translate">
+          Second item
+        </RevealItem>
+      </RevealBoundary>
+    </SectionMotionProvider>,
+  );
 
 const boundaryElement = (container: HTMLElement): HTMLElement => {
   const element = container.querySelector<HTMLElement>('[data-motion]');
@@ -333,5 +349,99 @@ describe('RevealBoundary accessibility surface', () => {
     expect(element).not.toHaveAttribute('tabindex');
     expect(element).not.toHaveAttribute('aria-hidden');
     expect(element.querySelector('p')?.textContent).toBe('Section body');
+  });
+});
+
+describe('RevealBoundary stagger recipe', () => {
+  it('keeps the 015 entrance on the single outer boundary', async () => {
+    const { container } = renderStagger();
+    const element = boundaryElement(container);
+
+    await waitFor(() => {
+      expect(element).toHaveAttribute('data-motion-state', 'armed');
+    });
+    await waitFor(() => {
+      expect(element.style.opacity).toBe('0');
+    });
+
+    expect(element).toHaveAttribute('data-motion-recipe', 'stagger');
+    expect(element.style.transform).toContain('24px');
+    expect(element.style.transform).toContain('0.98');
+    expect(container.querySelectorAll('[data-motion="true"]')).toHaveLength(1);
+  });
+
+  it('nests exactly one presentation-only variant container', async () => {
+    const { container } = renderStagger();
+    const element = boundaryElement(container);
+
+    await waitFor(() => {
+      expect(element).toHaveAttribute('data-motion-state', 'armed');
+    });
+
+    const nested = Array.from(element.children).filter(
+      (child): child is HTMLElement => child instanceof HTMLElement,
+    );
+
+    expect(nested).toHaveLength(1);
+
+    const wrapper = nested[0];
+
+    expect(wrapper?.tagName).toBe('DIV');
+    expect(wrapper).not.toHaveAttribute('data-motion');
+    expect(wrapper).not.toHaveAttribute('data-motion-state');
+    expect(wrapper).not.toHaveAttribute('role');
+    expect(wrapper).not.toHaveAttribute('tabindex');
+
+    for (const property of [
+      'margin',
+      'padding',
+      'width',
+      'height',
+      'min-height',
+      'position',
+      'top',
+      'left',
+      'display',
+    ]) {
+      expect(wrapper?.style.getPropertyValue(property), `unexpected ${property}`).toBe('');
+    }
+
+    expect(wrapper?.querySelectorAll('[data-motion-item="true"]')).toHaveLength(2);
+  });
+
+  it('uses one observer for the boundary and none per item', () => {
+    renderStagger();
+
+    const observed = intersectionObservers().reduce(
+      (total, observer) => total + observer.observedTargets,
+      0,
+    );
+
+    expect(observed).toBe(1);
+  });
+
+  it('reveals the items once with the boundary state', async () => {
+    const { container } = renderStagger();
+    const element = boundaryElement(container);
+
+    await waitFor(() => {
+      expect(element).toHaveAttribute('data-motion-state', 'armed');
+    });
+
+    act(() => {
+      triggerIntersection(true);
+    });
+
+    await waitFor(() => {
+      expect(element).toHaveAttribute('data-motion-state', 'visible');
+    });
+
+    expect(container.querySelectorAll('[data-motion-item="true"]')).toHaveLength(2);
+  });
+
+  it('adds no nested variant container for non-stagger recipes', () => {
+    const { container } = renderBoundary();
+
+    expect(boundaryElement(container).querySelector(':scope > div')).toBeNull();
   });
 });

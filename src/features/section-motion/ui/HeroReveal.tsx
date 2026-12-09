@@ -1,13 +1,7 @@
 import { motion } from 'motion/react';
-import {
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type ReactElement,
-  type ReactNode,
-} from 'react';
+import type { ReactElement, ReactNode } from 'react';
 
+import { useHeroPlayback } from '../model/heroPlayback';
 import {
   MOTION_EASING_STANDARD,
   MOTION_REVEAL_DURATION_SECONDS,
@@ -15,11 +9,6 @@ import {
   MOTION_REVEAL_SCALE_START,
   MOTION_STAGGER_STEP_MS,
 } from '../model/motionConstants';
-import type { RevealState } from '../model/motionTypes';
-
-import { useSectionMotion } from './SectionMotionProvider';
-
-const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 const groupVariants = {
   hidden: {
@@ -82,40 +71,11 @@ export type HeroRevealProps = {
  * re-arms on locale changes, rerenders, or hydration retries.
  */
 export const HeroReveal = ({ heading, body, actions, portrait }: HeroRevealProps): ReactElement => {
-  const { activeHash, prefersReducedMotion, historyRestore, enabled } = useSectionMotion();
-  const playedRef = useRef(false);
-  const [phase, setPhase] = useState<'visible' | 'hidden'>('visible');
+  const { phase, state, instant } = useHeroPlayback();
 
-  useIsomorphicLayoutEffect(() => {
-    if (!enabled || playedRef.current) {
-      return;
-    }
-
-    if (prefersReducedMotion || historyRestore || activeHash !== '') {
-      playedRef.current = true;
-      return;
-    }
-
-    playedRef.current = true;
-    setPhase('hidden');
-  }, [activeHash, enabled, historyRestore, prefersReducedMotion]);
-
-  useEffect(() => {
-    if (phase === 'hidden') {
-      setPhase('visible');
-    }
-  }, [phase]);
-
-  useEffect(() => {
-    if (prefersReducedMotion) {
-      setPhase('visible');
-    }
-  }, [prefersReducedMotion]);
-
-  const state: RevealState = !enabled ? 'idle' : phase === 'hidden' ? 'revealing' : 'visible';
-  const groups = prefersReducedMotion ? instantGroupVariants : groupVariants;
-  const portraitGroups = prefersReducedMotion ? instantPortraitVariants : portraitVariants;
-  const container = prefersReducedMotion ? instantContainerVariants : containerVariants;
+  const groups = instant ? instantGroupVariants : groupVariants;
+  const portraitGroups = instant ? instantPortraitVariants : portraitVariants;
+  const container = instant ? instantContainerVariants : containerVariants;
 
   return (
     <motion.div

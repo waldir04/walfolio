@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 
+import { RevealItem } from '@/features/section-motion';
 import { useMessages } from '@/shared/i18n/locale';
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from '@/shared/ui/icons';
 
@@ -17,9 +18,11 @@ export type ArchitectureDiagramProps = {
 const NodeCard = ({
   node,
   emphasis,
+  index,
 }: {
   readonly node: ArchitectureNodeView;
   readonly emphasis: boolean;
+  readonly index: number;
 }): ReactElement => (
   <li
     data-architecture-node={node.id}
@@ -29,10 +32,16 @@ const NodeCard = ({
         : 'border-border-subtle bg-(--surface-section-white)'
     }`}
   >
-    <p className="font-nav break-words text-navy-800">{node.label}</p>
-    {node.description === null ? null : (
-      <p className="text-sm break-words text-text-muted">{node.description}</p>
-    )}
+    <RevealItem
+      index={index}
+      variant="fade-translate"
+      className="flex min-w-0 flex-col gap-(--space-1)"
+    >
+      <p className="font-nav break-words text-navy-800">{node.label}</p>
+      {node.description === null ? null : (
+        <p className="text-sm break-words text-text-muted">{node.description}</p>
+      )}
+    </RevealItem>
   </li>
 );
 
@@ -120,6 +129,13 @@ export const ArchitectureDiagram = ({ diagram }: ArchitectureDiagramProps): Reac
   const layout = layoutArchitectureDiagram(diagram);
   const labelsById = new Map(diagram.nodes.map((node) => [node.id, node.label]));
   const labelFor = (id: string): string => labelsById.get(id) ?? id;
+  const nodeIndexById = new Map<string, number>();
+
+  for (const layer of layout.layers) {
+    for (const node of layer.nodes) {
+      nodeIndexById.set(node.id, nodeIndexById.size);
+    }
+  }
 
   return (
     <figure
@@ -138,7 +154,12 @@ export const ArchitectureDiagram = ({ diagram }: ArchitectureDiagramProps): Reac
           <div key={layer.level} className="flex min-w-0 flex-col">
             <ul className="grid min-w-0 gap-(--space-3)">
               {layer.nodes.map((node) => (
-                <NodeCard key={node.id} node={node} emphasis={index === 0} />
+                <NodeCard
+                  key={node.id}
+                  node={node}
+                  emphasis={index === 0}
+                  index={nodeIndexById.get(node.id) ?? 0}
+                />
               ))}
             </ul>
             {layer.connectorEdges.length === 0 ? null : (

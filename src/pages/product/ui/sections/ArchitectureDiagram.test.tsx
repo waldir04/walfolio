@@ -245,3 +245,65 @@ describe('Walday production architecture diagram', () => {
     expect(container.textContent).not.toContain('alpha connects to beta');
   });
 });
+
+const resolveProductionDiagram = (
+  content: Parameters<typeof toArchitectureDiagramView>[0],
+): ArchitectureDiagramView => {
+  const view = toArchitectureDiagramView(content, messages, productEvidence);
+
+  if (view === null) {
+    throw new Error('Expected an approved production diagram');
+  }
+
+  return view;
+};
+
+describe('ArchitectureDiagram motion wrappers', () => {
+  it('wraps each of the four Walday node contents without changing parentage or connectors', () => {
+    const { container } = renderWithProviders(
+      <ArchitectureDiagram
+        diagram={resolveProductionDiagram(productContent.walday.architectureDiagram)}
+      />,
+    );
+    const nodes = Array.from(container.querySelectorAll('[data-architecture-node]'));
+
+    expect(nodes.map((node) => node.getAttribute('data-architecture-node'))).toEqual([
+      'frontend',
+      'storage',
+      'express',
+      'openMeteo',
+    ]);
+
+    nodes.forEach((node, index) => {
+      const item = node.querySelector(':scope > [data-motion-item="true"]');
+
+      expect(item).not.toBeNull();
+      expect(item).toHaveAttribute('data-motion-item-variant', 'fade-translate');
+      expect(item).toHaveAttribute('data-motion-item-index', String(index));
+      expect(node.parentElement?.tagName).toBe('UL');
+    });
+
+    expect(
+      container.querySelectorAll('[data-architecture-connector="bidirectional"]'),
+    ).toHaveLength(2);
+    expect(container.querySelectorAll('svg[aria-hidden="true"]').length).toBeGreaterThan(0);
+  });
+
+  it('wraps the five Walplay nodes with running indices through the final batch', () => {
+    const { container } = renderWithProviders(
+      <ArchitectureDiagram
+        diagram={resolveProductionDiagram(productContent.walplay.architectureDiagram)}
+      />,
+    );
+    const nodes = Array.from(container.querySelectorAll('[data-architecture-node]'));
+
+    expect(nodes).toHaveLength(5);
+    expect(
+      nodes.map((node) =>
+        node
+          .querySelector(':scope > [data-motion-item="true"]')
+          ?.getAttribute('data-motion-item-index'),
+      ),
+    ).toEqual(['0', '1', '2', '3', '4']);
+  });
+});

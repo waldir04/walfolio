@@ -101,7 +101,7 @@ export const ProductTechnical = ({
       surface="white"
       topBoundary="diagonal"
     >
-      <RevealBoundary sectionKey="technical" recipe="section">
+      <RevealBoundary sectionKey="technical" recipe="stagger">
         <SectionHeader headingId="technical-heading" heading={heading} variant="split" />
         <div
           data-technical-layout={twoColumns ? 'two-column' : 'single-column'}

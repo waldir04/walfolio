@@ -89,6 +89,21 @@
   }
 }
 
+@keyframes lightbox-content-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* Simple opacity fade while the native dialog is open; close stays immediate. */
+dialog[open] [data-lightbox-content] {
+  animation: lightbox-content-in var(--motion-reveal-duration) var(--motion-easing-standard);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -99,8 +114,10 @@
     scroll-behavior: auto !important;
   }
 
-  /* Safety net: any motion boundary must stay fully visible when motion is reduced. */
-  [data-motion] {
+  /* Safety net: motion boundaries, items, and hero groups stay fully visible. */
+  [data-motion],
+  [data-motion-item],
+  [data-hero-group] {
     opacity: 1 !important;
     transform: none !important;
   }
@@ -110,28 +127,42 @@
     transition: none;
   }
 
+  /* The lightbox open fade is disabled for reduced motion. */
+  [data-lightbox-content] {
+    animation: none !important;
+  }
+
   .motion-hover-lift:hover,
   .motion-hover-lift:focus-visible {
+    translate: none;
     transform: none;
   }
 }
 
 /* Safety net: print output is always fully visible, never mid-reveal. */
 @media print {
-  [data-motion] {
+  [data-motion],
+  [data-motion-item],
+  [data-hero-group] {
     opacity: 1 !important;
     transform: none !important;
   }
+
+  [data-lightbox-content] {
+    animation: none !important;
+  }
 }
 
-/* Pointer-only hover lift; touch devices never receive a sticky transform. */
+/* Pointer-only hover lift; touch devices never receive a sticky transform. The individual
+   `translate` property composes with Motion's inline `transform`, which would otherwise override a
+   CSS `transform` hover. */
 @media (hover: hover) and (pointer: fine) {
   .motion-hover-lift {
-    transition: transform var(--motion-duration-fast) var(--motion-easing-standard);
+    transition: translate var(--motion-duration-fast) var(--motion-easing-standard);
   }
 
   .motion-hover-lift:hover,
   .motion-hover-lift:focus-visible {
-    transform: translateY(calc(var(--motion-hover-lift) * -1));
+    translate: 0 calc(var(--motion-hover-lift) * -1);
   }
 }

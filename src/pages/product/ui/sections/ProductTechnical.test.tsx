@@ -206,3 +206,35 @@ describe('ProductTechnical', () => {
     );
   });
 });
+
+describe('ProductTechnical motion items', () => {
+  it('uses stagger and wraps each architecture node content with a running fade-translate item', () => {
+    const groups = toTechnicalGroups(waldayContentFixture, messages, approvedEvidence);
+    const diagram = toArchitectureDiagramView(
+      approvedArchitectureDiagram,
+      messages,
+      approvedEvidence,
+    );
+    const { container } = renderWithProviders(
+      <ProductTechnical
+        heading={getMessage(messages, 'product.technicalHeading')}
+        groups={groups}
+        architecture={diagram}
+      />,
+    );
+    const boundary = container.querySelector('[data-motion-section="technical"]');
+    const nodes = Array.from(container.querySelectorAll('[data-architecture-node]'));
+
+    expect(boundary).toHaveAttribute('data-motion-recipe', 'stagger');
+    expect(nodes.length).toBeGreaterThan(0);
+
+    nodes.forEach((node, index) => {
+      const item = node.querySelector(':scope > [data-motion-item="true"]');
+
+      expect(item).not.toBeNull();
+      expect(item).toHaveAttribute('data-motion-item-variant', 'fade-translate');
+      expect(item).toHaveAttribute('data-motion-item-index', String(index));
+      expect(node.parentElement?.tagName).toBe('UL');
+    });
+  });
+});

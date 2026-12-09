@@ -259,3 +259,42 @@ describe('ProductGallery', () => {
     expect(container.querySelector('ul')?.className).not.toContain('columns-');
   });
 });
+
+describe('ProductGallery motion items', () => {
+  it('wraps primary and secondary figures in running fade-translate items', () => {
+    const { container } = renderWithProviders(<ProductGallery view={primaryAndThreeSecondary} />);
+    const items = Array.from(container.querySelectorAll('[data-motion-item="true"]'));
+
+    expect(items).toHaveLength(4);
+    expect(items.map((item) => item.getAttribute('data-motion-item-variant'))).toEqual([
+      'fade-translate',
+      'fade-translate',
+      'fade-translate',
+      'fade-translate',
+    ]);
+    expect(items.map((item) => item.getAttribute('data-motion-item-index'))).toEqual([
+      '0',
+      '1',
+      '2',
+      '3',
+    ]);
+    expect(items.map((item) => item.getAttribute('data-hover-lift'))).toEqual([
+      'true',
+      'true',
+      'true',
+      'true',
+    ]);
+
+    for (const figure of container.querySelectorAll('[data-gallery-figure]')) {
+      expect(figure.parentElement).toHaveAttribute('data-motion-item', 'true');
+    }
+  });
+
+  it('keeps one list item per secondary figure with unchanged sibling counts', () => {
+    const { container } = renderWithProviders(<ProductGallery view={primaryAndSixSecondary} />);
+
+    expect(container.querySelectorAll('ul > li')).toHaveLength(6);
+    expect(container.querySelectorAll('ul > li > [data-motion-item="true"]')).toHaveLength(6);
+    expect(container.querySelectorAll('[data-hover-lift="true"]')).toHaveLength(7);
+  });
+});

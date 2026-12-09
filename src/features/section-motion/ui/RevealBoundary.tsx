@@ -4,6 +4,7 @@ import type { ReactElement, ReactNode } from 'react';
 import { MOTION_EASING_STANDARD, MOTION_REVEAL_OFFSET_PX } from '../model/motionConstants';
 import type { RevealSectionKey } from '../model/motionTypes';
 
+import { RevealInstantContext } from './revealTiming';
 import { useSectionReveal } from './useSectionReveal';
 
 export type RevealBoundaryRecipe = 'section' | 'pair' | 'stagger';
@@ -22,14 +23,37 @@ export type RevealBoundaryProps = {
  * below-fold, non-destination sections, so prerendered HTML and no-JavaScript documents never
  * hide content. The first real intersection reveals the section once; hash destinations, sections
  * already in view, history restores, and reduced-motion users never arm.
+ *
+ * With `recipe="stagger"` the boundary additionally nests one presentation-only variant container
+ * so `RevealItem` children follow the same boundary state. That container has no `data-motion`
+ * attribute, observer, state, or layout property; the outer boundary keeps the 015 entrance values
+ * and remains the only visibility boundary for the section.
  */
 export const RevealBoundary = ({
   sectionKey,
   recipe,
-  instant = false,
+  instant: instantProp = false,
   children,
 }: RevealBoundaryProps): ReactElement => {
-  const { ref, hidden, state, duration, scale } = useSectionReveal({ sectionKey, instant });
+  const { ref, hidden, instant, state, duration, scale } = useSectionReveal({
+    sectionKey,
+    instant: instantProp,
+  });
+
+  const content =
+    recipe === 'stagger' ? (
+      <motion.div
+        initial={false}
+        animate={hidden ? 'hidden' : 'visible'}
+        variants={{ hidden: {}, visible: {} }}
+      >
+        <RevealInstantContext.Provider value={instant || hidden}>
+          {children}
+        </RevealInstantContext.Provider>
+      </motion.div>
+    ) : (
+      children
+    );
 
   return (
     <motion.div
@@ -46,7 +70,7 @@ export const RevealBoundary = ({
       }}
       transition={{ duration, ease: MOTION_EASING_STANDARD }}
     >
-      {children}
+      {content}
     </motion.div>
   );
 };

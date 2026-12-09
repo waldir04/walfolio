@@ -223,9 +223,51 @@ describe('global stylesheet', () => {
 
     expect(hoverRule).toBeDefined();
     expect(hoverRule).toContain('.motion-hover-lift');
-    expect(hoverRule).toContain('translateY(calc(var(--motion-hover-lift) * -1))');
+    expect(hoverRule).toContain('translate: 0 calc(var(--motion-hover-lift) * -1)');
+    expect(hoverRule).toContain('transition: translate');
     expect(hoverRule).toContain('var(--motion-easing-standard)');
     expect(hoverRule).toContain('var(--motion-duration-fast)');
+  });
+
+  it('fades the open lightbox content with opacity only and the approved tokens', () => {
+    const rule = globalCss.match(/dialog\[open\]\s+\[data-lightbox-content\]\s*\{([^}]*)\}/)?.[1];
+    const keyframes =
+      globalCss.match(/@keyframes\s+lightbox-content-in\s*\{([\s\S]*?)\n\}/)?.[1] ?? '';
+
+    expect(rule).toBeDefined();
+    expect(rule).toContain('lightbox-content-in');
+    expect(rule).toContain('var(--motion-reveal-duration)');
+    expect(rule).toContain('var(--motion-easing-standard)');
+
+    expect(keyframes).toContain('opacity');
+    expect(keyframes).not.toMatch(/transform|translate|scale|filter|backdrop/i);
+    expect(globalCss).not.toMatch(/@keyframes[^{]*slide/i);
+
+    expect(globalCss).toMatch(
+      /prefers-reduced-motion:\s*reduce\)[\s\S]*?\[data-lightbox-content\][\s\S]*?animation:\s*none/,
+    );
+    expect(globalCss).toMatch(
+      /@media\s+print\s*\{[\s\S]*?\[data-lightbox-content\][\s\S]*?animation:\s*none/,
+    );
+  });
+
+  it('animates no layout property and adds no scroll-linked or filtered effects', () => {
+    const keyframes = [...globalCss.matchAll(/@keyframes[^{]*\{([\s\S]*?)\n\}/g)].map(
+      (match) => match[1] ?? '',
+    );
+
+    expect(keyframes.length).toBeGreaterThan(0);
+
+    for (const body of keyframes) {
+      expect(body).toMatch(/opacity|transform/);
+      expect(body).not.toMatch(
+        /\b(?:width|height|margin|padding|top|left|right|bottom|inset|grid|gap|font-size)\s*:/,
+      );
+    }
+
+    expect(globalCss).not.toMatch(/animation-timeline|scroll-timeline|view-transition/i);
+    expect(globalCss).not.toMatch(/backdrop-filter|(?:^|[^.\w])filter\s*:/im);
+    expect(globalCss).not.toMatch(/translateX\(/);
   });
 });
 

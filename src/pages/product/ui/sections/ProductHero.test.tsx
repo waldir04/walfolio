@@ -183,3 +183,59 @@ describe('ProductHero', () => {
     expect(container.querySelectorAll('p')).toHaveLength(0);
   });
 });
+
+const heroGroups = (
+  container: HTMLElement,
+): readonly { name: string | null; index: string | null }[] =>
+  Array.from(container.querySelectorAll('[data-hero-group]')).map((group) => ({
+    name: group.getAttribute('data-hero-group'),
+    index: group.getAttribute('data-hero-group-index'),
+  }));
+
+describe('ProductHero motion groups', () => {
+  it('wraps the content in the product mount-time hero sequence', () => {
+    const { container } = renderWithProviders(
+      <ProductHero
+        view={toIntroductionView(waldayProductFixture, waldayContentFixture, messages)}
+        backLink={toBackLink(messages)}
+        onNavigate={onNavigate}
+      />,
+    );
+
+    const root = container.querySelector('[data-motion-section="top"]');
+
+    expect(root).not.toBeNull();
+    expect(root).toHaveAttribute('data-motion-recipe', 'hero');
+    expect(heroGroups(container)).toEqual([
+      { name: 'actions', index: '0' },
+      { name: 'title', index: '1' },
+      { name: 'metadata', index: '2' },
+      { name: 'portrait', index: '3' },
+    ]);
+    expect(container.querySelectorAll('h1')).toHaveLength(1);
+  });
+
+  it('collapses absent metadata and portrait groups without an empty step', () => {
+    const { container } = renderWithProviders(
+      <ProductHero
+        view={{
+          name: 'Walplay',
+          status: null,
+          description: null,
+          problem: null,
+          audience: null,
+          media: null,
+        }}
+        backLink={toBackLink(messages)}
+        onNavigate={onNavigate}
+      />,
+    );
+
+    expect(heroGroups(container)).toEqual([
+      { name: 'actions', index: '0' },
+      { name: 'title', index: '1' },
+    ]);
+    expect(container.querySelectorAll('h1')).toHaveLength(1);
+    expect(container.querySelectorAll('p')).toHaveLength(0);
+  });
+});

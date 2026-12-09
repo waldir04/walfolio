@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { HomePage } from '@/pages/home/ui/HomePage';
@@ -8,21 +8,35 @@ import {
   approvedEvidence,
   waldayContentFixture,
   waldayProductFixture,
+  walplayContentFixture,
+  walplayProductFixture,
 } from '@/test/fixtures/products';
 import { installMatchMedia, restoreMatchMedia } from '@/test/matchMedia';
 import { renderWithProviders } from '@/test/render';
 
 const reducedMotionQuery = '(prefers-reduced-motion: reduce)';
 
-const renderProduct = (): ReturnType<typeof renderWithProviders> =>
-  renderWithProviders(
+const fixtures = {
+  walday: { product: waldayProductFixture, content: waldayContentFixture },
+  walplay: { product: walplayProductFixture, content: walplayContentFixture },
+} as const;
+
+const renderProduct = (
+  productId: 'walday' | 'walplay' = 'walday',
+  locale: 'en' | 'es' = 'en',
+): ReturnType<typeof renderWithProviders> => {
+  const fixture = fixtures[productId];
+
+  return renderWithProviders(
     <ProductPage
-      productId="walday"
-      product={waldayProductFixture}
-      content={waldayContentFixture}
+      productId={productId}
+      product={fixture.product}
+      content={fixture.content}
       evidence={approvedEvidence}
     />,
+    { localeProviderProps: { initialLocale: locale } },
   );
+};
 
 const criticalOrSerious = async (container: HTMLElement): Promise<readonly string[]> => {
   const results = await runAxe(container);
@@ -88,5 +102,52 @@ describe('shared motion accessibility', () => {
       expect(boundary).not.toHaveAttribute('inert');
       expect(boundary).toHaveAttribute('data-motion-state');
     }
+  });
+});
+
+describe('product detail motion accessibility', () => {
+  it.each([
+    ['walday', 'en'],
+    ['walday', 'es'],
+    ['walplay', 'en'],
+    ['walplay', 'es'],
+  ] as const)(
+    'adds no critical or serious axe violations on %s in %s',
+    async (productId, locale) => {
+      const { container } = renderProduct(productId, locale);
+
+      expect(await criticalOrSerious(container)).toEqual([]);
+      expectSequentialHeadings(container);
+      expect(screen.getAllByRole('main')).toHaveLength(1);
+      expect(container.querySelectorAll('h1')).toHaveLength(1);
+    },
+  );
+
+  it.each(['walday', 'walplay'] as const)(
+    'keeps %s content accessible with reduced motion enabled',
+    async (productId) => {
+      installMatchMedia({ [reducedMotionQuery]: true });
+
+      const { container } = renderProduct(productId);
+
+      expect(await criticalOrSerious(container)).toEqual([]);
+
+      for (const boundary of container.querySelectorAll('[data-motion="true"]')) {
+        expect(boundary).not.toHaveAttribute('aria-hidden');
+        expect(boundary).not.toHaveAttribute('inert');
+        expect(boundary).toHaveAttribute('data-motion-state', 'visible');
+      }
+    },
+  );
+
+  it('adds no critical or serious axe violations in the open lightbox', async () => {
+    const { container } = renderProduct('walday');
+
+    fireEvent.click(
+      screen.getAllByRole('button', { name: /Enlarge screenshot/i })[0] as HTMLElement,
+    );
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(await criticalOrSerious(container)).toEqual([]);
   });
 });

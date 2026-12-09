@@ -176,3 +176,70 @@ describe('ProductFeatures', () => {
     expect(nonImplemented).not.toMatch(/\bLaunched\b/);
   });
 });
+
+describe('ProductFeatures motion items', () => {
+  it('orchestrates one fade-translate item per card with a running index across groups', () => {
+    const groups = [
+      {
+        state: 'implemented' as const,
+        label: getMessage(messages, 'product.capabilityStates.implemented'),
+        items: [
+          {
+            id: 'cap-implemented-1',
+            title: 'Implemented one',
+            description: 'Description',
+            state: 'implemented' as const,
+            stateLabel: getMessage(messages, 'product.capabilityStates.implemented'),
+          },
+          {
+            id: 'cap-implemented-2',
+            title: 'Implemented two',
+            description: 'Description',
+            state: 'implemented' as const,
+            stateLabel: getMessage(messages, 'product.capabilityStates.implemented'),
+          },
+        ],
+      },
+      {
+        state: 'planned' as const,
+        label: getMessage(messages, 'product.capabilityStates.planned'),
+        items: [
+          {
+            id: 'cap-planned-1',
+            title: 'Planned one',
+            description: 'Description',
+            state: 'planned' as const,
+            stateLabel: getMessage(messages, 'product.capabilityStates.planned'),
+          },
+          {
+            id: 'cap-planned-2',
+            title: 'Planned two',
+            description: 'Description',
+            state: 'planned' as const,
+            stateLabel: getMessage(messages, 'product.capabilityStates.planned'),
+          },
+        ],
+      },
+    ];
+    const { container } = renderWithProviders(
+      <ProductFeatures heading={getMessage(messages, 'product.featuresHeading')} groups={groups} />,
+    );
+    const boundary = container.querySelector('[data-motion-section="features"]');
+    const items = Array.from(container.querySelectorAll('[data-motion-item="true"]'));
+
+    expect(boundary).toHaveAttribute('data-motion-recipe', 'stagger');
+    expect(items).toHaveLength(4);
+    expect(items.map((item) => item.getAttribute('data-motion-item-index'))).toEqual([
+      '0',
+      '1',
+      '2',
+      '3',
+    ]);
+    expect(
+      items.every((item) => item.getAttribute('data-motion-item-variant') === 'fade-translate'),
+    ).toBe(true);
+    expect(container.querySelectorAll('ul > li')).toHaveLength(4);
+    expect(container.querySelectorAll('[role="group"]')).toHaveLength(2);
+    expect(container.querySelectorAll('[data-hover-lift="true"]')).toHaveLength(0);
+  });
+});

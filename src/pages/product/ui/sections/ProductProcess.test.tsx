@@ -121,3 +121,43 @@ describe('ProductProcess', () => {
     expect(container.querySelector('[data-process-intro="true"]')).toBeNull();
   });
 });
+
+describe('ProductProcess motion items', () => {
+  it('wraps each step content in a running fade-translate item and leaves the intro outside', () => {
+    const items = [
+      { id: 'stage-1', title: 'First stage', body: 'First body', artifact: null },
+      { id: 'stage-2', title: 'Second stage', body: 'Second body', artifact: null },
+    ];
+    const { container } = renderWithProviders(
+      <ProductProcess
+        heading={getMessage(messages, 'product.processHeading')}
+        intro={'First intro block.\n\nSecond intro block.'}
+        items={items}
+      />,
+    );
+    const boundary = container.querySelector('[data-motion-section="process"]');
+    const motionItems = Array.from(container.querySelectorAll('[data-motion-item="true"]'));
+    const listItems = Array.from(container.querySelectorAll('ol > li'));
+
+    expect(boundary).toHaveAttribute('data-motion-recipe', 'stagger');
+    expect(motionItems).toHaveLength(2);
+    expect(motionItems.map((item) => item.getAttribute('data-motion-item-index'))).toEqual([
+      '0',
+      '1',
+    ]);
+    expect(
+      motionItems.every(
+        (item) => item.getAttribute('data-motion-item-variant') === 'fade-translate',
+      ),
+    ).toBe(true);
+
+    expect(
+      container.querySelector('[data-process-intro="true"]')?.querySelector('[data-motion-item]'),
+    ).toBeNull();
+    expect(listItems).toHaveLength(2);
+
+    for (const listItem of listItems) {
+      expect(listItem.querySelector(':scope > [data-motion-item="true"]')).not.toBeNull();
+    }
+  });
+});

@@ -10,7 +10,7 @@ export type HomeSectionId =
 
 /** Eligible product content sections. */
 export type ProductSectionId =
-  'overview' | 'features' | 'technical' | 'process' | 'links' | 'sibling';
+  'overview' | 'gallery' | 'features' | 'technical' | 'process' | 'links' | 'sibling';
 
 /** Every key that may appear on a motion boundary, including the Hero (`top`). */
 export type RevealSectionKey = HomeSectionId | ProductSectionId | 'top';
@@ -44,4 +44,4 @@ export type RevealDecisionInput = {
 export type RecipeKind = 'section' | 'pair' | 'stagger' | 'hero';
 
 /** The item variant applied by a reveal item. */
-export type RecipeVariant = 'entrance' | 'fade-scale';
+export type RecipeVariant = 'entrance' | 'fade-scale' | 'fade-translate';

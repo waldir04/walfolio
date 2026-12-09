@@ -396,3 +396,44 @@ describe('ImageLightbox', () => {
     expect(trigger).toHaveFocus();
   });
 });
+
+describe('ImageLightbox open fade', () => {
+  it('marks the existing layout as the fade target without inserting a wrapper', () => {
+    renderWithProviders(<Harness />);
+    fireEvent.click(screen.getByRole('button', { name: 'Open viewer' }));
+
+    const dialog = screen.getByRole('dialog', { name: 'Enlarged screenshot' });
+    const layout = dialog.querySelector('.lightbox-layout');
+    const image = screen.getByRole('img', { name: 'Screenshot one' });
+
+    expect(layout).toHaveAttribute('data-lightbox-content', 'true');
+    expect(image.parentElement?.className).toContain('lightbox-image-area');
+    expect(image.parentElement?.parentElement).toBe(layout);
+  });
+
+  it('changes the image without remounting the image area', () => {
+    renderWithProviders(<Harness />);
+    fireEvent.click(screen.getByRole('button', { name: 'Open viewer' }));
+
+    const firstArea = screen.getByRole('img', { name: 'Screenshot one' }).parentElement;
+
+    fireEvent.click(screen.getByRole('button', { name: 'Next screenshot' }));
+
+    const secondImage = screen.getByRole('img', { name: 'Screenshot two' });
+
+    expect(secondImage.parentElement).toBe(firstArea);
+  });
+
+  it('closes immediately from the close control and returns focus to the exact opener', () => {
+    renderWithProviders(<Harness />);
+    const trigger = screen.getByRole('button', { name: 'Open viewer' });
+
+    fireEvent.click(trigger);
+
+    const dialog = screen.getByRole('dialog', { name: 'Enlarged screenshot' });
+    fireEvent.click(screen.getByRole('button', { name: 'Close screenshot viewer' }));
+
+    expect(dialog).not.toHaveAttribute('open');
+    expect(trigger).toHaveFocus();
+  });
+});

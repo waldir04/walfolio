@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 
+import { RevealBoundary } from '@/features/section-motion';
 import { useMessages } from '@/shared/i18n/locale';
 import { ButtonLink } from '@/shared/ui/ButtonLink';
 import { SectionHeader } from '@/shared/ui/SectionHeader';
@@ -29,36 +30,38 @@ export const ProductProcess = ({
 
   return (
     <SectionShell id="process" labelledBy="process-heading" surface="light" topBoundary="straight">
-      <SectionHeader headingId="process-heading" heading={heading} variant="split" />
-      {introParagraphs.length === 0 ? null : (
-        <div
-          data-process-intro="true"
-          className="mt-(--space-5) flex flex-col gap-(--space-3) text-md text-text-muted"
-        >
-          {introParagraphs.map((paragraph, index) => (
-            <p key={`${index}-${paragraph.slice(0, 24)}`}>{paragraph}</p>
-          ))}
-        </div>
-      )}
-      <ol className="mt-(--space-6) flex flex-col gap-(--space-6)">
-        {items.map((item, index) => (
-          <li
-            key={item.id}
-            className="flex flex-col gap-(--space-2) border-l-2 border-solid border-teal-primary pl-(--space-5)"
+      <RevealBoundary sectionKey="process" recipe="section">
+        <SectionHeader headingId="process-heading" heading={heading} variant="split" />
+        {introParagraphs.length === 0 ? null : (
+          <div
+            data-process-intro="true"
+            className="mt-(--space-5) flex flex-col gap-(--space-3) text-md text-text-muted"
           >
-            <p className="text-sm font-nav tracking-wide text-navy-700 uppercase">
-              {messages.product.processStepLabel} {index + 1}
-            </p>
-            <h3 className="text-h4 font-heading text-navy-800">{item.title}</h3>
-            <p className="text-md text-text-muted">{item.body}</p>
-            {item.artifact ? (
-              <div className="mt-(--space-2)">
-                <ButtonLink {...item.artifact} variant="secondary" />
-              </div>
-            ) : null}
-          </li>
-        ))}
-      </ol>
+            {introParagraphs.map((paragraph, index) => (
+              <p key={`${index}-${paragraph.slice(0, 24)}`}>{paragraph}</p>
+            ))}
+          </div>
+        )}
+        <ol className="mt-(--space-6) flex flex-col gap-(--space-6)">
+          {items.map((item, index) => (
+            <li
+              key={item.id}
+              className="flex flex-col gap-(--space-2) border-l-2 border-solid border-teal-primary pl-(--space-5)"
+            >
+              <p className="text-sm font-nav tracking-wide text-navy-700 uppercase">
+                {messages.product.processStepLabel} {index + 1}
+              </p>
+              <h3 className="text-h4 font-heading text-navy-800">{item.title}</h3>
+              <p className="text-md text-text-muted">{item.body}</p>
+              {item.artifact ? (
+                <div className="mt-(--space-2)">
+                  <ButtonLink {...item.artifact} variant="secondary" />
+                </div>
+              ) : null}
+            </li>
+          ))}
+        </ol>
+      </RevealBoundary>
     </SectionShell>
   );
 };

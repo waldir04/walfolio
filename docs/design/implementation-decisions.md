@@ -519,7 +519,7 @@ This section records considerations, not a technology choice.
 
 | ID | Status | Item | Related | Impact | Default / next step |
 | --- | --- | --- | --- | --- | --- |
-| OI-01 | Open | Figma source/token availability | Reference precision | Exact spacing, radii, shadows, weights, gradients remain Approx. | Proceed with documented approximations; refine if Figma is supplied |
+| OI-01 | Open (motion resolved) | Figma source/token availability | Reference precision; D-021 | Motion tokens for spec 015 are owner-approved and recorded in `design-system.md` §9 and D-021; exact spacing, radii, shadows, weights, and gradients remain Approx. | Proceed with documented approximations; refine if Figma is supplied |
 | OI-02 | Open (content only) | Final content validation | OD-05 / D-013 | Content volume may affect composition, not order | Validate content; do not reorder, merge, add, or remove sections |
 | OI-03 | Open | Hero copy, eyebrow, CTA labels, portrait | Content | Hero cannot be finalized | Owner supplies copy and portrait |
 | OI-04 | Open | Skills capability groups | Content | Skills section cannot be populated | Owner supplies four groups |

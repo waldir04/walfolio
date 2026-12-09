@@ -1,6 +1,7 @@
 import type { MouseEventHandler, ReactElement } from 'react';
 
 import type { EvidenceRecord, ProductId, ProductIdentity } from '@/entities/product';
+import { SectionMotionProvider } from '@/features/section-motion';
 import { getMessage } from '@/shared/i18n/messages';
 import { useLocale } from '@/shared/i18n/locale';
 import { SkipLink, SiteFooter, SiteHeader } from '@/widgets/site-chrome';
@@ -81,52 +82,57 @@ export const ProductPage = ({
         onNavigate={noopNavigate}
       />
       <main id="main-content">
-        <ProductHero
-          view={toIntroduction(view)}
-          backLink={view.backLink}
-          onNavigate={noopNavigate}
-          reviewStatus={view.reviewStatus}
-        />
-        {view.overview !== null ? (
-          <ProductOverview
-            heading={getMessage(messages, 'product.overviewHeading')}
-            body={view.overview}
+        <SectionMotionProvider>
+          <ProductHero
+            view={toIntroduction(view)}
+            backLink={view.backLink}
+            onNavigate={noopNavigate}
+            reviewStatus={view.reviewStatus}
           />
-        ) : null}
-        <ProductGallerySection
-          heading={getMessage(messages, 'product.galleryHeading')}
-          view={view.gallery}
-        />
-        {view.capabilities.length > 0 ? (
-          <ProductFeatures
-            heading={getMessage(messages, 'product.featuresHeading')}
-            groups={view.capabilities}
+          {view.overview !== null ? (
+            <ProductOverview
+              heading={getMessage(messages, 'product.overviewHeading')}
+              body={view.overview}
+            />
+          ) : null}
+          <ProductGallerySection
+            heading={getMessage(messages, 'product.galleryHeading')}
+            view={view.gallery}
           />
-        ) : null}
-        {view.technical.length > 0 ? (
-          <ProductTechnical
-            heading={getMessage(messages, 'product.technicalHeading')}
-            groups={view.technical}
-            architecture={view.architecture}
-          />
-        ) : null}
-        {view.process.length > 0 ? (
-          <ProductProcess
-            heading={getMessage(messages, 'product.processHeading')}
-            intro={view.processIntro}
-            items={view.process}
-          />
-        ) : null}
-        {view.links.length > 0 ? (
-          <ProductLinks heading={getMessage(messages, 'product.linksHeading')} links={view.links} />
-        ) : null}
-        {view.ecosystem !== null || view.sibling !== null ? (
-          <ProductSiblingNav
-            heading={getMessage(messages, 'product.siblingHeading')}
-            ecosystem={view.ecosystem}
-            link={view.sibling}
-          />
-        ) : null}
+          {view.capabilities.length > 0 ? (
+            <ProductFeatures
+              heading={getMessage(messages, 'product.featuresHeading')}
+              groups={view.capabilities}
+            />
+          ) : null}
+          {view.technical.length > 0 ? (
+            <ProductTechnical
+              heading={getMessage(messages, 'product.technicalHeading')}
+              groups={view.technical}
+              architecture={view.architecture}
+            />
+          ) : null}
+          {view.process.length > 0 ? (
+            <ProductProcess
+              heading={getMessage(messages, 'product.processHeading')}
+              intro={view.processIntro}
+              items={view.process}
+            />
+          ) : null}
+          {view.links.length > 0 ? (
+            <ProductLinks
+              heading={getMessage(messages, 'product.linksHeading')}
+              links={view.links}
+            />
+          ) : null}
+          {view.ecosystem !== null || view.sibling !== null ? (
+            <ProductSiblingNav
+              heading={getMessage(messages, 'product.siblingHeading')}
+              ecosystem={view.ecosystem}
+              link={view.sibling}
+            />
+          ) : null}
+        </SectionMotionProvider>
       </main>
       <SiteFooter
         brand={chrome.footerBrand}

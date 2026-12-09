@@ -12,13 +12,13 @@ import { renderWithProviders } from '@/test/render';
 import { HomePage } from './HomePage';
 
 const boundarySections = (container: HTMLElement): readonly (string | null)[] =>
-  Array.from(container.querySelectorAll('[data-reveal="true"]')).map((boundary) =>
-    boundary.getAttribute('data-reveal-section'),
+  Array.from(container.querySelectorAll('[data-motion="true"]')).map((boundary) =>
+    boundary.getAttribute('data-motion-section'),
   );
 
 const boundaryStates = (container: HTMLElement): readonly (string | null)[] =>
-  Array.from(container.querySelectorAll('[data-reveal="true"]')).map((boundary) =>
-    boundary.getAttribute('data-reveal-state'),
+  Array.from(container.querySelectorAll('[data-motion="true"]')).map((boundary) =>
+    boundary.getAttribute('data-motion-state'),
   );
 
 beforeAll(() => {
@@ -33,7 +33,7 @@ beforeEach(() => {
   window.history.replaceState(null, '', '/');
 });
 
-describe('HomePage reveal locale behavior', () => {
+describe('HomePage motion locale behavior', () => {
   it('keeps revealed boundaries visible when the locale changes in place', async () => {
     const { container } = renderWithProviders(<HomePage />);
 
@@ -42,7 +42,7 @@ describe('HomePage reveal locale behavior', () => {
     });
 
     await waitFor(() => {
-      expect(boundaryStates(container)).toEqual(Array<string | null>(6).fill('visible'));
+      expect(boundaryStates(container)).toEqual(Array<string | null>(7).fill('visible'));
     });
 
     const main = document.getElementById('main-content');
@@ -51,7 +51,7 @@ describe('HomePage reveal locale behavior', () => {
 
     expect(document.documentElement.lang).toBe('es');
     expect(document.getElementById('main-content')).toBe(main);
-    expect(boundaryStates(container)).toEqual(Array<string | null>(6).fill('visible'));
+    expect(boundaryStates(container)).toEqual(Array<string | null>(7).fill('visible'));
   });
 
   it('uses the same eligibility and order in English and Spanish', () => {
@@ -76,14 +76,14 @@ describe('HomePage reveal locale behavior', () => {
     expect(headingEn).not.toBe(headingEs);
 
     const english = renderWithProviders(<HomePage />);
-    const englishCount = english.container.querySelectorAll('[data-reveal="true"]').length;
+    const englishCount = english.container.querySelectorAll('[data-motion="true"]').length;
     english.unmount();
 
     const spanish = renderWithProviders(<HomePage />, {
       localeProviderProps: { initialLocale: 'es' },
     });
 
-    expect(spanish.container.querySelectorAll('[data-reveal="true"]').length).toBe(englishCount);
-    expect(spanish.container.querySelectorAll('[data-reveal-section="skills"]')).toHaveLength(1);
+    expect(spanish.container.querySelectorAll('[data-motion="true"]').length).toBe(englishCount);
+    expect(spanish.container.querySelectorAll('[data-motion-section="skills"]')).toHaveLength(1);
   });
 });

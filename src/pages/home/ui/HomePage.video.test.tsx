@@ -101,8 +101,8 @@ describe('HomePage published video section', () => {
     const video = document.getElementById('video');
 
     expect(video).not.toBeNull();
-    expect(video?.querySelectorAll('[data-reveal-section="video"]')).toHaveLength(1);
-    expect(container.querySelectorAll('[data-reveal-section="video"]')).toHaveLength(1);
+    expect(video?.querySelectorAll('[data-motion-section="video"]')).toHaveLength(1);
+    expect(container.querySelectorAll('[data-motion-section="video"]')).toHaveLength(1);
   });
 
   it('renders no video boundary, placeholder, wrapper, or reserved space when omitted', () => {
@@ -111,7 +111,7 @@ describe('HomePage published video section', () => {
     const { container } = renderWithProviders(<HomePage />);
 
     expect(document.getElementById('video')).toBeNull();
-    expect(container.querySelector('[data-reveal-section="video"]')).toBeNull();
+    expect(container.querySelector('[data-motion-section="video"]')).toBeNull();
     expect(container.querySelector('[data-video-placeholder]')).toBeNull();
     expect(document.getElementById('ecosystem')?.nextElementSibling).toBe(
       document.getElementById('life'),

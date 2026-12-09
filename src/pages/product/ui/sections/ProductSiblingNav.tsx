@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 
 import { ButtonLink, type LinkView } from '@/shared/ui/ButtonLink';
+import { RevealBoundary } from '@/features/section-motion';
 import { SectionHeader } from '@/shared/ui/SectionHeader';
 import { SectionShell } from '@/shared/ui/SectionShell';
 
@@ -23,21 +24,23 @@ export const ProductSiblingNav = ({
 
   return (
     <SectionShell id="sibling" labelledBy="sibling-heading" surface="light" topBoundary="straight">
-      <SectionHeader headingId="sibling-heading" heading={heading} variant="split" />
-      {paragraphs.length === 0 ? null : (
-        <div className="mt-(--space-5) flex max-w-(--layout-faq-measure) flex-col gap-(--space-4)">
-          {paragraphs.map((paragraph, index) => (
-            <p key={`${index}-${paragraph.slice(0, 24)}`} className="text-md text-text-muted">
-              {paragraph}
-            </p>
-          ))}
-        </div>
-      )}
-      {link === null ? null : (
-        <div className="mt-(--space-5)">
-          <ButtonLink {...link} variant="secondary" />
-        </div>
-      )}
+      <RevealBoundary sectionKey="sibling" recipe="section">
+        <SectionHeader headingId="sibling-heading" heading={heading} variant="split" />
+        {paragraphs.length === 0 ? null : (
+          <div className="mt-(--space-5) flex max-w-(--layout-faq-measure) flex-col gap-(--space-4)">
+            {paragraphs.map((paragraph, index) => (
+              <p key={`${index}-${paragraph.slice(0, 24)}`} className="text-md text-text-muted">
+                {paragraph}
+              </p>
+            ))}
+          </div>
+        )}
+        {link === null ? null : (
+          <div className="mt-(--space-5)">
+            <ButtonLink {...link} variant="secondary" />
+          </div>
+        )}
+      </RevealBoundary>
     </SectionShell>
   );
 };

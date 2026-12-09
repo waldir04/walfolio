@@ -200,6 +200,33 @@ describe('global stylesheet', () => {
     expect(rule).not.toMatch(/[1-9]\d*px/);
     expect(rule).not.toMatch(/\[[^\]]*[0-9#%][^\]]*\]/);
   });
+
+  it('forces motion boundaries visible under reduced motion and in print', () => {
+    expect(globalCss).toMatch(
+      /prefers-reduced-motion:\s*reduce\)[\s\S]*?\[data-motion\][\s\S]*?opacity:\s*1\s*!important/,
+    );
+    expect(globalCss).toMatch(
+      /prefers-reduced-motion:\s*reduce\)[\s\S]*?\[data-motion\][\s\S]*?transform:\s*none\s*!important/,
+    );
+    expect(globalCss).toMatch(
+      /@media\s+print\s*\{[\s\S]*?\[data-motion\][\s\S]*?opacity:\s*1\s*!important/,
+    );
+    expect(globalCss).toMatch(
+      /@media\s+print\s*\{[\s\S]*?\[data-motion\][\s\S]*?transform:\s*none\s*!important/,
+    );
+  });
+
+  it('scopes the hover lift to pointer-capable devices and the motion tokens', () => {
+    const hoverRule = globalCss.match(
+      /@media\s+\(hover:\s*hover\)\s+and\s+\(pointer:\s*fine\)\s*\{([\s\S]*?)\n\}/,
+    )?.[1];
+
+    expect(hoverRule).toBeDefined();
+    expect(hoverRule).toContain('.motion-hover-lift');
+    expect(hoverRule).toContain('translateY(calc(var(--motion-hover-lift) * -1))');
+    expect(hoverRule).toContain('var(--motion-easing-standard)');
+    expect(hoverRule).toContain('var(--motion-duration-fast)');
+  });
 });
 
 describe('foundation components', () => {

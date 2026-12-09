@@ -95,8 +95,8 @@ describe('HomePage life section composition', () => {
     const life = document.getElementById('life');
 
     expect(life).not.toBeNull();
-    expect(life?.querySelectorAll('[data-reveal-section="life"]')).toHaveLength(1);
-    expect(container.querySelectorAll('[data-reveal-section="life"]')).toHaveLength(1);
+    expect(life?.querySelectorAll('[data-motion-section="life"]')).toHaveLength(1);
+    expect(container.querySelectorAll('[data-motion-section="life"]')).toHaveLength(1);
   });
 
   it('renders no life boundary when the section is omitted and leaves adjacent order unchanged', () => {
@@ -105,14 +105,14 @@ describe('HomePage life section composition', () => {
 
     const { container } = renderWithProviders(<HomePage />);
 
-    expect(container.querySelector('[data-reveal-section="life"]')).toBeNull();
+    expect(container.querySelector('[data-motion-section="life"]')).toBeNull();
     expect(document.getElementById('ecosystem')?.nextElementSibling).toBe(
       document.getElementById('contact'),
     );
     expect(
-      Array.from(container.querySelectorAll<HTMLElement>('[data-reveal="true"]')).map((node) =>
-        node.getAttribute('data-reveal-section'),
+      Array.from(container.querySelectorAll<HTMLElement>('[data-motion="true"]')).map((node) =>
+        node.getAttribute('data-motion-section'),
       ),
-    ).toEqual(['skills', 'about', 'experience', 'ecosystem', 'contact']);
+    ).toEqual(['top', 'skills', 'about', 'experience', 'ecosystem', 'contact']);
   });
 });

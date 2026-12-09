@@ -74,7 +74,7 @@ describe('ContactSection', () => {
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
     expect(link).toHaveAttribute('data-contact-complementary', 'true');
     expect(link.className).toContain('min-h-(--layout-target-min)');
-    expect(container.querySelector('ul > li > a[data-contact-complementary]')).not.toBeNull();
+    expect(container.querySelector('ul li a[data-contact-complementary]')).not.toBeNull();
   });
 
   it('announces new-context primary destinations', () => {

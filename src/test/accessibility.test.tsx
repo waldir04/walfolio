@@ -480,12 +480,12 @@ describe('home reveal reduced motion accessibility', () => {
 
     expect(criticalOrSerious).toEqual([]);
 
-    const boundaries = Array.from(container.querySelectorAll<HTMLElement>('[data-reveal]'));
+    const boundaries = Array.from(container.querySelectorAll<HTMLElement>('[data-motion]'));
 
     expect(boundaries.length).toBeGreaterThan(0);
 
     for (const boundary of boundaries) {
-      expect(boundary).toHaveAttribute('data-reveal-state', 'visible');
+      expect(boundary).toHaveAttribute('data-motion-state', 'visible');
       expect(boundary.style.opacity === '' || boundary.style.opacity === '1').toBe(true);
     }
   });

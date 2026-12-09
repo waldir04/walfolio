@@ -1,6 +1,6 @@
 import type { MouseEventHandler, ReactElement } from 'react';
 
-import { RevealSystem } from '@/features/home-section-reveal';
+import { SectionMotionProvider } from '@/features/section-motion';
 import type { LifeSectionView } from '@/features/life-outside-code';
 import type { VideoSectionView } from '@/features/video-introductions';
 import {
@@ -62,7 +62,7 @@ export const HomePageLayout = ({
     <SkipLink onNavigate={onNavigate} />
     <SiteHeader {...header} onNavigate={onNavigate} />
     <main id="main-content">
-      <RevealSystem>
+      <SectionMotionProvider>
         <HeroSection {...hero} onNavigate={onNavigate} />
         <SkillsSection {...skills} />
         <AboutSection {...about} />
@@ -71,7 +71,7 @@ export const HomePageLayout = ({
         {video === null ? null : <VideoIntroductionsSection view={video} />}
         {life === null ? null : <LifeOutsideCodeSection view={life} />}
         <ContactSection {...contact} onNavigate={onNavigate} />
-      </RevealSystem>
+      </SectionMotionProvider>
     </main>
     <SiteFooter {...footer} onNavigate={onNavigate} />
   </>

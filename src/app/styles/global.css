@@ -99,17 +99,39 @@
     scroll-behavior: auto !important;
   }
 
-  /* Safety net: any reveal boundary must stay fully visible when motion is reduced. */
-  [data-reveal] {
+  /* Safety net: any motion boundary must stay fully visible when motion is reduced. */
+  [data-motion] {
     opacity: 1 !important;
     transform: none !important;
+  }
+
+  /* Never lift on hover when motion is reduced. */
+  .motion-hover-lift {
+    transition: none;
+  }
+
+  .motion-hover-lift:hover,
+  .motion-hover-lift:focus-visible {
+    transform: none;
   }
 }
 
 /* Safety net: print output is always fully visible, never mid-reveal. */
 @media print {
-  [data-reveal] {
+  [data-motion] {
     opacity: 1 !important;
     transform: none !important;
+  }
+}
+
+/* Pointer-only hover lift; touch devices never receive a sticky transform. */
+@media (hover: hover) and (pointer: fine) {
+  .motion-hover-lift {
+    transition: transform var(--motion-duration-fast) var(--motion-easing-standard);
+  }
+
+  .motion-hover-lift:hover,
+  .motion-hover-lift:focus-visible {
+    transform: translateY(calc(var(--motion-hover-lift) * -1));
   }
 }

@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 
-import { RevealBoundary } from '@/features/home-section-reveal';
+import { hoverLift, RevealGroup, RevealItem } from '@/features/section-motion';
 import { CapabilityCard } from '@/shared/ui/CapabilityCard';
 import { SectionHeader } from '@/shared/ui/SectionHeader';
 import { SectionShell } from '@/shared/ui/SectionShell';
@@ -36,8 +36,9 @@ const columnsFor = (count: number): string => {
 
 /**
  * Skills & Capabilities: split header, the six content-driven capability cards, and the
- * complementary Development Tools & Practices area rendered discreetly outside the grid. No
- * proficiency indicator of any kind is rendered.
+ * complementary Development Tools & Practices area rendered discreetly outside the grid. Cards
+ * stagger in capped batches while Development Tools stays inside the section boundary without a
+ * per-item observation. No proficiency indicator of any kind is rendered.
  */
 export const SkillsSection = ({
   heading,
@@ -47,7 +48,7 @@ export const SkillsSection = ({
   tools,
 }: SkillsSectionProps): ReactElement => (
   <SectionShell id="skills" labelledBy="skills-heading" surface="light" topBoundary="straight">
-    <RevealBoundary sectionId="skills">
+    <RevealGroup sectionKey="skills" recipe="stagger">
       <SectionHeader
         headingId="skills-heading"
         heading={heading}
@@ -62,14 +63,18 @@ export const SkillsSection = ({
             columnsFor(items.length),
           )}
         >
-          {items.map((item) => (
+          {items.map((item, index) => (
             <li key={item.id}>
-              <CapabilityCard
-                title={item.title}
-                description={item.description}
-                iconName={item.iconName}
-                technologies={item.technologies}
-              />
+              <RevealItem index={index}>
+                <div {...hoverLift}>
+                  <CapabilityCard
+                    title={item.title}
+                    description={item.description}
+                    iconName={item.iconName}
+                    technologies={item.technologies}
+                  />
+                </div>
+              </RevealItem>
             </li>
           ))}
         </ul>
@@ -95,6 +100,6 @@ export const SkillsSection = ({
           )}
         </div>
       )}
-    </RevealBoundary>
+    </RevealGroup>
   </SectionShell>
 );

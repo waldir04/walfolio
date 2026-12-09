@@ -155,25 +155,37 @@ describe('HomePage', () => {
     expect(header.querySelectorAll('a[href="#contact"]')).toHaveLength(1);
   });
 
-  it('renders exactly one reveal boundary for each seeded eligible section in order', () => {
+  it('renders exactly one motion boundary for the Hero and each seeded eligible section in order', () => {
     const { container } = renderWithProviders(<HomePage />);
 
     const sections = Array.from(
-      container.querySelectorAll<HTMLElement>('[data-reveal="true"]'),
-    ).map((boundary) => boundary.getAttribute('data-reveal-section'));
+      container.querySelectorAll<HTMLElement>('[data-motion="true"]'),
+    ).map((boundary) => boundary.getAttribute('data-motion-section'));
 
-    expect(sections).toEqual(['skills', 'about', 'experience', 'ecosystem', 'life', 'contact']);
-    expect(container.querySelectorAll('[data-reveal="true"]')).toHaveLength(6);
-    expect(container.querySelectorAll('[data-reveal-section]')).toHaveLength(6);
+    expect(sections).toEqual([
+      'top',
+      'skills',
+      'about',
+      'experience',
+      'ecosystem',
+      'life',
+      'contact',
+    ]);
+    expect(container.querySelectorAll('[data-motion="true"]')).toHaveLength(7);
+    expect(container.querySelectorAll('[data-motion-section]')).toHaveLength(7);
   });
 
-  it('never places a reveal boundary in the Hero or Footer', () => {
+  it('uses only the mount recipe in the Hero and no boundary in the Footer', () => {
     const { container } = renderWithProviders(<HomePage />);
+    const hero = document.getElementById('top');
 
-    expect(document.getElementById('top')?.querySelector('[data-reveal]')).toBeNull();
-    expect(screen.getByRole('contentinfo').querySelector('[data-reveal]')).toBeNull();
+    expect(hero?.querySelector('[data-motion-section="top"]')).toHaveAttribute(
+      'data-motion-recipe',
+      'hero',
+    );
+    expect(screen.getByRole('contentinfo').querySelector('[data-motion]')).toBeNull();
     expect(
-      container.querySelector('main > [data-reveal], header [data-reveal], footer [data-reveal]'),
+      container.querySelector('main > [data-motion], header [data-motion], footer [data-motion]'),
     ).toBeNull();
   });
 
@@ -182,7 +194,7 @@ describe('HomePage', () => {
 
     for (const id of ['skills', 'about', 'experience', 'ecosystem', 'life', 'contact']) {
       const section = document.getElementById(id);
-      const boundary = container.querySelector(`[data-reveal-section="${id}"]`);
+      const boundary = container.querySelector(`[data-motion-section="${id}"]`);
 
       expect(section).not.toBeNull();
       expect(boundary).not.toBeNull();

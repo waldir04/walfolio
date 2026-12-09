@@ -1,6 +1,6 @@
 import { useState, type ReactElement } from 'react';
 
-import { RevealBoundary } from '@/features/home-section-reveal';
+import { RevealGroup, RevealItem } from '@/features/section-motion';
 import type { LifeSectionView } from '@/features/life-outside-code';
 import { splitParagraphs } from '@/shared/lib/paragraphs';
 import { AssetSlot } from '@/shared/ui/AssetSlot';
@@ -13,8 +13,9 @@ export type LifeOutsideCodeSectionProps = {
 
 /**
  * A compact, secondary personal band: one heading, one note, and at most one approved photograph.
- * No call to action, caption, motion, or navigation. A failed image keeps the media column and
- * exposes its alternative text instead of substituting any other image.
+ * No call to action, caption, or navigation. The paired reveal coordinates copy and image; the
+ * image fades/scales without vertical travel. A failed image keeps the media column and exposes its
+ * alternative text instead of substituting any other image.
  */
 export const LifeOutsideCodeSection = ({ view }: LifeOutsideCodeSectionProps): ReactElement => {
   const [imageFailed, setImageFailed] = useState(false);
@@ -34,9 +35,21 @@ export const LifeOutsideCodeSection = ({ view }: LifeOutsideCodeSectionProps): R
     </div>
   );
 
+  const media =
+    image === null ? null : imageFailed ? (
+      <div
+        style={{ aspectRatio: image.aspectRatio }}
+        className="flex items-center justify-center rounded-media bg-surface-card-alt p-(--space-4) text-center text-sm text-text-muted"
+      >
+        <p>{image.alt}</p>
+      </div>
+    ) : (
+      <AssetSlot asset={image} onError={() => setImageFailed(true)} />
+    );
+
   return (
     <SectionShell id="life" labelledBy="life-heading" surface="light" topBoundary="straight">
-      <RevealBoundary sectionId="life">
+      <RevealGroup sectionKey="life" recipe="pair">
         <div
           className={
             image === null
@@ -44,19 +57,14 @@ export const LifeOutsideCodeSection = ({ view }: LifeOutsideCodeSectionProps): R
               : 'grid items-center gap-(--layout-grid-gap-lg) desktop:grid-cols-2'
           }
         >
-          {image === null ? null : imageFailed ? (
-            <div
-              style={{ aspectRatio: image.aspectRatio }}
-              className="flex items-center justify-center rounded-media bg-surface-card-alt p-(--space-4) text-center text-sm text-text-muted"
-            >
-              <p>{image.alt}</p>
-            </div>
-          ) : (
-            <AssetSlot asset={image} onError={() => setImageFailed(true)} />
+          {media === null ? null : (
+            <RevealItem index={0} variant="fade-scale">
+              {media}
+            </RevealItem>
           )}
-          {content}
+          <RevealItem index={media === null ? 0 : 1}>{content}</RevealItem>
         </div>
-      </RevealBoundary>
+      </RevealGroup>
     </SectionShell>
   );
 };

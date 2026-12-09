@@ -208,16 +208,25 @@ describe('layout and card primitives', () => {
     expect(screen.queryByText('Support')).toBeNull();
   });
 
-  it('renders capability cards with and without an icon', () => {
+  it('renders capability cards with an optional icon and technology tags', () => {
     const { rerender } = renderWithProviders(
-      <CapabilityCard title="Architecture" description="Designs systems" icon={decorativeImage} />,
+      <CapabilityCard
+        title="Architecture"
+        description="Designs systems"
+        iconName="blocks"
+        technologies={['TypeScript', 'React']}
+      />,
     );
     expect(screen.getByRole('heading', { level: 3, name: 'Architecture' })).toBeInTheDocument();
-    expect(document.querySelector('img')).not.toBeNull();
+    expect(document.querySelector('[data-capability-icon="blocks"]')).not.toBeNull();
+    expect(screen.getByText('TypeScript')).toBeInTheDocument();
+    expect(screen.getByText('React')).toBeInTheDocument();
 
-    rerender(<CapabilityCard title="Delivery" description="Ships" icon={null} />);
+    rerender(
+      <CapabilityCard title="Delivery" description="Ships" iconName={null} technologies={[]} />,
+    );
     expect(screen.getByRole('heading', { level: 3, name: 'Delivery' })).toBeInTheDocument();
-    expect(document.querySelector('img')).toBeNull();
+    expect(document.querySelector('[data-capability-icon]')).toBeNull();
   });
 
   it('renders role cards with optional mark and technologies', () => {

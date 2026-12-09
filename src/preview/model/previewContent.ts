@@ -10,7 +10,6 @@ import type { AssetView } from '@/shared/ui/AssetSlot';
 import type { LinkView } from '@/shared/ui/ButtonLink';
 
 import aboutPhoto from '../assets/about-photo.svg?url';
-import capabilityIcon from '../assets/capability-icon.svg?url';
 import heroPortrait from '../assets/hero-portrait.svg?url';
 import lifePhoto from '../assets/life-photo.svg?url';
 import posterEn from '../assets/poster-en.svg?url';
@@ -64,20 +63,15 @@ export const resolvePreviewHome = ({
     id: `preview-capability-${index + 1}`,
     title: item.title,
     description: item.description,
-    icon: previewAsset(
-      `preview-capability-icon-${index + 1}`,
-      capabilityIcon,
-      null,
-      '1 / 1',
-      'capability-icon',
-      'decorative',
-    ),
+    iconName: 'layers',
+    technologies: [],
   }));
 
   const employers: readonly EmployerView[] = copy.employers.map((employer, employerIndex) => ({
     id: `preview-employer-${employerIndex + 1}`,
     organization: employer.organization,
     title: employer.title,
+    location: null,
     dateRange: employer.dateRange,
     description: employer.description,
     technologies: employer.technologies,
@@ -207,11 +201,10 @@ export const resolvePreviewHome = ({
     },
     hero: {
       headline: getMessage(messages, 'hero.headline'),
-      headlineProvisional: true,
-      eyebrow: null,
-      paragraph: copy.heroParagraph,
+      paragraphs: [copy.heroParagraph],
       primary: resolveLink(navigation.heroPrimary, messages),
       secondary: resolveLink(navigation.heroSecondary, messages),
+      github: placeholderAction('preview-hero-github', 'GitHub'),
       portrait: previewAsset(
         'preview-hero-portrait',
         heroPortrait,
@@ -225,11 +218,11 @@ export const resolvePreviewHome = ({
       eyebrow: null,
       supporting: null,
       items: capabilities,
-      pendingIds: [],
+      tools: null,
     },
     about: {
       heading: getMessage(messages, 'about.heading'),
-      body: copy.aboutBody,
+      paragraphs: [copy.aboutBody],
       photo: previewAsset(
         'preview-about-photo',
         aboutPhoto,
@@ -242,7 +235,6 @@ export const resolvePreviewHome = ({
       heading: getMessage(messages, 'experience.heading'),
       supporting: null,
       employers,
-      pendingIds: [],
     },
     ecosystem: {
       heading: getMessage(messages, 'ecosystem.heading'),
@@ -254,12 +246,13 @@ export const resolvePreviewHome = ({
     contact: {
       heading: getMessage(messages, 'contact.heading'),
       invitation: copy.contactInvitation,
-      actions: copy.contactActions.map((label, index) =>
+      primaryActions: copy.contactActions.map((label, index) =>
         placeholderAction(`preview-contact-action-${index + 1}`, label),
       ),
+      complementaryActions: [],
     },
     footer: {
-      brand: getMessage(messages, 'header.brand'),
+      brand: getMessage(messages, 'footer.brand'),
       line: copy.footerLine,
       explore: navigation.footerExplore.map((target) => resolveLink(target, messages)),
       connect: copy.footerConnect.map((label, index) =>

@@ -6,15 +6,16 @@ import { SectionShell } from '@/shared/ui/SectionShell';
 
 export type AboutSectionProps = {
   readonly heading: string;
-  readonly body: string | null;
+  readonly paragraphs: readonly string[];
   readonly photo: AssetView;
 };
 
 /**
- * About Me: media/content split with a first-person body slot. Pending body copy is omitted rather
- * than marked in production; review mode supplies approved placeholder copy instead.
+ * About Me: photo-left/text-right at desktop with the four approved paragraphs as separate
+ * paragraph elements, creating an intentional alternation with the Hero. Narrower widths stack
+ * readably.
  */
-export const AboutSection = ({ heading, body, photo }: AboutSectionProps): ReactElement => (
+export const AboutSection = ({ heading, paragraphs, photo }: AboutSectionProps): ReactElement => (
   <SectionShell id="about" labelledBy="about-heading" surface="white" topBoundary="diagonal">
     <div className="grid items-center gap-(--layout-grid-gap-lg) md:grid-cols-2">
       <div className="relative">
@@ -27,9 +28,13 @@ export const AboutSection = ({ heading, body, photo }: AboutSectionProps): React
       </div>
       <div>
         <SectionHeader headingId="about-heading" heading={heading} variant="split" />
-        {body === null ? null : (
-          <div className="mt-(--space-4)">
-            <p className="text-lg text-text-muted">{body}</p>
+        {paragraphs.length === 0 ? null : (
+          <div className="mt-(--space-4) flex flex-col gap-(--space-3)">
+            {paragraphs.map((paragraph, index) => (
+              <p key={index} className="text-lg text-text-muted">
+                {paragraph}
+              </p>
+            ))}
           </div>
         )}
       </div>

@@ -72,11 +72,22 @@ describe('chrome navigation registry', () => {
     }
   });
 
-  it('leaves contact and footer Connect registries empty', () => {
+  it('populates Contact and Footer Connect from the three approved destinations', () => {
+    const expectedHrefs = [
+      'mailto:waldir04@gmail.com',
+      'https://www.linkedin.com/in/waldirmartinez',
+      'https://github.com/waldir04',
+    ];
+
     for (const targets of [homeChromeNavigation, productChromeNavigation]) {
-      expect(targets.contact).toEqual([]);
-      expect(targets.footerConnect).toEqual([]);
+      expect(targets.contact.map((target) => target.href)).toEqual(expectedHrefs);
+      expect(targets.footerConnect.map((target) => target.href)).toEqual(expectedHrefs);
     }
+  });
+
+  it('uses the approved Home label for the footer top item', () => {
+    expect(homeChromeNavigation.footerExplore[0]?.labelKey).toBe('footer.home');
+    expect(productChromeNavigation.footerExplore[0]?.labelKey).toBe('footer.home');
   });
 
   it('has unique ids and no placeholder href', () => {

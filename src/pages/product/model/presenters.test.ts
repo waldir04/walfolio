@@ -74,7 +74,8 @@ describe('introduction presenter', () => {
   });
 
   it('drops every pending record instead of rendering placeholder copy', () => {
-    const view = toIntroductionView(getProduct('walday'), pendingWaldayContent, messages);
+    const unapprovedProduct = { ...getProduct('walday'), approval: pendingMetadata };
+    const view = toIntroductionView(unapprovedProduct, pendingWaldayContent, messages);
 
     expect(view.name).toBe(getMessage(messages, 'ecosystem.products.walday.name'));
     expect(view.status).toBeNull();

@@ -36,7 +36,7 @@ describe('Walday project links and publication contract', () => {
     });
   });
 
-  it('keeps Walday unpublished while owner gates remain open', () => {
+  it('publishes Walday while the metadata readiness gate remains open', () => {
     const publishable = derivePublication({
       product: getProduct('walday'),
       content: productContent.walday,
@@ -49,7 +49,8 @@ describe('Walday project links and publication contract', () => {
     });
 
     expect(productContent.walday.metadata.status).toBe('pending');
-    expect(getProduct('walday').approval.status).toBe('pending');
+    expect(getProduct('walday').approval.status).toBe('approved');
+    expect(getProduct('walday').approval.approvalReference).toBe('D-018');
     expect(publishable).toBe(false);
   });
 });

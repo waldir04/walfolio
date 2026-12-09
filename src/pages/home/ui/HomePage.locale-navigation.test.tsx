@@ -43,7 +43,7 @@ describe('HomePage locale navigation', () => {
     expect(
       screen.getByRole('heading', {
         level: 2,
-        name: resolveMessages('en').experience.heading,
+        name: resolveMessages('es').experience.heading,
       }),
     ).toBe(experienceHeading);
     expect(

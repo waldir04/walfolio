@@ -5,7 +5,7 @@ import { ButtonLink } from '@/shared/ui/ButtonLink';
 import { SectionHeader } from '@/shared/ui/SectionHeader';
 import { SectionShell } from '@/shared/ui/SectionShell';
 
-import { splitParagraphs } from '../../model/paragraphs';
+import { splitParagraphs } from '@/shared/lib/paragraphs';
 import type { ProcessItemView } from '../../model/presenters';
 
 export type ProductProcessProps = {

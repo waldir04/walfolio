@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { pageMetadata, type ApprovedPageMetadata } from '@/shared/config/site';
 
-import { englishMessages } from './es';
+import { englishMessages, es } from './es';
 import { LocaleProvider, useLocale, useMessages } from './locale';
 
 const Consumer = (): ReactElement => {
@@ -69,7 +69,7 @@ describe('LocaleProvider', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Spanish' }));
 
     expect(screen.getByTestId('locale')).toHaveTextContent('es');
-    expect(screen.getByTestId('headline')).toHaveTextContent(englishMessages.hero.headline);
+    expect(screen.getByTestId('headline')).toHaveTextContent(es.hero?.headline ?? '');
     expect(document.documentElement.lang).toBe('es');
   });
 

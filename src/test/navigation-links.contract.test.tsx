@@ -34,6 +34,9 @@ const registryHrefs = new Set<string>([
   ...registryTargets.map((target) => target.href),
   // Structural skip-link target; not a registry navigation destination.
   '#main-content',
+  // Approved Home product detail destinations resolved from the shared catalog.
+  '/products/walplay',
+  '/products/walday',
 ]);
 
 describe('navigation link contract', () => {
@@ -96,10 +99,11 @@ describe('navigation link contract', () => {
     expect(contentSectionIds).toHaveLength(6);
   });
 
-  it('renders no product detail link while no approved path exists', () => {
+  it('renders the two published product detail links from the shared catalog', () => {
     const { container } = render(<App />);
 
-    expect(container.querySelector('a[href="/walday"], a[href="/walplay"]')).toBeNull();
+    expect(container.querySelector('a[href="/products/walplay"]')).not.toBeNull();
+    expect(container.querySelector('a[href="/products/walday"]')).not.toBeNull();
   });
 
   it('adds rel safety to any new-context external link', () => {
@@ -171,9 +175,13 @@ describe('product page navigation contract', () => {
   });
 
   it('names the sibling link only when the sibling is published', () => {
-    const unpublished = renderProduct();
+    const unpublished = renderProduct(
+      publishedCatalog.map((product) =>
+        product.id === 'walplay' ? { ...product, publication: 'unpublished' as const } : product,
+      ),
+    );
 
-    expect(unpublished.container.querySelector('#sibling')).toBeNull();
+    expect(unpublished.container.querySelector('#sibling a[href]')).toBeNull();
     unpublished.unmount();
 
     const published = renderProduct(publishedCatalog);
@@ -211,9 +219,8 @@ describe('product page navigation contract', () => {
       'Walday is part of the Wal ecosystem, a collection of independent projects',
     );
     expect(sibling.querySelectorAll('p')).toHaveLength(5);
-    expect(sibling.querySelector('a[href]')).toBeNull();
     expect(sibling.querySelector('a[href*="/products/walday"]')).toBeNull();
-    expect(sibling.querySelector('a[href*="/products/walplay"]')).toBeNull();
+    expect(sibling.querySelector('a[href*="/products/walplay"]')).not.toBeNull();
   });
 
   it('adds rel safety to every new-context product link', () => {

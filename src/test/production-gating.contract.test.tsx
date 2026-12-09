@@ -61,8 +61,8 @@ describe('production gating', () => {
 
     expect(homeSource, 'missing HomePage source').toBeDefined();
     expect(homeSource).not.toContain('PendingContent');
-    expect(homeSource).toMatch(/pendingIds:\s*\[\]/);
-    expect(homeSource).toContain('toProductViews(productEntries, messages, assets)');
+    expect(homeSource).not.toContain('pendingIds');
+    expect(homeSource).toMatch(/toProductViews\(productEntries, messages, assets, locale\)/);
   });
 
   it('keeps production product views free of the review availability marker', () => {
@@ -70,7 +70,8 @@ describe('production gating', () => {
     const ecosystem = container.querySelector('#ecosystem');
 
     expect(ecosystem?.querySelector('[data-review-availability]')).toBeNull();
-    expect(ecosystem?.querySelectorAll('[data-detail-action="pending"]')).toHaveLength(2);
+    expect(ecosystem?.querySelectorAll('[data-detail-action="pending"]')).toHaveLength(0);
+    expect(ecosystem?.querySelectorAll('article a[href]')).toHaveLength(2);
   });
 });
 

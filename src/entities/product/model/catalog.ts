@@ -40,30 +40,34 @@ export type ProductIdentity = {
   readonly approval: Approval;
 };
 
-const pending = (notes: string): Approval => ({
-  status: 'pending',
-  approvalReference: null,
-  notes,
+const approved = (approvalReference: string): Approval => ({
+  status: 'approved',
+  approvalReference,
+  notes: null,
 });
 
+/**
+ * Owner-approved order (Walplay, Walday), functional-prototype status, and publication under D-018.
+ * Both products read the same shared status key so the Home card and detail page cannot diverge.
+ */
 export const products: readonly ProductIdentity[] = [
-  {
-    id: 'walday',
-    path: '/products/walday',
-    nameKey: 'ecosystem.products.walday.name',
-    statusKey: null,
-    summaryKey: null,
-    publication: 'unpublished',
-    approval: pending('OD-04/OQ-05: Walday status and summary pending owner approval.'),
-  },
   {
     id: 'walplay',
     path: '/products/walplay',
     nameKey: 'ecosystem.products.walplay.name',
-    statusKey: null,
-    summaryKey: null,
-    publication: 'unpublished',
-    approval: pending('OD-04/OQ-12: Walplay status and summary pending owner approval.'),
+    statusKey: 'ecosystem.availability.functionalPrototype',
+    summaryKey: 'ecosystem.products.walplay.summary',
+    publication: 'published',
+    approval: approved('D-018'),
+  },
+  {
+    id: 'walday',
+    path: '/products/walday',
+    nameKey: 'ecosystem.products.walday.name',
+    statusKey: 'ecosystem.availability.functionalPrototype',
+    summaryKey: 'ecosystem.products.walday.summary',
+    publication: 'published',
+    approval: approved('D-018'),
   },
 ];
 

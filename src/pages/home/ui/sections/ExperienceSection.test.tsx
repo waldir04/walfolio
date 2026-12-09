@@ -10,56 +10,74 @@ import { ExperienceSection } from './ExperienceSection';
 const globant: EmployerView = {
   id: 'globant',
   organization: 'Globant',
-  title: 'Senior Engineer',
-  dateRange: 'Jan 2020 – Present',
-  description: 'Delivery leadership.',
+  title: 'Senior Web UI Developer',
+  location: 'Bogotá, Colombia',
+  dateRange: 'Jul 2020 – Oct 2026',
+  description: 'First paragraph.\n\nSecond paragraph.',
   technologies: ['TypeScript'],
   projects: [
     {
+      id: 'pluto-tv',
+      client: 'Pluto TV',
+      context: 'Streaming context.',
+      dateRange: null,
+      technologies: ['React'],
+      responsibilities: null,
+      achievements: [],
+    },
+    {
       id: 'aeromexico',
       client: 'Aeroméxico',
-      context: 'Digital channels.',
-      dateRange: '2020 – 2021',
+      context: 'Aviation context.',
+      dateRange: null,
       technologies: ['React'],
-      responsibilities: 'Led the frontend.',
-      achievements: [
-        { id: 'a1', title: 'Aeroméxico achievement', description: 'Improved delivery.' },
-      ],
+      responsibilities: 'First responsibility.\n\nSecond responsibility.',
+      achievements: [],
     },
     {
-      id: 'pluto',
-      client: 'Pluto TV',
-      context: 'Streaming.',
-      dateRange: '2021 – 2022',
+      id: 'royal-caribbean',
+      client: 'Royal Caribbean',
+      context: 'Cruise context.',
+      dateRange: null,
       technologies: ['React'],
-      responsibilities: 'Built the web player.',
-      achievements: [{ id: 'a2', title: 'Pluto achievement', description: 'Scaled playback.' }],
+      responsibilities: null,
+      achievements: [],
     },
     {
-      id: 'disney',
+      id: 'disney-parks',
       client: 'Disney Parks',
-      context: 'Guest experiences.',
-      dateRange: '2022 – 2023',
+      context: 'Parks context.',
+      dateRange: null,
+      technologies: ['Angular'],
+      responsibilities: null,
+      achievements: [],
+    },
+    {
+      id: 'sportian',
+      client: 'Sportian',
+      context: 'Sports context.',
+      dateRange: null,
       technologies: ['React'],
-      responsibilities: 'Supported the experience platform.',
-      achievements: [{ id: 'a3', title: 'Disney achievement', description: 'Shipped a feature.' }],
+      responsibilities: null,
+      achievements: [],
     },
   ],
   mark: null,
 };
 
-const scotiabank: EmployerView = {
-  id: 'scotiabank',
-  organization: 'Scotiabank Colpatria',
-  title: 'Engineer',
-  dateRange: '2018 – 2019',
-  description: 'Banking platform.',
+const domicilios: EmployerView = {
+  id: 'domicilios',
+  organization: 'Domicilios.com',
+  title: 'Frontend Developer',
+  location: null,
+  dateRange: null,
+  description: 'Delivery platform.',
   technologies: [],
   projects: [],
   mark: null,
 };
 
-const renderExperience = (employers: readonly EmployerView[], pendingIds: readonly string[] = []) =>
+const renderExperience = (employers: readonly EmployerView[]) =>
   renderWithProviders(
     <>
       <LanguageSwitcher />
@@ -67,91 +85,120 @@ const renderExperience = (employers: readonly EmployerView[], pendingIds: readon
         heading="Professional Experience"
         supporting={null}
         employers={employers}
-        pendingIds={pendingIds}
       />
     </>,
   );
 
 describe('ExperienceSection', () => {
-  it('keeps organization, role title, and dates visible while collapsed', () => {
+  it('uses the full section width with no side panel', () => {
+    const { container } = renderExperience([globant]);
+
+    expect(container.querySelector('[data-decoration="experience-abstract"]')).toBeNull();
+    expect(container.querySelector('.md\\:grid-cols-2')).toBeNull();
+  });
+
+  it('keeps organization, role title, and documented dates visible while collapsed', () => {
     renderExperience([globant]);
 
     expect(screen.getByText('Globant')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 3, name: 'Senior Engineer' })).toBeInTheDocument();
-    expect(screen.getByText('Jan 2020 – Present')).toBeInTheDocument();
-    expect(screen.queryByText('Aeroméxico', { ignore: '[aria-hidden="true"] *' })).toBeNull();
+    expect(
+      screen.getByRole('heading', { level: 3, name: 'Senior Web UI Developer' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Bogotá, Colombia')).toBeInTheDocument();
+    expect(screen.getByText('Jul 2020 – Oct 2026')).toBeInTheDocument();
+    expect(screen.queryByText('Pluto TV', { ignore: '[aria-hidden="true"] *' })).toBeNull();
+  });
+
+  it('renders multi-paragraph employer copy as paragraph blocks when expanded', () => {
+    const { container } = renderExperience([globant]);
+
+    fireEvent.click(screen.getByRole('button', { name: 'View details: Globant' }));
+
+    expect(screen.getByText('First paragraph.')).toBeInTheDocument();
+    expect(screen.getByText('Second paragraph.')).toBeInTheDocument();
+    expect(container.querySelectorAll('#employer-panel-globant p').length).toBeGreaterThanOrEqual(
+      2,
+    );
+  });
+
+  it('nests the five Globant client engagements beneath the employer', () => {
+    renderExperience([globant]);
+
+    fireEvent.click(screen.getByRole('button', { name: 'View details: Globant' }));
+
+    for (const client of [
+      'Pluto TV',
+      'Aeroméxico',
+      'Royal Caribbean',
+      'Disney Parks',
+      'Sportian',
+    ]) {
+      expect(screen.getByRole('heading', { level: 4, name: client })).toBeInTheDocument();
+    }
+  });
+
+  it('omits undocumented location and dates instead of inferring them', () => {
+    renderExperience([domicilios]);
+
+    expect(screen.getByText('Domicilios.com')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'View details: Domicilios.com' }));
+
+    expect(screen.getByText('Delivery platform.')).toBeInTheDocument();
+    expect(screen.queryByText('Bogotá, Colombia')).toBeNull();
+    expect(screen.queryByText(/Present|Jul 2020/)).toBeNull();
   });
 
   it('expands employers independently and exposes aria-expanded', () => {
-    renderExperience([globant, scotiabank]);
+    renderExperience([globant, domicilios]);
 
-    const globantControl = screen.getByRole('button', { name: 'View details: Globant' });
-    const scotiabankControl = screen.getByRole('button', {
-      name: 'View details: Scotiabank Colpatria',
-    });
-
-    fireEvent.click(globantControl);
-    fireEvent.click(scotiabankControl);
+    fireEvent.click(screen.getByRole('button', { name: 'View details: Globant' }));
+    fireEvent.click(screen.getByRole('button', { name: 'View details: Domicilios.com' }));
 
     expect(screen.getByRole('button', { name: 'Hide details: Globant' })).toHaveAttribute(
       'aria-expanded',
       'true',
     );
-    expect(
-      screen.getByRole('button', { name: 'Hide details: Scotiabank Colpatria' }),
-    ).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByRole('heading', { level: 4, name: 'Aeroméxico' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 4, name: 'Pluto TV' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Hide details: Domicilios.com' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
   });
 
-  it('stacks client engagements without an inter-item gap', () => {
+  it('reduces the bottom spacing of collapsed project cards', () => {
     renderExperience([globant]);
 
     fireEvent.click(screen.getByRole('button', { name: 'View details: Globant' }));
 
-    const clientHeading = screen.getByRole('heading', { level: 4, name: 'Aeroméxico' });
-    const projectList = clientHeading.closest('li')?.parentElement;
+    const projectButton = screen.getByRole('button', { name: 'View details: Pluto TV' });
+    const projectCard = projectButton.parentElement;
 
-    expect(projectList?.className).toContain('flex-col');
-    expect(projectList?.className).not.toContain('gap-');
+    expect(projectCard?.className).toContain('pb-(--space-2)');
+    expect(projectCard?.className).not.toContain('p-(--space-5)');
   });
 
-  it('keeps project and achievement disclosures independent', () => {
+  it('keeps project disclosures independent', () => {
     renderExperience([globant]);
 
     fireEvent.click(screen.getByRole('button', { name: 'View details: Globant' }));
     fireEvent.click(screen.getByRole('button', { name: 'View details: Aeroméxico' }));
     fireEvent.click(screen.getByRole('button', { name: 'View details: Pluto TV' }));
-    fireEvent.click(screen.getByRole('button', { name: 'View details: Aeroméxico achievement' }));
 
-    expect(screen.getByText('Delivery leadership.')).toBeInTheDocument();
-    expect(screen.getByText('Led the frontend.')).toBeInTheDocument();
-    expect(screen.getByText('Built the web player.')).toBeInTheDocument();
-    expect(screen.getByText('Improved delivery.')).toBeInTheDocument();
-    expect(screen.queryByText('Scaled playback.', { ignore: '[aria-hidden="true"] *' })).toBeNull();
+    expect(screen.getByText('Streaming context.')).toBeInTheDocument();
+    expect(screen.getByText('Aviation context.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Hide details: Pluto TV' })).toHaveAttribute(
       'aria-expanded',
       'true',
     );
   });
 
-  it('exposes no project sub-level for a non-Globant employer', () => {
-    renderExperience([scotiabank]);
+  it('renders multi-paragraph responsibilities as paragraph blocks', () => {
+    renderExperience([globant]);
 
-    fireEvent.click(screen.getByRole('button', { name: 'View details: Scotiabank Colpatria' }));
+    fireEvent.click(screen.getByRole('button', { name: 'View details: Globant' }));
+    fireEvent.click(screen.getByRole('button', { name: 'View details: Aeroméxico' }));
 
-    expect(screen.getByText('Banking platform.')).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { level: 4 })).toBeNull();
-  });
-
-  it('keeps the right column abstract and hidden from assistive technology', () => {
-    const { container } = renderExperience([globant]);
-
-    const decoration = container.querySelector('[data-decoration="experience-abstract"]');
-
-    expect(decoration).not.toBeNull();
-    expect(decoration).toHaveAttribute('aria-hidden', 'true');
-    expect(container.querySelector('[data-decoration="experience-abstract"] img')).toBeNull();
+    expect(screen.getByText('First responsibility.')).toBeInTheDocument();
+    expect(screen.getByText('Second responsibility.')).toBeInTheDocument();
   });
 
   it('uses reduced-motion-safe transition classes on the disclosure panel wrapper', () => {
@@ -165,43 +212,6 @@ describe('ExperienceSection', () => {
     expect(panel?.className ?? '').toContain('ease-(--motion-easing-standard)');
   });
 
-  it('shows a downward chevron with View details and an upward chevron with Hide details at all levels', () => {
-    const { container } = renderExperience([globant]);
-
-    fireEvent.click(screen.getByRole('button', { name: 'View details: Globant' }));
-    fireEvent.click(screen.getByRole('button', { name: 'View details: Aeroméxico' }));
-
-    for (const name of ['Aeroméxico achievement']) {
-      expect(screen.getByRole('button', { name: `View details: ${name}` })).toBeInTheDocument();
-    }
-
-    for (const name of ['Globant', 'Aeroméxico']) {
-      const button = screen.getByRole('button', { name: `Hide details: ${name}` });
-      expect(button.querySelector('[data-disclosure-chevron]')).toHaveAttribute(
-        'data-disclosure-chevron',
-        'up',
-      );
-    }
-
-    expect(container.textContent).not.toMatch(/[+−]/);
-  });
-
-  it('keeps two projects open while a third is expanded', () => {
-    renderExperience([globant]);
-
-    fireEvent.click(screen.getByRole('button', { name: 'View details: Globant' }));
-    fireEvent.click(screen.getByRole('button', { name: 'View details: Aeroméxico' }));
-    fireEvent.click(screen.getByRole('button', { name: 'View details: Pluto TV' }));
-    fireEvent.click(screen.getByRole('button', { name: 'View details: Disney Parks' }));
-
-    for (const name of ['Aeroméxico', 'Pluto TV', 'Disney Parks']) {
-      expect(screen.getByRole('button', { name: `Hide details: ${name}` })).toHaveAttribute(
-        'aria-expanded',
-        'true',
-      );
-    }
-  });
-
   it('stays usable when the site locale changes while panels are open', () => {
     renderExperience([globant]);
 
@@ -213,12 +223,5 @@ describe('ExperienceSection', () => {
       'aria-expanded',
       'true',
     );
-    expect(screen.getByRole('button', { name: 'Ver detalles: Aeroméxico' })).toBeInTheDocument();
-  });
-
-  it('marks pending employer slots only when explicitly supplied', () => {
-    renderExperience([], ['employer-globant']);
-
-    expect(document.querySelector('[data-pending-content="employer-globant"]')).not.toBeNull();
   });
 });

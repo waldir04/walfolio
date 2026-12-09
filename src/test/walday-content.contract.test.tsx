@@ -247,10 +247,11 @@ describe('Walday production content', () => {
     }
   });
 
-  it('keeps publication, metadata, and catalog status unapproved', () => {
+  it('publishes the route while metadata and the readiness aggregate stay open', () => {
     expect(content.metadata.status).toBe('pending');
     expect(content.metadata.robots).toBe('noindex');
-    expect(getProduct('walday').publication).toBe('unpublished');
-    expect(publicationAgreesWithCatalog(getProduct('walday'), false)).toBe(true);
+    expect(getProduct('walday').publication).toBe('published');
+    expect(publicationAgreesWithCatalog(getProduct('walday'), false)).toBe(false);
+    expect(publicationAgreesWithCatalog(getProduct('walday'), true)).toBe(true);
   });
 });

@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 
 import { useMessages } from '@/shared/i18n/locale';
+import { splitParagraphs } from '@/shared/lib/paragraphs';
 import { AssetSlot } from '@/shared/ui/AssetSlot';
 import { Disclosure } from '@/shared/ui/Disclosure';
 
@@ -12,12 +13,13 @@ export type EmployerCardProps = {
 };
 
 /**
- * Employer-level disclosure. Organization, role title, and dates stay visible while collapsed.
- * Globant is the only employer with project sub-levels; other employers expand to role details
- * only, and every project and achievement remains independently expandable.
+ * Employer-level disclosure. Organization, role title, and any documented location/date stay
+ * visible while collapsed. Globant is the only employer with project sub-levels; non-Globant
+ * employers expand to role details only.
  */
 export const EmployerCard = ({ employer }: EmployerCardProps): ReactElement => {
   const messages = useMessages();
+  const paragraphs = employer.description === null ? [] : splitParagraphs(employer.description);
 
   return (
     <Disclosure
@@ -35,13 +37,24 @@ export const EmployerCard = ({ employer }: EmployerCardProps): ReactElement => {
             <p className="font-nav text-navy-800">{employer.organization}</p>
           </div>
           <h3 className="text-h4 font-heading text-navy-800">{employer.title}</h3>
-          <p className="text-sm text-text-muted">{employer.dateRange}</p>
+          {employer.location === null ? null : (
+            <p className="text-sm text-text-muted">{employer.location}</p>
+          )}
+          {employer.dateRange === null ? null : (
+            <p className="text-sm text-text-muted">{employer.dateRange}</p>
+          )}
         </div>
       }
     >
       <div className="flex flex-col gap-(--space-4)">
-        {employer.description === null ? null : (
-          <p className="text-md text-text-muted">{employer.description}</p>
+        {paragraphs.length === 0 ? null : (
+          <div className="flex flex-col gap-(--space-2)">
+            {paragraphs.map((paragraph, index) => (
+              <p key={index} className="text-md text-text-muted">
+                {paragraph}
+              </p>
+            ))}
+          </div>
         )}
         {employer.technologies.length > 0 ? (
           <ul className="flex flex-wrap gap-(--space-2)">

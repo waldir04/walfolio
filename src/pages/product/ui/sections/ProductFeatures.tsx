@@ -34,7 +34,7 @@ export const ProductFeatures = ({ heading, groups }: ProductFeaturesProps): Reac
                   <CapabilityCard
                     title={item.title}
                     description={item.description}
-                    icon={null}
+                    iconName={null}
                     status={item.stateLabel}
                   />
                 </li>

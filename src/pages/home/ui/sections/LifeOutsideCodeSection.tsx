@@ -1,6 +1,7 @@
 import { useState, type ReactElement } from 'react';
 
 import type { LifeSectionView } from '@/features/life-outside-code';
+import { splitParagraphs } from '@/shared/lib/paragraphs';
 import { AssetSlot } from '@/shared/ui/AssetSlot';
 import { SectionHeader } from '@/shared/ui/SectionHeader';
 import { SectionShell } from '@/shared/ui/SectionShell';
@@ -17,11 +18,18 @@ export type LifeOutsideCodeSectionProps = {
 export const LifeOutsideCodeSection = ({ view }: LifeOutsideCodeSectionProps): ReactElement => {
   const [imageFailed, setImageFailed] = useState(false);
   const { image } = view;
+  const paragraphs = splitParagraphs(view.body);
 
   const content = (
     <div className={image === null ? undefined : 'max-w-(--layout-faq-measure)'}>
       <SectionHeader headingId="life-heading" heading={view.heading} variant="split" />
-      <p className="mt-(--space-4) text-lg text-text-muted">{view.body}</p>
+      <div className="mt-(--space-4) flex flex-col gap-(--space-3)">
+        {paragraphs.map((paragraph, index) => (
+          <p key={index} className="text-lg text-text-muted">
+            {paragraph}
+          </p>
+        ))}
+      </div>
     </div>
   );
 

@@ -4,8 +4,8 @@ import { describe, expect, it } from 'vitest';
 
 import { App } from '@/app/App';
 import {
-  absentLifeImage,
   approvedLifeContent,
+  approvedLifeImage,
   resolveLifeSection,
 } from '@/features/life-outside-code';
 import {
@@ -24,29 +24,41 @@ describe('life section production contract', () => {
     expect(isFragmentTargetId('life')).toBe(false);
   });
 
-  it('ships approved D-007 content, an absent image, and a published text-only view', () => {
+  it('ships the D-019 content, the approved image, and a published view', () => {
     expect(approvedLifeContent).toMatchObject({
       status: 'approved',
-      approvalReference: 'D-007',
+      approvalReference: 'D-019',
+      approvedFacts: ['September 19, 2026', 'Three months old at adoption'],
     });
-    expect(absentLifeImage).toMatchObject({ status: 'absent', src: null, altKey: null });
+    expect(approvedLifeImage).toMatchObject({
+      status: 'approved',
+      src: '/images/home/life-outside-code.jpeg',
+      altKey: 'life.imageAlt',
+      width: 2316,
+      height: 3088,
+      aspectRatio: '3 / 4',
+    });
 
     const availability = resolveLifeSection({
       content: approvedLifeContent,
-      image: absentLifeImage,
+      image: approvedLifeImage,
       messages: resolveMessages('en'),
     });
 
     expect(availability.status).toBe('published');
 
     if (availability.status === 'published') {
-      expect(availability.view.image).toBeNull();
+      expect(availability.view.image).toMatchObject({
+        source: 'approved',
+        src: '/images/home/life-outside-code.jpeg',
+        aspectRatio: '3 / 4',
+      });
       expect(availability.view.heading).not.toBe('');
-      expect(availability.view.body).not.toBe('');
+      expect(availability.view.body.split('\n\n')).toHaveLength(3);
     }
   });
 
-  it('renders no life anchor, pending asset, pending content, or development marker', () => {
+  it('renders the canonical image with localized alt text and no caption or CTA', () => {
     const { container } = render(createElement(App));
     const life = document.getElementById('life');
 
@@ -54,7 +66,12 @@ describe('life section production contract', () => {
     expect(container.querySelectorAll('a[href="#life"]')).toHaveLength(0);
     expect(life?.querySelector('[data-pending-asset]')).toBeNull();
     expect(life?.querySelector('[data-pending-content]')).toBeNull();
-    expect(life?.querySelector('img')).toBeNull();
-    expect(life?.textContent).not.toMatch(/pending owner approval/i);
+    const image = life?.querySelector('img');
+
+    expect(image).toHaveAttribute('src', '/images/home/life-outside-code.jpeg');
+    expect(image).toHaveAttribute('alt', 'Photograph of Zelda at home.');
+    expect(image).toHaveAttribute('loading', 'lazy');
+    expect(life?.querySelectorAll('h2')).toHaveLength(1);
+    expect(life?.querySelectorAll('a[href]')).toHaveLength(0);
   });
 });

@@ -31,20 +31,12 @@ describe('Spanish translation inventory', () => {
   it('documents every key that currently falls back to English', () => {
     expect(fallbackKeys).toMatchInlineSnapshot(`
       [
-        "about.heading",
         "common.pendingAsset",
         "common.pendingContent",
-        "contact.heading",
-        "ecosystem.heading",
-        "ecosystem.products.walday.name",
-        "ecosystem.products.walplay.name",
-        "experience.heading",
-        "hero.headline",
         "meta.title",
         "notFound.backToPortfolio",
         "notFound.description",
         "notFound.heading",
-        "skills.heading",
       ]
     `);
   });

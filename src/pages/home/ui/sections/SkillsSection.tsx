@@ -1,19 +1,24 @@
 import type { ReactElement } from 'react';
 
 import { CapabilityCard } from '@/shared/ui/CapabilityCard';
-import { PendingContent } from '@/shared/ui/PendingContent';
 import { SectionHeader } from '@/shared/ui/SectionHeader';
 import { SectionShell } from '@/shared/ui/SectionShell';
 import { cx } from '@/shared/lib/cx';
 
 import type { CapabilityView } from '../../model/presenters';
 
+export type DevelopmentToolsView = {
+  readonly heading: string;
+  readonly description: string;
+  readonly technologies: readonly string[];
+};
+
 export type SkillsSectionProps = {
   readonly heading: string;
   readonly eyebrow: string | null;
   readonly supporting: string | null;
   readonly items: readonly CapabilityView[];
-  readonly pendingIds: readonly string[];
+  readonly tools: DevelopmentToolsView | null;
 };
 
 const columnsFor = (count: number): string => {
@@ -28,13 +33,17 @@ const columnsFor = (count: number): string => {
   return 'md:grid-cols-2 desktop:grid-cols-3';
 };
 
-/** Skills & Capabilities: split header and a content-driven capability grid. */
+/**
+ * Skills & Capabilities: split header, the six content-driven capability cards, and the
+ * complementary Development Tools & Practices area rendered discreetly outside the grid. No
+ * proficiency indicator of any kind is rendered.
+ */
 export const SkillsSection = ({
   heading,
   eyebrow,
   supporting,
   items,
-  pendingIds,
+  tools,
 }: SkillsSectionProps): ReactElement => (
   <SectionShell id="skills" labelledBy="skills-heading" surface="light" topBoundary="straight">
     <SectionHeader
@@ -47,25 +56,42 @@ export const SkillsSection = ({
     {items.length > 0 ? (
       <ul
         className={cx(
-          'mt-(--space-7) grid grid-cols-1 gap-(--layout-grid-gap-md)',
+          'mt-(--space-7) grid grid-cols-1 items-start gap-(--layout-grid-gap-md)',
           columnsFor(items.length),
         )}
       >
         {items.map((item) => (
           <li key={item.id}>
-            <CapabilityCard title={item.title} description={item.description} icon={item.icon} />
+            <CapabilityCard
+              title={item.title}
+              description={item.description}
+              iconName={item.iconName}
+              technologies={item.technologies}
+            />
           </li>
         ))}
       </ul>
     ) : null}
-    {pendingIds.length > 0 ? (
-      <ul className="mt-(--space-7) flex flex-col gap-(--space-3)">
-        {pendingIds.map((id) => (
-          <li key={id}>
-            <PendingContent id={id} />
-          </li>
-        ))}
-      </ul>
-    ) : null}
+    {tools === null ? null : (
+      <div
+        data-development-tools="true"
+        className="mt-(--space-7) rounded-card border border-solid border-border-subtle bg-surface-card-alt p-(--space-5)"
+      >
+        <h3 className="text-h5 font-heading text-navy-800">{tools.heading}</h3>
+        <p className="mt-(--space-2) text-md text-text-muted">{tools.description}</p>
+        {tools.technologies.length === 0 ? null : (
+          <ul className="mt-(--space-3) flex flex-wrap gap-(--space-2)">
+            {tools.technologies.map((technology) => (
+              <li
+                key={technology}
+                className="rounded-pill bg-surface-tag px-(--space-3) py-(--space-1) text-sm text-navy-700"
+              >
+                {technology}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    )}
   </SectionShell>
 );

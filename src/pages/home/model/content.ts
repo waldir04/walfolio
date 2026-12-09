@@ -1,22 +1,23 @@
 import { getDetailHref, isApproved, products } from '@/entities/product';
 import type { Approval, ApprovalStatus } from '@/entities/product';
-import type { TranslationKey } from '@/shared/i18n/messages';
+import { contactDestinations as contactConfig } from '@/shared/config/contact';
+import type { Locale, TranslationKey } from '@/shared/i18n/messages';
 import type { DatePoint, DateRangeEnd } from '@/shared/lib/formatDateRange';
-import { assertValidRange } from '@/shared/lib/formatDateRange';
+import type { CapabilityIconName } from '@/shared/ui/CapabilityIcon';
 
 import type { PageSection } from './sections';
 import { pageSections } from './sections';
 
-export type { Approval, ApprovalStatus };
+export type { Approval, ApprovalStatus, CapabilityIconName };
 export { isApproved };
 
 /*
  * Page content model and approval manifest.
  *
- * No owner copy, organization, role, date, product description, status, destination, or asset is
- * invented here. Records are typed `pending` placeholders with their blocking open item; they
- * render only through `PendingContent`/`AssetSlot` markers. Null fields mean "not yet supplied by
- * the owner", never "empty value that may be guessed".
+ * Copy, organizations, roles, dates, products, statuses, destinations, and assets come from the
+ * canonical owner-approved sources (`docs/content/home-content-v1.md`, the product content
+ * documents, and D-011/D-018/D-019). Null or omitted fields mean "not documented", never "empty
+ * value that may be guessed".
  */
 
 export type AssetRef = { readonly id: string };
@@ -33,6 +34,11 @@ export type AssetContext =
   | 'share-image'
   | 'decoration';
 
+export type LocalizedAssetSource = {
+  readonly src: string;
+  readonly aspectRatio: string;
+};
+
 export type Asset = {
   readonly id: string;
   readonly role: 'meaningful' | 'decorative';
@@ -42,6 +48,10 @@ export type Asset = {
   readonly approvalReference: string | null;
   readonly aspectRatio: string;
   readonly context: AssetContext;
+  /** Locale-neutral approved path, or null when only per-locale sources exist. */
+  readonly src: string | null;
+  /** Per-locale source and exact aspect ratio, or null for locale-neutral assets. */
+  readonly srcByLocale: Readonly<Record<Locale, LocalizedAssetSource>> | null;
 };
 
 export type ApprovedContentRecord = {
@@ -57,7 +67,14 @@ export type CapabilityEntry = {
   readonly id: string;
   readonly titleKey: TranslationKey | null;
   readonly descriptionKey: TranslationKey | null;
-  readonly icon: AssetRef | null;
+  readonly iconName: CapabilityIconName | null;
+  readonly technologies: readonly string[];
+  readonly approval: Approval;
+};
+
+export type DevelopmentTools = {
+  readonly headingKey: TranslationKey;
+  readonly descriptionKey: TranslationKey;
   readonly technologies: readonly string[];
   readonly approval: Approval;
 };
@@ -73,8 +90,8 @@ export type ProjectEntry = {
   readonly id: string;
   readonly client: string | null;
   readonly contextKey: TranslationKey | null;
-  readonly startDate: DatePoint | null;
-  readonly endDate: DateRangeEnd | null;
+  readonly startDate?: DatePoint | null;
+  readonly endDate?: DateRangeEnd | null;
   readonly technologies: readonly string[];
   readonly responsibilitiesKey: TranslationKey | null;
   readonly achievements: readonly AchievementEntry[];
@@ -86,8 +103,9 @@ export type EmployerEntry = {
   readonly organization: string | null;
   readonly organizationMark: AssetRef | null;
   readonly titleKey: TranslationKey | null;
-  readonly startDate: DatePoint | null;
-  readonly endDate: DateRangeEnd | null;
+  readonly location: string | null;
+  readonly startDate?: DatePoint | null;
+  readonly endDate?: DateRangeEnd | null;
   readonly descriptionKey: TranslationKey | null;
   readonly technologies: readonly string[];
   readonly projects: readonly ProjectEntry[];
@@ -120,13 +138,14 @@ export type ContactDestination = {
   readonly href: string;
   readonly external: boolean;
   readonly newContext: boolean;
+  readonly rank: 'primary' | 'complementary';
   readonly approval: Approval;
 };
 
-const pendingApproval = (notes: string): Approval => ({
-  status: 'pending',
-  approvalReference: null,
-  notes,
+const approved = (approvalReference: string): Approval => ({
+  status: 'approved',
+  approvalReference,
+  notes: null,
 });
 
 export const MIN_CAPABILITIES = 5;
@@ -147,41 +166,25 @@ export const EXPECTED_EMPLOYER_ORGANIZATIONS = [
 export const GLOBANT_ORGANIZATION = 'Globant';
 
 export const EXPECTED_GLOBANT_PROJECTS = [
-  'Aeroméxico',
   'Pluto TV',
-  'Disney Parks',
+  'Aeroméxico',
   'Royal Caribbean',
+  'Disney Parks',
   'Sportian',
 ] as const;
 
 const hasText = (value: string | null): value is string => value !== null && value.trim() !== '';
 
-const hasValidRange = (startDate: DatePoint | null, endDate: DateRangeEnd | null): boolean => {
-  if (startDate === null || endDate === null) {
-    return false;
-  }
-
-  try {
-    assertValidRange({ start: startDate, end: endDate });
-    return true;
-  } catch {
-    return false;
-  }
-};
-
-/** An employer renders only with approved organization, role title, and valid dates. */
+/**
+ * An employer renders with an approved organization, role title, and approval. Documented dates and
+ * location are optional; an undocumented value is omitted rather than inferred.
+ */
 export const canApproveEmployer = (employer: EmployerEntry): boolean =>
-  hasText(employer.organization) &&
-  employer.titleKey !== null &&
-  hasValidRange(employer.startDate, employer.endDate) &&
-  isApproved(employer.approval);
+  hasText(employer.organization) && employer.titleKey !== null && isApproved(employer.approval);
 
-/** A project renders only with approved client, context, and valid dates. */
+/** A project renders with an approved client, context, and approval; dates are optional. */
 export const canApproveProject = (project: ProjectEntry): boolean =>
-  hasText(project.client) &&
-  project.contextKey !== null &&
-  hasValidRange(project.startDate, project.endDate) &&
-  isApproved(project.approval);
+  hasText(project.client) && project.contextKey !== null && isApproved(project.approval);
 
 /** An achievement renders only with approved title and description. */
 export const canApproveAchievement = (achievement: AchievementEntry): boolean =>
@@ -229,6 +232,12 @@ export const hasExpectedExperienceStructure = (employers: readonly EmployerEntry
   return new Set(achievementIds).size === achievementIds.length;
 };
 
+const HOME_APPROVAL = 'HOME-CONTENT-V1';
+
+/**
+ * Approval manifest for the content surfaces. Metadata stays pending under FR-226; implementing
+ * approved Home content updates the records rather than bypassing the gate.
+ */
 export const approvalManifest: readonly ApprovedContentRecord[] = [
   {
     id: 'meta-title',
@@ -257,247 +266,348 @@ export const approvalManifest: readonly ApprovedContentRecord[] = [
   {
     id: 'hero-copy',
     sectionId: 'top',
-    field: 'hero.eyebrow, hero.paragraph, hero.actions',
-    status: 'pending',
-    approvalReference: null,
-    notes: 'OQ-09: hero copy and CTA labels pending owner approval.',
+    field: 'hero.headline, hero.body, hero.githubLabel',
+    status: 'approved',
+    approvalReference: HOME_APPROVAL,
+    notes: null,
   },
   {
     id: 'skills-copy',
     sectionId: 'skills',
-    field: 'skills.capabilities',
-    status: 'pending',
-    approvalReference: null,
-    notes: 'OQ-03: five or six capability groups pending owner approval.',
+    field: 'skills.capabilities, skills.tools',
+    status: 'approved',
+    approvalReference: HOME_APPROVAL,
+    notes: null,
   },
   {
     id: 'about-copy',
     sectionId: 'about',
     field: 'about.body',
-    status: 'pending',
-    approvalReference: null,
-    notes: 'OQ-10: first-person About copy pending owner approval.',
+    status: 'approved',
+    approvalReference: HOME_APPROVAL,
+    notes: null,
   },
   {
     id: 'experience-copy',
     sectionId: 'experience',
     field: 'experience.employers',
-    status: 'pending',
-    approvalReference: null,
-    notes: 'OQ-11: employer roles, dates, projects, and achievements pending owner approval.',
+    status: 'approved',
+    approvalReference: HOME_APPROVAL,
+    notes: null,
   },
   {
     id: 'ecosystem-copy',
     sectionId: 'ecosystem',
     field: 'ecosystem.products',
-    status: 'pending',
-    approvalReference: null,
-    notes: 'OQ-05/OQ-12: product descriptions and status pending owner approval.',
+    status: 'approved',
+    approvalReference: 'D-018',
+    notes: null,
   },
   {
     id: 'contact-copy',
     sectionId: 'contact',
     field: 'contact.invitation, contact.destinations',
-    status: 'pending',
-    approvalReference: null,
-    notes: 'OQ-06/OQ-13: invitation and destinations pending owner approval.',
+    status: 'approved',
+    approvalReference: 'D-011',
+    notes: null,
   },
   {
     id: 'footer-copy',
     sectionId: 'footer',
-    field: 'footer.line, footer.legal',
-    status: 'pending',
-    approvalReference: null,
-    notes: 'OQ-06/OQ-14: footer line, legal wording, and Connect links pending approval.',
+    field: 'footer.brand, footer.copyright',
+    status: 'approved',
+    approvalReference: HOME_APPROVAL,
+    notes: null,
   },
 ];
 
-/** Pending assets for the wordmark, hero, About, Experience, and product visuals. */
+/** Approved production assets: two personal photographs and two locale-specific screenshots. */
 export const assets: readonly Asset[] = [
-  {
-    id: 'asset-wordmark',
-    role: 'decorative',
-    altKey: null,
-    source: 'pending',
-    rights: null,
-    approvalReference: null,
-    aspectRatio: '1 / 1',
-    context: 'wordmark',
-  },
   {
     id: 'asset-hero-portrait',
     role: 'meaningful',
-    altKey: null,
-    source: 'pending',
-    rights: null,
-    approvalReference: null,
-    aspectRatio: '3 / 4',
+    altKey: 'hero.portraitAlt',
+    source: 'approved',
+    rights: 'Owner-provided personal photograph; all rights reserved.',
+    approvalReference: HOME_APPROVAL,
+    aspectRatio: '1 / 1',
     context: 'hero-portrait',
+    src: '/images/home/hero-portrait.jpeg',
+    srcByLocale: null,
   },
   {
     id: 'asset-about-photo',
     role: 'meaningful',
-    altKey: null,
-    source: 'pending',
-    rights: null,
-    approvalReference: null,
-    aspectRatio: '1 / 1',
-    context: 'about-photo',
-  },
-  {
-    id: 'asset-experience-photo',
-    role: 'meaningful',
-    altKey: null,
-    source: 'pending',
-    rights: null,
-    approvalReference: null,
+    altKey: 'about.photoAlt',
+    source: 'approved',
+    rights: 'Owner-provided personal photograph; all rights reserved.',
+    approvalReference: HOME_APPROVAL,
     aspectRatio: '3 / 4',
-    context: 'experience-photo',
-  },
-  {
-    id: 'asset-walday-visual',
-    role: 'decorative',
-    altKey: null,
-    source: 'pending',
-    rights: null,
-    approvalReference: null,
-    aspectRatio: '4 / 3',
-    context: 'product-visual',
+    context: 'about-photo',
+    src: '/images/home/about-me.jpeg',
+    srcByLocale: null,
   },
   {
     id: 'asset-walplay-visual',
-    role: 'decorative',
-    altKey: null,
-    source: 'pending',
-    rights: null,
-    approvalReference: null,
-    aspectRatio: '4 / 3',
+    role: 'meaningful',
+    altKey: 'walplay.gallery.home.alt',
+    source: 'approved',
+    rights: 'Owner-provided product screenshot; all rights reserved.',
+    approvalReference: 'D-018',
+    aspectRatio: '1425 / 1892',
     context: 'product-visual',
+    src: null,
+    srcByLocale: {
+      en: { src: '/projects/walplay/en/home.png', aspectRatio: '1425 / 1892' },
+      es: { src: '/projects/walplay/es/home.png', aspectRatio: '1425 / 1892' },
+    },
+  },
+  {
+    id: 'asset-walday-visual',
+    role: 'meaningful',
+    altKey: 'walday.gallery.home.alt',
+    source: 'approved',
+    rights: 'Owner-provided product screenshot; all rights reserved.',
+    approvalReference: 'D-018',
+    aspectRatio: '1425 / 1495',
+    context: 'product-visual',
+    src: null,
+    srcByLocale: {
+      en: { src: '/projects/walday/en/home.png', aspectRatio: '1425 / 1495' },
+      es: { src: '/projects/walday/es/home.png', aspectRatio: '1425 / 1527' },
+    },
   },
 ];
 
-/** Five pending capability slots; no capability claim, percentage, or rating is authored. */
+/** The six approved capability categories in order, with their conceptual icons and tags. */
 export const capabilityEntries: readonly CapabilityEntry[] = [
   {
-    id: 'capability-1',
-    titleKey: null,
-    descriptionKey: null,
-    icon: null,
-    technologies: [],
-    approval: pendingApproval('OQ-03: capability 1 pending owner approval.'),
+    id: 'capability-frontend-development',
+    titleKey: 'skills.capabilities.frontendDevelopment.title',
+    descriptionKey: 'skills.capabilities.frontendDevelopment.description',
+    iconName: 'code-2',
+    technologies: ['React', 'TypeScript', 'JavaScript', 'Angular'],
+    approval: approved(HOME_APPROVAL),
   },
   {
-    id: 'capability-2',
-    titleKey: null,
-    descriptionKey: null,
-    icon: null,
-    technologies: [],
-    approval: pendingApproval('OQ-03: capability 2 pending owner approval.'),
+    id: 'capability-frontend-architecture',
+    titleKey: 'skills.capabilities.frontendArchitecture.title',
+    descriptionKey: 'skills.capabilities.frontendArchitecture.description',
+    iconName: 'blocks',
+    technologies: [
+      'Component Architecture',
+      'Feature-Sliced Design (FSD)',
+      'Microfrontends',
+      'Single-SPA',
+    ],
+    approval: approved(HOME_APPROVAL),
   },
   {
-    id: 'capability-3',
-    titleKey: null,
-    descriptionKey: null,
-    icon: null,
-    technologies: [],
-    approval: pendingApproval('OQ-03: capability 3 pending owner approval.'),
+    id: 'capability-state-management',
+    titleKey: 'skills.capabilities.stateManagement.title',
+    descriptionKey: 'skills.capabilities.stateManagement.description',
+    iconName: 'workflow',
+    technologies: ['Redux', 'Redux-Observable', 'RxJS', 'REST APIs', 'GraphQL'],
+    approval: approved(HOME_APPROVAL),
   },
   {
-    id: 'capability-4',
-    titleKey: null,
-    descriptionKey: null,
-    icon: null,
-    technologies: [],
-    approval: pendingApproval('OQ-03: capability 4 pending owner approval.'),
+    id: 'capability-testing',
+    titleKey: 'skills.capabilities.testing.title',
+    descriptionKey: 'skills.capabilities.testing.description',
+    iconName: 'test-tube',
+    technologies: ['Vitest', 'Jest', 'React Testing Library', 'MSW', 'Jasmine'],
+    approval: approved(HOME_APPROVAL),
   },
   {
-    id: 'capability-5',
-    titleKey: null,
-    descriptionKey: null,
-    icon: null,
-    technologies: [],
-    approval: pendingApproval('OQ-03: capability 5 pending owner approval.'),
+    id: 'capability-performance',
+    titleKey: 'skills.capabilities.performance.title',
+    descriptionKey: 'skills.capabilities.performance.description',
+    iconName: 'gauge',
+    technologies: ['Lighthouse', 'React Developer Tools', 'Browser DevTools', 'Web Performance'],
+    approval: approved(HOME_APPROVAL),
+  },
+  {
+    id: 'capability-full-stack',
+    titleKey: 'skills.capabilities.fullStack.title',
+    descriptionKey: 'skills.capabilities.fullStack.description',
+    iconName: 'layers',
+    technologies: ['Node.js', 'PostgreSQL', 'Backend Fundamentals'],
+    approval: approved(HOME_APPROVAL),
   },
 ];
 
-const pendingProject = (client: string, index: number): ProjectEntry => ({
-  id: `globant-project-${index + 1}`,
+/** The complementary Development Tools & Practices area, kept outside the six cards. */
+export const developmentTools: DevelopmentTools = {
+  headingKey: 'skills.tools.heading',
+  descriptionKey: 'skills.tools.description',
+  technologies: ['Kiro Specs', 'Spec-Driven Development (SDD)'],
+  approval: approved(HOME_APPROVAL),
+};
+
+const globantProject = (
+  id: string,
+  client: string,
+  contextKey: TranslationKey,
+  technologies: readonly string[],
+): ProjectEntry => ({
+  id,
   client,
-  contextKey: null,
+  contextKey,
   startDate: null,
   endDate: null,
-  technologies: [],
+  technologies,
   responsibilitiesKey: null,
   achievements: [],
-  approval: pendingApproval(
-    `OQ-11: ${client} project context, period, responsibilities, and achievements pending owner approval.`,
-  ),
+  approval: approved(HOME_APPROVAL),
 });
 
 /**
- * Four owner-approved employers. Organization and Globant client names are approved structural
- * facts; role titles, dates, descriptions, responsibilities, and achievements remain pending and
- * are omitted in production until the owner supplies and approves them.
+ * Four approved employers. Globant nests its five documented client engagements. Undocumented
+ * dates and locations stay null and are omitted rather than inferred.
  */
 export const employerEntries: readonly EmployerEntry[] = [
   {
     id: 'employer-globant',
     organization: 'Globant',
     organizationMark: null,
-    titleKey: null,
-    startDate: null,
-    endDate: null,
-    descriptionKey: null,
-    technologies: [],
-    projects: EXPECTED_GLOBANT_PROJECTS.map((client, index) => pendingProject(client, index)),
-    approval: pendingApproval(
-      'OQ-11: Globant role title, dates, and project facts pending owner approval.',
-    ),
+    titleKey: 'experience.employers.globant.title',
+    location: 'Bogotá, Colombia',
+    startDate: { year: 2020, month: 7 },
+    endDate: { year: 2026, month: 10 },
+    descriptionKey: 'experience.employers.globant.description',
+    technologies: [
+      'React',
+      'TypeScript',
+      'JavaScript',
+      'Angular',
+      'AngularJS',
+      'Redux',
+      'Kiro Specs',
+      'Spec-Driven Development (SDD)',
+    ],
+    projects: [
+      globantProject(
+        'globant-project-pluto-tv',
+        'Pluto TV',
+        'experience.employers.globant.projects.plutoTv.context',
+        ['React', 'Redux', 'Redux-Saga', 'Redux-Observable'],
+      ),
+      globantProject(
+        'globant-project-aeromexico',
+        'Aeroméxico',
+        'experience.employers.globant.projects.aeromexico.context',
+        [
+          'React 19',
+          'TypeScript',
+          'Vite',
+          'Tailwind CSS',
+          'AG Grid',
+          'DMN Editor',
+          'Zod',
+          'React Hook Form',
+          'Vitest',
+          'React Testing Library',
+          'MSW',
+          'Kiro Specs',
+        ],
+      ),
+      globantProject(
+        'globant-project-royal-caribbean',
+        'Royal Caribbean',
+        'experience.employers.globant.projects.royalCaribbean.context',
+        ['React', 'TypeScript', 'TanStack Virtual'],
+      ),
+      globantProject(
+        'globant-project-disney-parks',
+        'Disney Parks',
+        'experience.employers.globant.projects.disneyParks.context',
+        ['Angular', 'AngularJS', 'JavaScript', 'ServiceNow APIs'],
+      ),
+      globantProject(
+        'globant-project-sportian',
+        'Sportian',
+        'experience.employers.globant.projects.sportian.context',
+        ['React', 'Power BI Embedded'],
+      ),
+    ],
+    approval: approved(HOME_APPROVAL),
   },
   {
     id: 'employer-scotiabank-colpatria',
     organization: 'Scotiabank Colpatria',
     organizationMark: null,
-    titleKey: null,
-    startDate: null,
-    endDate: null,
-    descriptionKey: null,
-    technologies: [],
+    titleKey: 'experience.employers.scotiabankColpatria.title',
+    location: 'Bogotá, Colombia',
+    startDate: { year: 2018, month: 9 },
+    endDate: { year: 2020, month: 7 },
+    descriptionKey: 'experience.employers.scotiabankColpatria.description',
+    technologies: [
+      'Angular',
+      'React',
+      'TypeScript',
+      'JavaScript',
+      'Single-SPA',
+      'Microfrontends',
+      'RxJS',
+      'Sass',
+      'Jasmine',
+      'Lighthouse',
+      'Google Analytics',
+    ],
     projects: [],
-    approval: pendingApproval(
-      'OQ-11: Scotiabank Colpatria role title and dates pending owner approval.',
-    ),
+    approval: approved(HOME_APPROVAL),
   },
   {
     id: 'employer-domicilios-com',
     organization: 'Domicilios.com',
     organizationMark: null,
-    titleKey: null,
-    startDate: null,
-    endDate: null,
-    descriptionKey: null,
-    technologies: [],
+    titleKey: 'experience.employers.domiciliosCom.title',
+    location: 'Bogotá, Colombia',
+    startDate: { year: 2016, month: 3 },
+    endDate: { year: 2018, month: 9 },
+    descriptionKey: 'experience.employers.domiciliosCom.description',
+    technologies: [
+      'AngularJS',
+      'Angular',
+      'JavaScript',
+      'HTML',
+      'Sass',
+      'Bootstrap',
+      'Socket.IO',
+      'Jasmine',
+    ],
     projects: [],
-    approval: pendingApproval('OQ-11: Domicilios.com role title and dates pending owner approval.'),
+    approval: approved(HOME_APPROVAL),
   },
   {
     id: 'employer-joonik',
     organization: 'Joonik',
     organizationMark: null,
-    titleKey: null,
-    startDate: null,
-    endDate: null,
-    descriptionKey: null,
-    technologies: [],
+    titleKey: 'experience.employers.joonik.title',
+    location: 'Barranquilla, Colombia',
+    startDate: { year: 2014, month: 6 },
+    endDate: { year: 2016, month: 2 },
+    descriptionKey: 'experience.employers.joonik.description',
+    technologies: [
+      'Ruby on Rails',
+      'Spine.js',
+      'CoffeeScript',
+      'Laravel',
+      'PHP',
+      'AngularJS',
+      'Backbone.js',
+      'Node.js',
+      'CakePHP',
+      'Knockout.js',
+    ],
     projects: [],
-    approval: pendingApproval('OQ-11: Joonik role title and dates pending owner approval.'),
+    approval: approved(HOME_APPROVAL),
   },
 ];
 
 /**
  * Landing product cards derive identity, status, path, and detail-link activation from
- * `entities/product`. The card adds only its pending visual slot; status wording is never
- * duplicated here.
+ * `entities/product`. Status wording is never duplicated here.
  */
 export const productEntries: readonly ProductEntry[] = products.map((product) => ({
   id: product.id,
@@ -509,8 +619,19 @@ export const productEntries: readonly ProductEntry[] = products.map((product) =>
   approval: product.approval,
 }));
 
-/** No contact destination is approved yet; none may be invented (OQ-06/OQ-13). */
-export const contactDestinations: readonly ContactDestination[] = [];
+/** The three approved contact destinations, derived from the shared single source. */
+export const contactDestinations: readonly ContactDestination[] = contactConfig.map(
+  (destination) => ({
+    id: destination.id,
+    kind: destination.kind,
+    labelKey: destination.labelKey,
+    href: destination.href,
+    external: destination.external,
+    newContext: destination.newContext,
+    rank: destination.rank,
+    approval: approved('D-011'),
+  }),
+);
 
 export type ReleaseReadinessInput = {
   readonly content: readonly ApprovedContentRecord[];
@@ -564,7 +685,7 @@ export const computeReleaseReady = (input: ReleaseReadinessInput): boolean => {
   );
 };
 
-/** The real, pending content model is never release-ready. */
+/** The real content model is never release-ready while metadata and the base URL are pending. */
 export const releaseReady: boolean = computeReleaseReady({
   content: approvalManifest,
   capabilities: capabilityEntries,

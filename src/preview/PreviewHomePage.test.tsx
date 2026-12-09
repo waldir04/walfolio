@@ -81,7 +81,7 @@ describe('Development preview landing page', () => {
       screen.getByRole('heading', { level: 2, name: 'Habilidades y capacidades' }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { level: 2, name: 'La vida fuera del código' }),
+      screen.getByRole('heading', { level: 2, name: 'Mi vida fuera del código' }),
     ).toBeInTheDocument();
     expect(within(header).getByRole('button', { name: /Español/ })).toHaveAttribute(
       'aria-pressed',

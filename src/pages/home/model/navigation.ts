@@ -18,6 +18,16 @@ const heroPrimaryTarget: NavigationTarget = {
   approval: 'approved',
 };
 
+const heroGithubTarget: NavigationTarget = {
+  id: 'hero-github',
+  labelKey: 'hero.githubLabel',
+  href: 'https://github.com/waldir04',
+  location: 'hero-github',
+  external: true,
+  newContext: true,
+  approval: 'approved',
+};
+
 const heroSecondaryTarget: NavigationTarget = {
   id: 'hero-secondary',
   labelKey: 'hero.secondaryAction',
@@ -33,6 +43,7 @@ export const navigation = {
   header: homeChromeNavigation.header,
   heroPrimary: heroPrimaryTarget,
   heroSecondary: heroSecondaryTarget,
+  heroGithub: heroGithubTarget,
   headerContact: homeChromeNavigation.headerContact,
   footerExplore: homeChromeNavigation.footerExplore,
   contact: homeChromeNavigation.contact,

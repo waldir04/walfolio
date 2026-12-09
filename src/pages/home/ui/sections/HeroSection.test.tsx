@@ -9,114 +9,110 @@ import { HeroSection } from './HeroSection';
 
 const primary: LinkView = {
   id: 'hero-primary',
-  label: 'Explorar el ecosistema Wal',
+  label: 'Explore the Wal Ecosystem',
   href: '#ecosystem',
   external: false,
   newContext: false,
 };
 const secondary: LinkView = {
   id: 'hero-secondary',
-  label: 'Experiencia profesional',
+  label: 'Professional Experience',
   href: '#experience',
   external: false,
   newContext: false,
 };
+const github: LinkView = {
+  id: 'hero-github',
+  label: 'Waldir on GitHub',
+  href: 'https://github.com/waldir04',
+  external: true,
+  newContext: true,
+};
 const portrait: AssetView = {
   id: 'asset-hero-portrait',
   role: 'meaningful',
-  source: 'pending',
-  src: null,
-  alt: null,
-  aspectRatio: '3 / 4',
+  source: 'approved',
+  src: '/images/home/hero-portrait.jpeg',
+  alt: 'Portrait photograph of Waldir.',
+  aspectRatio: '1 / 1',
   context: 'hero-portrait',
 };
 
-const renderHero = (paragraph: string | null) =>
+const renderHero = (paragraphs: readonly string[] = ['First paragraph.', 'Second paragraph.']) =>
   renderWithProviders(
     <HeroSection
-      headline="Waldir"
-      headlineProvisional
-      eyebrow="Eyebrow"
-      paragraph={paragraph}
+      headline="Frontend Developer"
+      paragraphs={paragraphs}
       primary={primary}
       secondary={secondary}
+      github={github}
       portrait={portrait}
       onNavigate={vi.fn()}
     />,
   );
 
 describe('HeroSection', () => {
-  it('renders the only H1 and both registry actions as anchors', () => {
-    renderHero('Supporting paragraph');
+  it('renders the role title as the single H1 with both approved paragraphs', () => {
+    renderHero();
 
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
-    expect(screen.getByRole('heading', { level: 1, name: 'Waldir' })).toHaveAttribute(
-      'data-provisional',
-      'true',
-    );
-    expect(screen.getByRole('link', { name: 'Explorar el ecosistema Wal' })).toHaveAttribute(
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Frontend Developer' }),
+    ).not.toHaveAttribute('data-provisional');
+    expect(screen.getByText('First paragraph.').tagName).toBe('P');
+    expect(screen.getByText('Second paragraph.').tagName).toBe('P');
+  });
+
+  it('keeps the two in-page actions and destinations', () => {
+    renderHero();
+
+    expect(screen.getByRole('link', { name: 'Explore the Wal Ecosystem' })).toHaveAttribute(
       'href',
       '#ecosystem',
     );
-    expect(screen.getByRole('link', { name: 'Experiencia profesional' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Professional Experience' })).toHaveAttribute(
       'href',
       '#experience',
     );
-    expect(screen.getByText('Supporting paragraph')).toBeInTheDocument();
-    expect(screen.getByText('Eyebrow')).toBeInTheDocument();
   });
 
-  it('omits pending copy instead of rendering a review marker', () => {
-    renderHero(null);
+  it('renders a discreet GitHub link with an accessible name and safe new context', () => {
+    renderHero();
 
-    expect(document.querySelector('[data-pending-content="hero-copy"]')).toBeNull();
-    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    const link = screen.getByRole('link', { name: 'Waldir on GitHub' });
+
+    expect(link).toHaveAttribute('href', 'https://github.com/waldir04');
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(link).toHaveAttribute('data-hero-github', 'true');
+    expect(link).toHaveTextContent('Waldir on GitHub');
+    expect(link.className).toContain('bg-surface-pale-teal');
+    expect(link.className).toContain('rounded-pill');
+    expect(link.className).not.toContain('bg-teal-primary-accessible');
+    expect(link.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
   });
 
-  it('renders exactly one Hero visual: the personal portrait', () => {
-    const { container } = renderHero(null);
+  it('renders the portrait on the right as the only Hero visual', () => {
+    const { container } = renderHero();
 
-    expect(container.querySelector('[data-pending-asset="asset-hero-portrait"]')).not.toBeNull();
-    expect(container.querySelectorAll('[data-pending-asset]')).toHaveLength(1);
-    expect(container.querySelector('[data-pending-asset="asset-hero-brush"]')).toBeNull();
-    expect(container.querySelector('[data-hero-visuals="true"]')?.children).toHaveLength(1);
+    const visuals = container.querySelector('[data-hero-visuals="true"]');
+    const image = visuals?.querySelector('img');
+
+    expect(image).toHaveAttribute('src', '/images/home/hero-portrait.jpeg');
+    expect(image).toHaveAttribute('alt', 'Portrait photograph of Waldir.');
+    expect(image).toHaveAttribute('loading', 'eager');
+    expect(visuals?.children).toHaveLength(1);
   });
 
   it('does not render a Contact action', () => {
-    renderHero(null);
+    renderHero();
 
     expect(screen.queryByRole('link', { name: 'Contact' })).toBeNull();
     expect(screen.queryByRole('link', { name: 'Contacto' })).toBeNull();
   });
 
-  it('keeps the primary and secondary actions visually distinguishable', () => {
-    renderHero(null);
-
-    const primaryAction = screen.getByRole('link', { name: /Explorar el ecosistema Wal/ });
-    const secondaryAction = screen.getByRole('link', { name: /Experiencia profesional/ });
-
-    expect(primaryAction.className).toContain('bg-teal-primary-accessible');
-    expect(secondaryAction.className).toContain('border-teal-primary');
-    expect(primaryAction.className).not.toBe(secondaryAction.className);
-  });
-
-  it('stacks the actions at equal width on mobile and lets Spanish labels wrap', () => {
-    renderHero(null);
-
-    const actions = screen.getByRole('link', { name: /Explorar el ecosistema Wal/ }).parentElement;
-
-    expect(actions?.className).toContain('flex-col');
-    expect(actions?.className).toContain('sm:flex-row');
-
-    for (const name of [/Explorar el ecosistema Wal/, /Experiencia profesional/]) {
-      const action = screen.getByRole('link', { name });
-      expect(action).toHaveClass('w-full');
-      expect(action).toHaveClass('sm:w-auto');
-    }
-  });
-
   it('makes no invented metric, client, or availability claim', () => {
-    const { container } = renderHero(null);
+    const { container } = renderHero();
 
     expect(container.textContent ?? '').not.toMatch(/%|\d+\+ clients|available for hire/i);
   });

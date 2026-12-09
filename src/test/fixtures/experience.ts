@@ -40,6 +40,7 @@ const employer = (
   organization,
   organizationMark: null,
   titleKey: 'experience.heading',
+  location: null,
   startDate: { year: 2018, month: 1 },
   endDate: { year: 2022, month: 12 },
   descriptionKey: 'about.heading',

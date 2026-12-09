@@ -7,60 +7,102 @@ import { renderWithProviders } from '@/test/render';
 import { ContactSection } from './ContactSection';
 
 const email: LinkView = {
-  id: 'email',
-  label: 'Email Waldir',
-  href: 'mailto:hello@example.test',
-  external: true,
+  id: 'contact-email',
+  label: 'Email',
+  href: 'mailto:waldir04@gmail.com',
+  external: false,
   newContext: false,
 };
-const profile: LinkView = {
-  id: 'profile',
-  label: 'Professional profile',
-  href: 'https://example.test/profile',
+const linkedin: LinkView = {
+  id: 'contact-linkedin',
+  label: 'LinkedIn',
+  href: 'https://www.linkedin.com/in/waldirmartinez',
+  external: true,
+  newContext: true,
+};
+const github: LinkView = {
+  id: 'contact-github',
+  label: 'GitHub',
+  href: 'https://github.com/waldir04',
   external: true,
   newContext: true,
 };
 
 describe('ContactSection', () => {
-  it('renders an approved invitation and destinations without a form', () => {
+  it('renders the approved invitation and primary actions without a form', () => {
     const { container } = renderWithProviders(
       <ContactSection
         heading="Contact"
-        invitation="Reach out to talk about work."
-        actions={[email, profile]}
+        invitation="Have a project in mind? Feel free to reach out."
+        primaryActions={[email, linkedin]}
+        complementaryActions={[github]}
         onNavigate={vi.fn()}
       />,
     );
 
     expect(container.querySelector('section#contact')).toHaveClass('bg-(--surface-dark)');
     expect(screen.getByRole('heading', { level: 2, name: 'Contact' })).toHaveClass('text-white');
-    expect(screen.getByText('Reach out to talk about work.')).toHaveClass('text-white');
-    expect(screen.getByRole('link', { name: 'Email Waldir' })).toHaveAttribute(
+    expect(screen.getByText('Have a project in mind? Feel free to reach out.')).toHaveClass(
+      'text-white',
+    );
+    expect(screen.getByRole('link', { name: 'Email' })).toHaveAttribute(
       'href',
-      'mailto:hello@example.test',
+      'mailto:waldir04@gmail.com',
+    );
+    expect(screen.getByRole('link', { name: /LinkedIn/ })).toHaveAttribute(
+      'href',
+      'https://www.linkedin.com/in/waldirmartinez',
     );
     expect(container.querySelector('form, input, textarea, select')).toBeNull();
   });
 
-  it('announces a new-context destination', () => {
-    renderWithProviders(
+  it('renders GitHub as a visually subordinate complementary link', () => {
+    const { container } = renderWithProviders(
       <ContactSection
         heading="Contact"
         invitation="Reach out."
-        actions={[profile]}
+        primaryActions={[email, linkedin]}
+        complementaryActions={[github]}
         onNavigate={vi.fn()}
       />,
     );
 
-    const link = screen.getByRole('link', { name: /Professional profile/ });
+    const link = screen.getByRole('link', { name: /GitHub/ });
+
+    expect(link).toHaveAttribute('href', 'https://github.com/waldir04');
     expect(link).toHaveAttribute('target', '_blank');
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
-    expect(link).toHaveAccessibleName('Professional profile (opens in a new tab)');
+    expect(link).toHaveAttribute('data-contact-complementary', 'true');
+    expect(link.className).toContain('min-h-(--layout-target-min)');
+    expect(container.querySelector('ul > li > a[data-contact-complementary]')).not.toBeNull();
   });
 
-  it('renders the heading alone when the invitation is pending and no destination is approved', () => {
+  it('announces new-context primary destinations', () => {
     renderWithProviders(
-      <ContactSection heading="Contact" invitation={null} actions={[]} onNavigate={vi.fn()} />,
+      <ContactSection
+        heading="Contact"
+        invitation="Reach out."
+        primaryActions={[linkedin]}
+        complementaryActions={[]}
+        onNavigate={vi.fn()}
+      />,
+    );
+
+    const link = screen.getByRole('link', { name: /LinkedIn/ });
+
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAccessibleName('LinkedIn (opens in a new tab)');
+  });
+
+  it('renders the heading alone when the invitation and actions are empty', () => {
+    renderWithProviders(
+      <ContactSection
+        heading="Contact"
+        invitation={null}
+        primaryActions={[]}
+        complementaryActions={[]}
+        onNavigate={vi.fn()}
+      />,
     );
 
     expect(screen.getByRole('heading', { level: 2, name: 'Contact' })).toBeInTheDocument();

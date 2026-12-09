@@ -55,7 +55,14 @@ describe('page accessibility', () => {
       anchor.textContent?.trim(),
     );
 
-    expect(labels).toEqual(['Walfolio', 'About', 'Skills', 'Experience', 'Ecosystem', 'Contact']);
+    expect(labels).toEqual([
+      'Walfolio',
+      'About Me',
+      'Skills & Capabilities',
+      'Professional Experience',
+      'Wal Ecosystem',
+      'Contact',
+    ]);
   });
 
   it('keeps the language switcher outside the primary navigation', () => {
@@ -119,7 +126,6 @@ describe('home page refinement accessibility', () => {
         heading="Professional Experience"
         supporting={null}
         employers={employers}
-        pendingIds={[]}
       />,
     );
 
@@ -138,7 +144,8 @@ describe('home page refinement accessibility', () => {
       id: `c${index + 1}`,
       title: `Capability ${index + 1}`,
       description: 'Fixture capability description.',
-      icon: null,
+      iconName: 'code-2' as const,
+      technologies: ['TypeScript'],
     }));
     const { container } = renderWithProviders(
       <SkillsSection
@@ -146,7 +153,7 @@ describe('home page refinement accessibility', () => {
         eyebrow={null}
         supporting={null}
         items={items}
-        pendingIds={[]}
+        tools={null}
       />,
     );
 
@@ -160,7 +167,7 @@ describe('home page refinement accessibility', () => {
     const { container } = renderWithProviders(
       <AboutSection
         heading="About Me"
-        body="Fixture About copy."
+        paragraphs={['Fixture About copy.']}
         photo={{
           id: 'about-photo',
           role: 'meaningful',

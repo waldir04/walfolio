@@ -65,7 +65,25 @@ const catalogueValues = collectStrings(en);
 
 const quotedLiteralPattern = /(['"`])((?:\\[\s\S]|(?!\1)[^\\])*)\1/g;
 
-const longCatalogueValues = new Set(catalogueValues.filter((value) => value.length >= 4));
+// Keyboard key names such as "Home" are not catalogue copy. The shared footer Home label
+// collides with that DOM key identifier, so it is excluded from the quoted-literal scan only.
+const ambiguousCatalogueLiterals = new Set(['Home']);
+const longCatalogueValues = new Set(
+  catalogueValues.filter((value) => value.length >= 4 && !ambiguousCatalogueLiterals.has(value)),
+);
+
+const spanishTitleFor = (english: string): string => {
+  const map: Record<string, string> = {
+    'Frontend Development': 'Desarrollo Frontend',
+    'Frontend Architecture': 'Arquitectura Frontend',
+    'State Management & API Integration': 'Gestión de estado e integración de APIs',
+    'Testing & Code Quality': 'Testing y calidad de código',
+    'Performance & Optimization': 'Rendimiento y optimización',
+    'Full-Stack Development': 'Desarrollo Full Stack',
+  };
+
+  return map[english] ?? english;
+};
 
 describe('copy contract', () => {
   it('renders no catalogue value as a literal JSX text node', () => {
@@ -170,14 +188,71 @@ describe('copy contract', () => {
       );
       expect(source, `${path} renders a pending marker`).not.toContain('PendingContent');
       expect(source, `${path} references placeholder life media`).not.toMatch(/\/media\/life/);
-      expect(source, `${path} exports the approved image fixture`).not.toContain(
-        'approvedLifeImage',
-      );
 
       imageRecordCount += (source.match(/id: 'life-zelda-photo',/g) ?? []).length;
     }
 
     expect(imageRecordCount).toBe(1);
+  });
+
+  it('records the six approved capability titles and the two tools tags', () => {
+    const capabilities = [
+      'Frontend Development',
+      'Frontend Architecture',
+      'State Management & API Integration',
+      'Testing & Code Quality',
+      'Performance & Optimization',
+      'Full-Stack Development',
+    ];
+
+    for (const title of capabilities) {
+      expect(collectStrings(en)).toContain(title);
+      expect(collectStrings(es)).toContain(spanishTitleFor(title));
+    }
+
+    expect(en.skills.tools.description).toMatch(/structured and efficient/i);
+    expect(contentSource).toContain("'Kiro Specs'");
+    expect(contentSource).toContain("'Spec-Driven Development (SDD)'");
+  });
+
+  it('records the four employer titles, the five project contexts, and the narrative voice', () => {
+    expect(en.experience.employers.globant.title).toBe('Senior Web UI Developer');
+    expect(en.experience.employers.scotiabankColpatria.title).toBe('Frontend Developer');
+    expect(en.experience.employers.domiciliosCom.title).toBe('Frontend Developer');
+    expect(en.experience.employers.joonik.title).toBe('Backend Developer');
+
+    for (const context of Object.values(en.experience.employers.globant.projects)) {
+      expect(context.context.length).toBeGreaterThan(0);
+    }
+
+    expect(en.experience.employers.joonik.description).toMatch(/^Worked/);
+    expect(es.experience?.employers?.joonik?.description).toMatch(/^Trabajé/);
+    expect(en.experience.employers.scotiabankColpatria.description).toContain('Led the frontend');
+    expect(es.experience?.employers?.scotiabankColpatria?.description).toContain(
+      'Lideré el desarrollo frontend',
+    );
+  });
+
+  it('places Node.js only in Joonik and Full-Stack, and the 90% detail only under Aeroméxico', () => {
+    expect(contentSource).toContain("'experience.employers.globant.projects.aeromexico.context'");
+    const aeromexico = en.experience.employers.globant.projects.aeromexico.context;
+    const otherContexts = [
+      en.experience.employers.globant.projects.plutoTv.context,
+      en.experience.employers.globant.projects.royalCaribbean.context,
+      en.experience.employers.globant.projects.disneyParks.context,
+      en.experience.employers.globant.projects.sportian.context,
+    ];
+
+    expect(aeromexico).toContain('90% coverage');
+    expect(otherContexts.some((context) => context.includes('90%'))).toBe(false);
+  });
+
+  it('records the three approved contact destinations and the footer copyright template', () => {
+    expect(en.contact.invitation).toMatch(/Have a project in mind/);
+    expect(es.contact?.invitation).toMatch(/¿Tienes un proyecto en mente/);
+    expect(en.footer.brand).toBe('Waldir');
+    expect(en.footer.copyright).toBe('© {year} Waldir');
+    expect(collectStrings(en)).not.toContain('mailto:waldir04@gmail.com');
   });
 
   it('hardcodes no catalogue copy as a quoted literal in production code', () => {

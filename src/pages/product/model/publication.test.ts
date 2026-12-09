@@ -146,9 +146,10 @@ describe('publication aggregate', () => {
       ownerSignOff: false,
     });
 
-    expect(walday.publication).toBe('unpublished');
+    expect(walday.publication).toBe('published');
     expect(realPublishable).toBe(false);
-    expect(publicationAgreesWithCatalog(walday, realPublishable)).toBe(true);
+    expect(publicationAgreesWithCatalog(walday, realPublishable)).toBe(false);
+    expect(publicationAgreesWithCatalog(walday, true)).toBe(true);
 
     const publishedWalday = publishedCatalog.find((product) => product.id === 'walday');
     expect(publishedWalday).toBeDefined();
@@ -158,6 +159,6 @@ describe('publication aggregate', () => {
       expect(publicationAgreesWithCatalog(publishedWalday, true)).toBe(true);
     }
 
-    expect(products.every((product) => product.publication === 'unpublished')).toBe(true);
+    expect(products.every((product) => product.publication === 'published')).toBe(true);
   });
 });

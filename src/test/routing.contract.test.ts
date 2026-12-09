@@ -76,15 +76,15 @@ describe('static route document contract', () => {
     }
   });
 
-  it('uses the brand fallback title and noindex while unpublished', () => {
+  it('keeps the brand fallback title and noindex while publishing the detail routes', () => {
     for (const document of productDocuments) {
       expect(document.html).toContain('<title>Walfolio</title>');
       expect(document.html).toContain('<meta name="robots" content="noindex" />');
-      expect(getProduct(document.id).publication).toBe('unpublished');
-      expect(getDetailHref(getProduct(document.id))).toBeNull();
+      expect(getProduct(document.id).publication).toBe('published');
+      expect(getDetailHref(getProduct(document.id))).toBe(`/products/${document.id}`);
     }
 
-    expect(products.every((product) => getDetailHref(product) === null)).toBe(true);
+    expect(products.every((product) => getDetailHref(product) !== null)).toBe(true);
   });
 
   it('contains no description, share, canonical, or alternate metadata', () => {

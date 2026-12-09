@@ -65,9 +65,22 @@ describe('navigation registry', () => {
     ]);
   });
 
-  it('leaves approval-gated contact and Connect registries empty', () => {
-    expect(navigation.contact).toEqual([]);
-    expect(navigation.footerConnect).toEqual([]);
+  it('registers the three approved contact and Connect destinations', () => {
+    const hrefs = [
+      'mailto:waldir04@gmail.com',
+      'https://www.linkedin.com/in/waldirmartinez',
+      'https://github.com/waldir04',
+    ];
+
+    expect(navigation.contact.map((target) => target.href)).toEqual(hrefs);
+    expect(navigation.footerConnect.map((target) => target.href)).toEqual(hrefs);
+  });
+
+  it('registers the Hero GitHub social destination outside the header navigation', () => {
+    expect(navigation.heroGithub.href).toBe('https://github.com/waldir04');
+    expect(navigation.header.map((target) => target.href)).not.toContain(
+      'https://github.com/waldir04',
+    );
   });
 
   it('distinguishes fragment hrefs from external destinations', () => {

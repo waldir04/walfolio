@@ -7,40 +7,52 @@ import { renderWithProviders } from '@/test/render';
 import type { ProductView } from '../../model/presenters';
 import { EcosystemSection } from './EcosystemSection';
 
-const pendingVisual: AssetView = {
-  id: 'asset-walday-visual',
-  role: 'decorative',
-  source: 'pending',
-  src: null,
-  alt: null,
-  aspectRatio: '4 / 3',
+const walplayVisual: AssetView = {
+  id: 'asset-walplay-visual',
+  role: 'meaningful',
+  source: 'approved',
+  src: '/projects/walplay/en/home.png',
+  alt: 'Walplay home screen showing entertainment discovery.',
+  aspectRatio: '1425 / 1892',
   context: 'product-visual',
 };
 
-const pendingAction: ProductView['detailAction'] = {
-  status: 'pending',
-  label: 'Explore project',
-  comingSoonLabel: 'Coming soon',
-};
-
-const walday: ProductView = {
-  id: 'walday',
-  name: 'Walday',
-  description: 'A planner for focused days.',
-  availability: 'In development',
-  reviewAvailabilityMarker: null,
-  detailAction: pendingAction,
-  visual: pendingVisual,
+const waldayVisual: AssetView = {
+  id: 'asset-walday-visual',
+  role: 'meaningful',
+  source: 'approved',
+  src: '/projects/walday/en/home.png',
+  alt: 'Walday home screen showing the daily dashboard.',
+  aspectRatio: '1425 / 1495',
+  context: 'product-visual',
 };
 
 const walplay: ProductView = {
   id: 'walplay',
   name: 'Walplay',
-  description: null,
-  availability: null,
+  description: 'Walplay summary.',
+  availability: 'Functional prototype',
   reviewAvailabilityMarker: null,
-  detailAction: pendingAction,
-  visual: null,
+  detailAction: {
+    status: 'published',
+    href: '/products/walplay',
+    label: 'Explore project',
+  },
+  visual: walplayVisual,
+};
+
+const walday: ProductView = {
+  id: 'walday',
+  name: 'Walday',
+  description: 'Walday summary.',
+  availability: 'Functional prototype',
+  reviewAvailabilityMarker: null,
+  detailAction: {
+    status: 'published',
+    href: '/products/walday',
+    label: 'Explore project',
+  },
+  visual: waldayVisual,
 };
 
 const renderEcosystem = (products: readonly ProductView[]) =>
@@ -49,44 +61,43 @@ const renderEcosystem = (products: readonly ProductView[]) =>
   );
 
 describe('EcosystemSection', () => {
-  it('renders exactly two cards with a stacked mobile, two-column desktop grid', () => {
-    const { container } = renderEcosystem([walday, walplay]);
+  it('renders exactly two cards in the order Walplay, Walday', () => {
+    const { container } = renderEcosystem([walplay, walday]);
 
-    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(2);
+    expect(container.querySelectorAll('article')).toHaveLength(2);
+    expect(container.querySelectorAll('h3')).toHaveLength(2);
+    expect(screen.getByRole('heading', { level: 3, name: 'Walplay' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 3, name: 'Walday' })).toBeInTheDocument();
-    expect(screen.getByText('In development')).toBeInTheDocument();
     expect(container.querySelector('.grid-cols-1')).not.toBeNull();
     expect(container.querySelector('.md\\:grid-cols-2')).not.toBeNull();
   });
 
-  it('omits description and state when unapproved while keeping the required action', () => {
-    renderEcosystem([walplay]);
+  it('renders the approved summary, one screenshot, the shared status, and a detail link per card', () => {
+    const { container } = renderEcosystem([walplay, walday]);
 
-    expect(screen.getByRole('heading', { level: 3, name: 'Walplay' })).toBeInTheDocument();
-    expect(screen.queryByText('A planner for focused days.')).toBeNull();
-    expect(screen.getByText(/Coming soon/)).toBeInTheDocument();
+    expect(screen.getByText('Walplay summary.')).toBeInTheDocument();
+    expect(screen.getByText('Walday summary.')).toBeInTheDocument();
+    expect(screen.getAllByText('Functional prototype')).toHaveLength(2);
+    expect(container.querySelectorAll('article img')).toHaveLength(2);
+    expect(screen.getAllByRole('link', { name: 'Explore project' })).toHaveLength(2);
   });
 
-  it('renders a visible disabled non-link action while detail pages are unpublished', () => {
-    const { container } = renderEcosystem([walday, walplay]);
+  it('links each card to a working internal detail page', () => {
+    renderEcosystem([walplay, walday]);
 
-    const actions = container.querySelectorAll('[data-detail-action="pending"]');
+    const links = screen.getAllByRole('link', { name: 'Explore project' });
 
-    expect(actions).toHaveLength(2);
-    for (const action of actions) {
-      expect(action).toHaveAttribute('aria-disabled', 'true');
-      expect(action).not.toHaveAttribute('href');
-    }
-    expect(screen.queryByRole('link')).toBeNull();
-    expect(screen.queryByRole('button')).toBeNull();
+    expect(links[0]).toHaveAttribute('href', '/products/walplay');
+    expect(links[1]).toHaveAttribute('href', '/products/walday');
+    expect(links[0]).not.toHaveAttribute('target');
   });
 
-  it('carries no roadmap, traction, testimonial, price, or external application claim', () => {
-    const { container } = renderEcosystem([walday, walplay]);
+  it('renders no third card, collage, gallery, or generic availability claim', () => {
+    const { container } = renderEcosystem([walplay, walday]);
 
-    expect(container.textContent ?? '').not.toMatch(
-      /roadmap|\bQ[1-4]\b|\d+\s+users|testimonial|\$|price/i,
-    );
+    expect(container.querySelectorAll('article')).toHaveLength(2);
+    expect(container.textContent ?? '').not.toMatch(/Available|In development|Walfolio/i);
+    expect(container.querySelector('[data-detail-action="pending"]')).toBeNull();
   });
 
   it('shows the neutral review marker only when the view supplies one', () => {

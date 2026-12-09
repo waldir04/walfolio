@@ -7,47 +7,63 @@ import { renderWithProviders } from '@/test/render';
 import type { CapabilityView } from '../../model/presenters';
 import { SkillsSection } from './SkillsSection';
 
-const renderSkills = (cards: readonly CapabilityView[], pendingIds: readonly string[] = []) =>
+const tools = {
+  heading: 'Development Tools & Practices',
+  description: 'Tools and practices for a structured workflow.',
+  technologies: ['Kiro Specs', 'Spec-Driven Development (SDD)'],
+};
+
+const renderSkills = (cards: readonly CapabilityView[], showTools = false) =>
   renderWithProviders(
     <SkillsSection
       heading="Skills & Capabilities"
       eyebrow={null}
       supporting={null}
       items={cards}
-      pendingIds={pendingIds}
+      tools={showTools ? tools : null}
     />,
   );
 
 describe('SkillsSection', () => {
-  it('renders five and six capability cards without empty or duplicated cards', () => {
-    const five = renderSkills(approvedCapabilityViews(5));
-
-    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(5);
-    expect(five.container.querySelector('.desktop\\:grid-cols-3')).not.toBeNull();
-    five.unmount();
-
+  it('renders six capability cards with six distinct conceptual icons', () => {
     const six = renderSkills(approvedCapabilityViews(6));
 
     expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(6);
-    expect(new Set(screen.getAllByRole('heading', { level: 3 })).size).toBe(6);
-    expect(six.container.querySelector('.desktop\\:grid-cols-3')).not.toBeNull();
+    expect(six.container.querySelectorAll('[data-capability-icon]')).toHaveLength(6);
+    expect(
+      new Set(
+        Array.from(six.container.querySelectorAll<HTMLElement>('[data-capability-icon]')).map(
+          (icon) => icon.getAttribute('data-capability-icon'),
+        ),
+      ).size,
+    ).toBe(6);
   });
 
   it('carries no percentage, level, rating, or skill bar', () => {
-    renderSkills(approvedCapabilityViews(6));
+    const { container } = renderSkills(approvedCapabilityViews(6));
 
-    expect(document.body.textContent ?? '').not.toMatch(/\d+%|\blevel\b|\brating\b/i);
-    expect(document.querySelectorAll('progress, meter, [role="progressbar"]')).toHaveLength(0);
+    expect(container.textContent ?? '').not.toMatch(/\d+%|\blevel\b|\brating\b/i);
+    expect(container.querySelectorAll('progress, meter, [role="progressbar"]')).toHaveLength(0);
     expect(screen.queryByRole('button')).toBeNull();
+    expect(container.querySelectorAll('[data-capability-icon]')).toHaveLength(6);
   });
 
-  it('marks pending capability slots only when explicitly supplied', () => {
-    renderSkills(
-      [],
-      ['capability-1', 'capability-2', 'capability-3', 'capability-4', 'capability-5'],
-    );
+  it('renders the complementary tools area outside the six-card grid with its approved tags', () => {
+    const { container } = renderSkills(approvedCapabilityViews(6), true);
+    const toolsArea = container.querySelector('[data-development-tools="true"]');
 
-    expect(screen.queryByRole('heading', { level: 3 })).toBeNull();
-    expect(document.querySelectorAll('[data-pending-content^="capability-"]')).toHaveLength(5);
+    expect(toolsArea).not.toBeNull();
+    expect(toolsArea).toHaveTextContent('Development Tools & Practices');
+    expect(toolsArea).toHaveTextContent('Kiro Specs');
+    expect(toolsArea).toHaveTextContent('Spec-Driven Development (SDD)');
+    expect(container.querySelectorAll('ul > li > article')).toHaveLength(6);
+  });
+
+  it('does not force equal heights on the cards', () => {
+    const { container } = renderSkills(approvedCapabilityViews(6));
+
+    for (const article of Array.from(container.querySelectorAll('article'))) {
+      expect(article.className).not.toContain('h-full');
+    }
   });
 });

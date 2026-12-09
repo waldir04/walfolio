@@ -19,7 +19,7 @@ describe('prerendered published pages', () => {
   it('renders Spanish home content with the Spanish catalogue', () => {
     const html = renderPageForPath('home', 'es');
 
-    expect(html).toContain('La vida fuera del código');
+    expect(html).toContain('Mi vida fuera del código');
     expect(html).not.toContain('Life Outside Code');
   });
 
@@ -125,7 +125,7 @@ describe('prerendered Walplay detail pages', () => {
     expect(spanish.match(/data-gallery-image=/g)).toHaveLength(7);
   });
 
-  it('keeps the pending placeholder, canonical, hreflang, and Walday detail link absent', () => {
+  it('keeps metadata pending while linking the published Walday sibling', () => {
     const english = renderPageForPath('walplay', 'en');
     const spanish = renderPageForPath('walplay', 'es');
 
@@ -135,7 +135,7 @@ describe('prerendered Walplay detail pages', () => {
       expect(html).not.toContain('hreflang');
     }
 
-    expect(english).not.toContain('href="/products/walday"');
-    expect(spanish).not.toContain('href="/es/products/walday"');
+    expect(english).toContain('href="/products/walday"');
+    expect(spanish).toContain('href="/es/products/walday"');
   });
 });

@@ -1,9 +1,9 @@
 /**
  * Content record and resolved view for the Life Outside Code section.
  *
- * D-007 approves the inclusion, the English and Spanish copy in the i18n catalogue, and only the
- * two recorded personal facts. The record owns approval state; it never duplicates copy. The
- * optional photograph is an independent record that stays `absent` until a real file is approved.
+ * D-019 supersedes the D-007 copy and facts with the approved v1 three-paragraph copy, the Spanish
+ * heading `Mi vida fuera del código`, the September 19, 2026 adoption date, the three-month age at
+ * adoption, and the personal photograph. The record owns approval state; it never duplicates copy.
  */
 import type { AssetView } from '@/shared/ui/AssetSlot';
 
@@ -50,29 +50,26 @@ export type LifeSectionAvailability =
   | { readonly status: 'omitted'; readonly reason: LifeOmissionReason }
   | { readonly status: 'published'; readonly view: LifeSectionView };
 
-/** Production record: D-007 approves the section and its bilingual copy. */
+/** Production record: D-019 approves the section copy and facts (superseding D-007). */
 export const approvedLifeContent: LifeContentRecord = {
   id: 'life-content',
   status: 'approved',
-  approvalReference: 'D-007',
+  approvalReference: 'D-019',
   headingKey: 'life.heading',
   bodyKey: 'life.body',
-  approvedFacts: ['September 19 (no year)', 'Three months old at adoption'],
+  approvedFacts: ['September 19, 2026', 'Three months old at adoption'],
 };
 
-/**
- * Production image record: no photograph is selected, so the section ships text-only and no
- * pending slot, alt key, or media request exists in the release build.
- */
-export const absentLifeImage: LifeImageRecord = {
+/** Production image record: the approved owner-provided photograph at its canonical path. */
+export const approvedLifeImage: LifeImageRecord = {
   id: 'life-zelda-photo',
-  status: 'absent',
-  src: null,
-  altKey: null,
-  width: null,
-  height: null,
-  aspectRatio: '4 / 3',
-  rights: null,
+  status: 'approved',
+  src: '/images/home/life-outside-code.jpeg',
+  altKey: 'life.imageAlt',
+  width: 2316,
+  height: 3088,
+  aspectRatio: '3 / 4',
+  rights: 'Owner-provided personal photograph; all rights reserved.',
   thirdPartyConsent: 'not-applicable',
-  approvalReference: null,
+  approvalReference: 'D-019',
 };

@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, type MouseEvent as ReactMouseEvent } from 'react';
 
+import { focusElementById } from '@/shared/lib/focusTarget';
+
 type ClickModifiers = Pick<
   MouseEvent,
   'button' | 'metaKey' | 'ctrlKey' | 'shiftKey' | 'altKey' | 'defaultPrevented'
@@ -13,24 +15,6 @@ export const isPlainLeftClick = (event: ClickModifiers): boolean =>
   !event.shiftKey &&
   !event.altKey &&
   !event.defaultPrevented;
-
-const focusElementById = (id: string): boolean => {
-  const target = document.getElementById(id);
-
-  if (target === null) {
-    return false;
-  }
-
-  const focusTarget =
-    target.querySelector<HTMLElement>('h1, h2, h3, [data-focus-target]') ?? target;
-
-  if (!focusTarget.hasAttribute('tabindex')) {
-    focusTarget.setAttribute('tabindex', '-1');
-  }
-
-  focusTarget.focus({ preventScroll: true });
-  return true;
-};
 
 /**
  * Aligns the viewport with a fragment target. Needed on first render because a cross-page
@@ -111,4 +95,4 @@ export const useAnchorFocus = (): AnchorFocus => {
 };
 
 /** Exposed for tests that assert focus transfer without relying on jsdom navigation. */
-export const focusAnchorTarget = (id: string): boolean => focusElementById(id);
+export { focusAnchorTarget } from '@/shared/lib/focusTarget';

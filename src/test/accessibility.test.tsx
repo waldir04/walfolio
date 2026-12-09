@@ -1,5 +1,5 @@
 import { fireEvent, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { App } from '@/app/App';
 import { NotFoundPage } from '@/pages/not-found';
@@ -432,6 +432,34 @@ describe('Walday production accessibility', () => {
     expect(screen.getByRole('button', { name: 'Enlarge image' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Return to fitted view' })).toBeInTheDocument();
     expect(dialog.querySelector('img')?.getAttribute('alt')).not.toBe('');
+  });
+});
+
+describe('scroll-to-top accessibility', () => {
+  afterEach(() => {
+    Object.defineProperty(window, 'scrollY', { configurable: true, value: 0 });
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: 768 });
+  });
+
+  const showControl = (): void => {
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: 600 });
+    Object.defineProperty(window, 'scrollY', { configurable: true, value: 600 });
+  };
+
+  it.each([
+    ['Home', <App />],
+    ['Walday', <App page={<ProductPage productId="walday" />} />],
+    ['Walplay', <App page={<ProductPage productId="walplay" />} />],
+  ])('has no axe violations with the visible control on %s', async (_name, page) => {
+    showControl();
+    const { container } = renderWithProviders(page);
+
+    const control = screen.getByRole('button', { name: 'Scroll to top' });
+    expect(screen.getAllByRole('button', { name: 'Scroll to top' })).toHaveLength(1);
+    expect(control.querySelector('svg[aria-hidden="true"][focusable="false"]')).not.toBeNull();
+
+    const results = await runAxe(container);
+    expect(results.violations).toEqual([]);
   });
 });
 

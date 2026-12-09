@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 
+import { ScrollToTopButton } from '@/features/scroll-to-top';
 import { HomePage } from '@/pages/home';
 import {
   pageMetadata,
@@ -47,5 +48,6 @@ export const App = ({
     {...(overridesByLocale !== undefined ? { overridesByLocale } : {})}
   >
     {page ?? <HomePage />}
+    <ScrollToTopButton />
   </LocaleProvider>
 );

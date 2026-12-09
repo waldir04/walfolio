@@ -15,6 +15,7 @@ export const englishMessages: Messages = en;
 export const es: DeepPartialMessages<typeof en> = {
   common: {
     skipToContent: 'Saltar al contenido',
+    scrollToTop: 'Volver al inicio',
     present: 'Presente',
     externalNewContext: 'se abre en una pestaña nueva',
     languageSwitcher: 'Idioma',
@@ -598,6 +599,7 @@ export const approvedSpanishStructuralKeys: readonly string[] = [
   'common.languages.en',
   'common.languages.es',
   'common.present',
+  'common.scrollToTop',
   'common.skipToContent',
   'common.viewDetails',
   'ecosystem.availability.available',

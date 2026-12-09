@@ -75,6 +75,18 @@
     place-items: center;
     overflow: hidden;
   }
+
+  /*
+   * Proposed responsive behavior — fixed bottom-right action outside document flow. Token spacing
+   * plus safe-area insets keeps it clear of notches; the stacking value stays below the skip link
+   * (z-50) and native dialog top layers.
+   */
+  .scroll-to-top {
+    position: fixed;
+    inset-block-end: calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
+    inset-inline-end: calc(var(--space-5) + env(safe-area-inset-right, 0px));
+    z-index: 40;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

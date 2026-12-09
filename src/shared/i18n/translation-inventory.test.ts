@@ -63,4 +63,10 @@ describe('Spanish translation inventory', () => {
     expect(fallbackKeys).not.toContain('common.viewDetails');
     expect(fallbackKeys).not.toContain('common.hideDetails');
   });
+
+  it('authors the scroll-to-top control label in Spanish', () => {
+    expect(es.common?.scrollToTop).toBe('Volver al inicio');
+    expect(approvedSpanishStructuralKeys).toContain('common.scrollToTop');
+    expect(fallbackKeys).not.toContain('common.scrollToTop');
+  });
 });

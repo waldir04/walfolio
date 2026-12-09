@@ -11,7 +11,7 @@ import { renderWithProviders } from '@/test/render';
 import { HomePage } from './HomePage';
 
 const boundary = (sectionId: string): HTMLElement => {
-  const element = document.querySelector<HTMLElement>(`[data-reveal-section="${sectionId}"]`);
+  const element = document.querySelector<HTMLElement>(`[data-motion-section="${sectionId}"]`);
 
   if (element === null) {
     throw new Error(`Missing reveal boundary for ${sectionId}.`);
@@ -21,7 +21,7 @@ const boundary = (sectionId: string): HTMLElement => {
 };
 
 const stateOf = (sectionId: string): string | null =>
-  boundary(sectionId).getAttribute('data-reveal-state');
+  boundary(sectionId).getAttribute('data-motion-state');
 
 beforeAll(() => {
   installIntersectionObserver();
@@ -35,7 +35,7 @@ beforeEach(() => {
   window.history.replaceState(null, '', '/');
 });
 
-describe('HomePage reveal navigation', () => {
+describe('HomePage motion navigation', () => {
   it('shows the initial hash destination immediately without an intersection', async () => {
     window.history.replaceState(null, '', '/#skills');
 
@@ -84,7 +84,7 @@ describe('HomePage reveal navigation', () => {
     ).toHaveFocus();
   });
 
-  it('keeps useAnchorFocus the single owner of focus transfer during reveal navigation', () => {
+  it('keeps useAnchorFocus the single owner of focus transfer during motion navigation', () => {
     const { container } = renderWithProviders(<HomePage />);
 
     expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();

@@ -376,16 +376,29 @@ Tags are reusable for project categories, product status labels, and metadata. W
 - `motion.easing-standard`: **Proposed** `cubic-bezier(0.2, 0, 0, 1)` for disclosure
   expansion/collapse. Subject to OI-01 and owner approval. No arbitrary easing may bypass this token.
 
-**Approved — Home section reveal (2026-12-09)**
+**Approved — Shared section motion system (2026-12-09)**
 
-- `motion.reveal-duration`: **Approved** `500 ms` (`0.5 s`) entrance duration for the Home section
-  reveal. CSS token: `--motion-reveal-duration: 500ms`.
-- `motion.reveal-offset`: **Approved** `24 px` vertical starting offset for the Home section reveal.
-  CSS token: `--motion-reveal-offset: 24px`.
+The Home-only reveal is promoted to one page-agnostic motion contract (spec 015). All values below
+are owner-approved; no arbitrary duration, offset, scale, stagger value, or easing may bypass them.
+
+- `motion.reveal-duration`: **Approved** `500 ms` (`0.5 s`) entrance duration, retained from the
+  Home section reveal. CSS token: `--motion-reveal-duration: 500ms`.
+- `motion.reveal-offset`: **Approved** `24 px` vertical starting offset, retained. CSS token:
+  `--motion-reveal-offset: 24px`.
 - `motion.reveal-threshold`: **Approved** `20%` (`0.2`) viewport visibility ratio that triggers the
   reveal. Observer ratio only; not a CSS custom property.
+- `motion.reveal-scale-start`: **Approved** `0.98` starting scale for the subtle entrance scale
+  (`0.98 → 1`). CSS token: `--motion-reveal-scale-start: 0.98`.
+- `motion.stagger-step`: **Approved** `50 ms` delay step between stagger groups. CSS token:
+  `--motion-stagger-step: 50ms`.
+- `motion.stagger-max-items`: **Approved** `4` staggered items; every extra item joins the final
+  batch. CSS token: `--motion-stagger-max-items: 4`.
+- `motion.stagger-max-spread`: **Approved** `200 ms` maximum total stagger spread. CSS token:
+  `--motion-stagger-max-spread: 200ms`.
+- `motion.hover-lift`: **Approved** `4 px` pointer-only lift, transform only. CSS token:
+  `--motion-hover-lift: 4px`.
 - Easing reuses `motion.easing-standard` (`cubic-bezier(0.2, 0, 0, 1)`); no new easing token is
-  introduced. The reveal animates only `opacity` and `transform` and is removed entirely under
+  introduced. Motion animates only `opacity` and `transform` and is removed entirely under
   `prefers-reduced-motion: reduce` and in print.
 
 **Open**

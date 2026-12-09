@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 
-import { RevealBoundary } from '@/features/home-section-reveal';
+import { RevealBoundary } from '@/features/section-motion';
 import {
   useVideoIntroductions,
   VideoLanguageControl,
@@ -42,7 +42,7 @@ export const VideoIntroductionsSection = ({
 
   return (
     <SectionShell id="video" labelledBy="video-heading" surface="light" topBoundary="straight">
-      <RevealBoundary sectionId="video">
+      <RevealBoundary sectionKey="video" recipe="section">
         <SectionHeader
           headingId="video-heading"
           heading={view.heading}

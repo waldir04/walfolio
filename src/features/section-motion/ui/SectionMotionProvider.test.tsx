@@ -2,19 +2,21 @@ import { act, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReactElement } from 'react';
 
-import { RevealSystem, useRevealSystem } from './RevealSystem';
+import { installMatchMedia, mediaQueryListenerCount, restoreMatchMedia } from '@/test/matchMedia';
+
+import { SectionMotionProvider, useSectionMotion } from './SectionMotionProvider';
 
 const Probe = (): ReactElement => {
-  const { activeHash, prefersReducedMotion } = useRevealSystem();
+  const { activeHash, prefersReducedMotion } = useSectionMotion();
 
   return (
-    <output data-testid="reveal-context">
+    <output data-testid="motion-context">
       {activeHash}|{String(prefersReducedMotion)}
     </output>
   );
 };
 
-const contextValue = (): string => screen.getByTestId('reveal-context').textContent ?? '';
+const contextValue = (): string => screen.getByTestId('motion-context').textContent ?? '';
 
 beforeEach(() => {
   window.history.replaceState(null, '', '/');
@@ -24,14 +26,14 @@ afterEach(() => {
   window.history.replaceState(null, '', '/');
 });
 
-describe('RevealSystem', () => {
+describe('SectionMotionProvider', () => {
   it('initializes the active hash from the current location', () => {
     window.history.replaceState(null, '', '/#about');
 
     render(
-      <RevealSystem>
+      <SectionMotionProvider>
         <Probe />
-      </RevealSystem>,
+      </SectionMotionProvider>,
     );
 
     expect(contextValue()).toBe('#about|false');
@@ -39,9 +41,9 @@ describe('RevealSystem', () => {
 
   it('initializes with an empty hash on a clean location', () => {
     render(
-      <RevealSystem>
+      <SectionMotionProvider>
         <Probe />
-      </RevealSystem>,
+      </SectionMotionProvider>,
     );
 
     expect(contextValue()).toBe('|false');
@@ -49,9 +51,9 @@ describe('RevealSystem', () => {
 
   it('updates the active hash on hashchange', () => {
     render(
-      <RevealSystem>
+      <SectionMotionProvider>
         <Probe />
-      </RevealSystem>,
+      </SectionMotionProvider>,
     );
 
     act(() => {
@@ -64,9 +66,9 @@ describe('RevealSystem', () => {
 
   it('updates the active hash on popstate', () => {
     render(
-      <RevealSystem>
+      <SectionMotionProvider>
         <Probe />
-      </RevealSystem>,
+      </SectionMotionProvider>,
     );
 
     act(() => {
@@ -82,9 +84,9 @@ describe('RevealSystem', () => {
     const removeListener = vi.spyOn(window, 'removeEventListener');
 
     const { unmount } = render(
-      <RevealSystem>
+      <SectionMotionProvider>
         <Probe />
-      </RevealSystem>,
+      </SectionMotionProvider>,
     );
 
     unmount();
@@ -99,5 +101,55 @@ describe('RevealSystem', () => {
 
     addListener.mockRestore();
     removeListener.mockRestore();
+  });
+});
+
+const HistoryProbe = (): ReactElement => {
+  const { enabled, historyRestore } = useSectionMotion();
+
+  return (
+    <output data-testid="history-context">
+      {String(enabled)}|{String(historyRestore)}
+    </output>
+  );
+};
+
+describe('SectionMotionProvider history and subscription', () => {
+  it('exposes a back/forward restore to its boundaries', () => {
+    installMatchMedia();
+    const spy = vi
+      .spyOn(performance, 'getEntriesByType')
+      .mockReturnValue([{ type: 'back_forward' } as unknown as PerformanceEntry]);
+
+    render(
+      <SectionMotionProvider>
+        <HistoryProbe />
+      </SectionMotionProvider>,
+    );
+
+    expect(screen.getByTestId('history-context')).toHaveTextContent('true|true');
+
+    spy.mockRestore();
+    restoreMatchMedia();
+  });
+
+  it('returns an inert context outside a provider', () => {
+    render(<HistoryProbe />);
+
+    expect(screen.getByTestId('history-context')).toHaveTextContent('false|false');
+  });
+
+  it('subscribes to the reduced-motion preference exactly once', () => {
+    installMatchMedia();
+
+    render(
+      <SectionMotionProvider>
+        <Probe />
+      </SectionMotionProvider>,
+    );
+
+    expect(mediaQueryListenerCount('(prefers-reduced-motion: reduce)')).toBe(1);
+
+    restoreMatchMedia();
   });
 });

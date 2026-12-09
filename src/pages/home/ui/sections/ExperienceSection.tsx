@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 
-import { RevealBoundary } from '@/features/home-section-reveal';
+import { RevealGroup, RevealItem } from '@/features/section-motion';
 import { SectionHeader } from '@/shared/ui/SectionHeader';
 import { SectionShell } from '@/shared/ui/SectionShell';
 
@@ -15,8 +15,8 @@ export type ExperienceSectionProps = {
 
 /**
  * Professional Experience: the employer → project → achievement hierarchy across the full section
- * width. No side photograph or half-width column reduces the content width, and card heights grow
- * with their content.
+ * width. Employer cards stagger in capped batches; the disclosure behavior is untouched. No side
+ * photograph or half-width column reduces the content width, and card heights grow with content.
  */
 export const ExperienceSection = ({
   heading,
@@ -29,7 +29,7 @@ export const ExperienceSection = ({
     surface="light"
     topBoundary="straight"
   >
-    <RevealBoundary sectionId="experience">
+    <RevealGroup sectionKey="experience" recipe="stagger">
       <SectionHeader
         headingId="experience-heading"
         heading={heading}
@@ -37,12 +37,14 @@ export const ExperienceSection = ({
         variant="split"
       />
       <ul className="mt-(--space-7) flex flex-col gap-(--space-5)">
-        {employers.map((employer) => (
+        {employers.map((employer, index) => (
           <li key={employer.id}>
-            <EmployerCard employer={employer} />
+            <RevealItem index={index}>
+              <EmployerCard employer={employer} />
+            </RevealItem>
           </li>
         ))}
       </ul>
-    </RevealBoundary>
+    </RevealGroup>
   </SectionShell>
 );

@@ -8,72 +8,35 @@ import {
   restoreIntersectionObserver,
   triggerIntersection,
 } from '@/test/intersectionObserver';
+import { installMatchMedia, restoreMatchMedia, setMediaQueryMatches } from '@/test/matchMedia';
 
-import type { RevealSectionId } from '../model/revealTypes';
+import type { RevealSectionKey } from '../model/motionTypes';
 
 import { RevealBoundary } from './RevealBoundary';
-import { RevealSystem } from './RevealSystem';
+import { SectionMotionProvider } from './SectionMotionProvider';
 
-type MediaListener = (event: MediaQueryListEvent) => void;
-
-let reduced = false;
-let mediaListeners: MediaListener[] = [];
-const originalMatchMedia = window.matchMedia?.bind(window);
-
-const installMatchMedia = (initial: boolean): void => {
-  reduced = initial;
-  mediaListeners = [];
-
-  Object.defineProperty(window, 'matchMedia', {
-    configurable: true,
-    writable: true,
-    value: (query: string): MediaQueryList =>
-      ({
-        matches: query === '(prefers-reduced-motion: reduce)' ? reduced : false,
-        media: query,
-        onchange: null,
-        addEventListener: (_type: string, listener: MediaListener) => {
-          mediaListeners.push(listener);
-        },
-        removeEventListener: (_type: string, listener: MediaListener) => {
-          mediaListeners = mediaListeners.filter((candidate) => candidate !== listener);
-        },
-        addListener: () => undefined,
-        removeListener: () => undefined,
-        dispatchEvent: () => false,
-      }) as unknown as MediaQueryList,
-  });
-};
-
-const emitReducedMotion = (value: boolean): void => {
-  reduced = value;
-  const event = { matches: value } as MediaQueryListEvent;
-
-  for (const listener of [...mediaListeners]) {
-    listener(event);
-  }
-};
+const reducedMotionQuery = '(prefers-reduced-motion: reduce)';
 
 const renderBoundary = (
-  sectionId: RevealSectionId = 'skills',
+  sectionKey: RevealSectionKey = 'skills',
   options: { readonly strict?: boolean } = {},
 ): ReturnType<typeof render> => {
   const tree = (
-    <RevealSystem>
-      <RevealBoundary sectionId={sectionId}>
+    <SectionMotionProvider>
+      <RevealBoundary sectionKey={sectionKey} recipe="section">
         <p>Section body</p>
       </RevealBoundary>
-    </RevealSystem>
+    </SectionMotionProvider>
   );
 
   return render(options.strict === true ? <StrictMode>{tree}</StrictMode> : tree);
 };
 
 const boundaryElement = (container: HTMLElement): HTMLElement => {
-  const element = container.querySelector<HTMLElement>('[data-reveal]');
+  const element = container.querySelector<HTMLElement>('[data-motion]');
 
   if (element === null) {
-    throw new Error('Expected a reveal boundary.');
+    throw new Error('Expected a motion boundary.');
   }
 
   return element;
@@ -86,47 +49,39 @@ installIntersectionObserver();
 
 beforeEach(() => {
   window.history.replaceState(null, '', '/');
-  installMatchMedia(false);
+  installMatchMedia();
 });
 
 afterAll(() => {
   restoreIntersectionObserver();
-
-  if (originalMatchMedia === undefined) {
-    Reflect.deleteProperty(window, 'matchMedia');
-    return;
-  }
-
-  Object.defineProperty(window, 'matchMedia', {
-    configurable: true,
-    writable: true,
-    value: originalMatchMedia,
-  });
+  restoreMatchMedia();
 });
 
 describe('RevealBoundary initial arm and reveal', () => {
-  it('arms below-fold content at opacity 0 and translateY(24px)', async () => {
+  it('arms below-fold content at opacity 0 with the token offset and scale', async () => {
     const { container } = renderBoundary();
     const element = boundaryElement(container);
 
     await waitFor(() => {
-      expect(element).toHaveAttribute('data-reveal-state', 'armed');
+      expect(element).toHaveAttribute('data-motion-state', 'armed');
     });
     await waitFor(() => {
       expect(element.style.opacity).toBe('0');
     });
 
     expect(element.style.transform).toContain('24px');
-    expect(element).toHaveAttribute('data-reveal', 'true');
-    expect(element).toHaveAttribute('data-reveal-section', 'skills');
+    expect(element.style.transform).toContain('0.98');
+    expect(element).toHaveAttribute('data-motion', 'true');
+    expect(element).toHaveAttribute('data-motion-section', 'skills');
+    expect(element).toHaveAttribute('data-motion-recipe', 'section');
   });
 
-  it('reveals to opacity 1 and translateY(0) on the first intersection', async () => {
+  it('reveals to opacity 1 and the normal geometry on the first intersection', async () => {
     const { container } = renderBoundary();
     const element = boundaryElement(container);
 
     await waitFor(() => {
-      expect(element).toHaveAttribute('data-reveal-state', 'armed');
+      expect(element).toHaveAttribute('data-motion-state', 'armed');
     });
 
     act(() => {
@@ -134,13 +89,30 @@ describe('RevealBoundary initial arm and reveal', () => {
     });
 
     await waitFor(() => {
-      expect(element).toHaveAttribute('data-reveal-state', 'visible');
+      expect(element).toHaveAttribute('data-motion-state', 'visible');
     });
     await waitFor(() => {
       expect(element.style.opacity).toBe('1');
     });
 
     expect(element.style.transform === 'none' || element.style.transform.includes('0')).toBe(true);
+  });
+
+  it('releases the observation after the first reveal', async () => {
+    renderBoundary();
+
+    act(() => {
+      triggerIntersection(true);
+    });
+
+    await waitFor(() => {
+      const observed = intersectionObservers().reduce(
+        (total, observer) => total + observer.observedTargets,
+        0,
+      );
+
+      expect(observed).toBe(0);
+    });
   });
 
   it('changes no layout geometry and adds no layout properties', () => {
@@ -173,14 +145,14 @@ describe('RevealBoundary once-only behavior', () => {
     const element = boundaryElement(container);
 
     await waitFor(() => {
-      expect(element).toHaveAttribute('data-reveal-state', 'armed');
+      expect(element).toHaveAttribute('data-motion-state', 'armed');
     });
 
     act(() => {
       triggerIntersection(true);
     });
     await waitFor(() => {
-      expect(element).toHaveAttribute('data-reveal-state', 'visible');
+      expect(element).toHaveAttribute('data-motion-state', 'visible');
     });
 
     act(() => {
@@ -188,44 +160,69 @@ describe('RevealBoundary once-only behavior', () => {
       triggerIntersection(true);
     });
 
-    expect(element).toHaveAttribute('data-reveal-state', 'visible');
+    expect(element).toHaveAttribute('data-motion-state', 'visible');
     await waitFor(() => {
       expect(element.style.opacity).toBe('1');
     });
   });
 
-  it('does not create duplicate animations or replays under StrictMode', async () => {
+  it('does not create duplicate observers or replays under StrictMode', async () => {
     const observersBefore = intersectionObservers().length;
     const { container } = renderBoundary('about', { strict: true });
     const element = boundaryElement(container);
 
     await waitFor(() => {
-      expect(element).toHaveAttribute('data-reveal-state', 'armed');
+      expect(element).toHaveAttribute('data-motion-state', 'armed');
     });
 
     act(() => {
       triggerIntersection(true);
     });
     await waitFor(() => {
-      expect(element).toHaveAttribute('data-reveal-state', 'visible');
+      expect(element).toHaveAttribute('data-motion-state', 'visible');
     });
 
     expect(intersectionObservers().length - observersBefore).toBeLessThanOrEqual(1);
-    expect(element).toHaveAttribute('data-reveal-section', 'about');
+    expect(element).toHaveAttribute('data-motion-section', 'about');
+  });
+
+  it('does not re-arm after a plain rerender', async () => {
+    const { container, rerender } = renderBoundary();
+    const element = boundaryElement(container);
+
+    await waitFor(() => {
+      expect(element).toHaveAttribute('data-motion-state', 'armed');
+    });
+
+    act(() => {
+      triggerIntersection(true);
+    });
+    await waitFor(() => {
+      expect(element).toHaveAttribute('data-motion-state', 'visible');
+    });
+
+    rerender(
+      <SectionMotionProvider>
+        <RevealBoundary sectionKey="skills" recipe="section">
+          <p>Updated body</p>
+        </RevealBoundary>
+      </SectionMotionProvider>,
+    );
+
+    expect(element).toHaveAttribute('data-motion-state', 'visible');
   });
 });
 
 describe('RevealBoundary reduced motion', () => {
   it('never arms and renders content immediately visible', async () => {
-    installMatchMedia(true);
+    installMatchMedia({ [reducedMotionQuery]: true });
     const { container } = renderBoundary();
     const element = boundaryElement(container);
 
     await waitFor(() => {
-      expect(element).toHaveAttribute('data-reveal-state', 'visible');
+      expect(element).toHaveAttribute('data-motion-state', 'visible');
     });
 
-    expect(element.tagName).toBe('DIV');
     expect(element.style.opacity).toBe('1');
   });
 
@@ -234,31 +231,30 @@ describe('RevealBoundary reduced motion', () => {
     const element = boundaryElement(container);
 
     await waitFor(() => {
-      expect(element).toHaveAttribute('data-reveal-state', 'armed');
+      expect(element).toHaveAttribute('data-motion-state', 'armed');
     });
 
     act(() => {
-      emitReducedMotion(true);
+      setMediaQueryMatches(reducedMotionQuery, true);
     });
 
     await waitFor(() => {
-      expect(element).toHaveAttribute('data-reveal-state', 'visible');
+      expect(element).toHaveAttribute('data-motion-state', 'visible');
     });
     await waitFor(() => {
       expect(element.style.opacity).toBe('1');
     });
-    expect(element.tagName).toBe('DIV');
   });
 });
 
-describe('RevealBoundary hash destinations', () => {
+describe('RevealBoundary navigation destinations', () => {
   it('never arms the active hash destination', async () => {
     window.history.replaceState(null, '', '/#skills');
     const { container } = renderBoundary('skills');
     const element = boundaryElement(container);
 
     await waitFor(() => {
-      expect(element).toHaveAttribute('data-reveal-state', 'visible');
+      expect(element).toHaveAttribute('data-motion-state', 'visible');
     });
 
     expect(element.style.opacity === '' || element.style.opacity === '1').toBe(true);
@@ -271,7 +267,7 @@ describe('RevealBoundary hash destinations', () => {
     const element = boundaryElement(container);
 
     await waitFor(() => {
-      expect(element).toHaveAttribute('data-reveal-state', 'armed');
+      expect(element).toHaveAttribute('data-motion-state', 'armed');
     });
   });
 
@@ -280,7 +276,7 @@ describe('RevealBoundary hash destinations', () => {
     const element = boundaryElement(container);
 
     await waitFor(() => {
-      expect(element).toHaveAttribute('data-reveal-state', 'armed');
+      expect(element).toHaveAttribute('data-motion-state', 'armed');
     });
 
     act(() => {
@@ -289,10 +285,53 @@ describe('RevealBoundary hash destinations', () => {
     });
 
     await waitFor(() => {
-      expect(element).toHaveAttribute('data-reveal-state', 'visible');
+      expect(element).toHaveAttribute('data-motion-state', 'visible');
     });
+  });
+
+  it('makes content visible on popstate', async () => {
+    const { container } = renderBoundary();
+    const element = boundaryElement(container);
+
     await waitFor(() => {
-      expect(element.style.opacity).toBe('1');
+      expect(element).toHaveAttribute('data-motion-state', 'armed');
     });
+
+    act(() => {
+      window.history.replaceState(null, '', '/#skills');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
+
+    await waitFor(() => {
+      expect(element).toHaveAttribute('data-motion-state', 'visible');
+    });
+  });
+
+  it('never changes the URL hash by itself', async () => {
+    renderBoundary('skills');
+
+    act(() => {
+      triggerIntersection(true);
+    });
+
+    await waitFor(() => {
+      expect(window.location.hash).toBe('');
+    });
+  });
+});
+
+describe('RevealBoundary accessibility surface', () => {
+  it('keeps armed content in the accessibility tree without adding semantics', async () => {
+    const { container } = renderBoundary();
+    const element = boundaryElement(container);
+
+    await waitFor(() => {
+      expect(element).toHaveAttribute('data-motion-state', 'armed');
+    });
+
+    expect(element).not.toHaveAttribute('role');
+    expect(element).not.toHaveAttribute('tabindex');
+    expect(element).not.toHaveAttribute('aria-hidden');
+    expect(element.querySelector('p')?.textContent).toBe('Section body');
   });
 });

@@ -56,7 +56,7 @@ describe('SkillsSection', () => {
     expect(toolsArea).toHaveTextContent('Development Tools & Practices');
     expect(toolsArea).toHaveTextContent('Kiro Specs');
     expect(toolsArea).toHaveTextContent('Spec-Driven Development (SDD)');
-    expect(container.querySelectorAll('ul > li > article')).toHaveLength(6);
+    expect(container.querySelectorAll('ul li article')).toHaveLength(6);
   });
 
   it('does not force equal heights on the cards', () => {

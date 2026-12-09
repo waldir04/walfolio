@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 
+import { RevealBoundary } from '@/features/section-motion';
 import { CapabilityCard } from '@/shared/ui/CapabilityCard';
 import { SectionHeader } from '@/shared/ui/SectionHeader';
 import { SectionShell } from '@/shared/ui/SectionShell';
@@ -14,35 +15,37 @@ export type ProductFeaturesProps = {
 /**
  * Features region. Each present state is a structural group whose label is non-heading text, so
  * capability titles stay H3. Every item carries a textual state; implemented and planned items are
- * never mixed.
+ * never mixed. Adoption is section-level only: no item choreography or hover lift is added.
  */
 export const ProductFeatures = ({ heading, groups }: ProductFeaturesProps): ReactElement => (
   <SectionShell id="features" labelledBy="features-heading" surface="light" topBoundary="straight">
-    <SectionHeader headingId="features-heading" heading={heading} variant="split" />
-    <div className="mt-(--space-6) flex flex-col gap-(--space-7)">
-      {groups.map((group) => {
-        const labelId = `features-${group.state}-label`;
+    <RevealBoundary sectionKey="features" recipe="section">
+      <SectionHeader headingId="features-heading" heading={heading} variant="split" />
+      <div className="mt-(--space-6) flex flex-col gap-(--space-7)">
+        {groups.map((group) => {
+          const labelId = `features-${group.state}-label`;
 
-        return (
-          <div key={group.state} role="group" aria-labelledby={labelId}>
-            <p id={labelId} className="text-sm font-nav tracking-wide text-navy-700 uppercase">
-              {group.label}
-            </p>
-            <ul className="product-grid mt-(--space-4) grid gap-(--layout-grid-gap-md)">
-              {group.items.map((item) => (
-                <li key={item.id}>
-                  <CapabilityCard
-                    title={item.title}
-                    description={item.description}
-                    iconName={null}
-                    status={item.stateLabel}
-                  />
-                </li>
-              ))}
-            </ul>
-          </div>
-        );
-      })}
-    </div>
+          return (
+            <div key={group.state} role="group" aria-labelledby={labelId}>
+              <p id={labelId} className="text-sm font-nav tracking-wide text-navy-700 uppercase">
+                {group.label}
+              </p>
+              <ul className="product-grid mt-(--space-4) grid gap-(--layout-grid-gap-md)">
+                {group.items.map((item) => (
+                  <li key={item.id}>
+                    <CapabilityCard
+                      title={item.title}
+                      description={item.description}
+                      iconName={null}
+                      status={item.stateLabel}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          );
+        })}
+      </div>
+    </RevealBoundary>
   </SectionShell>
 );

@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 
+import { RevealBoundary } from '@/features/section-motion';
 import { useMessages } from '@/shared/i18n/locale';
 import { SectionHeader } from '@/shared/ui/SectionHeader';
 import { SectionShell } from '@/shared/ui/SectionShell';
@@ -100,40 +101,42 @@ export const ProductTechnical = ({
       surface="white"
       topBoundary="diagonal"
     >
-      <SectionHeader headingId="technical-heading" heading={heading} variant="split" />
-      <div
-        data-technical-layout={twoColumns ? 'two-column' : 'single-column'}
-        className={`mt-(--space-6) grid items-start gap-(--layout-grid-gap-lg) ${
-          twoColumns ? 'md:grid-cols-2' : ''
-        }`}
-      >
-        {technology === undefined ? null : (
-          <div
-            role="group"
-            aria-labelledby="technical-stack-label"
-            data-technical-column="technology"
-            className="min-w-0"
-          >
-            <h3 id="technical-stack-label" className="text-h4 font-heading text-navy-800">
-              {technology.label}
-            </h3>
-            <TechnologyColumn group={technology} />
-          </div>
-        )}
-        {hasArchitecture ? (
-          <div
-            role="group"
-            aria-labelledby="technical-architecture-label"
-            data-technical-column="architecture"
-            className="min-w-0"
-          >
-            <h3 id="technical-architecture-label" className="text-h4 font-heading text-navy-800">
-              {architectureGroup?.label ?? messages.product.technicalKinds.architecture}
-            </h3>
-            <ArchitectureColumn group={architectureGroup} diagram={architecture} />
-          </div>
-        ) : null}
-      </div>
+      <RevealBoundary sectionKey="technical" recipe="section">
+        <SectionHeader headingId="technical-heading" heading={heading} variant="split" />
+        <div
+          data-technical-layout={twoColumns ? 'two-column' : 'single-column'}
+          className={`mt-(--space-6) grid items-start gap-(--layout-grid-gap-lg) ${
+            twoColumns ? 'md:grid-cols-2' : ''
+          }`}
+        >
+          {technology === undefined ? null : (
+            <div
+              role="group"
+              aria-labelledby="technical-stack-label"
+              data-technical-column="technology"
+              className="min-w-0"
+            >
+              <h3 id="technical-stack-label" className="text-h4 font-heading text-navy-800">
+                {technology.label}
+              </h3>
+              <TechnologyColumn group={technology} />
+            </div>
+          )}
+          {hasArchitecture ? (
+            <div
+              role="group"
+              aria-labelledby="technical-architecture-label"
+              data-technical-column="architecture"
+              className="min-w-0"
+            >
+              <h3 id="technical-architecture-label" className="text-h4 font-heading text-navy-800">
+                {architectureGroup?.label ?? messages.product.technicalKinds.architecture}
+              </h3>
+              <ArchitectureColumn group={architectureGroup} diagram={architecture} />
+            </div>
+          ) : null}
+        </div>
+      </RevealBoundary>
     </SectionShell>
   );
 };

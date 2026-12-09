@@ -86,4 +86,33 @@ describe('HomePage life section composition', () => {
       document.getElementById('contact'),
     );
   });
+
+  it('renders exactly one life reveal boundary when the section is published', () => {
+    state.life = 'published';
+    state.video = 'omitted';
+
+    const { container } = renderWithProviders(<HomePage />);
+    const life = document.getElementById('life');
+
+    expect(life).not.toBeNull();
+    expect(life?.querySelectorAll('[data-reveal-section="life"]')).toHaveLength(1);
+    expect(container.querySelectorAll('[data-reveal-section="life"]')).toHaveLength(1);
+  });
+
+  it('renders no life boundary when the section is omitted and leaves adjacent order unchanged', () => {
+    state.life = 'omitted';
+    state.video = 'omitted';
+
+    const { container } = renderWithProviders(<HomePage />);
+
+    expect(container.querySelector('[data-reveal-section="life"]')).toBeNull();
+    expect(document.getElementById('ecosystem')?.nextElementSibling).toBe(
+      document.getElementById('contact'),
+    );
+    expect(
+      Array.from(container.querySelectorAll<HTMLElement>('[data-reveal="true"]')).map((node) =>
+        node.getAttribute('data-reveal-section'),
+      ),
+    ).toEqual(['skills', 'about', 'experience', 'ecosystem', 'contact']);
+  });
 });

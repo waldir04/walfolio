@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 
+import { RevealBoundary } from '@/features/home-section-reveal';
 import { SectionHeader } from '@/shared/ui/SectionHeader';
 import { SectionShell } from '@/shared/ui/SectionShell';
 
@@ -28,18 +29,20 @@ export const ExperienceSection = ({
     surface="light"
     topBoundary="straight"
   >
-    <SectionHeader
-      headingId="experience-heading"
-      heading={heading}
-      supporting={supporting}
-      variant="split"
-    />
-    <ul className="mt-(--space-7) flex flex-col gap-(--space-5)">
-      {employers.map((employer) => (
-        <li key={employer.id}>
-          <EmployerCard employer={employer} />
-        </li>
-      ))}
-    </ul>
+    <RevealBoundary sectionId="experience">
+      <SectionHeader
+        headingId="experience-heading"
+        heading={heading}
+        supporting={supporting}
+        variant="split"
+      />
+      <ul className="mt-(--space-7) flex flex-col gap-(--space-5)">
+        {employers.map((employer) => (
+          <li key={employer.id}>
+            <EmployerCard employer={employer} />
+          </li>
+        ))}
+      </ul>
+    </RevealBoundary>
   </SectionShell>
 );

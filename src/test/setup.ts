@@ -7,6 +7,43 @@ import { installDialogShim } from './dialog';
 
 installDialogShim();
 
+/**
+ * jsdom has no `IntersectionObserver`. Motion's `useInView` constructs one in an effect, so a
+ * no-op default keeps unrelated page tests safe. Behavior tests install the controllable double
+ * from `./intersectionObserver` before rendering.
+ */
+class NoopIntersectionObserver implements IntersectionObserver {
+  readonly root: Element | Document | null = null;
+
+  readonly rootMargin = '0px';
+
+  readonly thresholds: readonly number[] = [0];
+
+  observe(): void {
+    // No-op.
+  }
+
+  unobserve(): void {
+    // No-op.
+  }
+
+  disconnect(): void {
+    // No-op.
+  }
+
+  takeRecords(): IntersectionObserverEntry[] {
+    return [];
+  }
+}
+
+if (typeof globalThis.IntersectionObserver === 'undefined') {
+  Object.defineProperty(globalThis, 'IntersectionObserver', {
+    configurable: true,
+    writable: true,
+    value: NoopIntersectionObserver,
+  });
+}
+
 const unhandledRejections: unknown[] = [];
 
 const recordUnhandledRejection = (reason: unknown): void => {

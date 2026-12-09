@@ -48,9 +48,21 @@ describe('useNearViewport', () => {
   });
 
   it('fails open when IntersectionObserver is unavailable', () => {
-    render(<Harness />);
+    const originalObserver = globalThis.IntersectionObserver;
 
-    expect(screen.getByTestId('frame')).toHaveTextContent('true');
+    Reflect.deleteProperty(globalThis, 'IntersectionObserver');
+
+    try {
+      render(<Harness />);
+
+      expect(screen.getByTestId('frame')).toHaveTextContent('true');
+    } finally {
+      Object.defineProperty(globalThis, 'IntersectionObserver', {
+        configurable: true,
+        writable: true,
+        value: originalObserver,
+      });
+    }
   });
 
   it('disconnects the observer on unmount', () => {

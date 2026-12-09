@@ -376,6 +376,18 @@ Tags are reusable for project categories, product status labels, and metadata. W
 - `motion.easing-standard`: **Proposed** `cubic-bezier(0.2, 0, 0, 1)` for disclosure
   expansion/collapse. Subject to OI-01 and owner approval. No arbitrary easing may bypass this token.
 
+**Approved — Home section reveal (2026-12-09)**
+
+- `motion.reveal-duration`: **Approved** `500 ms` (`0.5 s`) entrance duration for the Home section
+  reveal. CSS token: `--motion-reveal-duration: 500ms`.
+- `motion.reveal-offset`: **Approved** `24 px` vertical starting offset for the Home section reveal.
+  CSS token: `--motion-reveal-offset: 24px`.
+- `motion.reveal-threshold`: **Approved** `20%` (`0.2`) viewport visibility ratio that triggers the
+  reveal. Observer ratio only; not a CSS custom property.
+- Easing reuses `motion.easing-standard` (`cubic-bezier(0.2, 0, 0, 1)`); no new easing token is
+  introduced. The reveal animates only `opacity` and `transform` and is removed entirely under
+  `prefers-reduced-motion: reduce` and in print.
+
 **Open**
 
 - Interaction states and motion guidelines are not specified by the reference (OI-01).

@@ -1,5 +1,5 @@
 import { fireEvent, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { App } from '@/app/App';
 import { NotFoundPage } from '@/pages/not-found';
@@ -432,6 +432,62 @@ describe('Walday production accessibility', () => {
     expect(screen.getByRole('button', { name: 'Enlarge image' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Return to fitted view' })).toBeInTheDocument();
     expect(dialog.querySelector('img')?.getAttribute('alt')).not.toBe('');
+  });
+});
+
+describe('home reveal reduced motion accessibility', () => {
+  let originalMatchMedia: typeof window.matchMedia | undefined;
+
+  beforeEach(() => {
+    originalMatchMedia = window.matchMedia?.bind(window);
+
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      writable: true,
+      value: (query: string): MediaQueryList => ({
+        matches: true,
+        media: query,
+        onchange: null,
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+        addListener: () => undefined,
+        removeListener: () => undefined,
+        dispatchEvent: () => false,
+      }),
+    });
+  });
+
+  afterEach(() => {
+    if (originalMatchMedia === undefined) {
+      Reflect.deleteProperty(window, 'matchMedia');
+      return;
+    }
+
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      writable: true,
+      value: originalMatchMedia,
+    });
+  });
+
+  it('has no critical or serious axe violations and keeps every section visible', async () => {
+    const { container } = renderWithProviders(<App />);
+
+    const results = await runAxe(container);
+    const criticalOrSerious = results.violations.filter(
+      (violation) => violation.impact === 'critical' || violation.impact === 'serious',
+    );
+
+    expect(criticalOrSerious).toEqual([]);
+
+    const boundaries = Array.from(container.querySelectorAll<HTMLElement>('[data-reveal]'));
+
+    expect(boundaries.length).toBeGreaterThan(0);
+
+    for (const boundary of boundaries) {
+      expect(boundary).toHaveAttribute('data-reveal-state', 'visible');
+      expect(boundary.style.opacity === '' || boundary.style.opacity === '1').toBe(true);
+    }
   });
 });
 

@@ -94,4 +94,27 @@ describe('HomePage published video section', () => {
       }
     });
   });
+
+  it('renders exactly one video reveal boundary when the section is published', () => {
+    const { container } = renderWithProviders(<HomePage />);
+
+    const video = document.getElementById('video');
+
+    expect(video).not.toBeNull();
+    expect(video?.querySelectorAll('[data-reveal-section="video"]')).toHaveLength(1);
+    expect(container.querySelectorAll('[data-reveal-section="video"]')).toHaveLength(1);
+  });
+
+  it('renders no video boundary, placeholder, wrapper, or reserved space when omitted', () => {
+    state.view = null;
+
+    const { container } = renderWithProviders(<HomePage />);
+
+    expect(document.getElementById('video')).toBeNull();
+    expect(container.querySelector('[data-reveal-section="video"]')).toBeNull();
+    expect(container.querySelector('[data-video-placeholder]')).toBeNull();
+    expect(document.getElementById('ecosystem')?.nextElementSibling).toBe(
+      document.getElementById('life'),
+    );
+  });
 });

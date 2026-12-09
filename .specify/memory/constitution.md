@@ -313,8 +313,9 @@ Git workflow:
 - `develop` is the integration branch and `main` is the production branch.
 - All changes MUST arrive through a Pull Request. `main` MUST receive Pull Requests only from
   `develop`.
-- Specification branches use `feat/NNN-slug`, `docs/NNN-slug`, or `fix/NNN-slug`. Other branches
-  use `chore/slug` or `refactor/slug`. Names are lowercase kebab-case.
+- Specification branches use `feat/NNN-slug` or `docs/NNN-slug`. Fix branches use `fix/slug` and
+  MAY include the specification number as `fix/NNN-slug`. Other branches use `chore/slug` or
+  `refactor/slug`. Names are lowercase kebab-case.
 - Creating `main`, configuring branch protection, and requiring status checks are implementation
   tasks. Before enforcing the workflow, the repository MUST be verified to have a usable shared
   Git history that supports the intended Pull Request flow.
@@ -529,4 +530,4 @@ as resolved. Rows marked resolved are retained for traceability and no longer bl
 - The constitution MUST preserve decision status: approved rules are enforceable, while
   `Proposed`, `Approx.`, and `Open` items remain provisional.
 
-**Version**: 1.3.0 | **Ratified**: 2026-11-27 | **Last Amended**: 2026-12-03 (Principle X bilingual-URL amendment and DEF-01/DEF-16 rendering resolution, D-017)
+**Version**: 1.4.0 | **Ratified**: 2026-11-27 | **Last Amended**: 2026-12-09 (Principle XIV branch naming amendment allowing `fix/slug` without a specification number)

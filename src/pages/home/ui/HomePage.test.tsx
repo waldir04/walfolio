@@ -154,4 +154,40 @@ describe('HomePage', () => {
     expect(contactCta).not.toBeNull();
     expect(header.querySelectorAll('a[href="#contact"]')).toHaveLength(1);
   });
+
+  it('renders exactly one reveal boundary for each seeded eligible section in order', () => {
+    const { container } = renderWithProviders(<HomePage />);
+
+    const sections = Array.from(
+      container.querySelectorAll<HTMLElement>('[data-reveal="true"]'),
+    ).map((boundary) => boundary.getAttribute('data-reveal-section'));
+
+    expect(sections).toEqual(['skills', 'about', 'experience', 'ecosystem', 'life', 'contact']);
+    expect(container.querySelectorAll('[data-reveal="true"]')).toHaveLength(6);
+    expect(container.querySelectorAll('[data-reveal-section]')).toHaveLength(6);
+  });
+
+  it('never places a reveal boundary in the Hero or Footer', () => {
+    const { container } = renderWithProviders(<HomePage />);
+
+    expect(document.getElementById('top')?.querySelector('[data-reveal]')).toBeNull();
+    expect(screen.getByRole('contentinfo').querySelector('[data-reveal]')).toBeNull();
+    expect(
+      container.querySelector('main > [data-reveal], header [data-reveal], footer [data-reveal]'),
+    ).toBeNull();
+  });
+
+  it('keeps each reveal boundary inside its section landmark', () => {
+    const { container } = renderWithProviders(<HomePage />);
+
+    for (const id of ['skills', 'about', 'experience', 'ecosystem', 'life', 'contact']) {
+      const section = document.getElementById(id);
+      const boundary = container.querySelector(`[data-reveal-section="${id}"]`);
+
+      expect(section).not.toBeNull();
+      expect(boundary).not.toBeNull();
+      expect(section?.contains(boundary as Node)).toBe(true);
+      expect(boundary?.parentElement?.tagName).not.toBe('SECTION');
+    }
+  });
 });

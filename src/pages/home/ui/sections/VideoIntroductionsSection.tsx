@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 
+import { RevealBoundary } from '@/features/home-section-reveal';
 import {
   useVideoIntroductions,
   VideoLanguageControl,
@@ -41,47 +42,49 @@ export const VideoIntroductionsSection = ({
 
   return (
     <SectionShell id="video" labelledBy="video-heading" surface="light" topBoundary="straight">
-      <SectionHeader
-        headingId="video-heading"
-        heading={view.heading}
-        supporting={view.supporting}
-        variant="split"
-      />
-      <div className="mt-(--space-7) flex flex-col gap-(--space-5)">
-        {view.showSelector ? (
-          <VideoLanguageControl
-            groupLabel={view.languageGroupLabel}
-            activeLanguage={language}
-            labels={{
-              en: view.versions.find((candidate) => candidate.language === 'en')?.label ?? '',
-              es: view.versions.find((candidate) => candidate.language === 'es')?.label ?? '',
-            }}
-            onSelect={selectLanguage}
-          />
-        ) : null}
-        <p className="text-md font-nav text-navy-800">
-          {view.versionLabelPrefix ? `${view.versionLabelPrefix}: ` : null}
-          <span>{version.label}</span>
-        </p>
-        <VideoPlayer
-          key={playerKey}
-          version={version}
-          captionTrack={null}
-          captionNoticeId="video-caption-notice"
-          showError={errors[version.language]}
-          errorMessage={version.errorMessage}
-          retryLabel={view.retryLabel}
-          otherVersionLabel={view.otherVersionLabel}
-          onError={() => reportError(version.language)}
-          onRetry={() => retry(version.language)}
-          {...(otherVersion === undefined
-            ? {}
-            : { onOtherVersion: () => selectLanguage(otherVersion.language) })}
+      <RevealBoundary sectionId="video">
+        <SectionHeader
+          headingId="video-heading"
+          heading={view.heading}
+          supporting={view.supporting}
+          variant="split"
         />
-        <p id="video-caption-notice" className="text-sm text-text-muted">
-          {view.captionNotice}
-        </p>
-      </div>
+        <div className="mt-(--space-7) flex flex-col gap-(--space-5)">
+          {view.showSelector ? (
+            <VideoLanguageControl
+              groupLabel={view.languageGroupLabel}
+              activeLanguage={language}
+              labels={{
+                en: view.versions.find((candidate) => candidate.language === 'en')?.label ?? '',
+                es: view.versions.find((candidate) => candidate.language === 'es')?.label ?? '',
+              }}
+              onSelect={selectLanguage}
+            />
+          ) : null}
+          <p className="text-md font-nav text-navy-800">
+            {view.versionLabelPrefix ? `${view.versionLabelPrefix}: ` : null}
+            <span>{version.label}</span>
+          </p>
+          <VideoPlayer
+            key={playerKey}
+            version={version}
+            captionTrack={null}
+            captionNoticeId="video-caption-notice"
+            showError={errors[version.language]}
+            errorMessage={version.errorMessage}
+            retryLabel={view.retryLabel}
+            otherVersionLabel={view.otherVersionLabel}
+            onError={() => reportError(version.language)}
+            onRetry={() => retry(version.language)}
+            {...(otherVersion === undefined
+              ? {}
+              : { onOtherVersion: () => selectLanguage(otherVersion.language) })}
+          />
+          <p id="video-caption-notice" className="text-sm text-text-muted">
+            {view.captionNotice}
+          </p>
+        </div>
+      </RevealBoundary>
     </SectionShell>
   );
 };

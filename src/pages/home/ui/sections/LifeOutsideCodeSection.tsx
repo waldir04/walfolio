@@ -1,5 +1,6 @@
 import { useState, type ReactElement } from 'react';
 
+import { RevealBoundary } from '@/features/home-section-reveal';
 import type { LifeSectionView } from '@/features/life-outside-code';
 import { splitParagraphs } from '@/shared/lib/paragraphs';
 import { AssetSlot } from '@/shared/ui/AssetSlot';
@@ -35,25 +36,27 @@ export const LifeOutsideCodeSection = ({ view }: LifeOutsideCodeSectionProps): R
 
   return (
     <SectionShell id="life" labelledBy="life-heading" surface="light" topBoundary="straight">
-      <div
-        className={
-          image === null
-            ? 'max-w-(--layout-faq-measure)'
-            : 'grid items-center gap-(--layout-grid-gap-lg) desktop:grid-cols-2'
-        }
-      >
-        {image === null ? null : imageFailed ? (
-          <div
-            style={{ aspectRatio: image.aspectRatio }}
-            className="flex items-center justify-center rounded-media bg-surface-card-alt p-(--space-4) text-center text-sm text-text-muted"
-          >
-            <p>{image.alt}</p>
-          </div>
-        ) : (
-          <AssetSlot asset={image} onError={() => setImageFailed(true)} />
-        )}
-        {content}
-      </div>
+      <RevealBoundary sectionId="life">
+        <div
+          className={
+            image === null
+              ? 'max-w-(--layout-faq-measure)'
+              : 'grid items-center gap-(--layout-grid-gap-lg) desktop:grid-cols-2'
+          }
+        >
+          {image === null ? null : imageFailed ? (
+            <div
+              style={{ aspectRatio: image.aspectRatio }}
+              className="flex items-center justify-center rounded-media bg-surface-card-alt p-(--space-4) text-center text-sm text-text-muted"
+            >
+              <p>{image.alt}</p>
+            </div>
+          ) : (
+            <AssetSlot asset={image} onError={() => setImageFailed(true)} />
+          )}
+          {content}
+        </div>
+      </RevealBoundary>
     </SectionShell>
   );
 };

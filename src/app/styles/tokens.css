@@ -128,6 +128,10 @@
   /* Proposed — motion.easing-standard (design-system §9); subject to OI-01/owner approval */
   --motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
 
+  /* Verified — owner-approved final values (2026-12-09): motion.reveal-duration (500 ms) and motion.reveal-offset (24 px) (design-system §9) */
+  --motion-reveal-duration: 500ms;
+  --motion-reveal-offset: 24px;
+
   /* Approx. — border.hairline (1px color.border-subtle) */
   --border-hairline: 1px solid var(--color-border-subtle);
 

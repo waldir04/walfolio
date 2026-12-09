@@ -8,8 +8,9 @@ standards, and `docs/product-overview.md` remains the authoritative source for p
 
 All branches MUST follow `.specify/memory/constitution.md`, Principle XIV.
 
-- Specification branches use `feat/NNN-slug`, `docs/NNN-slug`, or `fix/NNN-slug`.
-- Non-specification branches use `chore/slug` or `refactor/slug`.
+- Specification branches use `feat/NNN-slug` or `docs/NNN-slug`.
+- Fix branches use `fix/slug`, or `fix/NNN-slug` when tied to a specification.
+- Other non-specification branches use `chore/slug` or `refactor/slug`.
 - Branch names are lowercase kebab-case and describe the change.
 - `develop` is the integration branch. `main` is the production branch.
 - Do not create `main`, modify branch protection, or change required checks as part of feature

@@ -56,18 +56,20 @@ jobs:
             exit 0
           fi
 
-          spec_pattern='^(feat|docs|fix)/[0-9]{3}-[a-z0-9]+(-[a-z0-9]+)*$'
+          spec_pattern='^(feat|docs)/[0-9]{3}-[a-z0-9]+(-[a-z0-9]+)*$'
+          fix_pattern='^fix/([0-9]{3}-)?[a-z0-9]+(-[a-z0-9]+)*$'
           other_pattern='^(chore|refactor)/[a-z0-9]+(-[a-z0-9]+)*$'
 
-          if [[ "$branch" =~ $spec_pattern ]] || [[ "$branch" =~ $other_pattern ]]; then
+          if [[ "$branch" =~ $spec_pattern ]] || [[ "$branch" =~ $fix_pattern ]] || [[ "$branch" =~ $other_pattern ]]; then
             echo "Branch name '$branch' is valid."
             exit 0
           fi
 
           echo "::error::Invalid branch name '$branch'."
-          echo "Specification branches must match feat/NNN-slug, docs/NNN-slug, or fix/NNN-slug."
+          echo "Specification branches must match feat/NNN-slug or docs/NNN-slug."
+          echo "Fix branches must match fix/slug or fix/NNN-slug."
           echo "Non-specification branches must match chore/slug or refactor/slug."
-          echo "Use lowercase kebab-case; NNN is exactly three digits."
+          echo "Use lowercase kebab-case; NNN, when present, is exactly three digits."
           exit 1
 
   commit-messages:

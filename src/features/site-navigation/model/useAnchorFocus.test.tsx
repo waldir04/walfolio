@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import type { ReactElement } from 'react';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { focusAnchorTarget, isPlainLeftClick, useAnchorFocus } from './useAnchorFocus';
 
@@ -35,6 +35,10 @@ const Harness = (): ReactElement => {
 };
 
 describe('useAnchorFocus', () => {
+  beforeEach(() => {
+    window.history.replaceState(null, '', '/');
+  });
+
   it('moves focus to the destination heading on activation', () => {
     render(<Harness />);
 
@@ -62,6 +66,56 @@ describe('useAnchorFocus', () => {
     render(<Harness />);
 
     expect(document.activeElement).toBe(document.body);
+  });
+
+  it('scrolls to the destination when the page loads with a fragment', () => {
+    const scrollIntoView = vi.fn();
+    const descriptor = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollIntoView');
+
+    Object.defineProperty(Element.prototype, 'scrollIntoView', {
+      configurable: true,
+      writable: true,
+      value: scrollIntoView,
+    });
+    window.history.replaceState(null, '', '/#target');
+
+    try {
+      render(<Harness />);
+
+      expect(scrollIntoView).toHaveBeenCalledTimes(1);
+      expect(scrollIntoView).toHaveBeenCalledWith({ block: 'start' });
+      expect(scrollIntoView.mock.instances[0]).toBe(document.getElementById('target'));
+      expect(document.activeElement).toBe(document.body);
+    } finally {
+      if (descriptor === undefined) {
+        Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
+      } else {
+        Object.defineProperty(Element.prototype, 'scrollIntoView', descriptor);
+      }
+    }
+  });
+
+  it('does not scroll on initial load without a fragment', () => {
+    const scrollIntoView = vi.fn();
+    const descriptor = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollIntoView');
+
+    Object.defineProperty(Element.prototype, 'scrollIntoView', {
+      configurable: true,
+      writable: true,
+      value: scrollIntoView,
+    });
+
+    try {
+      render(<Harness />);
+
+      expect(scrollIntoView).not.toHaveBeenCalled();
+    } finally {
+      if (descriptor === undefined) {
+        Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
+      } else {
+        Object.defineProperty(Element.prototype, 'scrollIntoView', descriptor);
+      }
+    }
   });
 
   it('ignores placeholder and external links', () => {

@@ -44,11 +44,12 @@ otherwise.
 
 | Kind | Accepted format |
 | --- | --- |
-| Specification branch | `feat/NNN-slug`, `docs/NNN-slug`, `fix/NNN-slug` |
+| Specification branch | `feat/NNN-slug`, `docs/NNN-slug` |
+| Fix branch | `fix/slug`, `fix/NNN-slug` |
 | Non-specification branch | `chore/slug`, `refactor/slug` |
 
-`NNN` is exactly three digits. `slug` is lowercase alphanumeric segments separated by single
-hyphens. Uppercase letters, underscores, spaces, empty segments, repeated or trailing hyphens,
+When present, `NNN` is exactly three digits. `slug` is lowercase alphanumeric segments separated by
+single hyphens. Uppercase letters, underscores, spaces, empty segments, repeated or trailing hyphens,
 missing prefixes, and unsupported prefixes fail the job.
 
 `develop` and `main` are exempt from topic-branch naming, both for pushes and for a

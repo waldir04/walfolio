@@ -1,3 +1,4 @@
+import { contactDestinations } from '@/shared/config/contact';
 import type { TranslationKey } from '@/shared/i18n/messages';
 
 /** Where a registered destination is rendered. */
@@ -6,6 +7,7 @@ export type LinkLocation =
   | 'header'
   | 'hero-primary'
   | 'hero-secondary'
+  | 'hero-github'
   | 'contact-primary'
   | 'footer-explore'
   | 'footer-connect'
@@ -42,9 +44,27 @@ const fragment = (
   approval: 'approved',
 });
 
-/** Footer Connect destinations are approved contact links, never generated fragments. */
-export const contactTargets: readonly NavigationTarget[] = [];
-export const footerConnectTargets: readonly NavigationTarget[] = [];
+const contactTarget = (
+  destination: (typeof contactDestinations)[number],
+  location: LinkLocation,
+  idPrefix = '',
+): NavigationTarget => ({
+  id: `${idPrefix}${destination.id}`,
+  labelKey: destination.labelKey,
+  href: destination.href,
+  location,
+  external: destination.external,
+  newContext: destination.newContext,
+  approval: 'approved',
+});
+
+/** Contact and Footer Connect destinations derive from the one approved contact source. */
+export const contactTargets: readonly NavigationTarget[] = contactDestinations.map((destination) =>
+  contactTarget(destination, 'contact-primary'),
+);
+export const footerConnectTargets: readonly NavigationTarget[] = contactDestinations.map(
+  (destination) => contactTarget(destination, 'footer-connect', 'footer-'),
+);
 
 export type ChromeNavigation = {
   readonly brand: NavigationTarget;
@@ -69,7 +89,7 @@ export const createChromeNavigation = (homePath: HomePath): ChromeNavigation => 
   ],
   headerContact: fragment('header-contact-cta', 'header.contactCta', 'contact', 'header', homePath),
   footerExplore: [
-    fragment('footer-top', 'header.brand', 'top', 'footer-explore', homePath),
+    fragment('footer-top', 'footer.home', 'top', 'footer-explore', homePath),
     fragment('footer-about', 'header.nav.about', 'about', 'footer-explore', homePath),
     fragment('footer-skills', 'header.nav.skills', 'skills', 'footer-explore', homePath),
     fragment(

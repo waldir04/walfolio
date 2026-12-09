@@ -12,6 +12,7 @@ import {
   type Asset,
   type AssetRef,
   type CapabilityEntry,
+  type CapabilityIconName,
   type ContactDestination,
   type EmployerEntry,
   type ProductEntry,
@@ -25,7 +26,8 @@ export type CapabilityView = {
   readonly id: string;
   readonly title: string;
   readonly description: string;
-  readonly icon: AssetView | null;
+  readonly iconName: CapabilityIconName;
+  readonly technologies: readonly string[];
 };
 
 export type AchievementView = {
@@ -48,7 +50,8 @@ export type EmployerView = {
   readonly id: string;
   readonly organization: string;
   readonly title: string;
-  readonly dateRange: string;
+  readonly location: string | null;
+  readonly dateRange: string | null;
   readonly description: string | null;
   readonly technologies: readonly string[];
   readonly projects: readonly ProjectView[];
@@ -73,6 +76,12 @@ export type ProductView = {
   readonly visual: AssetView | null;
 };
 
+/** A contact view split into the approved primary and complementary actions. */
+export type ContactView = {
+  readonly primary: readonly LinkView[];
+  readonly complementary: readonly LinkView[];
+};
+
 /** Resolves a registry target into a presentational link view. */
 export const resolveLink = (target: NavigationTarget, messages: Messages): LinkView => ({
   id: target.id,
@@ -82,10 +91,20 @@ export const resolveLink = (target: NavigationTarget, messages: Messages): LinkV
   newContext: target.newContext,
 });
 
-/** Resolves an asset reference into a presentational asset view. */
+/** Prefixes the approved detail path with the Spanish locale directory when active. */
+const localizeDetailHref = (href: string, locale: Locale): string =>
+  locale === 'es' && href.startsWith('/products/') ? `/es${href}` : href;
+
+/**
+ * Resolves an asset reference into a presentational view. Approved assets use the active locale's
+ * source and aspect ratio (falling back to the locale-neutral source) and the localized alt text;
+ * pending assets keep the marked placeholder.
+ */
 export const resolveAssetView = (
   ref: AssetRef | null,
   assetList: readonly Asset[],
+  messages: Messages,
+  locale: Locale,
 ): AssetView | null => {
   if (ref === null) {
     return null;
@@ -97,10 +116,28 @@ export const resolveAssetView = (
     return null;
   }
 
+  if (asset.source === 'approved') {
+    const localized = asset.srcByLocale?.[locale];
+    const src = localized?.src ?? asset.src;
+    const aspectRatio = localized?.aspectRatio ?? asset.aspectRatio;
+
+    if (src !== null) {
+      return {
+        id: asset.id,
+        role: asset.role,
+        source: 'approved',
+        src,
+        alt: asset.altKey === null ? null : getMessage(messages, asset.altKey),
+        aspectRatio,
+        context: asset.context,
+      };
+    }
+  }
+
   return {
     id: asset.id,
     role: asset.role,
-    source: asset.source,
+    source: 'pending',
     src: null,
     alt: null,
     aspectRatio: asset.aspectRatio,
@@ -108,13 +145,18 @@ export const resolveAssetView = (
   };
 };
 
+/** Builds the six approved capability views in record order. */
 export const toCapabilityViews = (
   entries: readonly CapabilityEntry[],
   messages: Messages,
-  assetList: readonly Asset[],
 ): readonly CapabilityView[] =>
   entries.flatMap((entry) => {
-    if (!isApproved(entry.approval) || entry.titleKey === null || entry.descriptionKey === null) {
+    if (
+      !isApproved(entry.approval) ||
+      entry.titleKey === null ||
+      entry.descriptionKey === null ||
+      entry.iconName === null
+    ) {
       return [];
     }
 
@@ -123,7 +165,8 @@ export const toCapabilityViews = (
         id: entry.id,
         title: getMessage(messages, entry.titleKey),
         description: getMessage(messages, entry.descriptionKey),
-        icon: resolveAssetView(entry.icon, assetList),
+        iconName: entry.iconName,
+        technologies: entry.technologies,
       },
     ];
   });
@@ -143,18 +186,26 @@ const toAchievementView = (entry: AchievementEntry, messages: Messages): Achieve
   };
 };
 
+const formatRange = (
+  startDate: ProjectEntry['startDate'],
+  endDate: ProjectEntry['endDate'],
+  locale: Locale,
+  messages: Messages,
+): string | null =>
+  startDate === null || startDate === undefined || endDate === null || endDate === undefined
+    ? null
+    : formatDateRange(
+        { start: startDate, end: endDate },
+        locale,
+        getMessage(messages, 'common.present'),
+      );
+
 const toProjectView = (
   project: ProjectEntry,
   messages: Messages,
   locale: Locale,
 ): ProjectView | null => {
-  if (
-    !canApproveProject(project) ||
-    project.client === null ||
-    project.contextKey === null ||
-    project.startDate === null ||
-    project.endDate === null
-  ) {
+  if (!canApproveProject(project) || project.client === null || project.contextKey === null) {
     return null;
   }
 
@@ -162,11 +213,7 @@ const toProjectView = (
     id: project.id,
     client: project.client,
     context: getMessage(messages, project.contextKey),
-    dateRange: formatDateRange(
-      { start: project.startDate, end: project.endDate },
-      locale,
-      getMessage(messages, 'common.present'),
-    ),
+    dateRange: formatRange(project.startDate, project.endDate, locale, messages),
     technologies: project.technologies,
     responsibilities:
       project.responsibilitiesKey === null
@@ -180,9 +227,8 @@ const toProjectView = (
 };
 
 /**
- * Builds employer → project → achievement view models. Only employer, project, and achievement
- * records with approved minimum facts render; pending children are omitted rather than merged,
- * reordered across projects, or shared. Project order is preserved exactly.
+ * Builds employer → project → achievement view models. Only approved records render; undocumented
+ * dates and locations are omitted rather than inferred. Project order is preserved exactly.
  */
 export const toEmployerViews = (
   entries: readonly EmployerEntry[],
@@ -194,9 +240,7 @@ export const toEmployerViews = (
     if (
       !canApproveEmployer(employer) ||
       employer.organization === null ||
-      employer.titleKey === null ||
-      employer.startDate === null ||
-      employer.endDate === null
+      employer.titleKey === null
     ) {
       return [];
     }
@@ -206,11 +250,8 @@ export const toEmployerViews = (
         id: employer.id,
         organization: employer.organization,
         title: getMessage(messages, employer.titleKey),
-        dateRange: formatDateRange(
-          { start: employer.startDate, end: employer.endDate },
-          locale,
-          getMessage(messages, 'common.present'),
-        ),
+        location: employer.location,
+        dateRange: formatRange(employer.startDate, employer.endDate, locale, messages),
         description:
           employer.descriptionKey === null ? null : getMessage(messages, employer.descriptionKey),
         technologies: employer.technologies,
@@ -218,7 +259,7 @@ export const toEmployerViews = (
           const view = toProjectView(project, messages, locale);
           return view === null ? [] : [view];
         }),
-        mark: resolveAssetView(employer.organizationMark, assetList),
+        mark: resolveAssetView(employer.organizationMark, assetList, messages, locale),
       },
     ];
   });
@@ -226,10 +267,12 @@ export const toEmployerViews = (
 export const pendingEmployerIds = (entries: readonly EmployerEntry[]): readonly string[] =>
   entries.filter((employer) => !canApproveEmployer(employer)).map((employer) => employer.id);
 
+/** Builds the two approved product views with locale-specific visuals and detail links. */
 export const toProductViews = (
   entries: readonly ProductEntry[],
   messages: Messages,
   assetList: readonly Asset[],
+  locale: Locale,
   mode: ContentMode = 'production',
 ): readonly ProductView[] =>
   entries.flatMap((product) => {
@@ -247,7 +290,7 @@ export const toProductViews = (
           }
         : {
             status: 'published',
-            href: product.detailHref,
+            href: localizeDetailHref(product.detailHref, locale),
             label: getMessage(messages, 'ecosystem.detailAction'),
           };
 
@@ -264,16 +307,17 @@ export const toProductViews = (
         reviewAvailabilityMarker:
           !approved && mode === 'review' ? getMessage(messages, 'ecosystem.pendingState') : null,
         detailAction,
-        visual: resolveAssetView(product.visual, assetList),
+        visual: resolveAssetView(product.visual, assetList, messages, locale),
       },
     ];
   });
 
+/** Splits approved contact destinations into the primary and complementary actions. */
 export const toContactViews = (
   entries: readonly ContactDestination[],
   messages: Messages,
-): readonly LinkView[] =>
-  entries.flatMap((destination) =>
+): ContactView => {
+  const approvedViews = entries.flatMap((destination) =>
     isApproved(destination.approval)
       ? [
           {
@@ -282,7 +326,14 @@ export const toContactViews = (
             href: destination.href,
             external: destination.external,
             newContext: destination.newContext,
+            rank: destination.rank,
           },
         ]
       : [],
   );
+
+  return {
+    primary: approvedViews.filter((view) => view.rank === 'primary'),
+    complementary: approvedViews.filter((view) => view.rank === 'complementary'),
+  };
+};

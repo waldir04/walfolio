@@ -24,18 +24,22 @@ describe('LifeOutsideCodeSection', () => {
     });
 
     expect(heading).toHaveAttribute('id', 'life-heading');
-    expect(screen.getByText(fixtureLifeSectionView.body).tagName).toBe('P');
+
+    const paragraphs = fixtureLifeSectionView.body.split('\n\n');
+    expect(paragraphs).toHaveLength(3);
+    for (const paragraph of paragraphs) {
+      expect(screen.getByText(paragraph).tagName).toBe('P');
+    }
   });
 
-  it('keeps the approved D-007 dates without a year or extra hobbies', () => {
+  it('renders the approved September 19, 2026 fact and adds no extra hobbies', () => {
     renderWithProviders(<LifeOutsideCodeSection view={fixtureLifeSectionView} />);
 
     const body = fixtureLifeSectionView.body;
 
-    expect(body).toMatch(/September 19/);
-    expect(body).toMatch(/just three months/);
-    expect(body).not.toMatch(/\b(?:19|20)\d{2}\b/);
-    expect(body).not.toMatch(/hobb|travel|music|photograph|gaming/i);
+    expect(body).toContain('September 19, 2026');
+    expect(body).toMatch(/three months/);
+    expect(body).not.toMatch(/hobb|travel|music|gaming/i);
   });
 
   it('introduces no link, button, CTA, caption, or media frame', () => {

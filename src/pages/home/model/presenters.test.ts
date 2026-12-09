@@ -1,17 +1,20 @@
-import { screen } from '@testing-library/react';
-import { createElement } from 'react';
 import { describe, expect, it } from 'vitest';
 
 import { getDetailHref, getProduct, products } from '@/entities/product';
 import type { Approval } from '@/entities/product';
 import { resolveMessages } from '@/shared/i18n/es';
 import { getMessage } from '@/shared/i18n/messages';
-import { ProductCard } from '@/shared/ui/ProductCard';
-import { renderWithProviders } from '@/test/render';
 
-import type { AchievementEntry, EmployerEntry, ProductEntry, ProjectEntry } from './content';
-import { productEntries } from './content';
-import { toEmployerViews, toProductViews } from './presenters';
+import type {
+  AchievementEntry,
+  Asset,
+  ContactDestination,
+  EmployerEntry,
+  ProductEntry,
+  ProjectEntry,
+} from './content';
+import { contactDestinations, productEntries } from './content';
+import { resolveAssetView, toContactViews, toEmployerViews, toProductViews } from './presenters';
 
 const messages = resolveMessages('en');
 const approved: Approval = { status: 'approved', approvalReference: 'fixture', notes: null };
@@ -47,6 +50,7 @@ const employer = (overrides: Partial<EmployerEntry> = {}): EmployerEntry => ({
   organization: 'Globant',
   organizationMark: null,
   titleKey: 'experience.heading',
+  location: 'Bogotá, Colombia',
   startDate: { year: 2018, month: 1 },
   endDate: { year: 2022, month: 12 },
   descriptionKey: 'about.heading',
@@ -55,6 +59,22 @@ const employer = (overrides: Partial<EmployerEntry> = {}): EmployerEntry => ({
   approval: approved,
   ...overrides,
 });
+
+const visualAsset: Asset = {
+  id: 'asset-walday-visual',
+  role: 'meaningful',
+  altKey: 'walday.gallery.home.alt',
+  source: 'approved',
+  rights: 'owner',
+  approvalReference: 'D-018',
+  aspectRatio: '1425 / 1495',
+  context: 'product-visual',
+  src: null,
+  srcByLocale: {
+    en: { src: '/projects/walday/en/home.png', aspectRatio: '1425 / 1495' },
+    es: { src: '/projects/walday/es/home.png', aspectRatio: '1425 / 1527' },
+  },
+};
 
 describe('employer presenters', () => {
   it('keeps employer, project, and achievement association intact', () => {
@@ -75,12 +95,33 @@ describe('employer presenters', () => {
     );
 
     expect(views).toHaveLength(1);
+    expect(views[0]?.location).toBe('Bogotá, Colombia');
     expect(views[0]?.projects.map((candidate) => candidate.client)).toEqual([
       'Aeroméxico',
       'Pluto TV',
     ]);
     expect(views[0]?.projects[1]?.achievements.map((item) => item.id)).toEqual(['b-achievement']);
     expect(views[0]?.projects[0]?.achievements.map((item) => item.id)).toEqual(['a-achievement']);
+  });
+
+  it('omits undocumented dates and location rather than inferring them', () => {
+    const views = toEmployerViews(
+      [
+        employer({
+          location: null,
+          startDate: null,
+          endDate: null,
+          projects: [project('a', 'Aeroméxico', { startDate: null, endDate: null })],
+        }),
+      ],
+      messages,
+      'en',
+      [],
+    );
+
+    expect(views[0]?.location).toBeNull();
+    expect(views[0]?.dateRange).toBeNull();
+    expect(views[0]?.projects[0]?.dateRange).toBeNull();
   });
 
   it('omits pending employers, projects, and achievements in production', () => {
@@ -144,11 +185,39 @@ describe('employer presenters', () => {
   });
 });
 
+describe('asset resolution', () => {
+  it('resolves the active locale source, aspect ratio, and localized alt text', () => {
+    const english = resolveAssetView(
+      { id: 'asset-walday-visual' },
+      [visualAsset],
+      resolveMessages('en'),
+      'en',
+    );
+    const spanish = resolveAssetView(
+      { id: 'asset-walday-visual' },
+      [visualAsset],
+      resolveMessages('es'),
+      'es',
+    );
+
+    expect(english).toMatchObject({
+      src: '/projects/walday/en/home.png',
+      aspectRatio: '1425 / 1495',
+      source: 'approved',
+    });
+    expect(spanish).toMatchObject({
+      src: '/projects/walday/es/home.png',
+      aspectRatio: '1425 / 1527',
+    });
+    expect(english?.alt).toBe(getMessage(resolveMessages('en'), 'walday.gallery.home.alt'));
+  });
+});
+
 const entryFrom = (overrides: Partial<ProductEntry> = {}): ProductEntry => ({
   id: 'walday',
   nameKey: 'ecosystem.products.walday.name',
-  descriptionKey: 'ecosystem.heading',
-  statusKey: 'ecosystem.availability.inDevelopment',
+  descriptionKey: 'ecosystem.products.walday.summary',
+  statusKey: 'ecosystem.availability.functionalPrototype',
   detailHref: getDetailHref(getProduct('walday')),
   visual: null,
   approval: approved,
@@ -156,22 +225,52 @@ const entryFrom = (overrides: Partial<ProductEntry> = {}): ProductEntry => ({
 });
 
 describe('landing product presenters', () => {
-  it('derives identity, status, and path from the shared catalog', () => {
+  it('derives identity, status, summary, and published path from the shared catalog', () => {
     for (const entry of productEntries) {
       const product = getProduct(entry.id === 'walday' ? 'walday' : 'walplay');
 
       expect(entry.nameKey).toBe(product.nameKey);
       expect(entry.statusKey).toBe(product.statusKey);
+      expect(entry.descriptionKey).toBe(product.summaryKey);
       expect(entry.detailHref).toBe(getDetailHref(product));
       expect(entry.approval).toEqual(product.approval);
     }
 
-    expect(productEntries.every((entry) => entry.detailHref === null)).toBe(true);
-    expect(products.every((product) => product.publication === 'unpublished')).toBe(true);
+    expect(productEntries.every((entry) => entry.detailHref !== null)).toBe(true);
+    expect(products.every((product) => product.publication === 'published')).toBe(true);
   });
 
-  it('keeps the name and required pending action while omitting unapproved copy', () => {
-    const views = toProductViews([entryFrom({ approval: pending })], messages, []);
+  it('localizes the detail href for the active language', () => {
+    const english = toProductViews([entryFrom()], messages, [], 'en')[0];
+    const spanish = toProductViews([entryFrom()], resolveMessages('es'), [], 'es')[0];
+
+    expect(english?.detailAction).toEqual({
+      status: 'published',
+      href: '/products/walday',
+      label: getMessage(messages, 'ecosystem.detailAction'),
+    });
+    expect(spanish?.detailAction).toMatchObject({
+      status: 'published',
+      href: '/es/products/walday',
+    });
+  });
+
+  it('shows the approved summary and functional-prototype status', () => {
+    const view = toProductViews([entryFrom()], messages, [], 'en')[0];
+
+    expect(view?.description).toBe(getMessage(messages, 'ecosystem.products.walday.summary'));
+    expect(view?.availability).toBe(
+      getMessage(messages, 'ecosystem.availability.functionalPrototype'),
+    );
+  });
+
+  it('omits unapproved copy and keeps the pending action for an unpublished product', () => {
+    const views = toProductViews(
+      [entryFrom({ approval: pending, detailHref: null })],
+      messages,
+      [],
+      'en',
+    );
 
     expect(views).toHaveLength(1);
     expect(views[0]?.name).toBe('Walday');
@@ -186,60 +285,50 @@ describe('landing product presenters', () => {
 
   it('shows the neutral pending marker only in review mode', () => {
     expect(
-      toProductViews([entryFrom({ approval: pending })], messages, [], 'production')[0],
+      toProductViews([entryFrom({ approval: pending })], messages, [], 'en', 'production')[0],
     ).toMatchObject({ reviewAvailabilityMarker: null });
     expect(
-      toProductViews([entryFrom({ approval: pending })], messages, [], 'review')[0],
+      toProductViews([entryFrom({ approval: pending })], messages, [], 'en', 'review')[0],
     ).toMatchObject({
       reviewAvailabilityMarker: getMessage(messages, 'ecosystem.pendingState'),
     });
   });
 
-  it('renders an approved card with a published internal detail link', () => {
-    const view = toProductViews([entryFrom({ detailHref: '/products/walday' })], messages, [])[0];
+  it('resolves the locale-specific visual for the product', () => {
+    const view = toProductViews(
+      [entryFrom({ visual: { id: 'asset-walday-visual' } })],
+      messages,
+      [visualAsset],
+      'es',
+    )[0];
 
-    if (view === undefined) {
-      throw new Error('Expected a product view');
-    }
+    expect(view?.visual?.src).toBe('/projects/walday/es/home.png');
+  });
+});
 
-    renderWithProviders(
-      createElement(ProductCard, {
-        name: view.name,
-        description: view.description,
-        availability: view.availability,
-        reviewAvailabilityMarker: view.reviewAvailabilityMarker,
-        detailAction: view.detailAction,
-        visual: null,
-      }),
-    );
+describe('contact presenters', () => {
+  it('splits approved destinations into primary and complementary actions', () => {
+    const view = toContactViews(contactDestinations, messages);
 
-    const link = screen.getByRole('link', { name: getMessage(messages, 'ecosystem.detailAction') });
-    expect(link).toHaveAttribute('href', '/products/walday');
+    expect(view.primary.map((action) => action.href)).toEqual([
+      'mailto:waldir04@gmail.com',
+      'https://www.linkedin.com/in/waldirmartinez',
+    ]);
+    expect(view.complementary.map((action) => action.href)).toEqual([
+      'https://github.com/waldir04',
+    ]);
+    expect(view.primary[1]).toMatchObject({ newContext: true, external: true });
   });
 
-  it('renders a visible disabled non-link action while unpublished', () => {
-    const view = toProductViews([entryFrom()], messages, [])[0];
+  it('omits an unapproved destination', () => {
+    const first = contactDestinations[0];
 
-    if (view === undefined) {
-      throw new Error('Expected a product view');
+    if (first === undefined) {
+      throw new Error('Expected a contact destination.');
     }
 
-    const { container } = renderWithProviders(
-      createElement(ProductCard, {
-        name: view.name,
-        description: view.description,
-        availability: view.availability,
-        reviewAvailabilityMarker: view.reviewAvailabilityMarker,
-        detailAction: view.detailAction,
-        visual: null,
-      }),
-    );
+    const unapproved: ContactDestination = { ...first, approval: pending };
 
-    expect(screen.queryByRole('link')).toBeNull();
-    expect(screen.queryByRole('button')).toBeNull();
-    const action = container.querySelector('[data-detail-action="pending"]');
-    expect(action).toHaveAttribute('aria-disabled', 'true');
-    expect(action).not.toHaveAttribute('href');
-    expect(action).toHaveTextContent(getMessage(messages, 'ecosystem.comingSoon'));
+    expect(toContactViews([unapproved], messages).primary).toEqual([]);
   });
 });

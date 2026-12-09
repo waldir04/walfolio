@@ -4,7 +4,7 @@
  * The page section lives in `pages/home` and imports only this barrel. Production records and
  * types are exported here; fixtures stay under `src/test` and never reach this module.
  */
-export { absentLifeImage, approvedLifeContent } from './model/lifeContent';
+export { approvedLifeContent, approvedLifeImage } from './model/lifeContent';
 export type {
   LifeContentRecord,
   LifeContentStatus,

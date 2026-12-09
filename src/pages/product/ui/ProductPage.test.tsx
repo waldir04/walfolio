@@ -107,6 +107,7 @@ describe('ProductPage', () => {
       'technical',
       'process',
       'links',
+      'sibling',
     ]);
     walday.unmount();
 
@@ -125,6 +126,7 @@ describe('ProductPage', () => {
       'technical',
       'process',
       'links',
+      'sibling',
     ]);
   });
 
@@ -148,8 +150,8 @@ describe('ProductPage', () => {
       <ProductPage productId="walday" product={waldayProductFixture} content={pendingContent} />,
     );
 
-    expect(sectionIds(container)).toEqual(['introduction']);
-    expect(within(screen.getByRole('main')).queryAllByRole('heading', { level: 2 })).toEqual([]);
+    expect(sectionIds(container)).toEqual(['introduction', 'sibling']);
+    expect(container.querySelectorAll('#introduction h2')).toHaveLength(0);
     expect(within(screen.getByRole('main')).queryByText(/pending owner approval/i)).toBeNull();
   });
 
@@ -173,7 +175,11 @@ describe('ProductPage', () => {
 
     published.unmount();
 
-    const unpublished = renderWalday();
+    const unpublished = renderWalday(
+      publishedCatalog.map((product) =>
+        product.id === 'walplay' ? { ...product, publication: 'unpublished' as const } : product,
+      ),
+    );
     expect(unpublished.container.querySelector('#sibling')).toBeNull();
   });
 
@@ -203,6 +209,7 @@ describe('ProductPage', () => {
       'technical',
       'process',
       'links',
+      'sibling',
     ]);
 
     const gallery = container.querySelector('#gallery');

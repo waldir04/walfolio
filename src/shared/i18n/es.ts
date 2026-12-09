@@ -33,9 +33,9 @@ export const es: DeepPartialMessages<typeof en> = {
     navLabel: 'Navegación principal',
     nav: {
       about: 'Sobre mí',
-      skills: 'Habilidades',
-      experience: 'Experiencia',
-      ecosystem: 'Ecosistema',
+      skills: 'Habilidades y capacidades',
+      experience: 'Experiencia profesional',
+      ecosystem: 'Ecosistema Wal',
       contact: 'Contacto',
     },
     contactCta: 'Contacto',
@@ -44,15 +44,123 @@ export const es: DeepPartialMessages<typeof en> = {
     menuClose: 'Cerrar menú',
   },
   hero: {
+    headline: 'Desarrollador Frontend',
+    body: 'Soy desarrollador frontend con más de 12 años de experiencia construyendo aplicaciones web y transformando ideas en soluciones digitales prácticas.\n\nMe considero una persona perseverante y adaptable, a la que le gusta aprender y asumir nuevos retos. Aprendo rápido, me siento cómodo explorando nuevas tecnologías y disfruto encontrar mejores formas de resolver problemas. Busco desarrollar productos sólidos y escalables, aplicando buenas prácticas que faciliten su mantenimiento y evolución. A lo largo de mi carrera he trabajado con diferentes tecnologías, equipos y proyectos, lo que me ha permitido adaptarme a nuevos entornos y seguir creciendo como desarrollador.',
+    githubLabel: 'Waldir en GitHub',
+    portraitAlt: 'Fotografía de retrato de Waldir.',
     primaryAction: 'Explorar el ecosistema Wal',
     secondaryAction: 'Experiencia profesional',
   },
+  skills: {
+    heading: 'Habilidades y capacidades',
+    capabilities: {
+      frontendDevelopment: {
+        title: 'Desarrollo Frontend',
+        description:
+          'Desarrollo de aplicaciones web responsivas y fáciles de usar con tecnologías frontend modernas, enfocándome en código limpio, componentes reutilizables y soluciones fáciles de mantener.',
+      },
+      frontendArchitecture: {
+        title: 'Arquitectura Frontend',
+        description:
+          'Estructuración de aplicaciones frontend mediante componentes reutilizables y arquitecturas fáciles de mantener, eligiendo el enfoque adecuado según las necesidades del proyecto, incluyendo microfrontends cuando sea necesario.',
+      },
+      stateManagement: {
+        title: 'Gestión de estado e integración de APIs',
+        description:
+          'Gestión del estado de las aplicaciones e integración de APIs para manejar el flujo de datos, sincronizar información y construir interacciones confiables entre las aplicaciones frontend y los servicios backend.',
+      },
+      testing: {
+        title: 'Testing y calidad de código',
+        description:
+          'Desarrollo y mantenimiento de pruebas para validar el comportamiento de las aplicaciones, prevenir regresiones y mejorar la confiabilidad del código. Aplicación de buenas prácticas de testing y objetivos de cobertura para construir soluciones mantenibles y confiables.',
+      },
+      performance: {
+        title: 'Rendimiento y optimización',
+        description:
+          'Mejora del rendimiento de las aplicaciones mediante renderizado eficiente, optimización del manejo de datos y análisis de desempeño para ofrecer experiencias más rápidas y fluidas.',
+      },
+      fullStack: {
+        title: 'Desarrollo Full Stack',
+        description:
+          'Ampliando mis conocimientos más allá del frontend, explorando tecnologías backend, APIs y bases de datos para desarrollar una comprensión más completa de las aplicaciones Full Stack.',
+      },
+    },
+    tools: {
+      heading: 'Herramientas y prácticas de desarrollo',
+      description:
+        'Herramientas y prácticas que contribuyen a un flujo de desarrollo de software estructurado y eficiente.',
+    },
+  },
+  about: {
+    heading: 'Sobre mí',
+    body: 'Soy una persona a la que le gusta aprender, resolver problemas y asumir nuevos retos. A lo largo de los años, el desarrollo frontend se ha convertido en una parte importante de quien soy como desarrollador, y realmente disfruto crear experiencias web y encontrar mejores formas de resolver problemas.\n\nQuiero seguir creciendo en frontend mientras exploro otras áreas del desarrollo de software, especialmente las tecnologías backend y el desarrollo Full Stack. Me da curiosidad entender cómo funcionan las cosas más allá de la interfaz y disfruto aprender nuevas tecnologías que me permitan tener una visión más completa de cómo se construye un producto.\n\nMe considero una persona dedicada, perseverante y adaptable. No me rindo fácilmente ante los retos y creo que siempre hay algo nuevo por aprender. También disfruto mucho trabajar con otras personas, aprender de sus experiencias y compartir lo que sé cuando tengo la oportunidad.\n\nPara mí, ser desarrollador no se trata solamente de escribir código. También significa mantener la curiosidad, trabajar en equipo y encontrar nuevas formas de seguir mejorando, tanto profesional como personalmente.',
+    photoAlt: 'Fotografía de Waldir.',
+  },
+  experience: {
+    heading: 'Experiencia profesional',
+    employers: {
+      globant: {
+        title: 'Senior Web UI Developer',
+        description:
+          'Trabajé como Senior Web UI Developer en proyectos para clientes internacionales de diferentes industrias, incluyendo entretenimiento, turismo, aviación y deportes. Contribuí al desarrollo y evolución de aplicaciones web, colaborando con equipos distribuidos y multidisciplinarios, incluidos equipos donde el inglés era el idioma principal de comunicación. Me adapté a diferentes productos, requerimientos técnicos y entornos de desarrollo, aportando soluciones frontend ajustadas a las necesidades de cada cliente.',
+        projects: {
+          plutoTv: {
+            context:
+              'Desarrollé y mantuve funcionalidades frontend para la aplicación oficial de Pluto TV utilizando React y Redux. Migré el módulo de seguimiento de visualizaciones de anuncios de Redux-Saga a Redux-Observable durante aproximadamente tres meses, sin errores reportados después del despliegue en televisores y dispositivos set-top box.',
+          },
+          aeromexico: {
+            context:
+              'Desarrollé funcionalidades frontend para una SPA con React 19 enfocada en la gestión de reglas de negocio DRL, DMN y CSV. Construí un editor CSV personalizado e implementé el editor DMN con `@kie-tools/dmn-editor-standalone`. Contribuí a la solución de issues del editor DRL, implementé validaciones con Zod y React Hook Form, y mantuve una suite de pruebas con más del 90 % de cobertura. Utilicé Kiro Specs dentro de un flujo de Spec-Driven Development.',
+          },
+          royalCaribbean: {
+            context:
+              'Contribuí al desarrollo y mantenimiento de una aplicación web para gestionar operaciones a bordo de cruceros, incluyendo la programación de actividades y la configuración de menús. Tuve una participación importante en la construcción de una funcionalidad de notificaciones desde cero, integrando los diseños de notificaciones con datos del API y colaborando en la virtualización del listado mediante TanStack Virtual. También contribuí a mejoras, solución de issues y nuevas funcionalidades.',
+          },
+          disneyParks: {
+            context:
+              'Contribuí en dos proyectos con Angular y AngularJS, desarrollando funcionalidades frontend e integrando aplicaciones con APIs de ServiceNow. Asumí la responsabilidad del desarrollo y mantenimiento frontend de una aplicación existente con AngularJS, participando en decisiones técnicas y definiendo enfoques de implementación.',
+          },
+          sportian: {
+            context:
+              'Desarrollé componentes y funcionalidades frontend para una aplicación React que integraba dashboards de Power BI Embedded. Participé en decisiones técnicas relacionadas con la aplicación y la integración de dashboards, colaborando con el especialista de Power BI para garantizar su correcta implementación.',
+          },
+        },
+      },
+      scotiabankColpatria: {
+        title: 'Frontend Developer',
+        description:
+          'Lideré el desarrollo frontend de la primera versión de la aplicación Pagos PSE Personas con Angular, desde su implementación inicial hasta su salida a producción. Desarrollé un módulo reutilizable de validación mediante OTP y PIN de tarjetas para confirmar transacciones, posteriormente utilizado por otros equipos.\n\nParticipé en el desarrollo y mantenimiento de la aplicación de Banca Virtual, construida con Angular y basada en microfrontends con Single-SPA. Implementé funcionalidades como la activación de tarjetas de crédito y tuve un papel importante en el desarrollo de la primera versión de una aplicación de autenticación independiente que daba soporte a la plataforma.\n\nDesarrollé y mantuve componentes visuales reutilizables en un repositorio compartido de React. Participé en decisiones técnicas, revisiones de Pull Requests y evaluaciones de calidad mediante Lighthouse.',
+      },
+      domiciliosCom: {
+        title: 'Frontend Developer',
+        description:
+          'Trabajé en dos aplicaciones del ecosistema Domicilios.com. Contribuí al desarrollo y mantenimiento del Backoffice interno de operaciones con AngularJS, implementando nuevas funcionalidades, mejorando las existentes y solucionando errores.\n\nTambién participé en la construcción de una nueva aplicación para restaurantes con Angular, desde su desarrollo inicial hasta su primera versión, permitiendo administrar menús, productos y pedidos.\n\nDesarrollé la interfaz frontend e integré Socket.IO para implementar un chat interno en tiempo real. Participé en decisiones técnicas de los proyectos.',
+      },
+      joonik: {
+        title: 'Backend Developer',
+        description:
+          'Trabajé en productos internos y proyectos para clientes externos, participando tanto en el desarrollo backend como frontend.\n\nAsumí la responsabilidad de Elemaint, una aplicación interna de gestión de tareas desarrollada con Ruby on Rails, Spine.js y CoffeeScript. Me encargué de implementar nuevas funcionalidades, realizar mantenimiento, solucionar errores y participar en decisiones técnicas.\n\nContribuí en Contratosmart, una aplicación de generación de contratos mediante plantillas desarrollada con Laravel y AngularJS, y colaboré ocasionalmente en Customela, una aplicación de gestión de nómina construida con Laravel y Backbone.js.\n\nEn proyectos externos, realicé mantenimiento de una API con Node.js y participé en el desarrollo Full Stack de otro proyecto con CakePHP y Knockout.js.',
+      },
+    },
+  },
+  contact: {
+    heading: 'Contacto',
+    invitation:
+      '¿Tienes un proyecto en mente, quieres conversar sobre una oportunidad o simplemente conectar? No dudes en escribirme.',
+    email: 'Email',
+    linkedin: 'LinkedIn',
+    github: 'GitHub',
+  },
   footer: {
     heading: 'Pie de página',
+    brand: 'Waldir',
+    home: 'Inicio',
+    copyright: '© {year} Waldir',
     explore: 'Explorar',
     connect: 'Conectar',
   },
   ecosystem: {
+    heading: 'Ecosistema Wal',
     detailAction: 'Explorar proyecto',
     comingSoon: 'Próximamente',
     pendingState: 'Estado pendiente de aprobación del propietario',
@@ -61,10 +169,23 @@ export const es: DeepPartialMessages<typeof en> = {
       functionalPrototype: 'Prototipo funcional',
       available: 'Disponible',
     },
+    products: {
+      walday: {
+        name: 'Walday',
+        summary:
+          'Walday es una aplicación de planificación diaria que reúne tareas, compromisos y tiempo disponible en un solo lugar, ayudándote a ver tu día como un todo.',
+      },
+      walplay: {
+        name: 'Walplay',
+        summary:
+          'Walplay es una aplicación de descubrimiento de entretenimiento que reúne películas y series en un solo lugar, facilitando explorar qué ver y llevar un registro.',
+      },
+    },
   },
   life: {
-    heading: 'La vida fuera del código',
-    body: 'Ella es Zelda, mi pequeña compañera. La adopté el 19 de septiembre, cuando tenía apenas tres meses. Desde entonces, se ha convertido en parte de mi día a día, llenándolo de curiosidad, momentos divertidos y mucha personalidad.',
+    heading: 'Mi vida fuera del código',
+    body: 'Fuera del desarrollo, una de las partes más especiales de mi vida es Zelda, mi primera mascota desde que comencé a vivir solo.\n\nLa adopté el 19 de septiembre de 2026, cuando tenía apenas tres meses. Desde entonces, su compañía ha traído algo nuevo a mi día a día, junto con la responsabilidad de cuidar de otro ser vivo.\n\nTambién he disfrutado aprender sobre el comportamiento de los gatos y descubrir cómo ofrecerle un hogar cómodo, seguro y feliz. Ha sido una experiencia nueva que ha cambiado mi rutina de maneras inesperadas.',
+    imageAlt: 'Fotografía de Zelda en casa.',
   },
   walday: {
     intro: {
@@ -684,6 +805,56 @@ export const approvedSpanishStructuralKeys: readonly string[] = [
   'walplay.gallery.details.caption',
   'walplay.gallery.details_trailer.alt',
   'walplay.gallery.details_trailer.caption',
+  'hero.headline',
+  'hero.body',
+  'hero.githubLabel',
+  'hero.portraitAlt',
+  'skills.heading',
+  'skills.capabilities.frontendDevelopment.title',
+  'skills.capabilities.frontendDevelopment.description',
+  'skills.capabilities.frontendArchitecture.title',
+  'skills.capabilities.frontendArchitecture.description',
+  'skills.capabilities.stateManagement.title',
+  'skills.capabilities.stateManagement.description',
+  'skills.capabilities.testing.title',
+  'skills.capabilities.testing.description',
+  'skills.capabilities.performance.title',
+  'skills.capabilities.performance.description',
+  'skills.capabilities.fullStack.title',
+  'skills.capabilities.fullStack.description',
+  'skills.tools.heading',
+  'skills.tools.description',
+  'about.heading',
+  'about.body',
+  'about.photoAlt',
+  'experience.heading',
+  'experience.employers.globant.title',
+  'experience.employers.globant.description',
+  'experience.employers.globant.projects.plutoTv.context',
+  'experience.employers.globant.projects.aeromexico.context',
+  'experience.employers.globant.projects.royalCaribbean.context',
+  'experience.employers.globant.projects.disneyParks.context',
+  'experience.employers.globant.projects.sportian.context',
+  'experience.employers.scotiabankColpatria.title',
+  'experience.employers.scotiabankColpatria.description',
+  'experience.employers.domiciliosCom.title',
+  'experience.employers.domiciliosCom.description',
+  'experience.employers.joonik.title',
+  'experience.employers.joonik.description',
+  'ecosystem.heading',
+  'ecosystem.products.walday.name',
+  'ecosystem.products.walday.summary',
+  'ecosystem.products.walplay.name',
+  'ecosystem.products.walplay.summary',
+  'contact.heading',
+  'contact.invitation',
+  'contact.email',
+  'contact.linkedin',
+  'contact.github',
+  'footer.brand',
+  'footer.home',
+  'footer.copyright',
+  'life.imageAlt',
 ];
 
 /**

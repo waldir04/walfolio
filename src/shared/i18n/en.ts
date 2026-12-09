@@ -28,10 +28,10 @@ export const en = {
     brand: 'Walfolio',
     navLabel: 'Primary',
     nav: {
-      about: 'About',
-      skills: 'Skills',
-      experience: 'Experience',
-      ecosystem: 'Ecosystem',
+      about: 'About Me',
+      skills: 'Skills & Capabilities',
+      experience: 'Professional Experience',
+      ecosystem: 'Wal Ecosystem',
       contact: 'Contact',
     },
     contactCta: 'Contact',
@@ -40,18 +40,104 @@ export const en = {
     menuClose: 'Close menu',
   },
   hero: {
-    headline: 'Waldir',
+    headline: 'Frontend Developer',
+    body: "I'm a frontend developer with over 12 years of experience building web applications and turning ideas into practical digital solutions.\n\nI'm a persistent and adaptable person who enjoys learning and taking on new challenges. I learn quickly, feel comfortable exploring new technologies, and enjoy finding better ways to solve problems. I strive to build robust and scalable products, following good development practices that support their long-term maintenance and evolution. Throughout my career, I've worked with different technologies, teams, and projects, which has helped me adapt to new environments and continue growing as a developer.",
+    githubLabel: 'Waldir on GitHub',
+    portraitAlt: 'Portrait photograph of Waldir.',
     primaryAction: 'Explore the Wal Ecosystem',
     secondaryAction: 'Professional Experience',
   },
   skills: {
     heading: 'Skills & Capabilities',
+    capabilities: {
+      frontendDevelopment: {
+        title: 'Frontend Development',
+        description:
+          'Building responsive and user-friendly web applications using modern frontend technologies, with a focus on clean code, reusable components, and maintainable solutions.',
+      },
+      frontendArchitecture: {
+        title: 'Frontend Architecture',
+        description:
+          'Structuring frontend applications with reusable components and maintainable architectures, choosing the right approach based on project requirements, including microfrontends when appropriate.',
+      },
+      stateManagement: {
+        title: 'State Management & API Integration',
+        description:
+          'Managing application state and integrating APIs to handle data flow, synchronize information, and build reliable interactions between frontend applications and backend services.',
+      },
+      testing: {
+        title: 'Testing & Code Quality',
+        description:
+          'Writing and maintaining tests to validate application behavior, prevent regressions, and improve code reliability. Applying testing practices and coverage goals to build maintainable and dependable solutions.',
+      },
+      performance: {
+        title: 'Performance & Optimization',
+        description:
+          'Improving application performance through efficient rendering, optimized data handling, and performance analysis to create faster and smoother user experiences.',
+      },
+      fullStack: {
+        title: 'Full-Stack Development',
+        description:
+          'Expanding my knowledge beyond frontend development, exploring backend technologies, APIs, and databases to build a more complete understanding of full-stack applications.',
+      },
+    },
+    tools: {
+      heading: 'Development Tools & Practices',
+      description:
+        'Tools and practices that support a structured and efficient software development workflow.',
+    },
   },
   about: {
     heading: 'About Me',
+    body: "I'm someone who enjoys learning, solving problems, and taking on new challenges. Over the years, frontend development has become a big part of who I am as a developer, and I genuinely enjoy creating web experiences and finding better ways to solve problems.\n\nI want to keep growing in frontend while exploring new areas of software development, especially backend technologies and full-stack engineering. I'm curious about how things work beyond the user interface, and I enjoy learning new technologies that help me see the bigger picture of building a product.\n\nI consider myself a dedicated, persistent, and adaptable person. I don't give up easily when facing a challenge, and I believe there's always something new to learn. I also really enjoy working with others, learning from their experiences, and sharing what I know whenever I can.\n\nFor me, being a developer is not just about writing code. It's also about staying curious, working together, and finding ways to keep getting better, both professionally and personally.",
+    photoAlt: 'Photograph of Waldir.',
   },
   experience: {
     heading: 'Professional Experience',
+    employers: {
+      globant: {
+        title: 'Senior Web UI Developer',
+        description:
+          "Worked as a Senior Web UI Developer on projects for international clients across different industries, including entertainment, tourism, aviation, and sports. Contributed to the development and evolution of web applications, collaborating with distributed and cross-functional teams, including teams where English was the primary language of communication. Adapted to different products, technical requirements, and development environments while contributing to frontend solutions tailored to each client's needs.",
+        projects: {
+          plutoTv: {
+            context:
+              'Developed and maintained frontend features for the official Pluto TV application using React and Redux. Migrated the ad-view tracking module from Redux-Saga to Redux-Observable over approximately three months, with no errors reported after deployment to TVs and set-top box devices.',
+          },
+          aeromexico: {
+            context:
+              'Developed frontend features for a React 19 SPA focused on managing DRL, DMN, and CSV business rules. Built a custom CSV editor and implemented the DMN editor using `@kie-tools/dmn-editor-standalone`. Contributed to resolving issues in the DRL editor, implemented validations with Zod and React Hook Form, and maintained a test suite with more than 90% coverage. Used Kiro Specs as part of a Spec-Driven Development workflow.',
+          },
+          royalCaribbean: {
+            context:
+              'Contributed to the development and maintenance of a web application for managing onboard cruise operations, including activity scheduling and menu configuration. Played an important role in building a notification feature from scratch, integrating notification designs with API data, and contributing to the virtualization of the notification list using TanStack Virtual. Also contributed to improvements, issue resolution, and new features.',
+          },
+          disneyParks: {
+            context:
+              'Contributed to two projects using Angular and AngularJS, developing frontend features and integrating applications with ServiceNow APIs. Took responsibility for the frontend development and maintenance of an existing AngularJS application, participating in technical decisions and defining implementation approaches.',
+          },
+          sportian: {
+            context:
+              'Developed frontend components and features for a React application that integrated Power BI Embedded dashboards. Participated in technical decisions related to the application and dashboard integration, collaborating with the Power BI specialist to ensure their correct implementation.',
+          },
+        },
+      },
+      scotiabankColpatria: {
+        title: 'Frontend Developer',
+        description:
+          'Led the frontend development of the first version of the Pagos PSE Personas application using Angular, from its initial implementation through production release. Developed a reusable validation module using OTP and card PIN verification to confirm transactions, which was later used by other teams.\n\nContributed to the development and maintenance of the Virtual Banking application, built with Angular and based on a microfrontend architecture using Single-SPA. Implemented features such as credit card activation and played an important role in developing the first version of an independent authentication application that supported the platform.\n\nDeveloped and maintained reusable visual components in a shared React repository. Participated in technical decisions, Pull Request reviews, and quality assessments using Lighthouse.',
+      },
+      domiciliosCom: {
+        title: 'Frontend Developer',
+        description:
+          'Worked on two applications within the Domicilios.com ecosystem. Contributed to the development and maintenance of the internal operations Backoffice using AngularJS, implementing new features, improving existing ones, and fixing issues.\n\nAlso participated in building a new restaurant application with Angular, from its initial development through its first release, allowing restaurants to manage menus, products, and orders.\n\nDeveloped the frontend interface and integrated Socket.IO to implement an internal real-time chat. Participated in technical decisions across the projects.',
+      },
+      joonik: {
+        title: 'Backend Developer',
+        description:
+          'Worked on internal products and projects for external clients, contributing to both backend and frontend development.\n\nTook responsibility for Elemaint, an internal task management application built with Ruby on Rails, Spine.js, and CoffeeScript. Worked on new features, maintenance, issue resolution, and technical decisions.\n\nContributed to Contratosmart, a contract generation application based on templates and built with Laravel and AngularJS, and occasionally collaborated on Customela, a payroll management application built with Laravel and Backbone.js.\n\nFor external projects, maintained an API built with Node.js and participated in the full-stack development of another project using CakePHP and Knockout.js.',
+      },
+    },
   },
   ecosystem: {
     heading: 'Wal Ecosystem',
@@ -64,13 +150,22 @@ export const en = {
       available: 'Available',
     },
     products: {
-      walday: { name: 'Walday' },
-      walplay: { name: 'Walplay' },
+      walday: {
+        name: 'Walday',
+        summary:
+          'Walday is a daily planning application that brings tasks, commitments, and available time together in one place, helping you see your day as a whole.',
+      },
+      walplay: {
+        name: 'Walplay',
+        summary:
+          'Walplay is an entertainment discovery application that brings movies and TV shows together in one place, making it easier to explore what to watch and keep track of it.',
+      },
     },
   },
   life: {
     heading: 'Life Outside Code',
-    body: "Meet Zelda, my little companion. I adopted her on September 19, when she was just three months old. Since then, she's become part of my everyday life, bringing curiosity, playful moments, and plenty of personality to my days.",
+    body: "Outside of development, one of the most meaningful parts of my life is Zelda, my first pet since I started living on my own.\n\nI adopted her on September 19, 2026, when she was just three months old. Since then, having her around has brought a new kind of companionship into my daily life, along with the responsibility of caring for another living being.\n\nI've also enjoyed learning about cat behavior and how to give her a comfortable, safe, and happy home. It's been a new experience that has changed my routine in unexpected ways.",
+    imageAlt: 'Photograph of Zelda at home.',
   },
   walday: {
     intro: {
@@ -471,9 +566,17 @@ export const en = {
   },
   contact: {
     heading: 'Contact',
+    invitation:
+      'Have a project in mind, want to discuss an opportunity, or simply want to connect? Feel free to reach out.',
+    email: 'Email',
+    linkedin: 'LinkedIn',
+    github: 'GitHub',
   },
   footer: {
     heading: 'Footer',
+    brand: 'Waldir',
+    home: 'Home',
+    copyright: '© {year} Waldir',
     explore: 'Explore',
     connect: 'Connect',
   },

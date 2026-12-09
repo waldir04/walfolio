@@ -48,7 +48,7 @@ describe('Walplay project links and publication posture', () => {
     expect(container.querySelector('#links [data-link-example]')).toBeNull();
   });
 
-  it('renders ecosystem copy without a Walday detail link while Walday is unpublished', () => {
+  it('renders ecosystem copy with the published Walday sibling link', () => {
     const { container } = renderWalplay();
     const sibling = container.querySelector('#sibling');
 
@@ -58,17 +58,18 @@ describe('Walplay project links and publication posture', () => {
 
     expect(sibling.textContent).toContain('Walplay is part of the Wal ecosystem');
     expect(sibling.textContent).toContain('Walday is another project within the ecosystem');
-    expect(sibling.querySelector('a[href*="/products/walday"]')).toBeNull();
+    expect(sibling.querySelector('a[href*="/products/walday"]')).not.toBeNull();
   });
 
-  it('keeps Walplay unpublished, noindex, and outside the publication gates', () => {
+  it('publishes Walplay as a functional prototype while keeping metadata noindex and gated', () => {
     const content = productContent.walplay;
     const product = getProduct('walplay');
 
-    expect(product.publication).toBe('unpublished');
-    expect(product.approval.status).toBe('pending');
-    expect(product.statusKey).toBeNull();
-    expect(product.summaryKey).toBeNull();
+    expect(product.publication).toBe('published');
+    expect(product.approval.status).toBe('approved');
+    expect(product.approval.approvalReference).toBe('D-018');
+    expect(product.statusKey).toBe('ecosystem.availability.functionalPrototype');
+    expect(product.summaryKey).toBe('ecosystem.products.walplay.summary');
     expect(content.metadata.status).toBe('pending');
     expect(content.metadata.robots).toBe('noindex');
 

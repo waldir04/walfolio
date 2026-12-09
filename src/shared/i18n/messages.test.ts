@@ -60,7 +60,8 @@ describe('message resolver', () => {
     const spanish = resolveMessages('es');
 
     expect(english.hero.headline).toBe(englishMessages.hero.headline);
-    expect(spanish.hero.headline).toBe(englishMessages.hero.headline);
+    expect(spanish.hero.headline).toBe(es.hero?.headline);
+    expect(spanish.hero.headline).not.toBe(english.hero.headline);
     expect(spanish.header.nav.contact).not.toBe('header.nav.contact');
   });
 
@@ -89,20 +90,18 @@ describe('message resolver', () => {
     const spanish = resolveMessages('es').life;
 
     expect(english.heading).toBe('Life Outside Code');
-    expect(english.body).toBe(
-      "Meet Zelda, my little companion. I adopted her on September 19, when she was just three months old. Since then, she's become part of my everyday life, bringing curiosity, playful moments, and plenty of personality to my days.",
-    );
-    expect(spanish.heading).toBe('La vida fuera del código');
-    expect(spanish.body).toBe(
-      'Ella es Zelda, mi pequeña compañera. La adopté el 19 de septiembre, cuando tenía apenas tres meses. Desde entonces, se ha convertido en parte de mi día a día, llenándolo de curiosidad, momentos divertidos y mucha personalidad.',
-    );
+    expect(english.body).toContain('September 19, 2026');
+    expect(english.body.split('\n\n')).toHaveLength(3);
+    expect(spanish.heading).toBe('Mi vida fuera del código');
+    expect(spanish.body).toContain('19 de septiembre de 2026');
+    expect(spanish.body.split('\n\n')).toHaveLength(3);
   });
 
   it('authors both approved life keys in Spanish rather than relying on fallback', () => {
-    expect(es.life?.heading).toBe('La vida fuera del código');
-    expect(es.life?.body).toBe(
-      'Ella es Zelda, mi pequeña compañera. La adopté el 19 de septiembre, cuando tenía apenas tres meses. Desde entonces, se ha convertido en parte de mi día a día, llenándolo de curiosidad, momentos divertidos y mucha personalidad.',
-    );
+    expect(es.life?.heading).toBe('Mi vida fuera del código');
+    expect(es.life?.body).toContain('19 de septiembre de 2026');
+    expect(es.life?.body?.split('\n\n')).toHaveLength(3);
+    expect(es.life?.imageAlt).toBe('Fotografía de Zelda en casa.');
   });
 
   it('falls back to English only for a missing or blank Spanish life body defect', () => {
@@ -115,11 +114,11 @@ describe('message resolver', () => {
     expect(blank.life.body).toBe(englishMessages.life.body);
   });
 
-  it('keeps each approved life body within the 70-word limit', () => {
+  it('renders the approved three-paragraph life body in both locales', () => {
     for (const locale of ['en', 'es'] as const) {
-      const words = resolveMessages(locale).life.body.split(/\s+/).filter(Boolean);
+      const body = resolveMessages(locale).life.body;
 
-      expect(words.length, `${locale} life body words`).toBeLessThanOrEqual(70);
+      expect(body.split('\n\n'), `${locale} life paragraphs`).toHaveLength(3);
     }
   });
 

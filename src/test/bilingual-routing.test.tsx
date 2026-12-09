@@ -114,7 +114,7 @@ describe('locale metadata follows the URL', () => {
     );
 
     expect(document.documentElement.lang).toBe('es');
-    expect(screen.getByText('La vida fuera del código')).toBeInTheDocument();
+    expect(screen.getByText('Mi vida fuera del código')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Inglés/ })).toHaveAttribute('href', '/');
   });
 });

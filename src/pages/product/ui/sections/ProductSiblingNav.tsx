@@ -4,7 +4,7 @@ import { ButtonLink, type LinkView } from '@/shared/ui/ButtonLink';
 import { SectionHeader } from '@/shared/ui/SectionHeader';
 import { SectionShell } from '@/shared/ui/SectionShell';
 
-import { splitParagraphs } from '../../model/paragraphs';
+import { splitParagraphs } from '@/shared/lib/paragraphs';
 
 export type ProductSiblingNavProps = {
   readonly heading: string;

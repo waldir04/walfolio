@@ -1,34 +1,50 @@
 import type { ReactElement } from 'react';
 
-import { AssetSlot, type AssetView } from './AssetSlot';
-import { StatusTag } from './StatusTag';
+import { CapabilityIcon, type CapabilityIconName } from '@/shared/ui/CapabilityIcon';
+import { StatusTag } from '@/shared/ui/StatusTag';
 
 export type CapabilityCardProps = {
   readonly title: string;
   readonly description: string;
-  readonly icon: AssetView | null;
+  /** Conceptual icon for the Home capability cards; the product page reuses the card without one. */
+  readonly iconName?: CapabilityIconName | null;
+  readonly technologies?: readonly string[];
   /** Optional textual state; never color-only. */
   readonly status?: string | null;
 };
 
 /**
- * Capability card: H3 title, short description, optional decorative icon. No fixed height and no
- * proficiency measure.
+ * Capability card: optional conceptual icon, H3 title, short description, optional technology tags,
+ * and an optional textual state. The height follows its content; no equal height is forced and no
+ * proficiency measure exists.
  */
 export const CapabilityCard = ({
   title,
   description,
-  icon,
-  status,
+  iconName = null,
+  technologies = [],
+  status = null,
 }: CapabilityCardProps): ReactElement => (
-  <article className="flex h-full flex-col rounded-card bg-surface-card-alt p-(--space-6) text-navy-700">
-    {icon ? <AssetSlot asset={icon} className="mb-(--space-4) w-(--space-8)" /> : null}
-    <h3 className="text-h4 font-heading text-navy-800">{title}</h3>
-    {status ? (
+  <article className="flex flex-col rounded-card bg-surface-card-alt p-(--space-6) text-navy-700">
+    {iconName === null ? null : <CapabilityIcon name={iconName} />}
+    <h3 className="mt-(--space-4) text-h4 font-heading text-navy-800">{title}</h3>
+    {status === null ? null : (
       <p className="mt-(--space-3)">
         <StatusTag>{status}</StatusTag>
       </p>
-    ) : null}
+    )}
     <p className="mt-(--space-3) text-md text-text-muted">{description}</p>
+    {technologies.length === 0 ? null : (
+      <ul className="mt-(--space-4) flex flex-wrap gap-(--space-2)">
+        {technologies.map((technology) => (
+          <li
+            key={technology}
+            className="rounded-pill bg-surface-tag px-(--space-3) py-(--space-1) text-sm text-navy-700"
+          >
+            {technology}
+          </li>
+        ))}
+      </ul>
+    )}
   </article>
 );

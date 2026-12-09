@@ -3,12 +3,14 @@ import { describe, expect, it } from 'vitest';
 import { getDetailHref, getProduct, products } from '@/entities/product';
 
 import {
+  approvalManifest,
   assets,
   capabilityCountInRange,
   canApproveAchievement,
   canApproveEmployer,
   canApproveProject,
   computeReleaseReady,
+  contactDestinations,
   employerEntries,
   EXPECTED_GLOBANT_PROJECTS,
   hasExpectedExperienceStructure,
@@ -66,6 +68,7 @@ const employerFixture = (
   organization,
   organizationMark: null,
   titleKey: 'experience.heading',
+  location: 'Bogotá, Colombia',
   startDate: { year: 2018, month: 1 },
   endDate: { year: 2022, month: 12 },
   descriptionKey: 'experience.heading',
@@ -102,32 +105,58 @@ describe('content records', () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it('keeps the portrait as the only Hero asset with unchanged pending behavior', () => {
-    const heroAssets = assets.filter((asset) => asset.context === 'hero-portrait');
+  it('wires the approved Hero and About photographs', () => {
+    const hero = assets.find((asset) => asset.id === 'asset-hero-portrait');
+    const about = assets.find((asset) => asset.id === 'asset-about-photo');
 
-    expect(heroAssets).toHaveLength(1);
-    expect(heroAssets[0]?.id).toBe('asset-hero-portrait');
-    expect(heroAssets[0]?.source).toBe('pending');
-    expect(assets.some((asset) => asset.id === 'asset-hero-brush')).toBe(false);
+    expect(hero).toMatchObject({
+      source: 'approved',
+      src: '/images/home/hero-portrait.jpeg',
+      aspectRatio: '1 / 1',
+      altKey: 'hero.portraitAlt',
+    });
+    expect(about).toMatchObject({
+      source: 'approved',
+      src: '/images/home/about-me.jpeg',
+      aspectRatio: '3 / 4',
+      altKey: 'about.photoAlt',
+    });
+    expect(assets).toHaveLength(4);
   });
 
-  it('requires five or six capability cards', () => {
+  it('defines exactly six approved capabilities with the six distinct icons', () => {
     expect(capabilityCountInRange(5)).toBe(true);
     expect(capabilityCountInRange(6)).toBe(true);
     expect(capabilityCountInRange(4)).toBe(false);
     expect(capabilityCountInRange(7)).toBe(false);
-    expect(capabilityEntries).toHaveLength(5);
+    expect(capabilityEntries).toHaveLength(6);
+    expect(capabilityEntries.every((entry) => isApproved(entry.approval))).toBe(true);
+    expect(new Set(capabilityEntries.map((entry) => entry.iconName)).size).toBe(6);
+
+    for (const entry of capabilityEntries) {
+      expect(entry).not.toHaveProperty('percentage');
+      expect(entry).not.toHaveProperty('level');
+      expect(entry.technologies.length).toBeGreaterThan(0);
+    }
   });
 
-  it('models four employers with Globant as the only project holder and five engagements', () => {
+  it('puts the Full-Stack capability tags in the learning category, not Globant', () => {
+    const fullStack = capabilityEntries.find((entry) => entry.id === 'capability-full-stack');
+    const globant = employerEntries.find((employer) => employer.organization === 'Globant');
+
+    expect(fullStack?.technologies).toContain('Node.js');
+    expect(globant?.technologies).not.toContain('Node.js');
+  });
+
+  it('models four approved employers with Globant as the only project holder and five engagements', () => {
     expect(hasExpectedExperienceStructure(employerEntries)).toBe(true);
 
     const globant = employerEntries.find((employer) => employer.organization === 'Globant');
     expect(globant?.projects.map((project) => project.client)).toEqual([
-      'Aeroméxico',
       'Pluto TV',
-      'Disney Parks',
+      'Aeroméxico',
       'Royal Caribbean',
+      'Disney Parks',
       'Sportian',
     ]);
 
@@ -165,17 +194,13 @@ describe('content records', () => {
     ).toBe(false);
   });
 
-  it('requires approved minimum facts and a valid range for employers', () => {
+  it('approves an employer without documented dates but still requires organization and role', () => {
     expect(canApproveEmployer(employerFixture('Example', 'e1'))).toBe(true);
     expect(
       canApproveEmployer(
-        employerFixture('Example', 'e1', {
-          startDate: { year: 2022, month: 6 },
-          endDate: { year: 2021, month: 1 },
-        }),
+        employerFixture('Example', 'e1', { startDate: null, endDate: null, location: null }),
       ),
-    ).toBe(false);
-    expect(canApproveEmployer(employerFixture('Example', 'e1', { startDate: null }))).toBe(false);
+    ).toBe(true);
     expect(canApproveEmployer(employerFixture('Example', 'e1', { organization: null }))).toBe(
       false,
     );
@@ -188,8 +213,11 @@ describe('content records', () => {
     ).toBe(false);
   });
 
-  it('requires approved project and achievement facts', () => {
+  it('approves a project without documented dates and still requires client and context', () => {
     expect(canApproveProject(projectFixture('Client', 'p1'))).toBe(true);
+    expect(
+      canApproveProject(projectFixture('Client', 'p1', { startDate: null, endDate: null })),
+    ).toBe(true);
     expect(canApproveProject(projectFixture('Client', 'p1', { client: null }))).toBe(false);
     expect(
       canApproveProject(
@@ -202,6 +230,26 @@ describe('content records', () => {
     expect(canApproveAchievement(achievementFixture('a1', { descriptionKey: null }))).toBe(false);
   });
 
+  it('records the corrected Domicilios.com and Joonik facts', () => {
+    const domicilios = employerEntries.find(
+      (employer) => employer.organization === 'Domicilios.com',
+    );
+    const joonik = employerEntries.find((employer) => employer.organization === 'Joonik');
+
+    expect(domicilios?.location).toBe('Bogotá, Colombia');
+    expect(domicilios?.startDate).toEqual({ year: 2016, month: 3 });
+    expect(domicilios?.endDate).toEqual({ year: 2018, month: 9 });
+    expect(joonik?.location).toBe('Barranquilla, Colombia');
+  });
+
+  it('records the September 19, 2026 fact only under the Aeroméxico project', () => {
+    const aeromexico = employerEntries
+      .find((employer) => employer.organization === 'Globant')
+      ?.projects.find((project) => project.client === 'Aeroméxico');
+
+    expect(aeromexico?.contextKey).toBe('experience.employers.globant.projects.aeromexico.context');
+  });
+
   it('requires a non-empty approval reference for an approved record', () => {
     expect(isApproved(approved)).toBe(true);
     expect(isApproved({ status: 'approved', approvalReference: '   ', notes: null })).toBe(false);
@@ -209,40 +257,52 @@ describe('content records', () => {
     expect(isApproved({ status: 'pending', approvalReference: 'OQ-99', notes: null })).toBe(false);
   });
 
-  it('carries an open-item note on every pending production record', () => {
-    const pendingRecords = [
-      ...capabilityEntries.map((entry) => entry.approval),
-      ...employerEntries.flatMap((employer) => [
-        employer.approval,
-        ...employer.projects.flatMap((project) => [
-          project.approval,
-          ...project.achievements.map((achievement) => achievement.approval),
-        ]),
-      ]),
-      ...productEntries.map((product) => product.approval),
-    ];
+  it('keeps only metadata pending while approved content carries a reference', () => {
+    const metadata = approvalManifest.filter((record) => record.sectionId === 'meta');
+    const content = approvalManifest.filter((record) => record.sectionId !== 'meta');
 
-    for (const record of pendingRecords) {
-      expect(record.status).toBe('pending');
-      expect(record.notes).toMatch(/OQ-/);
-    }
+    expect(metadata.every((record) => record.status === 'pending')).toBe(true);
+    expect(content.every((record) => record.status === 'approved')).toBe(true);
+    expect(
+      content.every(
+        (record) => record.approvalReference !== null && record.approvalReference.trim() !== '',
+      ),
+    ).toBe(true);
   });
 
-  it('is never release-ready while real content, assets, and the base URL are pending', () => {
+  it('is never release-ready while metadata and the base URL are pending', () => {
     expect(releaseReady).toBe(false);
   });
 
-  it('derives product name, status, and detail activation from the shared catalog', () => {
+  it('derives the published product order, status, summaries, and detail activation from the catalog', () => {
+    expect(products.map((product) => product.id)).toEqual(['walplay', 'walday']);
+
     for (const entry of productEntries) {
       const product = getProduct(entry.id === 'walday' ? 'walday' : 'walplay');
 
       expect(entry.nameKey).toBe(product.nameKey);
-      expect(entry.statusKey).toBe(product.statusKey);
+      expect(entry.statusKey).toBe('ecosystem.availability.functionalPrototype');
+      expect(entry.descriptionKey).toBe(product.summaryKey);
       expect(entry.detailHref).toBe(getDetailHref(product));
-      expect(entry.detailHref).toBeNull();
+      expect(entry.detailHref).toBe(`/products/${product.id}`);
+      expect(isApproved(entry.approval)).toBe(true);
     }
 
-    expect(products.every((product) => product.publication === 'unpublished')).toBe(true);
+    expect(products.every((product) => product.publication === 'published')).toBe(true);
+  });
+
+  it('exposes exactly the three approved contact destinations with their ranks', () => {
+    expect(contactDestinations.map((destination) => destination.href)).toEqual([
+      'mailto:waldir04@gmail.com',
+      'https://www.linkedin.com/in/waldirmartinez',
+      'https://github.com/waldir04',
+    ]);
+    expect(contactDestinations.map((destination) => destination.rank)).toEqual([
+      'primary',
+      'primary',
+      'complementary',
+    ]);
+    expect(contactDestinations.every((destination) => isApproved(destination.approval))).toBe(true);
   });
 });
 
@@ -251,7 +311,7 @@ describe('release readiness aggregate', () => {
     id: 'walday',
     nameKey: 'ecosystem.products.walday.name',
     descriptionKey: 'ecosystem.heading',
-    statusKey: 'ecosystem.availability.inDevelopment',
+    statusKey: 'ecosystem.availability.functionalPrototype',
     detailHref: '/products/walday',
     visual: null,
     approval: approved,
@@ -263,6 +323,7 @@ describe('release readiness aggregate', () => {
     href: 'mailto:hello@example.test',
     external: true,
     newContext: false,
+    rank: 'primary',
     approval: approved,
   };
   const approvedCapabilities: readonly CapabilityEntry[] = Array.from(
@@ -271,7 +332,7 @@ describe('release readiness aggregate', () => {
       id: `capability-${index + 1}`,
       titleKey: 'skills.heading',
       descriptionKey: 'skills.heading',
-      icon: null,
+      iconName: 'code-2',
       technologies: [],
       approval: approved,
     }),
@@ -285,6 +346,8 @@ describe('release readiness aggregate', () => {
     approvalReference: 'OQ-17',
     aspectRatio: '1 / 1',
     context: 'decoration',
+    src: '/photo.png',
+    srcByLocale: null,
   };
 
   const approvedContentRecord = {

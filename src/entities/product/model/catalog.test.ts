@@ -37,16 +37,18 @@ describe('product catalog', () => {
     expect(getProductByPath('/products/unknown')).toBeNull();
   });
 
-  it('keeps both products unpublished in construction', () => {
-    expect(products.every((product) => product.publication === 'unpublished')).toBe(true);
-    expect(publishedProducts()).toEqual([]);
+  it('publishes both products in the order Walplay, Walday under D-018', () => {
+    expect(products.map((product) => product.id)).toEqual(['walplay', 'walday']);
+    expect(products.every((product) => product.publication === 'published')).toBe(true);
+    expect(products.every((product) => product.approval.approvalReference === 'D-018')).toBe(true);
+    expect(publishedProducts()).toHaveLength(2);
   });
 
-  it('exposes no landing or sibling link while unpublished', () => {
+  it('exposes landing and sibling links for both published products', () => {
     for (const product of products) {
-      expect(isLinkEnabled(product)).toBe(false);
-      expect(getDetailHref(product)).toBeNull();
-      expect(getPublishedSibling(product.id)).toBeNull();
+      expect(isLinkEnabled(product)).toBe(true);
+      expect(getDetailHref(product)).toBe(product.path);
+      expect(getPublishedSibling(product.id)?.id).not.toBe(product.id);
     }
   });
 

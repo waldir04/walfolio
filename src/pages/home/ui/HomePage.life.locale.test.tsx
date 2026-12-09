@@ -15,7 +15,9 @@ describe('HomePage life section locales', () => {
 
     expect(document.documentElement.lang).toBe('es');
     expect(screen.getByRole('heading', { level: 2, name: spanish.heading })).toBeInTheDocument();
-    expect(screen.getByText(spanish.body).tagName).toBe('P');
+    for (const paragraph of spanish.body.split('\n\n')) {
+      expect(screen.getByText(paragraph).tagName).toBe('P');
+    }
   });
 
   it('switches the section copy in place without remounting the page', () => {
@@ -31,7 +33,9 @@ describe('HomePage life section locales', () => {
     expect(document.documentElement.lang).toBe('es');
     expect(document.getElementById('main-content')).toBe(main);
     expect(screen.getByRole('heading', { level: 2, name: spanish.heading })).toBeInTheDocument();
-    expect(screen.getByText(spanish.body)).toBeInTheDocument();
-    expect(screen.queryByText(english.body)).toBeNull();
+    const spanishParagraphs = spanish.body.split('\n\n');
+    const englishParagraphs = english.body.split('\n\n');
+    expect(screen.getByText(spanishParagraphs[0] ?? '')).toBeInTheDocument();
+    expect(screen.queryByText(englishParagraphs[0] ?? '')).toBeNull();
   });
 });

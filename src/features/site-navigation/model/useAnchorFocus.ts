@@ -1,4 +1,4 @@
-import { useCallback, useEffect, type MouseEvent as ReactMouseEvent } from 'react';
+import { useCallback, useEffect, useLayoutEffect, type MouseEvent as ReactMouseEvent } from 'react';
 
 type ClickModifiers = Pick<
   MouseEvent,
@@ -32,6 +32,22 @@ const focusElementById = (id: string): boolean => {
   return true;
 };
 
+/**
+ * Aligns the viewport with a fragment target. Needed on first render because a cross-page
+ * `/#section` link loads a fresh document and the browser attempts its native fragment scroll
+ * before React has mounted the target section, leaving the page at the top.
+ */
+const scrollElementById = (id: string): boolean => {
+  const target = document.getElementById(id);
+
+  if (target === null) {
+    return false;
+  }
+
+  target.scrollIntoView?.({ block: 'start' });
+  return true;
+};
+
 export type AnchorFocus = {
   readonly handleClick: (event: ReactMouseEvent<HTMLAnchorElement>) => void;
   readonly focusByHash: (hash: string) => void;
@@ -60,6 +76,18 @@ export const useAnchorFocus = (): AnchorFocus => {
   const focusByHash = useCallback((hash: string) => {
     if (hash.startsWith('#') && hash.length > 1) {
       focusElementById(hash.slice(1));
+    }
+  }, []);
+
+  // A fresh document does not emit `hashchange`, so honour the incoming fragment after commit.
+  // This runs before paint so the first rendered frame is already at the target section.
+  useLayoutEffect(() => {
+    if (typeof window === 'undefined') {
+      return;
+    }
+
+    if (window.location.hash.length > 1) {
+      scrollElementById(window.location.hash.slice(1));
     }
   }, []);
 

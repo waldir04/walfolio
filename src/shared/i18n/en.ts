@@ -9,6 +9,7 @@
 export const en = {
   common: {
     skipToContent: 'Skip to content',
+    scrollToTop: 'Scroll to top',
     present: 'Present',
     externalNewContext: 'opens in a new tab',
     pendingContent: 'Content pending owner approval',

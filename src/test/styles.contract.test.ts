@@ -175,6 +175,31 @@ describe('global stylesheet', () => {
     );
     expect(globalCss).toMatch(/\.lightbox-dialog\s*\{[^}]*margin:\s*var\(--space-4\)\s+auto/);
   });
+
+  it('places the scroll-to-top control with safe-area insets below the skip link', () => {
+    const rule = globalCss.match(/\.scroll-to-top\s*\{([^}]*)\}/)?.[1] ?? '';
+
+    expect(rule).toContain('position: fixed');
+    expect(rule).toContain(
+      'inset-block-end: calc(var(--space-5) + env(safe-area-inset-bottom, 0px))',
+    );
+    expect(rule).toContain(
+      'inset-inline-end: calc(var(--space-5) + env(safe-area-inset-right, 0px))',
+    );
+
+    const stacking = Number(rule.match(/z-index:\s*(\d+)/)?.[1] ?? '0');
+    expect(stacking).toBeGreaterThan(0);
+    expect(stacking).toBeLessThan(50);
+  });
+
+  it('uses no raw visual value for the scroll-to-top placement', () => {
+    const rule = globalCss.match(/\.scroll-to-top\s*\{([^}]*)\}/)?.[1] ?? '';
+
+    expect(rule).not.toMatch(/#[0-9a-f]{3,8}\b/i);
+    expect(rule).not.toMatch(/\brgba?\(/i);
+    expect(rule).not.toMatch(/[1-9]\d*px/);
+    expect(rule).not.toMatch(/\[[^\]]*[0-9#%][^\]]*\]/);
+  });
 });
 
 describe('foundation components', () => {

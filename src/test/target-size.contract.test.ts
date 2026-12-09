@@ -30,6 +30,7 @@ const targetSources = [
   'pages/product/ui/sections/ProductLinkCard.tsx',
   'features/product-gallery/ui/ProductGallery.tsx',
   'features/product-gallery/ui/ImageLightbox.tsx',
+  'features/scroll-to-top/ui/ScrollToTopButton.tsx',
 ];
 
 describe('target-size contract', () => {

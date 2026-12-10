@@ -60,9 +60,10 @@ missing prefixes, and unsupported prefixes fail the job.
 `develop` → `main` pull request. This prevents the release PR from failing the branch-name gate.
 
 The automated Release Please Pull Request is also accepted, but only with the exact head branch
-`release-please--branches--main`, base `main`, the same head repository, and a bot author or the
-`autorelease: pending` label. A human-authored branch with that name and no label still fails.
-See ADR 0005.
+`release-please--branches--main` or its component-suffixed form
+`release-please--branches--main--components--walfolio`, base `main`, the same head repository, and a
+bot author or the `autorelease: pending` label. A human-authored branch with either name and no
+label still fails. See ADR 0005.
 
 The job validates format only. It does not verify that `specs/NNN-slug` exists or that the slug
 matches a specification folder.
@@ -142,8 +143,9 @@ step fails the job. The job has a 30-minute timeout.
 Runs on pull requests targeting `main`. It allows:
 
 - head `develop` in the same repository; or
-- head `release-please--branches--main` in the same repository when the author is a bot or the PR
-  carries the `autorelease: pending` label (the exact predicate in ADR 0005).
+- head `release-please--branches--main` or
+  `release-please--branches--main--components--walfolio` in the same repository when the author is a
+  bot or the PR carries the `autorelease: pending` label (the exact predicate in ADR 0005).
 
 Any other source branch, fork, or a human-authored Release Please branch without the label fails.
 The job name `Validate PR Source Branch` is unchanged.

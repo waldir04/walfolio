@@ -55,10 +55,11 @@ jobs:
           fi
 
           # The automated Release Please pull request is the only exception to the
-          # develop -> main rule (ADR 0005). It must match the exact branch name,
-          # target main in this repository, and be bot-authored or carry the
+          # develop -> main rule (ADR 0005). It must match the exact Release Please
+          # branch (Release Please v4 appends the root package component), target
+          # main in this repository, and be bot-authored or carry the
           # autorelease: pending label.
-          if [ "$EVENT_NAME" = "pull_request" ] && [ "$branch" = "release-please--branches--main" ]; then
+          if [ "$EVENT_NAME" = "pull_request" ] && [[ "$branch" =~ ^release-please--branches--main(--components--walfolio)?$ ]]; then
             if [ "$BASE_REF" = "main" ] && [ "$HEAD_REPO" = "$BASE_REPO" ] && { [ "$AUTHOR_TYPE" = "Bot" ] || [ "$HAS_PENDING_LABEL" = "true" ]; }; then
               echo "Release Please pull request is allowed."
               exit 0

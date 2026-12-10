@@ -77,8 +77,9 @@ squashed into `develop`, so the PR title becomes the commit subject that Release
 
 The only Pull Request to `main` that is not from `develop` is the automated Release Please Pull
 Request, and only under the exact predicate recorded in ADR 0005: head
-`release-please--branches--main`, base `main`, same repository, and bot author or
-`autorelease: pending` label.
+`release-please--branches--main` (or its component-suffixed form
+`release-please--branches--main--components--walfolio`), base `main`, same repository, and bot
+author or `autorelease: pending` label.
 
 ## Release Please lifecycle
 

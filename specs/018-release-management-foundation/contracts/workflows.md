@@ -84,7 +84,8 @@ The existing `Validate PR Source Branch` job is extended, not replaced or rename
 | --- | --- | --- | --- |
 | `develop` | `main` | any | pass |
 | `release-please--branches--main` | `main` (same repo) | bot OR `autorelease: pending` | pass (FR-006) |
-| `release-please--branches--main` | `main` | human AND no pending label | fail |
+| `release-please--branches--main--components--walfolio` | `main` (same repo) | bot OR `autorelease: pending` | pass (FR-006) |
+| either Release Please head | `main` | human AND no pending label | fail |
 | any other | `main` | any | fail |
 
 **Failure behavior**: `::error::` naming the rule; nothing merges.

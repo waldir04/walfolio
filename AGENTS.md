@@ -38,8 +38,8 @@ Spec Kit branch behavior:
   into `main` with a Merge Commit.
 - The Release Please Pull Request is the only PR to `main` that may come from a branch other than
   `develop`, and only under the exact predicate recorded in ADR 0005
-  (`release-please--branches--main`, base `main`, same repository, bot author or
-  `autorelease: pending` label).
+  (`release-please--branches--main` or `release-please--branches--main--components--walfolio`, base
+  `main`, same repository, bot author or `autorelease: pending` label).
 - Merging the Release PR is the human authorization for the tag and GitHub Release. Do not configure
   auto-merge, and the bot must not approve its own Pull Request.
 - Deployment starts only from a published, non-prerelease GitHub Release or a `main`-based manual

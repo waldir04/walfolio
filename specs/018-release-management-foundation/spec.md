@@ -121,7 +121,7 @@ As a maintainer, I want a single release-management document plus an architectur
 - A commit uses `BREAKING-CHANGE:` (hyphenated) instead of `BREAKING CHANGE:`; validation must accept the hyphenated form.
 - A commit body mentions `BREAKING CHANGE:` in prose rather than at the start of a line; it must not be treated as a footer.
 - The Release Please branch reaches CI before the pending label is attached; the allowlist must still accept it when the author is a bot and the branch name and base are exact.
-- A human creates a branch named `release-please--branches--main`; the allowlist must reject it when the author is not a bot and the pending label is absent.
+- A human creates a branch named `release-please--branches--main` or `release-please--branches--main--components--walfolio`; the allowlist must reject it when the author is not a bot and the pending label is absent.
 - A Pull Request to `main` comes from a branch other than `develop` or the Release Please branch; it must be rejected.
 - The Release PR is merged with a squash commit; the resulting commit must remain conventional and must not be double-counted in the next release.
 - The Release PR is merged twice or the tagging run fails after merge; re-running must not create a second tag or a duplicate deployment for the same release.
@@ -149,7 +149,7 @@ As a maintainer, I want a single release-management document plus an architectur
 - **FR-003**: Commit validation MUST reject an empty breaking-change footer, a malformed header, an unknown type, an uppercase scope, a subject over 100 characters, and a trailing period, naming the offending commit and the rule that failed.
 - **FR-004**: A dependency-free PR title validator MUST apply the same header rules as commit validation, including `!`, and MUST read the title and base branch from the environment.
 - **FR-005**: A required check named `Validate PR title` MUST run for every Pull Request and MUST enforce the rules only when the base branch is `develop`; for any other base it MUST report success with a notice rather than being skipped.
-- **FR-006**: The Release Please Pull Request MUST pass `Branch name validation` and the PR source check (`Validate PR Source Branch`) only when its head branch is exactly `release-please--branches--main`, its base is `main` in the same repository, and it either carries the `autorelease: pending` label or was created by a bot author; every other Pull Request to `main` MUST continue to be rejected.
+- **FR-006**: The Release Please Pull Request MUST pass `Branch name validation` and the PR source check (`Validate PR Source Branch`) only when its head branch is exactly `release-please--branches--main` or `release-please--branches--main--components--walfolio` (the component-suffixed form Release Please v4 generates for the root package), its base is `main` in the same repository, and it either carries the `autorelease: pending` label or was created by a bot author; every other Pull Request to `main` MUST continue to be rejected.
 - **FR-007**: The existing CI jobs and their names (`Branch name validation`, `Commit message validation`, `Detect application`, `Application checks`) MUST be preserved; no existing workflow may be removed, replaced, or renamed. Additive jobs are permitted.
 - **FR-008**: The local commit-msg hook and the CI commit validator MUST accept the same grammar, so a commit that passes locally cannot fail in CI because of a rule difference.
 - **FR-009**: Validators MUST be covered by automated tests executed by the canonical test script, using fixtures for valid headers, `!`, both breaking-change footer forms, an empty footer, an overlong subject, a trailing period, an unknown type, and an uppercase scope.
@@ -244,7 +244,7 @@ As a maintainer, I want a single release-management document plus an architectur
 - **AC-001** (FR-001–FR-003): A fixture commit with `feat(scope)!: subject` passes; one with `feat: subject.` fails; one with `Feat: subject` fails; one with `feat(Scope): subject` fails; one with a 101-character subject fails; one with `BREAKING CHANGE:` and no text fails.
 - **AC-002** (FR-002): A fixture commit with `BREAKING-CHANGE: description` passes.
 - **AC-003** (FR-004–FR-005): With `BASE_REF=develop` and `PR_TITLE=add thing`, the validator exits non-zero; with `BASE_REF=main`, it exits zero and prints a notice; with `PR_TITLE=fix: thing`, it exits zero.
-- **AC-004** (FR-006): A simulated Release PR passes only with the exact branch, base `main`, and pending label or bot author; the same branch with a human author and no label fails; `feature/x → main` fails.
+- **AC-004** (FR-006): A simulated Release PR passes only with an accepted exact branch name (`release-please--branches--main` or `release-please--branches--main--components--walfolio`), base `main`, and pending label or bot author; the same branch with a human author and no label fails; `feature/x → main` fails.
 - **AC-005** (FR-007): The workflow diff contains no removal or rename of the four existing jobs; `Validate PR title` and `Release bootstrap check` are additive.
 - **AC-006** (FR-008): For each fixture, the local hook and the CI validator produce the same pass/fail result.
 - **AC-007** (FR-009): `npm run test` executes the validator fixtures and fails if any expected result is wrong.
@@ -342,7 +342,7 @@ The release workflow MUST restrict dispatch with `if: github.ref == 'refs/heads/
 
 This specification is constrained by the project constitution. Two points require explicit resolution rather than silent reinterpretation:
 
-1. **Principle XIV says `main` MUST receive Pull Requests only from `develop`.** The approved architecture requires the automated Release Please Pull Request from `release-please--branches--main`. FR-006 implements a narrow, exact-name, label-or-bot exception. Because this changes a constitutional rule, it MUST be resolved before implementation through one of:
+1. **Principle XIV says `main` MUST receive Pull Requests only from `develop`.** The approved architecture requires the automated Release Please Pull Request from `release-please--branches--main` (or its component-suffixed form `release-please--branches--main--components--walfolio`). FR-006 implements a narrow, exact-name, label-or-bot exception. Because this changes a constitutional rule, it MUST be resolved before implementation through one of:
    - a constitution amendment (PATCH) clarifying that an automated release Pull Request is an authorized exception, or
    - an owner-approved, ADR-recorded exception with the same narrow predicate.
    The specification does not modify the constitution; ADR 0005 records whichever resolution the owner approves.

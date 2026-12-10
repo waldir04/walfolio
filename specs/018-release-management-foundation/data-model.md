@@ -36,7 +36,8 @@ validation.
 | `authorType` | enum | `bot` or `human`. |
 | `labels` | string[] | `autorelease: pending`, `autorelease: tagged`, or none. |
 
-**Release PR predicate** (FR-006, AC-004): `headRef == "release-please--branches--main"` AND
+**Release PR predicate** (FR-006, AC-004): `headRef` is exactly
+`release-please--branches--main` or `release-please--branches--main--components--walfolio` AND
 `baseRef == "main"` AND same repository AND (`authorType == bot` OR labels contain
 `autorelease: pending`). All other PRs to `main` must come from `develop`.
 
@@ -130,9 +131,9 @@ Manifest file `.release-please-manifest.json`: `{ ".": "0.0.0" }` before the fir
 
 | Field | Type | Lifecycle |
 | --- | --- | --- |
-| `headRef` | string | `release-please--branches--main`. |
+| `headRef` | string | `release-please--branches--main--components--walfolio` (the form Release Please v4 generates; `release-please--branches--main` is the component-free equivalent). |
 | `baseRef` | string | `main`. |
-| `title` | string | `chore(develop): release 1.0.0` for the first release (FR-019). |
+| `title` | string | `chore(main): release 1.0.0` for the live first Release PR; the pre-merge dry run on `develop` reports `chore(develop): release 1.0.0` (FR-019). |
 | `labels` | string[] | `autorelease: pending` while open; `autorelease: tagged` after tagging. |
 | `author` | bot | The GitHub App installation. |
 | `approval` | human | Exactly one human approval; no auto-merge (FR-018). |

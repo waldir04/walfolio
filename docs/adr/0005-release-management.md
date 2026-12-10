@@ -34,15 +34,17 @@ ADR-recorded exception to Principle XIV). The constitution is not amended.
 Principle XIV permits `main` to receive Pull Requests only from `develop`. The single recorded
 exception is the Release Please Pull Request, and only when **all** of the following hold:
 
-- head branch is exactly `release-please--branches--main`;
+- head branch is exactly `release-please--branches--main`, or the component-suffixed form
+  `release-please--branches--main--components--walfolio` that Release Please v4 generates for the
+  root package;
 - base branch is `main`;
 - the head repository is the same repository as the base;
 - the author is a bot, or the Pull Request carries the `autorelease: pending` label.
 
 Any other Pull Request to `main` remains rejected. The predicate is implemented by
 `Branch name validation`, `Validate PR Source Branch`, and `Validate PR title` reports success with
-a notice for non-`develop` bases. A human-authored `release-please--branches--main` branch without
-the label does not pass.
+a notice for non-`develop` bases. A human-authored branch with either accepted Release Please name
+and no label does not pass.
 
 ### Release model
 

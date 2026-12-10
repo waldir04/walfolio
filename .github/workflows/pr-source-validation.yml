@@ -36,9 +36,10 @@ jobs:
           fi
 
           # The automated Release Please pull request is the only other allowed
-          # source for main (ADR 0005). It must match the exact branch name and be
+          # source for main (ADR 0005). It must match the exact Release Please
+          # branch (Release Please v4 appends the root package component) and be
           # bot-authored or carry the autorelease: pending label.
-          if [ "$HEAD_REF" = "release-please--branches--main" ] && { [ "$AUTHOR_TYPE" = "Bot" ] || [ "$HAS_PENDING_LABEL" = "true" ]; }; then
+          if [[ "$HEAD_REF" =~ ^release-please--branches--main(--components--walfolio)?$ ]] && { [ "$AUTHOR_TYPE" = "Bot" ] || [ "$HAS_PENDING_LABEL" = "true" ]; }; then
             echo "Release Please pull request source branch is valid."
             exit 0
           fi

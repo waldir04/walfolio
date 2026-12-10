@@ -1,6 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
+import { productContent, productEvidence } from '@/pages/product/model/content';
 import { getMessage } from '@/shared/i18n/messages';
 import { resolveMessages } from '@/shared/i18n/es';
 import { renderWithProviders } from '@/test/render';
@@ -95,7 +96,7 @@ describe('ProductTechnical', () => {
     expect(container.querySelector('[data-technical-column="architecture"]')).not.toBeNull();
   });
 
-  it('lists technology names under concise categories without badge treatments', () => {
+  it('renders one badge per technology under its category label', () => {
     const groups = toTechnicalGroups(
       { ...waldayContentFixture, technical: categorizedTechnical },
       messages,
@@ -130,6 +131,48 @@ describe('ProductTechnical', () => {
       'Technology',
       'Features & Capabilities',
     ]);
+
+    for (const item of items) {
+      expect(item).toHaveAttribute('data-technology-badge', 'true');
+      expect(item.className).toContain('rounded-pill');
+      expect(item.className).toContain('break-words');
+      expect(item.parentElement?.className).toContain('flex');
+      expect(item.parentElement?.className).toContain('flex-wrap');
+    }
+  });
+
+  it('splits comma-separated stack labels into ordered badges and leaves architecture intact', () => {
+    const groups = toTechnicalGroups(productContent.walday, messages, productEvidence);
+    const stack = groups.find((group) => group.kind === 'stack');
+    const expected =
+      stack?.items.flatMap((item) =>
+        item.label
+          .split(',')
+          .map((segment) => segment.trim())
+          .filter((segment) => segment.length > 0),
+      ) ?? [];
+
+    expect(expected.length).toBeGreaterThan(stack?.items.length ?? 0);
+
+    const { container } = renderWithProviders(
+      <ProductTechnical
+        heading={getMessage(messages, 'product.technicalHeading')}
+        groups={groups}
+      />,
+    );
+    const technology = container.querySelector('[data-technical-column="technology"]');
+    const architecture = container.querySelector('[data-technical-column="architecture"]');
+
+    if (technology === null) {
+      throw new Error('Expected the technology column');
+    }
+
+    expect(
+      within(technology as HTMLElement)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent?.trim()),
+    ).toEqual(expected);
+    expect(architecture?.querySelector('[data-technology-badge]')).toBeNull();
   });
 
   it('groups stack records by approved category while preserving source order', () => {

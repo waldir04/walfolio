@@ -130,6 +130,34 @@ describe('Disclosure', () => {
     expect(panelWrapper?.className).toContain('transition-[grid-template-rows,opacity]');
   });
 
+  it('locks the animated panel, opacity, aria, inert, and chevron contract across states', () => {
+    const { container } = renderDisclosure();
+    const button = screen.getByRole('button', { name: 'View details: Aeroméxico' });
+    const panelWrapper = container.querySelector('#panel-1')?.parentElement?.parentElement;
+    const chevron = container.querySelector('[data-disclosure-chevron]');
+
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+    expect(button).toHaveAttribute('aria-controls', 'panel-1');
+    expect(panelWrapper?.className).toContain('opacity-0');
+    expect(panelWrapper?.className).toContain('transition-[grid-template-rows,opacity]');
+    expect(panelWrapper?.className).toContain('motion-reduce:transition-none');
+    expect(panelWrapper).toHaveAttribute('aria-hidden', 'true');
+    expect(panelWrapper).toHaveAttribute('inert');
+    expect(chevron).toHaveAttribute('data-disclosure-chevron', 'down');
+    expect(chevron).not.toHaveClass('rotate-180');
+
+    fireEvent.click(button);
+
+    const expandedButton = screen.getByRole('button', { name: 'Hide details: Aeroméxico' });
+
+    expect(expandedButton).toHaveAttribute('aria-expanded', 'true');
+    expect(panelWrapper?.className).toContain('opacity-100');
+    expect(panelWrapper).not.toHaveAttribute('aria-hidden');
+    expect(panelWrapper).not.toHaveAttribute('inert');
+    expect(chevron).toHaveAttribute('data-disclosure-chevron', 'up');
+    expect(chevron).toHaveClass('rotate-180');
+  });
+
   it('left-aligns the control with the summary content', () => {
     renderDisclosure();
 
@@ -186,5 +214,44 @@ describe('Disclosure', () => {
     expect(clippingBox?.className).toContain('overflow-clip');
     expect(clippingBox?.contains(button)).toBe(false);
     expect(button.closest('.overflow-clip')).toBeNull();
+  });
+
+  it('exposes root data hooks and appends the active class only while expanded', () => {
+    const { container } = renderWithProviders(
+      <Disclosure
+        id="active-panel"
+        label="Aeroméxico"
+        expandLabel="View details"
+        collapseLabel="Hide details"
+        activeClassName="active-surface"
+      >
+        <p>Active detail</p>
+      </Disclosure>,
+    );
+    const root = container.querySelector('[data-disclosure-root]');
+
+    expect(root).toHaveAttribute('data-disclosure-root', 'true');
+    expect(root).toHaveAttribute('data-expanded', 'false');
+    expect(root?.className).not.toContain('active-surface');
+
+    fireEvent.click(screen.getByRole('button', { name: 'View details: Aeroméxico' }));
+
+    expect(container.querySelector('[data-disclosure-root]')).toHaveAttribute(
+      'data-expanded',
+      'true',
+    );
+    expect(container.querySelector('[data-disclosure-root]')?.className).toContain(
+      'active-surface',
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Hide details: Aeroméxico' }));
+
+    expect(container.querySelector('[data-disclosure-root]')).toHaveAttribute(
+      'data-expanded',
+      'false',
+    );
+    expect(container.querySelector('[data-disclosure-root]')?.className).not.toContain(
+      'active-surface',
+    );
   });
 });

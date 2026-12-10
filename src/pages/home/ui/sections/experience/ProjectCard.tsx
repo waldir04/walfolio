@@ -28,14 +28,15 @@ export const ProjectCard = ({ project }: ProjectCardProps): ReactElement => {
       label={project.client}
       expandLabel={messages.common.viewDetails}
       collapseLabel={messages.common.hideDetails}
-      className="rounded-card bg-(--surface-section-white) px-(--space-5) pt-(--space-5) pb-(--space-2)"
+      className="ms-(--space-4) rounded-card border border-solid border-border-subtle bg-surface-subtle px-(--space-5) pt-(--space-5) pb-(--space-2)"
+      activeClassName="ring-1 ring-inset ring-teal-primary shadow-small"
       summary={<h4 className="text-h5 font-heading text-navy-800">{project.client}</h4>}
     >
       <div className="flex flex-col gap-(--space-3) pb-(--space-3)">
         {contextParagraphs.length === 0 ? null : (
           <div className="flex flex-col gap-(--space-2)">
             {contextParagraphs.map((paragraph, index) => (
-              <p key={index} className="text-md text-text-muted">
+              <p key={index} className="max-w-(--layout-faq-measure) text-md text-text-muted">
                 {paragraph}
               </p>
             ))}
@@ -47,7 +48,7 @@ export const ProjectCard = ({ project }: ProjectCardProps): ReactElement => {
         {responsibilityParagraphs.length === 0 ? null : (
           <div className="flex flex-col gap-(--space-2)">
             {responsibilityParagraphs.map((paragraph, index) => (
-              <p key={index} className="text-md text-text-muted">
+              <p key={index} className="max-w-(--layout-faq-measure) text-md text-text-muted">
                 {paragraph}
               </p>
             ))}

@@ -1,6 +1,12 @@
 import type { ReactElement } from 'react';
 
-import { RevealBoundary, RevealItem } from '@/features/section-motion';
+import {
+  HOVER_GROUP_LIFT_TARGET_CLASS,
+  hoverLiftGroup,
+  RevealBoundary,
+  RevealItem,
+} from '@/features/section-motion';
+import { cx } from '@/shared/lib/cx';
 import { useMessages } from '@/shared/i18n/locale';
 import { ButtonLink } from '@/shared/ui/ButtonLink';
 import { SectionHeader } from '@/shared/ui/SectionHeader';
@@ -49,12 +55,16 @@ export const ProductProcess = ({
           {items.map((item, index) => (
             <li
               key={item.id}
-              className="flex flex-col gap-(--space-2) border-l-2 border-solid border-teal-primary pl-(--space-5)"
+              {...hoverLiftGroup}
+              className={cx(
+                hoverLiftGroup.className,
+                'flex flex-col gap-(--space-2) border-l-2 border-solid border-teal-primary pl-(--space-5)',
+              )}
             >
               <RevealItem
                 index={index}
                 variant="fade-translate"
-                className="flex flex-col gap-(--space-2)"
+                className={cx(HOVER_GROUP_LIFT_TARGET_CLASS, 'flex flex-col gap-(--space-2)')}
               >
                 <p className="text-sm font-nav tracking-wide text-navy-700 uppercase">
                   {messages.product.processStepLabel} {index + 1}

@@ -59,14 +59,14 @@ export const SkillsSection = ({
       {items.length > 0 ? (
         <ul
           className={cx(
-            'mt-(--space-7) grid grid-cols-1 items-start gap-(--layout-grid-gap-md)',
+            'mt-(--space-7) grid grid-cols-1 gap-(--layout-grid-gap-md)',
             columnsFor(items.length),
           )}
         >
           {items.map((item, index) => (
-            <li key={item.id}>
-              <RevealItem index={index}>
-                <div {...hoverLift}>
+            <li key={item.id} className="h-full">
+              <RevealItem index={index} className="h-full">
+                <div {...hoverLift} className={cx(hoverLift.className, 'h-full')}>
                   <CapabilityCard
                     title={item.title}
                     description={item.description}

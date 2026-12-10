@@ -29,6 +29,13 @@ export const ArrowLeftIcon = (props: IconProps = {}): ReactElement => (
   </svg>
 );
 
+export const ArrowRightIcon = (props: IconProps = {}): ReactElement => (
+  <svg {...baseProps(props)}>
+    <path d="M5 12h14" />
+    <path d="m12 5 7 7-7 7" />
+  </svg>
+);
+
 export const ArrowUpIcon = (props: IconProps = {}): ReactElement => (
   <svg {...baseProps(props)}>
     <path d="m5 12 7-7 7 7" />

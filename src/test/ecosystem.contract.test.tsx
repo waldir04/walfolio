@@ -96,6 +96,25 @@ describe('ecosystem contract', () => {
       '/projects/walday/es/home.png',
     ]);
   });
+
+  it('keeps one interactive navigation control per published card', () => {
+    const { container } = renderHome();
+    const cards = Array.from(container.querySelectorAll('#ecosystem article'));
+
+    expect(cards).toHaveLength(2);
+
+    for (const card of cards) {
+      const links = card.querySelectorAll('a');
+
+      expect(links).toHaveLength(1);
+      expect(links[0]).toHaveAttribute('data-ecosystem-explore-link', 'true');
+      expect(card.querySelector('[data-ecosystem-explore-arrow]')).not.toBeNull();
+      expect(card.querySelector('img')?.closest('a')).toBeNull();
+      expect(card.querySelector('h3')?.closest('a')).toBeNull();
+      expect(card.querySelector('p')?.closest('a')).toBeNull();
+      expect(card.querySelectorAll('button, [tabindex]')).toHaveLength(0);
+    }
+  });
 });
 
 describe('ecosystem navigation in production and preview', () => {

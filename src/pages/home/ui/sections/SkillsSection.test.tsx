@@ -59,11 +59,23 @@ describe('SkillsSection', () => {
     expect(container.querySelectorAll('ul li article')).toHaveLength(6);
   });
 
-  it('does not force equal heights on the cards', () => {
+  it('stretches cards to the shared row height and bottom-aligns trailing metadata', () => {
     const { container } = renderSkills(approvedCapabilityViews(6));
+    const grid = container.querySelector('ul');
+    const cards = Array.from(container.querySelectorAll('article'));
 
-    for (const article of Array.from(container.querySelectorAll('article'))) {
-      expect(article.className).not.toContain('h-full');
+    expect(grid?.className).not.toContain('items-start');
+    expect(cards).toHaveLength(6);
+
+    for (const card of cards) {
+      const listItem = card.closest('li');
+      const motionWrapper = card.closest('[data-motion-item="true"]');
+
+      expect(card.className).toContain('h-full');
+      expect(listItem?.className).toContain('h-full');
+      expect(motionWrapper?.className).toContain('h-full');
+
+      expect(card.lastElementChild).toHaveAttribute('data-capability-metadata', 'true');
     }
   });
 });

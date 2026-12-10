@@ -13,6 +13,8 @@ export type DisclosureProps = {
   readonly summary?: ReactNode;
   readonly defaultExpanded?: boolean;
   readonly className?: string;
+  /** Extra classes applied to the root only while the disclosure is expanded. */
+  readonly activeClassName?: string;
   readonly children: ReactNode;
 };
 
@@ -34,12 +36,17 @@ export const Disclosure = ({
   summary,
   defaultExpanded = false,
   className,
+  activeClassName,
   children,
 }: DisclosureProps): ReactElement => {
   const [expanded, setExpanded] = useState(defaultExpanded);
 
   return (
-    <div className={cx('flex flex-col', className)}>
+    <div
+      data-disclosure-root="true"
+      data-expanded={expanded ? 'true' : 'false'}
+      className={cx('flex flex-col', className, expanded ? activeClassName : null)}
+    >
       {summary}
       <button
         type="button"

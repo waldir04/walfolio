@@ -1,7 +1,17 @@
 import type { ReactElement } from 'react';
 
+import { cx } from '@/shared/lib/cx';
+
 import { AssetSlot, type AssetView } from './AssetSlot';
 import { StatusTag } from './StatusTag';
+import { ArrowRightIcon } from './icons';
+
+/**
+ * Shared Explore action vocabulary. It lives with this shared primitive so the shared layer keeps
+ * importing downward only; `global.css` owns the matching pointer/reduced-motion rules.
+ */
+const ECOSYSTEM_EXPLORE_LINK_CLASS = 'ecosystem-explore-link';
+const ECOSYSTEM_EXPLORE_ARROW_CLASS = 'ecosystem-explore-arrow';
 
 export type ProductDetailAction =
   | { readonly status: 'published'; readonly href: string; readonly label: string }
@@ -58,9 +68,17 @@ export const ProductCard = ({
     {detailAction.status === 'published' ? (
       <a
         href={detailAction.href}
-        className="mt-(--space-4) inline-flex min-h-(--layout-target-min) items-center font-nav text-navy-800 underline"
+        data-ecosystem-explore-link="true"
+        className={cx(
+          ECOSYSTEM_EXPLORE_LINK_CLASS,
+          'mt-auto inline-flex min-h-(--layout-target-min) items-center gap-(--space-2) pt-(--space-4) font-nav text-navy-800 underline',
+        )}
       >
-        {detailAction.label}
+        <span>{detailAction.label}</span>
+        <ArrowRightIcon
+          data-ecosystem-explore-arrow="true"
+          className={cx(ECOSYSTEM_EXPLORE_ARROW_CLASS, 'h-4 w-4')}
+        />
       </a>
     ) : (
       <p className="mt-(--space-4)">

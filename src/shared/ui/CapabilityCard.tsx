@@ -14,8 +14,9 @@ export type CapabilityCardProps = {
 };
 
 /**
- * Capability card: optional conceptual icon, H3 title, short description, optional technology tags,
- * and an optional textual state. The height follows its content; no equal height is forced and no
+ * Capability card: optional conceptual icon, H3 title, short description, and one bottom-aligned
+ * trailing metadata block with the optional textual state and technology tags. The card fills its
+ * grid cell so cards in the same row share a height; content still grows the row naturally. No
  * proficiency measure exists.
  */
 export const CapabilityCard = ({
@@ -24,27 +25,38 @@ export const CapabilityCard = ({
   iconName = null,
   technologies = [],
   status = null,
-}: CapabilityCardProps): ReactElement => (
-  <article className="flex flex-col rounded-card bg-surface-card-alt p-(--space-6) text-navy-700">
-    {iconName === null ? null : <CapabilityIcon name={iconName} />}
-    <h3 className="mt-(--space-4) text-h4 font-heading text-navy-800">{title}</h3>
-    {status === null ? null : (
-      <p className="mt-(--space-3)">
-        <StatusTag>{status}</StatusTag>
-      </p>
-    )}
-    <p className="mt-(--space-3) text-md text-text-muted">{description}</p>
-    {technologies.length === 0 ? null : (
-      <ul className="mt-(--space-4) flex flex-wrap gap-(--space-2)">
-        {technologies.map((technology) => (
-          <li
-            key={technology}
-            className="rounded-pill bg-surface-tag px-(--space-3) py-(--space-1) text-sm text-navy-700"
-          >
-            {technology}
-          </li>
-        ))}
-      </ul>
-    )}
-  </article>
-);
+}: CapabilityCardProps): ReactElement => {
+  const hasMetadata = status !== null || technologies.length > 0;
+
+  return (
+    <article className="flex h-full flex-col rounded-card bg-surface-card-alt p-(--space-6) text-navy-700">
+      {iconName === null ? null : <CapabilityIcon name={iconName} />}
+      <h3 className="mt-(--space-4) text-h4 font-heading text-navy-800">{title}</h3>
+      <p className="mt-(--space-3) flex-1 text-md text-text-muted">{description}</p>
+      {hasMetadata ? (
+        <div
+          data-capability-metadata="true"
+          className="mt-(--space-4) flex flex-col gap-(--space-2)"
+        >
+          {status === null ? null : (
+            <p>
+              <StatusTag>{status}</StatusTag>
+            </p>
+          )}
+          {technologies.length === 0 ? null : (
+            <ul className="flex flex-wrap gap-(--space-2)">
+              {technologies.map((technology) => (
+                <li
+                  key={technology}
+                  className="rounded-pill bg-surface-tag px-(--space-3) py-(--space-1) text-sm text-navy-700"
+                >
+                  {technology}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      ) : null}
+    </article>
+  );
+};

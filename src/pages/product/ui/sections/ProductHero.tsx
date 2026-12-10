@@ -1,6 +1,7 @@
 import type { MouseEventHandler, ReactElement, ReactNode } from 'react';
 
 import { HeroGroup, HeroSequence, productHeroGroupIndices } from '@/features/section-motion';
+import { parseAudience } from '@/shared/lib/audience';
 import { AssetSlot } from '@/shared/ui/AssetSlot';
 import type { LinkView } from '@/shared/ui/ButtonLink';
 import { ArrowLeftIcon } from '@/shared/ui/icons';
@@ -48,12 +49,32 @@ export const ProductHero = ({
       <p className="max-w-(--layout-faq-measure) text-md text-navy-700">{view.problem}</p>
     </div>
   ) : null;
-  const audience = view.audience ? (
-    <div className="flex flex-col gap-(--space-2)">
-      <h2 className="text-h4 font-heading text-navy-800">{messages.product.audienceHeading}</h2>
-      <p className="max-w-(--layout-faq-measure) text-md text-text-muted">{view.audience}</p>
-    </div>
-  ) : null;
+  const audienceSegments = view.audience === null ? [] : parseAudience(view.audience);
+  const audience =
+    audienceSegments.length === 0 ? null : (
+      <div
+        data-audience-block="true"
+        className="flex max-w-(--layout-faq-measure) flex-col gap-(--space-2)"
+      >
+        <h2 className="text-h4 font-heading text-navy-800">{messages.product.audienceHeading}</h2>
+        <div className="flex flex-col gap-(--space-3) text-md text-text-muted">
+          {audienceSegments.map((segment, index) =>
+            segment.kind === 'paragraph' ? (
+              <p key={`paragraph-${index}`}>{segment.text}</p>
+            ) : (
+              <ul
+                key={`list-${index}`}
+                className="flex list-disc flex-col gap-(--space-2) pl-(--space-5) marker:text-teal-primary"
+              >
+                {segment.items.map((item, itemIndex) => (
+                  <li key={`${itemIndex}-${item.slice(0, 24)}`}>{item}</li>
+                ))}
+              </ul>
+            ),
+          )}
+        </div>
+      </div>
+    );
 
   const wrapSupporting = (content: ReactNode, index: number | null): ReactNode =>
     index === null ? (

@@ -1,15 +1,21 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Validate Conventional Commits headers without external dependencies.
-# CI uses this script while the application toolchain (and commitlint) is not
-# yet scaffolded. The approved header shape is:
-#   type(scope): description
-# Types are limited to the list in the Walfolio constitution, Principle XIV.
+# Validate Conventional Commits messages without external dependencies.
+#
+# Modes:
+#   --message-file <path>   Validate a single commit message file (fixtures, hook parity).
+#   range mode (default)    Validate non-merge commits for the current CI event using
+#                           EVENT_NAME/BASE_SHA/HEAD_SHA/BEFORE_SHA/AFTER_SHA.
+#
+# The header grammar is shared with the PR title validator through
+# scripts/ci/conventional-commit.sh.
+
+script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=scripts/ci/conventional-commit.sh
+. "${script_dir}/conventional-commit.sh"
 
 event="${EVENT_NAME:-}"
-valid_types='feat|fix|refactor|test|docs|style|perf|build|ci|chore'
-pattern="^(${valid_types})(\([a-z0-9._/-]+\))?: .+"
 zero_sha='0000000000000000000000000000000000000000'
 
 collect_commits() {
@@ -39,33 +45,52 @@ collect_commits() {
   esac
 }
 
+if [ "${1:-}" = "--message-file" ]; then
+  if [ -z "${2:-}" ]; then
+    echo "::error::--message-file requires a path."
+    exit 1
+  fi
+
+  if [ "$#" -ne 2 ]; then
+    echo "::error::--message-file accepts exactly one path."
+    exit 1
+  fi
+
+  if validate_message "$2"; then
+    echo "Commit message validation passed."
+    exit 0
+  fi
+
+  echo "Allowed types: ${CONVENTIONAL_ALLOWED_TYPES}."
+  echo "Expected form: ${CONVENTIONAL_EXPECTED_FORM}"
+  exit 1
+fi
+
+if [ "$#" -ne 0 ]; then
+  echo "::error::Unknown argument '$1'. Use --message-file <path> or no arguments."
+  exit 1
+fi
+
 commits="$(collect_commits)"
 status=0
+work_dir="$(mktemp -d)"
+trap 'rm -rf "${work_dir}"' EXIT
 
 while IFS= read -r commit; do
   [ -n "$commit" ] || continue
 
-  subject="$(git log -1 --format=%s "$commit")"
+  message_file="${work_dir}/message"
+  git log -1 --format=%B "$commit" > "$message_file"
 
-  if [ "${#subject}" -gt 100 ]; then
-    echo "::error::Commit $commit subject exceeds 100 characters: $subject"
-    status=1
-  fi
-
-  if [[ ! "$subject" =~ $pattern ]]; then
-    echo "::error::Commit $commit does not follow Conventional Commits: $subject"
-    status=1
-  fi
-
-  if [[ "$subject" == *"." ]]; then
-    echo "::error::Commit $commit subject must not end with a period: $subject"
+  if ! validate_message "$message_file"; then
+    echo "::error::Commit $commit failed Conventional Commits validation."
     status=1
   fi
 done <<< "$commits"
 
 if [ "$status" -ne 0 ]; then
-  echo "Allowed types: feat, fix, refactor, test, docs, style, perf, build, ci, chore."
-  echo "Expected form: type(scope): description"
+  echo "Allowed types: ${CONVENTIONAL_ALLOWED_TYPES}."
+  echo "Expected form: ${CONVENTIONAL_EXPECTED_FORM}"
   exit 1
 fi
 

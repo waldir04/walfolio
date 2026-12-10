@@ -2,5 +2,9 @@ node_modules/
 dist/
 coverage/
 
+# Local Wrangler state and variables
+.wrangler/
+.dev.vars*
+
 # OS artifacts
 .DS_Store

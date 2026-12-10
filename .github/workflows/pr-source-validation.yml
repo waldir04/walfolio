@@ -15,17 +15,33 @@ jobs:
     timeout-minutes: 5
 
     steps:
-      - name: Ensure PR comes from develop
+      - name: Ensure PR comes from develop or the approved Release PR
         env:
           HEAD_REF: ${{ github.head_ref }}
           HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
           BASE_REPO: ${{ github.repository }}
+          AUTHOR_TYPE: ${{ github.event.pull_request.user.type }}
+          HAS_PENDING_LABEL: "${{ contains(github.event.pull_request.labels.*.name, 'autorelease: pending') }}"
         run: |
           set -euo pipefail
 
-          if [[ "$HEAD_REF" != "develop" || "$HEAD_REPO" != "$BASE_REPO" ]]; then
-            echo "::error::Only pull requests from develop in this repository are allowed."
+          if [ "$HEAD_REPO" != "$BASE_REPO" ]; then
+            echo "::error::Only pull requests from this repository are allowed."
             exit 1
           fi
 
-          echo "Pull request source branch is valid."
+          if [ "$HEAD_REF" = "develop" ]; then
+            echo "Pull request source branch is valid."
+            exit 0
+          fi
+
+          # The automated Release Please pull request is the only other allowed
+          # source for main (ADR 0005). It must match the exact branch name and be
+          # bot-authored or carry the autorelease: pending label.
+          if [ "$HEAD_REF" = "release-please--branches--main" ] && { [ "$AUTHOR_TYPE" = "Bot" ] || [ "$HAS_PENDING_LABEL" = "true" ]; }; then
+            echo "Release Please pull request source branch is valid."
+            exit 0
+          fi
+
+          echo "::error::Only pull requests from develop or the approved Release Please branch are allowed."
+          exit 1

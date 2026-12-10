@@ -43,6 +43,7 @@
 
 ## Checklist
 
+- [ ] The PR title follows Conventional Commits (`type(scope): description`, optional `!`); it becomes the squash commit subject.
 - [ ] Code follows project conventions and the constitution.
 - [ ] Tests have been added or updated where necessary.
 - [ ] Documentation or an ADR was updated where necessary.
@@ -50,3 +51,4 @@
 - [ ] All required quality checks pass.
 - [ ] Verified, Proposed, Approx., and Open design values were treated correctly.
 - [ ] No Open product or design decision was hardened into implementation.
+- [ ] No commit, tag, GitHub Release, or deployment was created automatically; releases are authorized by a human merge of the Release PR.

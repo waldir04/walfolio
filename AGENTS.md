@@ -31,6 +31,22 @@ Spec Kit branch behavior:
 - The extension's optional commit hooks MUST NOT be invoked automatically. `/speckit.git.commit`
   is a manual command and requires explicit user authorization.
 
+## Release Management Rules
+
+- Topic branches merge into `develop` with Squash and Merge; the PR title becomes the commit subject
+  and MUST follow Conventional Commits (`type(scope): description`, optional `!`). `develop` merges
+  into `main` with a Merge Commit.
+- The Release Please Pull Request is the only PR to `main` that may come from a branch other than
+  `develop`, and only under the exact predicate recorded in ADR 0005
+  (`release-please--branches--main`, base `main`, same repository, bot author or
+  `autorelease: pending` label).
+- Merging the Release PR is the human authorization for the tag and GitHub Release. Do not configure
+  auto-merge, and the bot must not approve its own Pull Request.
+- Deployment starts only from a published, non-prerelease GitHub Release or a `main`-based manual
+  dispatch that passes the same release preflight. See `docs/release-management.md`.
+- Never create commits, tags, GitHub Releases, or deployments automatically. They require explicit
+  owner authorization. Do not rewrite or delete tags, releases, or history.
+
 ## Git Commit Rules
 
 - Before any commit, review `git status` and `git diff` to identify every pending change.
@@ -158,8 +174,9 @@ Reviewing these documents is part of the Spec Kit workflow, not optional referen
 - Respect the MVP scope and the explicit out-of-scope list. Do not introduce functionality
   outside the MVP without identifying it as out of scope or requesting clarification.
 - Do not silently resolve deferred technology decisions. Rendering strategy, router, i18n
-  library, SSG tool, hosting, and deployment remain deferred until documented and approved.
-  Node.js 26 LTS is approved by owner decision D-001 (`docs/decisions/D-001-nodejs-version.md`).
+  library, and SSG tool remain deferred until documented and approved. Hosting and deployment are
+  selected in ADR 0005, with owner ratification under Principle XIII pending. Node.js 26 LTS is
+  approved by owner decision D-001 (`docs/decisions/D-001-nodejs-version.md`).
 - Do not introduce a backend, custom API, CMS, authentication, analytics, tracking, or
   third-party measurement without explicit owner approval. These are outside the current MVP.
 - Do not introduce unapproved libraries or tools. The approved stack is React, TypeScript, Vite,
@@ -204,8 +221,8 @@ Reviewing these documents is part of the Spec Kit workflow, not optional referen
   remains a documented audiovisual exception, and OI-15 remains open.
 - Record durable architectural decisions as ADRs. Update documentation when architecture,
   behavior, or decisions change, subject to the approval rules above.
-- Do not create deployment or preview workflows until hosting is selected. Do not add CI gates
-  beyond the approved initial scope without explicit approval.
+- Do not add deployment or preview workflows beyond the ADR 0005 release pipeline without explicit
+  approval. Do not add CI gates beyond the approved initial scope without explicit approval.
 - Do not install dependencies, modify package configuration, or introduce build tooling unless explicitly required by an approved specification, implementation plan, or infrastructure task.
 - Infrastructure tasks explicitly approved by the owner may modify package scripts, development dependencies, Git hooks, and CI configuration when necessary to implement the constitution's quality gates.
 - AI-generated work MUST meet the same quality, security, testing, and review standards as

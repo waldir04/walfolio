@@ -35,6 +35,11 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           HEAD_REF: ${{ github.head_ref }}
           REF_NAME: ${{ github.ref_name }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPO: ${{ github.repository }}
+          AUTHOR_TYPE: ${{ github.event.pull_request.user.type }}
+          HAS_PENDING_LABEL: "${{ contains(github.event.pull_request.labels.*.name, 'autorelease: pending') }}"
         run: |
           set -euo pipefail
 
@@ -47,6 +52,17 @@ jobs:
           if [ -z "$branch" ]; then
             echo "::error::Could not determine the branch name for this event."
             exit 1
+          fi
+
+          # The automated Release Please pull request is the only exception to the
+          # develop -> main rule (ADR 0005). It must match the exact branch name,
+          # target main in this repository, and be bot-authored or carry the
+          # autorelease: pending label.
+          if [ "$EVENT_NAME" = "pull_request" ] && [ "$branch" = "release-please--branches--main" ]; then
+            if [ "$BASE_REF" = "main" ] && [ "$HEAD_REPO" = "$BASE_REPO" ] && { [ "$AUTHOR_TYPE" = "Bot" ] || [ "$HAS_PENDING_LABEL" = "true" ]; }; then
+              echo "Release Please pull request is allowed."
+              exit 0
+            fi
           fi
 
           # develop and main are integration branches. They are exempt from
@@ -176,3 +192,37 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  pr-title:
+    name: Validate PR title
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Validate PR title
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+        run: bash scripts/ci/validate-pr-title.sh
+
+  release-bootstrap:
+    name: Release bootstrap check
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+
+      - name: Check release bootstrap
+        run: bash scripts/ci/check-release-bootstrap.sh

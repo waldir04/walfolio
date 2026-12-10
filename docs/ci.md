@@ -25,12 +25,16 @@ Therefore:
 
 | Workflow | Trigger | Purpose |
 | --- | --- | --- |
-| `ci.yml` | Push to `develop` or `main`; PRs to those branches; manual dispatch | Branch naming, commit messages, application detection, application checks |
-| `pr-source-validation.yml` | PRs targeting `main` | Requires the PR to come from `develop` in the same repository |
+| `ci.yml` | Push to `develop` or `main`; PRs to those branches; manual dispatch | Branch naming, commit messages, PR title, release bootstrap, application detection, application checks |
+| `pr-source-validation.yml` | PRs targeting `main` | Allows `develop` and the approved Release Please PR only |
+| `release.yml` | Push to `main`; manual dispatch from `main` | Runs Release Please with a GitHub App token; never deploys |
+| `deploy.yml` | Published GitHub Release; manual dispatch from `main` | Verifies the release and deploys the exact tag to Cloudflare |
 
-Both workflows declare `permissions: contents: read`. `ci.yml` uses concurrency grouped by
-workflow and Git ref with `cancel-in-progress: true`, so a superseded run for the same ref is
-cancelled. Checkout uses `fetch-depth: 0` and `persist-credentials: false`.
+All workflows declare `permissions: contents: read` unless stated; `release.yml` also has
+`pull-requests: read`. `ci.yml` uses concurrency grouped by workflow and Git ref with
+`cancel-in-progress: true`. `release.yml` and `deploy.yml` use static, non-cancelling concurrency
+groups so a release or production deploy is never interrupted. Checkout uses `persist-credentials:
+false` everywhere.
 
 There are no path filters. Every push or pull request to `develop` or `main` runs the workflow,
 including documentation-only changes.
@@ -55,6 +59,11 @@ missing prefixes, and unsupported prefixes fail the job.
 `develop` and `main` are exempt from topic-branch naming, both for pushes and for a
 `develop` → `main` pull request. This prevents the release PR from failing the branch-name gate.
 
+The automated Release Please Pull Request is also accepted, but only with the exact head branch
+`release-please--branches--main`, base `main`, the same head repository, and a bot author or the
+`autorelease: pending` label. A human-authored branch with that name and no label still fails.
+See ADR 0005.
+
 The job validates format only. It does not verify that `specs/NNN-slug` exists or that the slug
 matches a specification folder.
 
@@ -71,10 +80,32 @@ The approved form is `type(scope): description`. The allowed types are `feat`, `
 `refactor`, `test`, `docs`, `style`, `perf`, `build`, `ci`, and `chore`. Subjects must not exceed
 100 characters or end with a period. Merge commits are ignored.
 
-CI currently uses `scripts/ci/validate-commit-messages.sh`, a dependency-free validator, because
-the application toolchain and its dependencies are not installed. Once the toolchain exists, CI
-can be upgraded to run commitlint over the same range; until then, the shell validator is the
-authoritative CI check. Local commit hooks use commitlint with the same type list.
+CI uses `scripts/ci/validate-commit-messages.sh`, a dependency-free validator that sources the
+shared `scripts/ci/conventional-commit.sh` grammar. CI deliberately does not run commitlint: the
+shell validator is the authoritative CI check, and local commit hooks run commitlint with the same
+grammar and type list. Both accept `!` and the `BREAKING CHANGE:` / `BREAKING-CHANGE:` footer forms,
+reject an empty footer, and reject uppercase scopes and trailing periods. The parity suite under
+`src/test/release/` keeps the two implementations aligned.
+
+### Validate PR title
+
+Runs for every pull request (the job is gated to `pull_request` events). It reads `PR_TITLE` and
+`BASE_REF` from the environment and runs `scripts/ci/validate-pr-title.sh`.
+
+- Base `develop`: the title must be a conventional header, including `!` for a breaking change.
+  An invalid title fails with the allowed types and the expected form.
+- Any other base: the step reports success with a notice so the required check stays green. The
+  Release PR and other non-`develop` Pull Requests are not blocked by title style here.
+
+Untrusted title text is passed only through `env`, never interpolated into `run:`.
+
+### Release bootstrap check
+
+Runs for every pull request only. It checks out full history with tags and runs
+`scripts/ci/check-release-bootstrap.sh`. The check fails when `release-as` is still present in
+`release-please-config.json` **and** at least one `v*` tag exists, and names the required cleanup.
+It passes otherwise. The job is gated with `github.event_name == 'pull_request'`, so it never runs
+on pushes.
 
 ### Detect application
 
@@ -108,13 +139,33 @@ step fails the job. The job has a 30-minute timeout.
 
 ## `pr-source-validation.yml`
 
-Runs on pull requests targeting `main`. It requires:
+Runs on pull requests targeting `main`. It allows:
 
-- `github.head_ref` to be `develop`.
-- The head repository to be the same repository as the base.
+- head `develop` in the same repository; or
+- head `release-please--branches--main` in the same repository when the author is a bot or the PR
+  carries the `autorelease: pending` label (the exact predicate in ADR 0005).
 
-Any other source branch or fork fails. `main` does not exist in Walfolio yet; this workflow will
-only apply after the branch is created as part of the approved branch-model implementation.
+Any other source branch, fork, or a human-authored Release Please branch without the label fails.
+The job name `Validate PR Source Branch` is unchanged.
+
+## `release.yml`
+
+Runs on a push to `main` and on manual dispatch from `main` only. It has `contents: read` and
+`pull-requests: read`; the GitHub App token carries write authority. It runs the
+`check-release-bootstrap.sh --tagging` guard, mints an installation token from
+`RELEASE_PLEASE_APP_ID` and `RELEASE_PLEASE_APP_PRIVATE_KEY`, and runs Release Please in manifest
+mode. It contains no deploy, build, Cloudflare, npm publish, tag, or release step of its own, and
+its concurrency group `release-please` never cancels a run.
+
+## `deploy.yml`
+
+Runs only on `release: published` and on manual dispatch from `main`. The job uses the `production`
+Environment, `contents: read`, one non-cancelling concurrency group, and the boolean condition that
+requires a non-draft, non-prerelease release or a `main` dispatch. It validates the tag, checks out
+that exact tag, fetches `origin/main`, runs `scripts/release/verify-release.ts`, confirms the Worker
+exists, then runs `npm ci`, the unchanged build, and `cloudflare/wrangler-action@v4.1.3` with
+Wrangler `4.172.1`. No workflow expression uses `?`, `??`, or `?:`. See
+`docs/release-management.md`.
 
 ## Application scaffolding requirements
 
@@ -213,13 +264,14 @@ Recommended:
 
 1. Enable Actions with read-only default workflow permissions.
 2. Protect `develop` and `main` with a pull request requirement.
-3. Require the `Branch name validation` and `Commit message validation` checks.
+3. Require the `Branch name validation`, `Commit message validation`, `Validate PR title`, and
+   `Release bootstrap check` checks.
 4. Require `Application checks` only after the application is scaffolded and `package.json`
    exists. Until then, the job is skipped and must not be treated as proof of quality.
 5. Enable “Require branches to be up to date before merging.”
 6. Consider blocking administrator bypass.
-7. Create `main` and verify that `develop` and the release branch share a usable Git history
-   before enforcing the `develop` → `main` flow.
+7. Confirm `main` allows merge commits for `develop` → `main` (P-06) and add a tag ruleset that
+   lets the Release Please App create `v*` tags while restricting updates and deletion (P-08).
 
 Do not configure branch protection through external APIs as part of feature work.
 
@@ -229,20 +281,25 @@ Do not configure branch protection through external APIs as part of feature work
 - `chore/initial-project-documentation` exists locally and on `origin`.
 - Local `develop` and `chore/initial-project-documentation` share the base commit `d2aa921`.
 - `origin/develop` contains a merge commit for the initial documentation branch.
-- `main` does not exist yet.
+- `main` exists on `origin`. `develop` → `main` uses merge commits; see ADR 0005.
 
-## Limitations and deferred work
+## Limitations and external requirements
 
-- No deployment or preview workflow exists. Hosting is deferred.
-- No release workflow exists.
+- Hosting and deployment are selected as GitHub Actions plus Cloudflare in ADR 0005; owner
+  ratification under Principle XIII is pending.
+- Release and deployment automation depend on external settings and secrets P-01–P-13, which remain
+  owner actions and are not configured by a workflow.
 - No backend job or backend configuration exists; the MVP has no backend.
 - Application checks cover the scaffolded application. They are skipped only when the application
   is genuinely absent.
 - Vitest enforces the initial 80% global coverage threshold. The proposed 90% critical-module
   target is not enforced.
-- CI commit validation uses the dependency-free shell validator; local hooks use commitlint.
+- CI commit validation intentionally uses the dependency-free shell validator; local hooks use
+  commitlint. The parity suite keeps both grammars aligned.
 - Actions are referenced by major version tag (`actions/checkout@v4`,
-  `actions/setup-node@v4`). Pin them to commit SHAs if the repository requires immutable action
-  references.
-- PR source validation depends on `main` existing and on the approved branch model being
-  implemented.
+  `actions/setup-node@v4`, `actions/create-github-app-token@v1`,
+  `googleapis/release-please-action@v4`); the Cloudflare deploy action and Wrangler are pinned to
+  exact versions. Pin the remaining actions to commit SHAs if the repository requires immutable
+  action references.
+- Production deployment remains an owner action. The first `develop` → `main` merge, the first tag,
+  the first release, and the first deploy are not performed by CI setup.

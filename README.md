@@ -43,6 +43,24 @@ Husky is installed by `npm install` through `prepare`. Existing hooks are author
 
 Do not bypass hooks with `--no-verify`.
 
+## Pull request titles and merge policy
+
+- Topic Pull Requests target `develop`, are squash-merged, and their titles follow Conventional
+  Commits: `type(scope): description`, with an optional `!` for a breaking change.
+- `develop` merges into `main` with a merge commit.
+- `Validate PR title` enforces the convention on `develop` and reports a notice for any other base.
+- The only Pull Request to `main` that is not from `develop` is the automated Release Please Pull
+  Request under the exact predicate in ADR 0005.
+
+## Releases and deployment
+
+- Release Please runs on `main` and proposes the Release PR. A human merge authorizes the tag and
+  GitHub Release.
+- Deployment starts only from a published, non-prerelease GitHub Release, or a manual dispatch from
+  `main` that passes the same preflight. It deploys the exact tagged commit.
+- Do not create commits, tags, releases, or deployments automatically. Those remain owner actions.
+- Operational details: `docs/release-management.md`; decisions: `docs/adr/0005-release-management.md`.
+
 ## Structure
 
 Application code lives under `src/` using a reduced feature-sliced layout:

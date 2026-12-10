@@ -27,21 +27,29 @@ export const EmployerCard = ({ employer }: EmployerCardProps): ReactElement => {
       label={employer.organization}
       expandLabel={messages.common.viewDetails}
       collapseLabel={messages.common.hideDetails}
-      className="rounded-card bg-(--surface-section-white) p-(--space-6)"
+      className="rounded-card border border-solid border-border-subtle bg-(--surface-section-white) p-(--space-6)"
+      activeClassName="ring-1 ring-inset ring-teal-primary shadow-small"
       summary={
         <div className="flex flex-col gap-(--space-2)">
           <div className="flex items-center gap-(--space-3)">
             {employer.mark === null ? null : (
               <AssetSlot asset={employer.mark} className="w-(--space-7)" />
             )}
-            <p className="font-nav text-navy-800">{employer.organization}</p>
+            <p className="text-xs font-nav tracking-wide text-text-muted uppercase">
+              {employer.organization}
+            </p>
           </div>
           <h3 className="text-h4 font-heading text-navy-800">{employer.title}</h3>
-          {employer.location === null ? null : (
-            <p className="text-sm text-text-muted">{employer.location}</p>
-          )}
-          {employer.dateRange === null ? null : (
-            <p className="text-sm text-text-muted">{employer.dateRange}</p>
+          {employer.location === null && employer.dateRange === null ? null : (
+            <div
+              data-experience-metadata="true"
+              className="flex flex-wrap items-center gap-x-(--space-3) gap-y-(--space-1) text-sm text-text-muted"
+            >
+              {employer.location === null ? null : <span>{employer.location}</span>}
+              {employer.dateRange === null ? null : (
+                <span className="tabular-nums">{employer.dateRange}</span>
+              )}
+            </div>
           )}
         </div>
       }
@@ -50,7 +58,7 @@ export const EmployerCard = ({ employer }: EmployerCardProps): ReactElement => {
         {paragraphs.length === 0 ? null : (
           <div className="flex flex-col gap-(--space-2)">
             {paragraphs.map((paragraph, index) => (
-              <p key={index} className="text-md text-text-muted">
+              <p key={index} className="max-w-(--layout-faq-measure) text-md text-text-muted">
                 {paragraph}
               </p>
             ))}

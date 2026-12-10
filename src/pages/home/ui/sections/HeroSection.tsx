@@ -53,17 +53,20 @@ export const HeroSection = ({
         {...(body === null ? {} : { body })}
         actions={
           <>
-            <div className="mt-(--space-6) flex flex-col gap-(--space-3) sm:flex-row sm:flex-wrap">
+            <div
+              data-hero-actions="true"
+              className="mt-(--space-6) grid w-full auto-rows-fr grid-cols-1 gap-(--space-3) sm:w-max sm:max-w-full sm:grid-cols-2"
+            >
               <ButtonLink
                 {...primary}
                 variant="primary-accessible"
-                className="w-full sm:w-auto"
+                className="w-full justify-center text-center"
                 onClick={onNavigate}
               />
               <ButtonLink
                 {...secondary}
                 variant="secondary"
-                className="w-full sm:w-auto"
+                className="w-full justify-center text-center"
                 onClick={onNavigate}
               />
             </div>

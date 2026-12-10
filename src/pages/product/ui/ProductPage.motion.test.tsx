@@ -154,17 +154,19 @@ describe('ProductPage motion adoption', () => {
     }
   });
 
-  it('keeps hover lift only on gallery items', () => {
+  it('applies hover lift to gallery and feature items only', () => {
     const { container } = renderWalday();
     const lifted = Array.from(container.querySelectorAll('[data-hover-lift="true"]'));
 
     expect(lifted.length).toBeGreaterThan(0);
 
     for (const item of lifted) {
-      expect(item.closest('#gallery')).not.toBeNull();
+      expect(item.closest('#gallery, #features')).not.toBeNull();
     }
 
-    expect(container.querySelector('#features [data-hover-lift="true"]')).toBeNull();
+    expect(container.querySelectorAll('#features [data-hover-lift="true"]')).toHaveLength(
+      container.querySelectorAll('#features article').length,
+    );
     expect(container.querySelector('#technical [data-hover-lift="true"]')).toBeNull();
     expect(container.querySelector('#process [data-hover-lift="true"]')).toBeNull();
   });

@@ -116,4 +116,34 @@ describe('HeroSection', () => {
 
     expect(container.textContent ?? '').not.toMatch(/%|\d+\+ clients|available for hire/i);
   });
+
+  it('renders the two actions as one equal-track pair with unchanged labels and destinations', () => {
+    renderHero();
+
+    const primaryLink = screen.getByRole('link', { name: 'Explore the Wal Ecosystem' });
+    const secondaryLink = screen.getByRole('link', { name: 'Professional Experience' });
+    const pair = primaryLink.parentElement;
+
+    expect(pair).toBe(secondaryLink.parentElement);
+    expect(pair).toHaveAttribute('data-hero-actions', 'true');
+    expect(pair?.className).toContain('grid');
+    expect(pair?.className).toContain('auto-rows-fr');
+    expect(pair?.className).toContain('grid-cols-1');
+    expect(pair?.className).toContain('sm:w-max');
+    expect(pair?.className).toContain('sm:max-w-full');
+    expect(pair?.className).toContain('sm:grid-cols-2');
+
+    for (const link of [primaryLink, secondaryLink]) {
+      expect(link.className).toContain('w-full');
+      expect(link.className).toContain('justify-center');
+      expect(link.className).toContain('text-center');
+    }
+
+    expect(primaryLink).toHaveAttribute('href', '#ecosystem');
+    expect(secondaryLink).toHaveAttribute('href', '#experience');
+    expect(primaryLink.className).toContain('bg-teal-primary-accessible');
+    expect(secondaryLink.className).toContain('border-teal-primary');
+    expect(primaryLink).toHaveTextContent('Explore the Wal Ecosystem');
+    expect(secondaryLink).toHaveTextContent('Professional Experience');
+  });
 });

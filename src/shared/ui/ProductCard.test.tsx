@@ -34,6 +34,50 @@ describe('ProductCard', () => {
     );
   });
 
+  it('renders the published action as a footer link with a decorative arrow', () => {
+    const { container } = renderWithProviders(
+      <ProductCard
+        {...base}
+        description="Approved summary."
+        detailAction={{ status: 'published', href: '/products/walday', label: 'Explore project' }}
+      />,
+    );
+    const links = container.querySelectorAll('a');
+
+    expect(links).toHaveLength(1);
+
+    const link = links[0];
+
+    expect(link?.className).toContain('mt-auto');
+    expect(link?.className).toContain('pt-(--space-4)');
+    expect(link?.className).toContain('underline');
+    expect(link?.className).toContain('ecosystem-explore-link');
+    expect(link).toHaveAttribute('data-ecosystem-explore-link', 'true');
+
+    const arrow = link?.querySelector('svg');
+
+    expect(arrow).toHaveAttribute('aria-hidden', 'true');
+    expect(arrow).toHaveAttribute('data-ecosystem-explore-arrow', 'true');
+    expect(arrow?.parentElement).toBe(link);
+  });
+
+  it('adds no link, arrow, or link styling to a pending card', () => {
+    const { container } = renderWithProviders(
+      <ProductCard {...base} detailAction={pendingAction} />,
+    );
+
+    expect(container.querySelector('a')).toBeNull();
+    expect(container.querySelector('svg')).toBeNull();
+    expect(container.querySelector('[data-ecosystem-explore-link]')).toBeNull();
+    expect(container.querySelector('[data-ecosystem-explore-arrow]')).toBeNull();
+
+    const action = container.querySelector('[data-detail-action="pending"]');
+
+    expect(action).not.toBeNull();
+    expect(action?.className).not.toContain('underline');
+    expect(action?.className).not.toContain('cursor-pointer');
+  });
+
   it('renders a visible disabled non-link with no href while unpublished', () => {
     const { container } = renderWithProviders(
       <ProductCard {...base} detailAction={pendingAction} />,

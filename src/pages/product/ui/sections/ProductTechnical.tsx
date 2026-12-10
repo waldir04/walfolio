@@ -24,12 +24,22 @@ const TechnologyItems = ({
 }: {
   readonly items: readonly TechnicalItemView[];
 }): ReactElement => (
-  <ul className="mt-(--space-3) list-disc space-y-2 pl-(--space-5) text-md text-navy-700 marker:text-teal-primary">
-    {items.map((item) => (
-      <li key={item.id} className="break-words">
-        {item.label}
-      </li>
-    ))}
+  <ul className="mt-(--space-3) flex flex-wrap gap-(--space-2)">
+    {items.flatMap((item) =>
+      item.label
+        .split(',')
+        .map((segment) => segment.trim())
+        .filter((segment) => segment.length > 0)
+        .map((label, index) => (
+          <li
+            key={`${item.id}-${index}`}
+            data-technology-badge="true"
+            className="rounded-pill bg-surface-tag px-(--space-3) py-(--space-1) text-sm break-words text-navy-700"
+          >
+            {label}
+          </li>
+        )),
+    )}
   </ul>
 );
 
@@ -79,9 +89,9 @@ const ArchitectureColumn = ({
 /**
  * Technical region presented as two balanced editorial columns: Technology on the left and
  * Architecture on the right, side by side from `md` and stacked with Technology first on smaller
- * screens. Technology groups approved records by concise categories and lists names without
- * badges. Architecture pairs the approved narrative with the optional accessible diagram. The
- * challenge kind is retained in the model but never rendered here.
+ * screens. Technology groups approved records by concise categories and renders each approved
+ * comma-separated segment as one badge. Architecture pairs the approved narrative with the optional
+ * accessible diagram. The challenge kind is retained in the model but never rendered here.
  */
 export const ProductTechnical = ({
   heading,

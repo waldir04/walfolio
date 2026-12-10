@@ -198,12 +198,64 @@ describe('product item choreography contract', () => {
     );
   });
 
-  it('keeps hover lift only on gallery wrappers', () => {
+  it('applies the 017 hover allow-list to product regions', () => {
     const { container } = renderWalday();
     const lifted = Array.from(container.querySelectorAll('[data-hover-lift="true"]'));
 
     expect(lifted.length).toBeGreaterThan(0);
-    expect(lifted.every((item) => item.closest('#gallery') !== null)).toBe(true);
+    expect(lifted.every((item) => item.closest('#gallery, #features') !== null)).toBe(true);
+
+    expect(container.querySelectorAll('#features [data-hover-lift="true"]')).toHaveLength(
+      container.querySelectorAll('#features article').length,
+    );
+
+    const featureCards = Array.from(container.querySelectorAll('#features article'));
+    for (const card of featureCards) {
+      const target = card.parentElement;
+
+      expect(target).toHaveAttribute('data-hover-lift', 'true');
+      expect(target?.querySelector('a, button, input, [tabindex]')).toBeNull();
+    }
+
+    const processSteps = Array.from(container.querySelectorAll('#process ol > li'));
+    expect(processSteps.length).toBeGreaterThan(0);
+    for (const step of processSteps) {
+      expect(step).toHaveAttribute('data-hover-lift-group', 'true');
+      expect(step.className).toContain('motion-hover-lift-group');
+      expect(step).not.toHaveAttribute('tabindex');
+      expect(step.querySelector('.motion-hover-lift-target')).not.toBeNull();
+    }
+
+    const nodes = Array.from(container.querySelectorAll('#technical [data-architecture-node]'));
+    expect(nodes.length).toBeGreaterThan(0);
+    for (const node of nodes) {
+      expect(node).toHaveAttribute('data-hover-shadow', 'true');
+      expect(node.className).toContain('motion-hover-shadow');
+      expect(node).not.toHaveAttribute('tabindex');
+      expect(node.querySelector('a, button, input, [tabindex]')).toBeNull();
+    }
+  });
+
+  it('guards the new hover responses with pointer and reduced-motion CSS', () => {
+    expect(globalCss).toMatch(
+      /@media\s*\(hover:\s*hover\)\s*and\s*\(pointer:\s*fine\)[\s\S]*?\.motion-hover-lift-group:hover\s+\.motion-hover-lift-target/,
+    );
+    expect(globalCss).toMatch(
+      /@media\s*\(hover:\s*hover\)\s*and\s*\(pointer:\s*fine\)[\s\S]*?\.motion-hover-shadow:hover\s*\{[\s\S]*?box-shadow:\s*var\(--shadow-small\)/,
+    );
+    expect(globalCss).toMatch(
+      /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.motion-hover-lift-group:hover\s+\.motion-hover-lift-target[\s\S]*?translate:\s*none/,
+    );
+    expect(globalCss).toMatch(
+      /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.motion-hover-shadow:hover\s*\{[\s\S]*?box-shadow:\s*none/,
+    );
+    expect(globalCss).toMatch(
+      /@media\s*\(hover:\s*hover\)\s*and\s*\(pointer:\s*fine\)[\s\S]*?\.ecosystem-explore-link:hover\s+\.ecosystem-explore-arrow/,
+    );
+    expect(globalCss).toMatch(/\.ecosystem-explore-link:focus-visible\s+\.ecosystem-explore-arrow/);
+    expect(globalCss).toMatch(
+      /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.ecosystem-explore-link:hover\s+\.ecosystem-explore-arrow[\s\S]*?translate:\s*none/,
+    );
   });
 
   it('renders no items on overview, links, or sibling', () => {

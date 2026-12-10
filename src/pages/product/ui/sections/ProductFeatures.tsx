@@ -45,8 +45,13 @@ export const ProductFeatures = ({ heading, groups }: ProductFeaturesProps): Reac
                     runningIndex += 1;
 
                     return (
-                      <li key={item.id}>
-                        <RevealItem index={index} variant="fade-translate">
+                      <li key={item.id} className="h-full">
+                        <RevealItem
+                          index={index}
+                          variant="fade-translate"
+                          hoverLift
+                          className="h-full"
+                        >
                           <CapabilityCard
                             title={item.title}
                             description={item.description}

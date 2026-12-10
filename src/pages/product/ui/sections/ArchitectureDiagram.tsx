@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 
-import { RevealItem } from '@/features/section-motion';
+import { hoverShadow, RevealItem } from '@/features/section-motion';
+import { cx } from '@/shared/lib/cx';
 import { useMessages } from '@/shared/i18n/locale';
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from '@/shared/ui/icons';
 
@@ -26,11 +27,14 @@ const NodeCard = ({
 }): ReactElement => (
   <li
     data-architecture-node={node.id}
-    className={`flex min-w-0 flex-col gap-(--space-1) break-words rounded-card border border-solid p-(--space-4) ${
+    {...hoverShadow}
+    className={cx(
+      hoverShadow.className,
+      'flex min-w-0 flex-col gap-(--space-1) break-words rounded-card border border-solid p-(--space-4)',
       emphasis
         ? 'border-teal-primary bg-(--surface-pale-teal)'
-        : 'border-border-subtle bg-(--surface-section-white)'
-    }`}
+        : 'border-border-subtle bg-(--surface-section-white)',
+    )}
   >
     <RevealItem
       index={index}

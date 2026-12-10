@@ -19,6 +19,7 @@ export const AchievementItem = ({ achievement }: AchievementItemProps): ReactEle
       label={achievement.title}
       expandLabel={messages.common.viewDetails}
       collapseLabel={messages.common.hideDetails}
+      className="ms-(--space-3) border-t border-solid border-border-subtle pt-(--space-3)"
       summary={<h5 className="text-h6 font-heading text-navy-800">{achievement.title}</h5>}
     >
       <p className="text-md text-text-muted">{achievement.description}</p>

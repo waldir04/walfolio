@@ -160,4 +160,29 @@ describe('ProductProcess motion items', () => {
       expect(listItem.querySelector(':scope > [data-motion-item="true"]')).not.toBeNull();
     }
   });
+
+  it('group-lifts the inner content while keeping the left rule on the list item', () => {
+    const items = [
+      { id: 'stage-1', title: 'First stage', body: 'First body', artifact: null },
+      { id: 'stage-2', title: 'Second stage', body: 'Second body', artifact: null },
+    ];
+    const { container } = renderWithProviders(
+      <ProductProcess heading={getMessage(messages, 'product.processHeading')} items={items} />,
+    );
+    const listItems = Array.from(container.querySelectorAll('ol > li'));
+
+    expect(listItems).toHaveLength(2);
+
+    for (const listItem of listItems) {
+      expect(listItem).toHaveAttribute('data-hover-lift-group', 'true');
+      expect(listItem.className).toContain('border-l-2');
+      expect(listItem.className).toContain('border-solid');
+      expect(listItem.className).toContain('border-teal-primary');
+
+      const target = listItem.querySelector(':scope > [data-motion-item="true"]');
+
+      expect(target).not.toBeNull();
+      expect(target?.className).toContain('motion-hover-lift-target');
+    }
+  });
 });

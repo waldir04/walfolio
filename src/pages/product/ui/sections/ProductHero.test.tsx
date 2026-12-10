@@ -182,6 +182,61 @@ describe('ProductHero', () => {
     expect(container.querySelector('[data-pending-content]')).toBeNull();
     expect(container.querySelectorAll('p')).toHaveLength(0);
   });
+
+  it('renders the published audience as a lead paragraph, a five-item list, and a closing paragraph', () => {
+    const audience = getMessage(messages, 'walday.intro.audience');
+    const { container } = renderWithProviders(
+      <ProductHero
+        view={{
+          name: 'Walday',
+          status: null,
+          description: null,
+          problem: null,
+          audience,
+          media: null,
+        }}
+        backLink={toBackLink(messages)}
+        onNavigate={onNavigate}
+      />,
+    );
+
+    const block = container.querySelector('[data-audience-block="true"]');
+    const lists = block?.querySelectorAll('ul') ?? [];
+    const items = lists[0]?.querySelectorAll('li') ?? [];
+    const paragraphs = Array.from(block?.querySelectorAll('p') ?? []);
+
+    expect(lists).toHaveLength(1);
+    expect(items).toHaveLength(5);
+    expect(paragraphs.length).toBeGreaterThanOrEqual(2);
+    expect(block?.textContent?.trim().includes('- ') ?? true).toBe(false);
+    expect(
+      Array.from(block?.querySelectorAll('p') ?? []).some((paragraph) =>
+        paragraph.textContent?.startsWith('- '),
+      ),
+    ).toBe(false);
+  });
+
+  it('keeps the Who It’s For measure on the parsed block wrapper', () => {
+    const audience = getMessage(messages, 'walday.intro.audience');
+    const { container } = renderWithProviders(
+      <ProductHero
+        view={{
+          name: 'Walday',
+          status: null,
+          description: null,
+          problem: null,
+          audience,
+          media: null,
+        }}
+        backLink={toBackLink(messages)}
+        onNavigate={onNavigate}
+      />,
+    );
+    const block = container.querySelector('[data-audience-block="true"]');
+
+    expect(block).not.toBeNull();
+    expect(block?.className).toContain('max-w-(--layout-faq-measure)');
+  });
 });
 
 const heroGroups = (

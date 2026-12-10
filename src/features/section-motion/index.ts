@@ -42,4 +42,12 @@ export { RevealItem, type RevealItemProps } from './ui/RevealItem';
 export { HeroReveal, type HeroRevealProps } from './ui/HeroReveal';
 export { HeroSequence, type HeroSequenceProps } from './ui/HeroSequence';
 export { HeroGroup, type HeroGroupProps, type HeroGroupVariant } from './ui/HeroGroup';
-export { HOVER_LIFT_CLASS, hoverLift } from './ui/hoverLift';
+export {
+  HOVER_GROUP_LIFT_CLASS,
+  HOVER_GROUP_LIFT_TARGET_CLASS,
+  HOVER_LIFT_CLASS,
+  HOVER_SHADOW_CLASS,
+  hoverLift,
+  hoverLiftGroup,
+  hoverShadow,
+} from './ui/hoverLift';

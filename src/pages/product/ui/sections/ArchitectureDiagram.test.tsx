@@ -307,3 +307,26 @@ describe('ArchitectureDiagram motion wrappers', () => {
     ).toEqual(['0', '1', '2', '3', '4']);
   });
 });
+
+describe('ArchitectureDiagram hover contract', () => {
+  it('marks each node with the non-translating shadow hook and keeps first-layer emphasis', () => {
+    const { container } = renderWithProviders(<ArchitectureDiagram diagram={resolveView()} />);
+    const nodes = Array.from(container.querySelectorAll('[data-architecture-node]'));
+
+    expect(nodes.length).toBeGreaterThan(0);
+
+    for (const node of nodes) {
+      expect(node).toHaveAttribute('data-hover-shadow', 'true');
+      expect(node.className).toContain('motion-hover-shadow');
+      expect(node).not.toHaveAttribute('tabindex');
+    }
+
+    const [firstLayerNode] = nodes;
+
+    expect(firstLayerNode?.className).toContain('border-teal-primary');
+    expect(firstLayerNode?.className).toContain('bg-(--surface-pale-teal)');
+    expect(container.querySelector('[data-architecture-node] a')).toBeNull();
+    expect(container.querySelector('[data-architecture-node] button')).toBeNull();
+    expect(container.querySelector('[data-architecture-node] [tabindex]')).toBeNull();
+  });
+});

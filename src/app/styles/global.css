@@ -165,4 +165,56 @@ dialog[open] [data-lightbox-content] {
   .motion-hover-lift:focus-visible {
     translate: 0 calc(var(--motion-hover-lift) * -1);
   }
+
+  /* Group lift: only the inner target moves, so the group's border/rule stays fixed. */
+  .motion-hover-lift-target {
+    transition: translate var(--motion-duration-fast) var(--motion-easing-standard);
+  }
+
+  .motion-hover-lift-group:hover .motion-hover-lift-target {
+    translate: 0 calc(var(--motion-hover-lift) * -1);
+  }
+
+  /* Shadow emphasis never moves the element or its connector geometry. */
+  .motion-hover-shadow {
+    transition: box-shadow var(--motion-duration-fast) var(--motion-easing-standard);
+  }
+
+  .motion-hover-shadow:hover {
+    box-shadow: var(--shadow-small);
+  }
+
+  /* The Explore arrow moves only while the anchor itself is hovered. */
+  .ecosystem-explore-arrow {
+    transition: translate var(--motion-duration-fast) var(--motion-easing-standard);
+  }
+
+  .ecosystem-explore-link:hover .ecosystem-explore-arrow {
+    translate: var(--space-1) 0;
+  }
+}
+
+/* Keyboard focus exposes the same subtle arrow cue without requiring a pointer. */
+.ecosystem-explore-link:focus-visible .ecosystem-explore-arrow {
+  translate: var(--space-1) 0;
+}
+
+/* Cancel every new hover response for reduced motion. This block follows the pointer block so it
+   wins the cascade and a hover state can never remain sticky or animated. */
+@media (prefers-reduced-motion: reduce) {
+  .motion-hover-lift-target,
+  .motion-hover-shadow,
+  .ecosystem-explore-arrow {
+    transition: none;
+  }
+
+  .motion-hover-lift-group:hover .motion-hover-lift-target,
+  .ecosystem-explore-link:hover .ecosystem-explore-arrow,
+  .ecosystem-explore-link:focus-visible .ecosystem-explore-arrow {
+    translate: none;
+  }
+
+  .motion-hover-shadow:hover {
+    box-shadow: none;
+  }
 }

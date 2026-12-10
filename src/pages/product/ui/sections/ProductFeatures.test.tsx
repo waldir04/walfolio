@@ -175,6 +175,31 @@ describe('ProductFeatures', () => {
     expect(nonImplemented).not.toMatch(/\bAvailable\b/);
     expect(nonImplemented).not.toMatch(/\bLaunched\b/);
   });
+
+  it('fills the row and ends each card with one trailing metadata block', () => {
+    const groups = toCapabilityGroups(waldayContentFixture, messages, approvedEvidence);
+    const { container } = renderWithProviders(
+      <ProductFeatures heading={getMessage(messages, 'product.featuresHeading')} groups={groups} />,
+    );
+    const cards = Array.from(container.querySelectorAll('article'));
+
+    expect(cards.length).toBeGreaterThan(0);
+
+    for (const card of cards) {
+      const listItem = card.closest('li');
+      const wrapper = card.parentElement;
+
+      expect(card.className).toContain('h-full');
+      expect(card.className).toContain('flex-col');
+      expect(listItem?.className).toContain('h-full');
+      expect(wrapper?.className).toContain('h-full');
+
+      const trailing = card.lastElementChild;
+
+      expect(trailing).toHaveAttribute('data-capability-metadata', 'true');
+      expect(trailing?.className).toContain('mt-(--space-4)');
+    }
+  });
 });
 
 describe('ProductFeatures motion items', () => {
@@ -240,6 +265,44 @@ describe('ProductFeatures motion items', () => {
     ).toBe(true);
     expect(container.querySelectorAll('ul > li')).toHaveLength(4);
     expect(container.querySelectorAll('[role="group"]')).toHaveLength(2);
-    expect(container.querySelectorAll('[data-hover-lift="true"]')).toHaveLength(0);
+    expect(container.querySelectorAll('[data-hover-lift="true"]')).toHaveLength(4);
+  });
+
+  it('marks each feature card wrapper with the pointer-only hover lift', () => {
+    const groups = [
+      {
+        state: 'implemented' as const,
+        label: getMessage(messages, 'product.capabilityStates.implemented'),
+        items: [
+          {
+            id: 'cap-implemented-1',
+            title: 'Implemented one',
+            description: 'Description',
+            state: 'implemented' as const,
+            stateLabel: getMessage(messages, 'product.capabilityStates.implemented'),
+          },
+          {
+            id: 'cap-implemented-2',
+            title: 'Implemented two',
+            description: 'Description',
+            state: 'implemented' as const,
+            stateLabel: getMessage(messages, 'product.capabilityStates.implemented'),
+          },
+        ],
+      },
+    ];
+    const { container } = renderWithProviders(
+      <ProductFeatures heading={getMessage(messages, 'product.featuresHeading')} groups={groups} />,
+    );
+    const cards = Array.from(container.querySelectorAll('article'));
+
+    expect(cards).toHaveLength(2);
+
+    for (const card of cards) {
+      const wrapper = card.parentElement;
+
+      expect(wrapper).toHaveAttribute('data-hover-lift', 'true');
+      expect(wrapper?.className).toContain('motion-hover-lift');
+    }
   });
 });

@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { pageMetadata, type ApprovedPageMetadata } from '@/shared/config/site';
+import { pageMetadata, siteConfig } from '@/shared/config/site';
 
 import { englishMessages, es } from './es';
 import { LocaleProvider, useLocale, useMessages } from './locale';
@@ -26,22 +26,6 @@ const OutsideProvider = (): null => {
   useLocale();
   return null;
 };
-
-const approvedMetadata: ApprovedPageMetadata = {
-  titleKey: 'meta.title',
-  descriptionKey: 'product.overviewHeading',
-  share: {
-    titleKey: 'meta.title',
-    descriptionKey: 'product.overviewHeading',
-    image: null,
-  },
-  status: 'approved',
-  approvalReference: 'OQ-15',
-  path: '/products/walday',
-  robots: 'index',
-};
-
-const approvedBaseUrl = 'https://walfolio.example.test';
 
 beforeEach(() => {
   document.head.innerHTML = '';
@@ -83,39 +67,45 @@ describe('LocaleProvider', () => {
     expect(screen.getByTestId('locale')).toHaveTextContent('es');
   });
 
-  it('applies the supplied pending page metadata without canonical or alternate links', () => {
+  it('applies a pending record as noindex without description, canonical or alternates', () => {
     render(
-      <LocaleProvider metadata={pageMetadata.walday}>
+      <LocaleProvider metadata={pageMetadata.notFound}>
         <Consumer />
       </LocaleProvider>,
     );
 
-    expect(document.title).toBe(englishMessages.meta.title);
+    expect(document.title).toBe(englishMessages.meta.notFound.title);
     expect(document.head.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe(
       'noindex',
     );
+    expect(document.head.querySelector('meta[name="description"]')).toBeNull();
     expect(document.head.querySelector('link[rel="canonical"]')).toBeNull();
     expect(document.head.querySelector('link[rel="alternate"][hreflang]')).toBeNull();
+    expect(document.head.querySelector('meta[property^="og:"]')).toBeNull();
+    expect(document.head.querySelector('script[type="application/ld+json"]')).toBeNull();
   });
 
-  it('applies approved metadata with one page-specific canonical and no /es alternate', () => {
+  it('applies approved home metadata as an indexable page without Open Graph', () => {
     render(
-      <LocaleProvider metadata={approvedMetadata} baseUrl={approvedBaseUrl}>
+      <LocaleProvider metadata={pageMetadata.home}>
         <Consumer />
       </LocaleProvider>,
     );
 
     expect(document.head.querySelectorAll('meta[name="description"]')).toHaveLength(1);
-    expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
-      `${approvedBaseUrl}/products/walday`,
+    expect(document.head.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe(
+      'index, follow',
     );
-    expect(document.head.querySelector('link[rel="alternate"][hreflang]')).toBeNull();
-    expect(document.head.innerHTML).not.toContain('/es');
+    expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
+      `${siteConfig.baseUrl}/`,
+    );
+    expect(document.head.querySelectorAll('link[rel="alternate"][hreflang]')).toHaveLength(3);
+    expect(document.head.querySelector('meta[property^="og:"]')).toBeNull();
   });
 
-  it('re-applies the page metadata on a locale change without duplicating head tags', () => {
+  it('re-applies the head on a locale change without duplicating managed tags', () => {
     render(
-      <LocaleProvider metadata={approvedMetadata} baseUrl={approvedBaseUrl}>
+      <LocaleProvider metadata={pageMetadata.home}>
         <Consumer />
       </LocaleProvider>,
     );
@@ -125,7 +115,8 @@ describe('LocaleProvider', () => {
     expect(document.documentElement.lang).toBe('es');
     expect(document.head.querySelectorAll('meta[name="description"]')).toHaveLength(1);
     expect(document.head.querySelectorAll('link[rel="canonical"]')).toHaveLength(1);
-    expect(document.head.querySelector('link[rel="alternate"][hreflang]')).toBeNull();
+    expect(document.head.querySelectorAll('link[rel="alternate"][hreflang]')).toHaveLength(3);
+    expect(document.head.querySelectorAll('script[type="application/ld+json"]')).toHaveLength(2);
   });
 
   it('throws when the hook is used outside the provider', () => {

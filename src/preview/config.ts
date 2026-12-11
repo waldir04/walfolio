@@ -11,22 +11,25 @@ import type { Locale } from '@/shared/i18n/messages';
  * never reaches the production build.
  */
 export const previewMetadata: PendingPageMetadata = {
+  pairId: 'previewHome',
   titleKey: 'meta.title',
   descriptionKey: null,
   share: null,
   status: 'pending',
   approvalReference: null,
   path: '/preview.html',
-  robots: 'noindex',
 };
 
-/** Per-document preview metadata: pending, preview-labelled, and always `noindex`. */
+/**
+ * Per-document preview metadata: pending, preview-labelled, and always `noindex`. The preview pair
+ * is never indexable, so `resolveRobots` derives `noindex` without a stored directive.
+ */
 export const previewMetadataFor = (pairId: UrlPairId, locale: Locale): PendingPageMetadata => ({
+  pairId,
   titleKey: 'meta.title',
   descriptionKey: null,
   share: null,
   status: 'pending',
   approvalReference: null,
   path: pathForLocale(getUrlPair(pairId), locale),
-  robots: 'noindex',
 });

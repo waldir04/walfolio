@@ -61,7 +61,7 @@ describe('Walplay project links and publication posture', () => {
     expect(sibling.querySelector('a[href*="/products/walday"]')).not.toBeNull();
   });
 
-  it('publishes Walplay as a functional prototype while keeping metadata noindex and gated', () => {
+  it('publishes Walplay as a functional prototype while keeping the readiness aggregate gated', () => {
     const content = productContent.walplay;
     const product = getProduct('walplay');
 
@@ -70,8 +70,8 @@ describe('Walplay project links and publication posture', () => {
     expect(product.approval.approvalReference).toBe('D-018');
     expect(product.statusKey).toBe('ecosystem.availability.functionalPrototype');
     expect(product.summaryKey).toBe('ecosystem.products.walplay.summary');
-    expect(content.metadata.status).toBe('pending');
-    expect(content.metadata.robots).toBe('noindex');
+    expect(content.metadata.status).toBe('approved');
+    expect(content.metadata.approvalReference).toBe('SEO-OD-01');
 
     const publishable = derivePublication({
       product,

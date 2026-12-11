@@ -586,6 +586,34 @@ export const es: DeepPartialMessages<typeof en> = {
       },
     },
   },
+  meta: {
+    home: {
+      title: 'Waldir — Desarrollador Frontend | Walfolio',
+      description:
+        'Soy desarrollador frontend con más de 12 años de experiencia construyendo aplicaciones web y transformando ideas en soluciones digitales prácticas.',
+    },
+    walday: {
+      title: 'Walday — Aplicación de planificación diaria | Walfolio',
+      description:
+        'Walday es una aplicación de planificación diaria que reúne tareas, compromisos y tiempo disponible en un solo lugar, ayudándote a ver tu día como un todo.',
+    },
+    walplay: {
+      title: 'Walplay — Aplicación de descubrimiento de entretenimiento | Walfolio',
+      description:
+        'Walplay es una aplicación de descubrimiento de entretenimiento que reúne películas y series en un solo lugar, facilitando explorar qué ver y llevar un registro.',
+    },
+    notFound: {
+      title: 'Página no encontrada | Walfolio',
+    },
+    shareAlt: {
+      home: 'Retrato de Waldir, desarrollador frontend.',
+      homeEs: 'Retrato de Waldir, desarrollador frontend.',
+      walday: 'Pantalla principal de la aplicación Walday con la agenda y las tareas del día.',
+      waldayEs: 'Pantalla principal de la aplicación Walday con la agenda y las tareas del día.',
+      walplay: 'Pantalla principal de la aplicación Walplay con películas y series.',
+      walplayEs: 'Pantalla principal de la aplicación Walplay con películas y series.',
+    },
+  },
 };
 
 /** Structural control leaves whose Spanish wording is approved for this feature. */
@@ -626,6 +654,19 @@ export const approvedSpanishStructuralKeys: readonly string[] = [
   'hero.secondaryAction',
   'life.body',
   'life.heading',
+  'meta.home.title',
+  'meta.home.description',
+  'meta.walday.title',
+  'meta.walday.description',
+  'meta.walplay.title',
+  'meta.walplay.description',
+  'meta.notFound.title',
+  'meta.shareAlt.home',
+  'meta.shareAlt.homeEs',
+  'meta.shareAlt.walday',
+  'meta.shareAlt.waldayEs',
+  'meta.shareAlt.walplay',
+  'meta.shareAlt.walplayEs',
   'product.architectureConnectionLabel',
   'product.architectureEdgesLabel',
   'product.architectureNodesLabel',

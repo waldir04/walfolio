@@ -583,5 +583,33 @@ export const en = {
   },
   meta: {
     title: 'Walfolio',
+    home: {
+      title: 'Waldir — Frontend Developer | Walfolio',
+      description:
+        "I'm a frontend developer with over 12 years of experience building web applications and turning ideas into practical digital solutions.",
+    },
+    walday: {
+      title: 'Walday — Daily Planning Application | Walfolio',
+      description:
+        'Walday is a daily planning application that brings tasks, commitments, and available time together in one place, helping you see your day as a whole.',
+    },
+    walplay: {
+      title: 'Walplay — Entertainment Discovery Application | Walfolio',
+      description:
+        'Walplay is an entertainment discovery application that brings movies and TV shows together in one place, making it easier to explore what to watch and keep track of it.',
+    },
+    notFound: {
+      title: 'Page not found | Walfolio',
+    },
+    shareAlt: {
+      home: 'Portrait of Waldir, frontend developer.',
+      homeEs: 'Retrato de Waldir, desarrollador frontend.',
+      walday:
+        "Walday daily planning application home screen showing the agenda and the day's tasks.",
+      waldayEs: 'Pantalla principal de la aplicación Walday con la agenda y las tareas del día.',
+      walplay:
+        'Walplay entertainment discovery application home screen showing movies and TV shows.',
+      walplayEs: 'Pantalla principal de la aplicación Walplay con películas y series.',
+    },
   },
 } as const;

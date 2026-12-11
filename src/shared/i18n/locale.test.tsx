@@ -85,7 +85,7 @@ describe('LocaleProvider', () => {
     expect(document.head.querySelector('script[type="application/ld+json"]')).toBeNull();
   });
 
-  it('applies approved home metadata as an indexable page without Open Graph', () => {
+  it('applies approved home metadata with canonical, alternates and Open Graph', () => {
     render(
       <LocaleProvider metadata={pageMetadata.home}>
         <Consumer />
@@ -100,7 +100,10 @@ describe('LocaleProvider', () => {
       `${siteConfig.baseUrl}/`,
     );
     expect(document.head.querySelectorAll('link[rel="alternate"][hreflang]')).toHaveLength(3);
-    expect(document.head.querySelector('meta[property^="og:"]')).toBeNull();
+    expect(document.head.querySelectorAll('meta[property^="og:"]')).toHaveLength(10);
+    expect(
+      document.head.querySelector('meta[property="og:image:alt"]')?.getAttribute('content'),
+    ).toBe('Waldir, frontend developer.');
   });
 
   it('re-applies the head on a locale change without duplicating managed tags', () => {

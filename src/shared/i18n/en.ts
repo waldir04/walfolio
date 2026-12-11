@@ -602,14 +602,12 @@ export const en = {
       title: 'Page not found | Walfolio',
     },
     shareAlt: {
-      home: 'Portrait of Waldir, frontend developer.',
-      homeEs: 'Retrato de Waldir, desarrollador frontend.',
-      walday:
-        "Walday daily planning application home screen showing the agenda and the day's tasks.",
-      waldayEs: 'Pantalla principal de la aplicación Walday con la agenda y las tareas del día.',
-      walplay:
-        'Walplay entertainment discovery application home screen showing movies and TV shows.',
-      walplayEs: 'Pantalla principal de la aplicación Walplay con películas y series.',
+      home: 'Waldir, frontend developer.',
+      homeEs: 'Waldir, desarrollador frontend.',
+      walday: 'Walday, home screen with the agenda and tasks.',
+      waldayEs: 'Walday, pantalla de inicio con la agenda y las tareas.',
+      walplay: 'Walplay, home screen with movies and TV shows.',
+      walplayEs: 'Walplay, pantalla de inicio con películas y series.',
     },
   },
 } as const;

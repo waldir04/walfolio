@@ -107,7 +107,9 @@ describe('record resolution', () => {
     expect(resolved.description).toBe(en.meta.home.description);
     expect(resolved.canonical).toBe(`${origin}/`);
     expect(resolved.alternates.map((link) => link.hreflang)).toEqual(['en', 'es', 'x-default']);
-    expect(resolved.openGraph).toBeNull();
+    expect(resolved.openGraph).not.toBeNull();
+    expect(resolved.openGraph?.url).toBe(`${origin}/`);
+    expect(resolved.openGraph?.image).toBe(`${origin}/og/home.jpg`);
     expect(resolved.structuredData).toHaveLength(2);
   });
 

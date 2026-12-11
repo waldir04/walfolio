@@ -82,7 +82,21 @@ describe('Open Graph atomicity', () => {
   });
 
   it('suppresses the whole record when alt approval is missing', () => {
-    expect(resolve(pageMetadata.walday, 'en').openGraph).toBeNull();
+    const record = pageMetadata.walday;
+
+    if (record.status !== 'approved' || record.share === null) {
+      throw new Error('Fixture requires an approved share record');
+    }
+
+    const withoutAlt: PageMetadata = {
+      ...record,
+      share: {
+        ...record.share,
+        image: { ...record.share.image, altApprovalReference: null },
+      },
+    };
+
+    expect(resolve(withoutAlt, 'en').openGraph).toBeNull();
   });
 
   it('suppresses the whole record when the share record is missing', () => {

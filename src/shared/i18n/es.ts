@@ -606,12 +606,12 @@ export const es: DeepPartialMessages<typeof en> = {
       title: 'Página no encontrada | Walfolio',
     },
     shareAlt: {
-      home: 'Retrato de Waldir, desarrollador frontend.',
-      homeEs: 'Retrato de Waldir, desarrollador frontend.',
-      walday: 'Pantalla principal de la aplicación Walday con la agenda y las tareas del día.',
-      waldayEs: 'Pantalla principal de la aplicación Walday con la agenda y las tareas del día.',
-      walplay: 'Pantalla principal de la aplicación Walplay con películas y series.',
-      walplayEs: 'Pantalla principal de la aplicación Walplay con películas y series.',
+      home: 'Waldir, desarrollador frontend.',
+      homeEs: 'Waldir, desarrollador frontend.',
+      walday: 'Walday, pantalla de inicio con la agenda y las tareas.',
+      waldayEs: 'Walday, pantalla de inicio con la agenda y las tareas.',
+      walplay: 'Walplay, pantalla de inicio con películas y series.',
+      walplayEs: 'Walplay, pantalla de inicio con películas y series.',
     },
   },
 };

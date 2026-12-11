@@ -4,7 +4,7 @@
 | --- | --- |
 | Status | Implemented (no new owner decision) |
 | Date | 2026-12-11 |
-| Owner | Walfolio owner (approval references SEO-OD-01–SEO-OD-04) |
+| Owner | Walfolio owner (approval references SEO-OD-01–SEO-OD-05) |
 | Related | `specs/021-seo-social-foundation/`; D-010; D-017; D-018; `src/shared/config/site.ts`; `src/shared/seo/` |
 
 ## Context
@@ -54,16 +54,17 @@ changes no product scope, visual design, dependency, route, or hosting configura
    value, on a missing/incorrectly sized share asset, and on a missing per-page/locale alt approval.
    `scripts/check-dist.mjs` adds structural presence checks for the two site files.
 8. **Share assets** — Five committed 1200×630 JPEG derivatives under `public/og/` reuse approved
-   assets per SEO-OD-04. Proposed alt keys are authored in both catalogues but carry no approval
-   reference until the owner records one. The resulting Open Graph suppression is intentional.
+   assets per SEO-OD-04. SEO-OD-05 records the owner's 2026-12-11 approval of the final
+   per-page/locale share-image alt text in both catalogues. Open Graph is emitted only when the
+   image, its dimensions, its alt key and that alt approval are all present.
 
 ## Consequences
 
 - Titles, descriptions, robots, canonical, `hreflang`, Open Graph and JSON-LD all derive from one
   record set; there is no second route or metadata list to drift.
-- `npm run build` includes SEO generation and verification. It fails with a named release blocker
-  while any share-image alt approval is absent; that failure is the intended release gate, not a
-  test to bypass.
+- `npm run build` includes SEO generation and verification. With SEO-OD-05 recorded it passes;
+  withdrawal of any alt approval suppresses the affected Open Graph record and fails the build with
+  a named release blocker. That failure is the intended release gate, not a test to bypass.
 - Withholding a pair makes both locales `noindex`, removes its canonical and Open Graph, and drops
   it from the sitemap without any code change.
 - The semantic audit over all six published documents passes; no visual, token or content change
@@ -79,3 +80,13 @@ changes no product scope, visual design, dependency, route, or hosting configura
   `docs/decisions/D-017-bilingual-urls-and-prerendering.md`,
   `docs/decisions/D-018-home-product-status-and-publication.md`
 - `.specify/memory/constitution.md` Principles IV, VII, X, XI, XII, XIV, XV
+
+## Approval Update (2026-12-11)
+
+The owner approved the final share-image alt text as SEO-OD-05:
+
+- Home: `Waldir, frontend developer.` / `Waldir, desarrollador frontend.`
+- Walday: `Walday, home screen with the agenda and tasks.` /
+  `Walday, pantalla de inicio con la agenda y las tareas.`
+- Walplay: `Walplay, home screen with movies and TV shows.` /
+  `Walplay, pantalla de inicio con películas y series.`

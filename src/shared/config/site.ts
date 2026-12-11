@@ -152,7 +152,7 @@ const shareImage = (input: {
   rights: SHARE_RIGHTS,
   imageApprovalReference: 'SEO-OD-04',
   altKey: input.altKey,
-  altApprovalReference: null,
+  altApprovalReference: 'SEO-OD-05',
 });
 
 const shareFor = (

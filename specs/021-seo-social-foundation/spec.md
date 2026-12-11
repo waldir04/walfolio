@@ -90,7 +90,7 @@ This specification refines those requirements for SEO and sharing; it does not s
 | Prerendered metadata | Title, `lang`, description (when present), and robots are injected | Canonical, `hreflang`, Open Graph, and JSON-LD are not emitted |
 | Structured data | Not present | Must be limited to approved facts |
 
-The homepage is currently marked `index` while its SEO record and share image are still pending. That is a transitional state, not a release state. This specification requires indexable pages to carry fully approved metadata; until approval exists, the release gate must prevent pending metadata from shipping as an indexable page.
+At specification time the homepage was marked `index` while its SEO record and share image were still pending. That was a transitional state, not a release state. The record, share image and alt text are now approved; the release gate still prevents any pending record from shipping as an indexable page.
 
 ## 3. User Scenarios and Testing *(mandatory)*
 
@@ -392,7 +392,7 @@ A screen-reader user or a crawler encounters one clear page heading, ordered sec
 - Copy and share images are owner-approved. SEO titles, descriptions, and share copy may be condensed from the approved visible copy; share images may be 1200×630 crops derived from existing approved assets, with rights recorded from that approval. Engineering does not invent copy or imagery, choose new assets, or infer rights.
 - A pending or unapproved value is represented explicitly as pending and is never rendered as final text, image, domain, or structured-data fact.
 - The existing design tokens, page composition, and approved content are unchanged. No token change is required for this feature.
-- The owner approved the copy source, base URL, product indexability, and share-image reuse on 2026-12-11 (§8). Release still requires the corresponding per-page records and derived share assets to be implemented and validated.
+- The owner approved the copy source, base URL, product indexability, share-image reuse and final alt text on 2026-12-11 (§8). The corresponding per-page records and derived share assets have been implemented and validated; release readiness is recorded in §11.
 - Accessibility validation remains required under D-014; this feature must not regress keyboard, focus, contrast, or semantics. No public conformance claim is made.
 
 ## 8. Owner Decisions (Approval Records)

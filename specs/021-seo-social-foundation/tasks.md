@@ -94,6 +94,9 @@ approved 1200×630 asset; a missing alt approval suppresses the whole record.
 - [x] T016 [P] [US2] Commit five 1200×630 derivatives under `public/og/`: `home.jpg` (locale-neutral crop of `public/images/home/hero-portrait.jpeg`), `walday-en.jpg`/`walday-es.jpg` (from `public/projects/walday/{en,es}/home.png`), `walplay-en.jpg`/`walplay-es.jpg` (from `public/projects/walplay/{en,es}/home.png`); record the source asset per file.
 - [x] T017 [US2] Add `meta.shareAlt.*` alt keys for each page/locale to `src/shared/i18n/en.ts` and `src/shared/i18n/es.ts` (approved Spanish location), and add them to `approvedSpanishStructuralKeys`; these are proposed keys only — do not set an approval reference.
 - [x] T018 [US2] Add the six `share` records to `pageMetadata` in `src/shared/config/site.ts` using the `ShareImageRecord` shape: `src` = `/og/<file>`, `width: 1200`, `height: 630`, `source` = the approved asset path, `rights` = non-empty statement derived from `SEO-OD-04`, `imageApprovalReference: 'SEO-OD-04'`, `altKey` = the new key, `altApprovalReference: null` (depends on T013, T017).
+  > **Follow-up (2026-12-11):** T018 initially recorded `altApprovalReference: null`. The owner
+  > subsequently approved the final per-page/locale alt text as SEO-OD-05; all six share records now
+  > cite that reference and Open Graph is emitted.
 - [x] T019 [P] [US2] Implement a dependency-free JPEG/PNG dimension reader in `src/shared/seo/model/imageDimensions.ts` (read SOF0/SOF2 markers for JPEG, IHDR for PNG) returning `{ width, height } | null`; it is imported only by `scripts/verify-seo.ts`, never by the client barrel.
 - [x] T020 [US2] Extend `scripts/verify-seo.ts` to read each `share.image.src` from `public/og/`, assert it exists, parses as JPEG/PNG, and reports exactly `1200×630`; assert any missing `altApprovalReference` is reported as a named release blocker (not a crash).
 - [x] T021 [US2] Make the resolver suppress Open Graph atomically in `src/shared/seo/model/resolvePageSeo.ts` and the applier remove stale `og:*` tags in `src/shared/seo/ui/documentHead.ts` when the record is not emittable.
@@ -259,6 +262,5 @@ Task: "Implement src/shared/seo/model/imageDimensions.ts JPEG/PNG header parser"
 
 - `[P]` = different files and no dependency on an incomplete task.
 - Every record decision stays derived; never reintroduce a stored `robots` field or a second URL list.
-- Per-page/locale share-image alt approval remains an owner input: the implementation is complete
-  while `altApprovalReference` is null, but the release gate must report the blocker. Never
-  self-approve alt text to make the build pass.
+- Per-page/locale share-image alt approval is recorded as SEO-OD-05; withdrawing it re-blocks the
+  release and reports the affected records. Never self-approve alt text to make the build pass.

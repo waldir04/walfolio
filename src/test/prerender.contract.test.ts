@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { injectPrerenderedHtml, prerenderPages, publishedTargets } from '../../scripts/prerender';
 import { renderPageForPath } from '@/prerender/renderPage';
+import type { ResolvedPageSeo } from '@/shared/seo';
 
 const shell = `<!doctype html>
 <html lang="en">
@@ -14,6 +15,20 @@ const shell = `<!doctype html>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>`;
+
+const origin = 'https://walfolio.example.test';
+
+const seoFixture = (overrides: Partial<ResolvedPageSeo> = {}): ResolvedPageSeo => ({
+  lang: 'en',
+  title: 'Walfolio',
+  description: 'Description',
+  robots: 'noindex',
+  canonical: null,
+  alternates: [],
+  openGraph: null,
+  structuredData: [],
+  ...overrides,
+});
 
 describe('prerendered published pages', () => {
   it('renders Spanish home content with the Spanish catalogue', () => {
@@ -57,26 +72,53 @@ describe('prerendered published pages', () => {
     ]);
   });
 
-  it('keeps unpublished product metadata without canonical or hreflang links', () => {
-    const html = renderPageForPath('walday', 'en');
-
-    expect(html).not.toContain('rel="canonical"');
-    expect(html).not.toContain('hreflang');
-  });
-
   it('injects lang, title, robots, description, and markup without duplicate tags', () => {
-    const output = injectPrerenderedHtml(shell, '<h1>Walday</h1>', {
-      lang: 'es',
-      title: 'Walday — prueba',
-      description: 'Descripción de prueba',
-      robots: 'noindex',
-    });
+    const output = injectPrerenderedHtml(
+      shell,
+      '<h1>Walday</h1>',
+      seoFixture({
+        lang: 'es',
+        title: 'Walday — prueba',
+        description: 'Descripción de prueba',
+      }),
+    );
 
     expect(output).toContain('<html lang="es">');
     expect(output).toContain('<title>Walday — prueba</title>');
     expect(output).toContain('<div id="root" data-prerendered="true"><h1>Walday</h1></div>');
     expect(output.match(/name="robots"/g)).toHaveLength(1);
     expect(output.match(/name="description"/g)).toHaveLength(1);
+  });
+
+  it('injects canonical, alternates and JSON-LD once for an indexable page', () => {
+    const output = injectPrerenderedHtml(
+      shell,
+      '<main>Home</main>',
+      seoFixture({
+        robots: 'index',
+        canonical: `${origin}/`,
+        alternates: [
+          { hreflang: 'en', href: `${origin}/` },
+          { hreflang: 'es', href: `${origin}/es/` },
+          { hreflang: 'x-default', href: `${origin}/` },
+        ],
+        structuredData: [
+          {
+            '@context': 'https://schema.org',
+            '@type': 'WebSite',
+            name: 'Walfolio',
+            url: `${origin}/`,
+            inLanguage: 'en',
+          },
+        ],
+      }),
+    );
+
+    expect(output.match(/name="robots"/g)).toHaveLength(1);
+    expect(output).toContain('content="index, follow"');
+    expect(output.match(/rel="canonical"/g)).toHaveLength(1);
+    expect(output.match(/rel="alternate"/g)).toHaveLength(3);
+    expect(output.match(/application\/ld\+json/g)).toHaveLength(1);
   });
 
   it('preserves pre-existing favicon and theme-color tags without duplicating them', () => {
@@ -89,12 +131,7 @@ describe('prerendered published pages', () => {
       ].join('\n    '),
     );
 
-    const output = injectPrerenderedHtml(faviconShell, '<h1>Walday</h1>', {
-      lang: 'en',
-      title: 'Walday',
-      description: null,
-      robots: 'index',
-    });
+    const output = injectPrerenderedHtml(faviconShell, '<h1>Walday</h1>', seoFixture());
 
     expect(output.match(/rel="icon"/g)).toHaveLength(1);
     expect(output).toContain('<link rel="icon" href="/logo.svg" type="image/svg+xml" />');
@@ -115,12 +152,13 @@ describe('prerendered published pages', () => {
       },
       render: (target) => Promise.resolve(`<main>${target.pairId}:${target.locale}</main>`),
       metadata: (target) =>
-        Promise.resolve({
-          lang: target.locale,
-          title: `Title ${target.pairId}`,
-          description: null,
-          robots: target.pairId === 'home' ? 'index' : 'noindex',
-        }),
+        Promise.resolve(
+          seoFixture({
+            lang: target.locale,
+            title: `Title ${target.pairId}`,
+            robots: target.pairId === 'home' ? 'index' : 'noindex',
+          }),
+        ),
     });
 
     expect(written).toHaveLength(publishedTargets.length);
@@ -148,7 +186,7 @@ describe('prerendered Walplay detail pages', () => {
     expect(spanish.match(/data-gallery-image=/g)).toHaveLength(7);
   });
 
-  it('keeps metadata pending while linking the published Walday sibling', () => {
+  it('keeps the rendered body free of head metadata', () => {
     const english = renderPageForPath('walplay', 'en');
     const spanish = renderPageForPath('walplay', 'es');
 

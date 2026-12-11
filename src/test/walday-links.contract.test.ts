@@ -36,7 +36,7 @@ describe('Walday project links and publication contract', () => {
     });
   });
 
-  it('publishes Walday while the metadata readiness gate remains open', () => {
+  it('keeps approved metadata while the readiness aggregate stays gated by content records', () => {
     const publishable = derivePublication({
       product: getProduct('walday'),
       content: productContent.walday,
@@ -48,7 +48,8 @@ describe('Walday project links and publication contract', () => {
       ownerSignOff: true,
     });
 
-    expect(productContent.walday.metadata.status).toBe('pending');
+    expect(productContent.walday.metadata.status).toBe('approved');
+    expect(productContent.walday.metadata.approvalReference).toBe('SEO-OD-01');
     expect(getProduct('walday').approval.status).toBe('approved');
     expect(getProduct('walday').approval.approvalReference).toBe('D-018');
     expect(publishable).toBe(false);

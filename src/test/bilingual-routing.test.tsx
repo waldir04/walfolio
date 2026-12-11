@@ -6,13 +6,14 @@ import { LanguageSwitcher } from '@/features/language-switcher';
 import { LocaleProvider } from '@/shared/i18n/locale';
 import { resolveMessages } from '@/shared/i18n/es';
 import {
-  applyDocumentMetadata,
   getUrlPair,
   languageLinksFor,
   localeFromPath,
   pageMetadata,
   pathForLocale,
+  siteOrigin,
 } from '@/shared/config/site';
+import { applyDocumentHead, resolvePageSeo } from '@/shared/seo';
 
 beforeEach(() => {
   document.head.innerHTML = '';
@@ -93,8 +94,15 @@ describe('language selector as a link', () => {
 });
 
 describe('locale metadata follows the URL', () => {
-  it('sets the Spanish language and pending product metadata', () => {
-    applyDocumentMetadata('es', resolveMessages('es'), pageMetadata.waldayEs);
+  it('sets the Spanish language and pending not-found metadata', () => {
+    applyDocumentHead(
+      resolvePageSeo({
+        record: pageMetadata.notFoundEs,
+        locale: 'es',
+        messages: resolveMessages('es'),
+        origin: siteOrigin.baseUrl,
+      }),
+    );
 
     expect(document.documentElement.lang).toBe('es');
     expect(document.head.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe(

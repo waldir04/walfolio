@@ -1,33 +1,39 @@
-import {
-  getMessage,
-  type Locale,
-  type Messages,
-  type TranslationKey,
-} from '@/shared/i18n/messages';
+import type { Locale, TranslationKey } from '@/shared/i18n/messages';
 
 /**
- * Site configuration and per-page metadata.
+ * Site configuration and authoritative per-page metadata records.
  *
- * Metadata is authored as translation keys so it follows the active locale. No base URL is
- * approved (OQ-24), so canonical and `hreflang` links are never emitted, and no placeholder domain
- * is shipped. Description and share metadata stay pending until the owner approves copy
- * (OQ-15/OQ-23); unpublished product pages carry `noindex`.
+ * Metadata is authored as translation keys so it follows the active locale. The approved origin
+ * (SEO-OD-02) is the only source of absolute URLs. Indexability is derived from these records and
+ * the indexability approvals; the record never stores a `robots` directive. Publication copy is
+ * approved under SEO-OD-01 and indexability under SEO-OD-03.
  */
 
 export type MetadataStatus = 'pending' | 'approved';
 
 export type RobotsDirective = 'index' | 'noindex';
 
+export type ShareImageRecord = {
+  readonly src: string;
+  readonly width: 1200;
+  readonly height: 630;
+  readonly source: string;
+  readonly rights: string;
+  readonly imageApprovalReference: string;
+  readonly altKey: TranslationKey | null;
+  readonly altApprovalReference: string | null;
+};
+
 export type PageMetadataShare = {
   readonly titleKey: TranslationKey;
   readonly descriptionKey: TranslationKey;
-  readonly image: string | null;
+  readonly image: ShareImageRecord;
 };
 
 type PageMetadataBase = {
+  readonly pairId: UrlPairId;
   readonly titleKey: TranslationKey;
   readonly path: string;
-  readonly robots: RobotsDirective;
 };
 
 export type PendingPageMetadata = PageMetadataBase & {
@@ -35,7 +41,6 @@ export type PendingPageMetadata = PageMetadataBase & {
   readonly descriptionKey: null;
   readonly share: null;
   readonly approvalReference: null;
-  readonly robots: 'noindex' | 'index';
 };
 
 export type ApprovedPageMetadata = PageMetadataBase & {
@@ -99,21 +104,6 @@ export const getUrlPair = (id: UrlPairId): UrlPair => urlPairs[id];
 export const getUrlPairByPath = (path: string): UrlPair | null =>
   Object.values(urlPairs).find((pair) => pair.enPath === path || pair.esPath === path) ?? null;
 
-const buildPairAlternates = (baseUrl: string | null, pair: UrlPair): readonly AlternateLink[] => {
-  const english = buildCanonicalLink(baseUrl, pair.enPath);
-  const spanish = buildCanonicalLink(baseUrl, pair.esPath);
-
-  if (english === null || spanish === null) {
-    return [];
-  }
-
-  return [
-    { hreflang: 'en', href: english },
-    { hreflang: 'es', href: spanish },
-    { hreflang: 'x-default', href: english },
-  ];
-};
-
 /** The URL, not storage, determines the locale. */
 export const localeFromPath = (path: string): Locale =>
   path === '/es' || path.startsWith('/es/') ? 'es' : 'en';
@@ -133,25 +123,160 @@ export type PageKey =
 
 export type PageMetadataRecord = Readonly<Record<PageKey, PageMetadata>>;
 
-const pendingMetadata = (path: string, robots: RobotsDirective): PendingPageMetadata => ({
-  titleKey: 'meta.title',
+const pendingMetadata = (
+  pairId: UrlPairId,
+  path: string,
+  titleKey: TranslationKey,
+): PendingPageMetadata => ({
+  pairId,
+  titleKey,
   descriptionKey: null,
   share: null,
   status: 'pending',
   approvalReference: null,
   path,
-  robots,
 });
 
+const SHARE_RIGHTS =
+  'Owner-provided Walfolio asset; approved for Walfolio social sharing under SEO-OD-04.';
+
+const shareImage = (input: {
+  readonly src: string;
+  readonly source: string;
+  readonly altKey: TranslationKey;
+}): ShareImageRecord => ({
+  src: input.src,
+  width: 1200,
+  height: 630,
+  source: input.source,
+  rights: SHARE_RIGHTS,
+  imageApprovalReference: 'SEO-OD-04',
+  altKey: input.altKey,
+  altApprovalReference: 'SEO-OD-05',
+});
+
+const shareFor = (
+  titleKey: TranslationKey,
+  descriptionKey: TranslationKey,
+  image: ShareImageRecord,
+): PageMetadataShare => ({ titleKey, descriptionKey, image });
+
 export const pageMetadata: PageMetadataRecord = {
-  home: pendingMetadata('/', 'index'),
-  homeEs: pendingMetadata('/es/', 'index'),
-  walday: pendingMetadata('/products/walday', 'noindex'),
-  waldayEs: pendingMetadata('/es/products/walday', 'noindex'),
-  walplay: pendingMetadata('/products/walplay', 'noindex'),
-  walplayEs: pendingMetadata('/es/products/walplay', 'noindex'),
-  notFound: pendingMetadata('/404.html', 'noindex'),
-  notFoundEs: pendingMetadata('/es/404.html', 'noindex'),
+  home: {
+    pairId: 'home',
+    path: '/',
+    status: 'approved',
+    titleKey: 'meta.home.title',
+    descriptionKey: 'meta.home.description',
+    share: shareFor(
+      'meta.home.title',
+      'meta.home.description',
+      shareImage({
+        src: '/og/home.jpg',
+        source: '/images/home/hero-portrait.jpeg',
+        altKey: 'meta.shareAlt.home',
+      }),
+    ),
+    approvalReference: 'SEO-OD-01',
+  },
+  homeEs: {
+    pairId: 'home',
+    path: '/es/',
+    status: 'approved',
+    titleKey: 'meta.home.title',
+    descriptionKey: 'meta.home.description',
+    share: shareFor(
+      'meta.home.title',
+      'meta.home.description',
+      shareImage({
+        src: '/og/home.jpg',
+        source: '/images/home/hero-portrait.jpeg',
+        altKey: 'meta.shareAlt.homeEs',
+      }),
+    ),
+    approvalReference: 'SEO-OD-01',
+  },
+  walday: {
+    pairId: 'walday',
+    path: '/products/walday',
+    status: 'approved',
+    titleKey: 'meta.walday.title',
+    descriptionKey: 'meta.walday.description',
+    share: shareFor(
+      'meta.walday.title',
+      'meta.walday.description',
+      shareImage({
+        src: '/og/walday-en.jpg',
+        source: '/projects/walday/en/home.png',
+        altKey: 'meta.shareAlt.walday',
+      }),
+    ),
+    approvalReference: 'SEO-OD-01',
+  },
+  waldayEs: {
+    pairId: 'walday',
+    path: '/es/products/walday',
+    status: 'approved',
+    titleKey: 'meta.walday.title',
+    descriptionKey: 'meta.walday.description',
+    share: shareFor(
+      'meta.walday.title',
+      'meta.walday.description',
+      shareImage({
+        src: '/og/walday-es.jpg',
+        source: '/projects/walday/es/home.png',
+        altKey: 'meta.shareAlt.waldayEs',
+      }),
+    ),
+    approvalReference: 'SEO-OD-01',
+  },
+  walplay: {
+    pairId: 'walplay',
+    path: '/products/walplay',
+    status: 'approved',
+    titleKey: 'meta.walplay.title',
+    descriptionKey: 'meta.walplay.description',
+    share: shareFor(
+      'meta.walplay.title',
+      'meta.walplay.description',
+      shareImage({
+        src: '/og/walplay-en.jpg',
+        source: '/projects/walplay/en/home.png',
+        altKey: 'meta.shareAlt.walplay',
+      }),
+    ),
+    approvalReference: 'SEO-OD-01',
+  },
+  walplayEs: {
+    pairId: 'walplay',
+    path: '/es/products/walplay',
+    status: 'approved',
+    titleKey: 'meta.walplay.title',
+    descriptionKey: 'meta.walplay.description',
+    share: shareFor(
+      'meta.walplay.title',
+      'meta.walplay.description',
+      shareImage({
+        src: '/og/walplay-es.jpg',
+        source: '/projects/walplay/es/home.png',
+        altKey: 'meta.shareAlt.walplayEs',
+      }),
+    ),
+    approvalReference: 'SEO-OD-01',
+  },
+  notFound: pendingMetadata('notFound', '/404.html', 'meta.notFound.title'),
+  notFoundEs: pendingMetadata('notFound', '/es/404.html', 'meta.notFound.title'),
+};
+
+export type SiteOrigin = {
+  readonly baseUrl: string | null;
+  readonly approvalReference: string | null;
+};
+
+/** The approved absolute origin (SEO-OD-02), stored without a trailing slash. */
+export const siteOrigin: SiteOrigin = {
+  baseUrl: 'https://walfolio.waldir04.workers.dev',
+  approvalReference: 'SEO-OD-02',
 };
 
 export type SiteConfig = {
@@ -161,7 +286,7 @@ export type SiteConfig = {
 
 export const siteConfig: SiteConfig = {
   locale: 'en',
-  baseUrl: null,
+  baseUrl: siteOrigin.baseUrl,
 };
 
 export type AlternateLanguage = 'en' | 'es' | 'x-default';
@@ -171,13 +296,21 @@ export type AlternateLink = {
   readonly href: string;
 };
 
-/**
- * An owner-approved distinct-Spanish-URL strategy. Until this exists, no `hreflang` is emitted and
- * the in-memory locale toggle must not construct a `/es` path.
- */
-export type SpanishUrlStrategy = {
-  readonly esPath: string;
-} | null;
+export type IndexablePairId = 'home' | 'walday' | 'walplay' | 'notFound';
+
+export type IndexabilityApproval = {
+  readonly approved: boolean;
+  readonly approvalReference: string | null;
+};
+
+/** Explicit owner indexability approval (SEO-OD-03) for published pairs only. */
+export const indexabilityApprovals: Readonly<
+  Record<Exclude<IndexablePairId, 'notFound'>, IndexabilityApproval>
+> = {
+  home: { approved: true, approvalReference: 'SEO-OD-03' },
+  walday: { approved: true, approvalReference: 'SEO-OD-03' },
+  walplay: { approved: true, approvalReference: 'SEO-OD-03' },
+};
 
 const stripTrailingSlash = (value: string): string => value.replace(/\/$/, '');
 
@@ -188,199 +321,4 @@ export const buildCanonicalLink = (baseUrl: string | null, path: string): string
   }
 
   return `${stripTrailingSlash(baseUrl)}${path === '/' ? '/' : path}`;
-};
-
-/**
- * Language alternates require an approved base URL and an approved distinct-Spanish-URL strategy.
- * The active locale is never used to invent a URL.
- */
-export const buildLanguageAlternates = (
-  baseUrl: string | null,
-  path: string,
-  strategy: SpanishUrlStrategy,
-): readonly AlternateLink[] => {
-  if (baseUrl === null || strategy === null) {
-    return [];
-  }
-
-  const english = buildCanonicalLink(baseUrl, path);
-
-  if (english === null) {
-    return [];
-  }
-
-  return [
-    { hreflang: 'en', href: english },
-    { hreflang: 'es', href: `${stripTrailingSlash(baseUrl)}${strategy.esPath}` },
-    { hreflang: 'x-default', href: english },
-  ];
-};
-
-export type ResolvedShareMetadata = {
-  readonly title: string;
-  readonly description: string;
-  readonly image: string | null;
-};
-
-export type ResolvedPageMetadata = {
-  readonly title: string;
-  readonly description: string | null;
-  readonly share: ResolvedShareMetadata | null;
-  readonly robots: RobotsDirective;
-  readonly path: string;
-};
-
-/** Resolves a page metadata record through the active catalogue. */
-export const resolvePageMetadata = (
-  metadata: PageMetadata,
-  messages: Messages,
-): ResolvedPageMetadata => ({
-  title: getMessage(messages, metadata.titleKey),
-  description:
-    metadata.status === 'approved' ? getMessage(messages, metadata.descriptionKey) : null,
-  share:
-    metadata.status === 'approved' && metadata.share !== null
-      ? {
-          title: getMessage(messages, metadata.share.titleKey),
-          description: getMessage(messages, metadata.share.descriptionKey),
-          image: metadata.share.image,
-        }
-      : null,
-  robots: metadata.robots,
-  path: metadata.path,
-});
-
-export type DocumentMetadata = {
-  readonly lang: Locale;
-  readonly title: string;
-  readonly description: string | null;
-};
-
-const removeIfPresent = (element: Element | null): void => {
-  if (element) {
-    element.remove();
-  }
-};
-
-const removeAll = (selector: string): void => {
-  for (const element of Array.from(document.head.querySelectorAll(selector))) {
-    element.remove();
-  }
-};
-
-const setMetaContent = (name: string, content: string): void => {
-  const existing = document.head.querySelector(`meta[name="${name}"]`);
-
-  if (existing) {
-    existing.setAttribute('content', content);
-    return;
-  }
-
-  const meta = document.createElement('meta');
-  meta.setAttribute('name', name);
-  meta.setAttribute('content', content);
-  document.head.append(meta);
-};
-
-const setPropertyContent = (property: string, content: string): void => {
-  const existing = document.head.querySelector(`meta[property="${property}"]`);
-
-  if (existing) {
-    existing.setAttribute('content', content);
-    return;
-  }
-
-  const meta = document.createElement('meta');
-  meta.setAttribute('property', property);
-  meta.setAttribute('content', content);
-  document.head.append(meta);
-};
-
-const applyRobots = (robots: RobotsDirective): void => {
-  if (robots === 'noindex') {
-    setMetaContent('robots', 'noindex');
-    return;
-  }
-
-  removeIfPresent(document.head.querySelector('meta[name="robots"]'));
-};
-
-const applyCanonical = (href: string | null): void => {
-  removeAll('link[rel="canonical"]');
-
-  if (href === null) {
-    return;
-  }
-
-  const link = document.createElement('link');
-  link.setAttribute('rel', 'canonical');
-  link.setAttribute('href', href);
-  document.head.append(link);
-};
-
-const applyAlternates = (alternates: readonly AlternateLink[]): void => {
-  removeAll('link[rel="alternate"][hreflang]');
-
-  for (const alternate of alternates) {
-    const link = document.createElement('link');
-    link.setAttribute('rel', 'alternate');
-    link.setAttribute('hreflang', alternate.hreflang);
-    link.setAttribute('href', alternate.href);
-    document.head.append(link);
-  }
-};
-
-export type DocumentMetadataOptions = {
-  readonly baseUrl?: string | null;
-  readonly spanishUrlStrategy?: SpanishUrlStrategy;
-};
-
-/**
- * Applies the active page and locale to the document head. Canonical and `hreflang` follow the
- * approved base-URL and distinct-Spanish-URL guards; the locale toggle never dictates a URL.
- */
-export const applyDocumentMetadata = (
-  locale: Locale,
-  messages: Messages,
-  metadata: PageMetadata = pageMetadata.home,
-  options: DocumentMetadataOptions = {},
-): DocumentMetadata => {
-  document.documentElement.lang = locale;
-
-  const resolved = resolvePageMetadata(metadata, messages);
-  document.title = resolved.title;
-
-  if (resolved.description !== null) {
-    setMetaContent('description', resolved.description);
-  } else {
-    removeIfPresent(document.head.querySelector('meta[name="description"]'));
-  }
-
-  if (resolved.share !== null) {
-    setPropertyContent('og:title', resolved.share.title);
-    setPropertyContent('og:description', resolved.share.description);
-
-    if (resolved.share.image !== null) {
-      setPropertyContent('og:image', resolved.share.image);
-    }
-  } else {
-    removeAll('meta[property^="og:"]');
-  }
-
-  applyRobots(resolved.robots);
-
-  const baseUrl = options.baseUrl === undefined ? siteConfig.baseUrl : options.baseUrl;
-  const strategy = options.spanishUrlStrategy ?? null;
-  const pair = getUrlPairByPath(resolved.path);
-
-  applyCanonical(buildCanonicalLink(baseUrl, resolved.path));
-  applyAlternates(
-    strategy === null
-      ? []
-      : pair === null
-        ? buildLanguageAlternates(baseUrl, resolved.path, strategy)
-        : buildPairAlternates(baseUrl, pair),
-  );
-
-  return { lang: locale, title: resolved.title, description: resolved.description };
 };

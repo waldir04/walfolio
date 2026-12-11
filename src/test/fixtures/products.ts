@@ -205,17 +205,13 @@ const waldayContent: ProductDetailContent = {
   gallerySequences: [],
   galleryPresentation: 'fit',
   metadata: {
+    pairId: 'walday',
     titleKey: 'meta.title',
     descriptionKey: 'product.overviewHeading',
-    share: {
-      titleKey: 'meta.title',
-      descriptionKey: 'product.overviewHeading',
-      image: null,
-    },
+    share: null,
     status: 'approved',
     approvalReference: 'WLD-12',
     path: '/products/walday',
-    robots: 'noindex',
   },
   approval: approved('WLD-10'),
 };
@@ -310,17 +306,13 @@ const walplayContent: ProductDetailContent = {
   ],
   galleryPresentation: 'fit',
   metadata: {
+    pairId: 'walplay',
     titleKey: 'meta.title',
     descriptionKey: 'product.overviewHeading',
-    share: {
-      titleKey: 'meta.title',
-      descriptionKey: 'product.overviewHeading',
-      image: null,
-    },
+    share: null,
     status: 'approved',
     approvalReference: 'WLP-12',
     path: '/products/walplay',
-    robots: 'noindex',
   },
   approval: approved('WLP-10'),
 };

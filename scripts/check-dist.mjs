@@ -28,6 +28,12 @@ if (!existsSync(join(dist, 'logo.svg'))) {
   failures.push('missing favicon asset dist/logo.svg');
 }
 
+for (const siteFile of ['robots.txt', 'sitemap.xml']) {
+  if (!existsSync(join(dist, siteFile))) {
+    failures.push(`missing generated SEO site file dist/${siteFile}`);
+  }
+}
+
 const approvedIcon =
   /<link\b(?=[^>]*\brel="icon")(?=[^>]*\bhref="\/logo\.svg")(?=[^>]*\btype="image\/svg\+xml")[^>]*>/i;
 const approvedThemeColor =

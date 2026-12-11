@@ -21,16 +21,21 @@ npm run dev
 
 ## Canonical scripts
 
-| Script                 | Command                     | Purpose                                      |
-| ---------------------- | --------------------------- | -------------------------------------------- |
-| `npm run lint`         | `eslint . --max-warnings 0` | Zero errors and zero warnings                |
-| `npm run format:check` | `prettier --check .`        | Formatting gate                              |
-| `npm run typecheck`    | `tsc -b --pretty false`     | Strict, no-emit project build                |
-| `npm run test`         | `vitest run --coverage`     | Tests, console/rejection guard, 80% coverage |
-| `npm run build`        | `vite build`                | Production build to `dist/`                  |
+| Script                 | Command                                                                                                | Purpose                                                      |
+| ---------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------ |
+| `npm run lint`         | `eslint . --max-warnings 0`                                                                            | Zero errors and zero warnings                                |
+| `npm run format:check` | `prettier --check .`                                                                                   | Formatting gate                                              |
+| `npm run typecheck`    | `tsc -b --pretty false`                                                                                | Strict, no-emit project build                                |
+| `npm run test`         | `vitest run --coverage`                                                                                | Tests, console/rejection guard, 80% coverage                 |
+| `npm run build`        | `vite build && node scripts/prerender.ts && node scripts/verify-seo.ts && node scripts/check-dist.mjs` | Prerender, SEO verification, and production build to `dist/` |
 
 `npm run dev` runs the local development server. These five canonical scripts are the same ones CI
 runs after `npm ci`.
+
+The build prerenders the six published documents, generates `robots.txt` and `sitemap.xml`, verifies
+the approved SEO records and artifacts, and checks the output structure. The SEO gate fails with a
+named release blocker when a record is pending or duplicated, a share asset is missing or not
+1200×630, or a per-page/locale share-image alt approval is absent.
 
 ## Git hooks
 

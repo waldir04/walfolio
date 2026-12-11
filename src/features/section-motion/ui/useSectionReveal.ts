@@ -6,6 +6,7 @@ import {
   MOTION_REVEAL_SCALE_START,
   MOTION_REVEAL_THRESHOLD,
 } from '../model/motionConstants';
+import { revealAmount } from '../model/revealAmount';
 import { decideReveal } from '../model/revealDecision';
 import type { RevealSectionKey, RevealState } from '../model/motionTypes';
 
@@ -45,7 +46,8 @@ export const useSectionReveal = ({
 }: UseSectionRevealOptions): UseSectionRevealResult => {
   const ref = useRef<HTMLDivElement>(null);
   const { activeHash, prefersReducedMotion, historyRestore, enabled } = useSectionMotion();
-  const inView = useInView(ref, { once: true, amount: MOTION_REVEAL_THRESHOLD });
+  const [amount, setAmount] = useState<number>(MOTION_REVEAL_THRESHOLD);
+  const inView = useInView(ref, { once: true, amount });
   const completedRef = useRef(false);
   const [armed, setArmed] = useState(false);
   const [instant, setInstant] = useState(instantProp);
@@ -90,6 +92,12 @@ export const useSectionReveal = ({
     const target = targetId === '' ? null : document.getElementById(targetId);
     const rect = element.getBoundingClientRect();
     const targetTop = target === null ? 0 : target.getBoundingClientRect().top;
+
+    setAmount(
+      typeof window === 'undefined'
+        ? MOTION_REVEAL_THRESHOLD
+        : revealAmount(rect.height, window.innerHeight),
+    );
 
     const decision = decideReveal({
       trigger: 'scroll',

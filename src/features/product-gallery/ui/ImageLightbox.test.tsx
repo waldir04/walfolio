@@ -397,6 +397,29 @@ describe('ImageLightbox', () => {
   });
 });
 
+describe('ImageLightbox without an alt-derived title', () => {
+  const expectNoAltTitle = (): void => {
+    expect(screen.queryByText('Screenshot one')).toBeNull();
+    expect(screen.getByRole('img', { name: 'Screenshot one' })).toBeInTheDocument();
+    expect(screen.getAllByText('Screenshot 1 / 3').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText('Caption one')).toBeInTheDocument();
+  };
+
+  it('omits the title in fit mode while keeping the image name, position, and caption', () => {
+    renderWithProviders(<Harness />);
+    fireEvent.click(screen.getByRole('button', { name: 'Open viewer' }));
+
+    expectNoAltTitle();
+  });
+
+  it('omits the title in width-scroll-zoom mode while keeping the image name, position, and caption', () => {
+    renderWithProviders(<ScrollHarness />);
+    fireEvent.click(screen.getByRole('button', { name: 'Open scroll viewer' }));
+
+    expectNoAltTitle();
+  });
+});
+
 describe('ImageLightbox open fade', () => {
   it('marks the existing layout as the fade target without inserting a wrapper', () => {
     renderWithProviders(<Harness />);

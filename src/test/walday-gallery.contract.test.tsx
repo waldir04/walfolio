@@ -107,23 +107,25 @@ describe('Walday production gallery contract', () => {
 
     const dialog = screen.getByRole('dialog', { name: 'Enlarged screenshot' });
     const firstImage = within(dialog).getByRole('img');
+    const englishAlt = firstImage.getAttribute('alt') ?? '';
 
     expect(firstImage.getAttribute('src')).toBe('/projects/walday/en/settings.png');
+    expect(englishAlt.trim()).not.toBe('');
+    expect(screen.queryByText(englishAlt)).toBeNull();
+    expect(dialog).toHaveAttribute('data-lightbox-presentation', 'width-scroll-zoom');
     expect(within(dialog).getAllByText('Screenshot 4 / 4').length).toBeGreaterThanOrEqual(2);
     expect(document.body.style.overflow).toBe('hidden');
 
     fireEvent.click(screen.getByRole('button', { name: 'Switch locale' }));
 
-    const spanish = within(screen.getByRole('dialog', { name: 'Captura ampliada' })).getByRole(
-      'img',
-    );
+    const spanishDialog = screen.getByRole('dialog', { name: 'Captura ampliada' });
+    const spanish = within(spanishDialog).getByRole('img');
+    const spanishAlt = spanish.getAttribute('alt') ?? '';
 
     expect(spanish.getAttribute('src')).toBe('/projects/walday/es/settings.png');
-    expect(spanish.getAttribute('alt')).toContain('Pantalla de configuración');
-    expect(
-      within(screen.getByRole('dialog', { name: 'Captura ampliada' })).getAllByText('Captura 4 / 4')
-        .length,
-    ).toBeGreaterThanOrEqual(2);
+    expect(spanishAlt).toContain('Pantalla de configuración');
+    expect(screen.queryByText(spanishAlt)).toBeNull();
+    expect(within(spanishDialog).getAllByText('Captura 4 / 4').length).toBeGreaterThanOrEqual(2);
     expect(document.body.style.overflow).toBe('hidden');
 
     Object.defineProperty(window, 'scrollY', { configurable: true, value: 640 });

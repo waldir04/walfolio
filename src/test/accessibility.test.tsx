@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { App } from '@/app/App';
@@ -338,10 +338,20 @@ describe('gallery and preview accessibility', () => {
 
     fireEvent.click(opener);
 
+    const caption =
+      opener.closest('figure')?.querySelector('figcaption')?.textContent?.trim() ?? '';
     const dialog = screen.getByRole('dialog', { name: 'Enlarged screenshot' });
     const results = await runAxe(dialog);
+    const image = within(dialog).getByRole('img');
+    const altValue = image.getAttribute('alt') ?? '';
 
     expect(results.violations).toEqual([]);
+    expect(dialog).toHaveAccessibleName('Enlarged screenshot');
+    expect(altValue.trim()).not.toBe('');
+    expect(within(dialog).queryByText(altValue)).toBeNull();
+    expect(within(dialog).getAllByText(/^Screenshot \d+ \/ \d+$/).length).toBeGreaterThanOrEqual(1);
+    expect(caption).not.toBe('');
+    expect(within(dialog).getByText(caption)).toBeInTheDocument();
   });
 
   it.each([

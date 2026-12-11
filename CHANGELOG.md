@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.1](https://github.com/waldir04/walfolio/compare/v1.1.0...v1.1.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* **deploy:** accept assets-only Worker 204 response ([#57](https://github.com/waldir04/walfolio/issues/57)) ([ae7f5c9](https://github.com/waldir04/walfolio/commit/ae7f5c9977d725a9d277860abe766da0a2c4c7f9))
+* **deploy:** accept assets-only Worker 204 response ([#57](https://github.com/waldir04/walfolio/issues/57)) ([d5181d4](https://github.com/waldir04/walfolio/commit/d5181d4f9286e5fded6d0fdba8e4348f55bd4883))
+
 ## [1.1.0](https://github.com/waldir04/walfolio/compare/v1.0.0...v1.1.0) (2026-12-11)
 
 

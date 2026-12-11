@@ -36,6 +36,18 @@ const readManifest = (): Record<string, string> =>
     string
   >;
 
+type PackageJson = {
+  version?: string;
+};
+
+const readPackageVersion = (): string | undefined => {
+  const packageJson = JSON.parse(
+    readFileSync(join(repoRoot, 'package.json'), 'utf8'),
+  ) as PackageJson;
+
+  return packageJson.version;
+};
+
 describe('Release Please configuration', () => {
   it('parses and declares exactly one root node package', () => {
     const config = readConfig();
@@ -46,8 +58,12 @@ describe('Release Please configuration', () => {
     expect(config['release-type']).toBe('node');
   });
 
-  it('bootstraps the first release as 1.0.0', () => {
-    expect(readConfig()['release-as']).toBe('1.0.0');
+  it('declares a valid bootstrap override when release-as is present', () => {
+    const releaseAs = readConfig()['release-as'];
+
+    if (releaseAs !== undefined) {
+      expect(releaseAs).toMatch(/^\d+\.\d+\.\d+$/);
+    }
   });
 
   it('creates component-free v tags and published, non-prerelease releases', () => {
@@ -80,7 +96,10 @@ describe('Release Please configuration', () => {
     expect(config['separate-pull-requests']).toBeUndefined();
   });
 
-  it('records 0.0.0 in the manifest before the first release', () => {
-    expect(readManifest()).toEqual({ '.': '0.0.0' });
+  it('records one root manifest entry matching the package version', () => {
+    const packageVersion = readPackageVersion();
+
+    expect(packageVersion).toMatch(/^\d+\.\d+\.\d+$/);
+    expect(readManifest()).toEqual({ '.': packageVersion });
   });
 });

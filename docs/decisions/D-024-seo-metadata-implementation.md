@@ -21,8 +21,9 @@ share-image alt approval was kept as a separate owner input and was subsequently
 SEO-OD-05 on 2026-12-11 (see Approval Update).
 
 This record documents how those decisions are implemented. No product scope, visual design,
-dependency, route, or hosting configuration changes. Spec 021's planning directory was temporary
-scaffolding and was removed per the project Definition of Done; this ADR is the durable record.
+dependency, route, or hosting configuration changes. Spec 021's planning artifacts are retained
+under `specs/021-seo-social-foundation/` as the feature record; this ADR is the durable architecture
+record.
 
 ## Decisions
 
@@ -75,7 +76,7 @@ scaffolding and was removed per the project Definition of Done; this ADR is the 
 
 ## References
 
-- Spec 021 planning artifacts (temporary scaffolding, removed per Definition of Done)
+- `specs/021-seo-social-foundation/` specification, plan, tasks, and contracts
 - `README.md` canonical build and verification flow
 - `docs/decisions/D-010-full-bilingual-parity.md`,
   `docs/decisions/D-017-bilingual-urls-and-prerendering.md`,

@@ -171,7 +171,7 @@ absolute URLs with matched alternates, no preview/404/noindex route.
 - [x] T035 Wire verification into the canonical build in `package.json`: `build` becomes `vite build && node scripts/prerender.ts && node scripts/verify-seo.ts && node scripts/check-dist.mjs`; change no other script (depends on T002, T027, T031).
 - [x] T036 Run the full gate and record real results: `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run test`, `npm run build`; with zero warnings, plus the `specs/021-seo-social-foundation/quickstart.md` §9 negative checks performed in isolated fixtures and restored (never committed).
 - [x] T037 [P] Update `README.md` only if the build/verification flow or durable architecture summary requires it; do not edit `docs/product-overview.md`, `docs/design/*`, or `.specify/memory/constitution.md`.
-- [ ] T038 After implementation is verified and the owner authorizes the commit/PR, remove `specs/021-seo-social-foundation/` per the project Definition of Done; keep the durable record in `docs/decisions/D-024-seo-metadata-implementation.md`.
+- [x] T038 Retain `specs/021-seo-social-foundation/` as the feature record, consistent with specs 001–020, and keep the durable architecture record in `docs/decisions/D-024-seo-metadata-implementation.md` (owner decision 2026-12-11).
 
 ---
 

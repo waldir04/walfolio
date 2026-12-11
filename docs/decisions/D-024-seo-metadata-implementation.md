@@ -2,10 +2,10 @@
 
 | Field | Value |
 | --- | --- |
-| Status | Implemented (no new owner decision) |
+| Status | Implemented (SEO-OD-01–SEO-OD-05 recorded) |
 | Date | 2026-12-11 |
 | Owner | Walfolio owner (approval references SEO-OD-01–SEO-OD-05) |
-| Related | `specs/021-seo-social-foundation/`; D-010; D-017; D-018; `src/shared/config/site.ts`; `src/shared/seo/` |
+| Related | D-010; D-017; D-018; `src/shared/config/site.ts`; `src/shared/seo/` |
 
 ## Context
 
@@ -14,13 +14,15 @@ published pages expose reciprocal `hreflang` with English as `x-default`. The im
 carried pending metadata records, a hand-written `robots` field, no absolute origin, no share
 records, and a client-only head applier that could diverge from the prerendered head.
 
-Spec 021 resolves the four preconditions as owner decisions: SEO-OD-01 (condense approved visible
-copy), SEO-OD-02 (approved origin `https://walfolio.waldir04.workers.dev`), SEO-OD-03 (indexability
-of the published pairs), and SEO-OD-04 (reuse of approved assets for 1200×630 share images). It
-keeps per-page/locale share-image alt approval as a separate release input.
+Spec 021 records the owner decisions: SEO-OD-01 (condense approved visible copy), SEO-OD-02
+(approved origin `https://walfolio.waldir04.workers.dev`), SEO-OD-03 (indexability of the published
+pairs), and SEO-OD-04 (reuse of approved assets for 1200×630 share images). Per-page/locale
+share-image alt approval was kept as a separate owner input and was subsequently approved as
+SEO-OD-05 on 2026-12-11 (see Approval Update).
 
-This record documents how those decisions are implemented. It creates no new owner decision and
-changes no product scope, visual design, dependency, route, or hosting configuration.
+This record documents how those decisions are implemented. No product scope, visual design,
+dependency, route, or hosting configuration changes. Spec 021's planning directory was temporary
+scaffolding and was removed per the project Definition of Done; this ADR is the durable record.
 
 ## Decisions
 
@@ -73,9 +75,8 @@ changes no product scope, visual design, dependency, route, or hosting configura
 
 ## References
 
-- `specs/021-seo-social-foundation/spec.md`
-- `specs/021-seo-social-foundation/plan.md`
-- `specs/021-seo-social-foundation/contracts/`
+- Spec 021 planning artifacts (temporary scaffolding, removed per Definition of Done)
+- `README.md` canonical build and verification flow
 - `docs/decisions/D-010-full-bilingual-parity.md`,
   `docs/decisions/D-017-bilingual-urls-and-prerendering.md`,
   `docs/decisions/D-018-home-product-status-and-publication.md`

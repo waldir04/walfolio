@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.1.0](https://github.com/waldir04/walfolio/compare/v1.0.0...v1.1.0) (2026-12-11)
+
+
+### Features
+
+* **019:** add mobile menu motion and site favicon ([#50](https://github.com/waldir04/walfolio/issues/50)) ([27fdce2](https://github.com/waldir04/walfolio/commit/27fdce210fd8daa94f5b207bafa1fc7d771751f7))
+* **seo:** implement SEO and social-sharing foundation ([#52](https://github.com/waldir04/walfolio/issues/52)) ([548231b](https://github.com/waldir04/walfolio/commit/548231b175d785b4888ff562c351093f771eedaf))
+
+
+### Bug Fixes
+
+* **gallery:** remove alt-derived lightbox title ([#51](https://github.com/waldir04/walfolio/issues/51)) ([6852341](https://github.com/waldir04/walfolio/commit/685234109cf5fec4c57aa5022cf671844ea694f0))
+* **motion:** reveal sections taller than the viewport ([#48](https://github.com/waldir04/walfolio/issues/48)) ([7ed53d4](https://github.com/waldir04/walfolio/commit/7ed53d4171ff78dd6001dd26b625f1bf0f6aa0e8))
+
 ## 1.0.0 (2026-12-11)
 
 

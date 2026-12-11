@@ -2,7 +2,7 @@
 
 **Document type**: Design and implementation decisions
 **Status**: Proposed
-**Last updated**: 2026-11-26
+**Last updated**: 2026-12-02
 **Owner**: Waldir
 **Product source**: [`../product-overview.md`](../product-overview.md)
 **Reference analysis**: [`design-reference.md`](./design-reference.md)
@@ -18,7 +18,7 @@ Status vocabulary follows [`design-reference.md`](./design-reference.md) §2: **
 This document defines how the Airfolio reference is adapted to Walfolio. It records:
 
 - The owner decisions applied on 2026-11-26.
-- The proposed section order and section mapping.
+- The resolved section order and section mapping.
 - Content and asset requirements.
 - Proposed tablet and mobile behavior.
 - Proposed Walday and Walplay detail-page layouts.
@@ -35,7 +35,7 @@ It does **not** define token values; those live only in [`design-system.md`](./d
 
 | # | Decision |
 | --- | --- |
-| D1 | Accept the proposed section order provisionally, following Airfolio's visual sequence. Final validation remains pending content. |
+| D1 | Accepted the then-proposed section order provisionally, following Airfolio's visual sequence. Final validation remained pending content. *Amended 2026-12-02 by D-013: the order and mapping are fixed; per-section visual fidelity remains Proposed pending visual validation.* |
 | D2 | Omit the trust strip unless it can be populated with verified information. |
 | D3 | Do not use invented statistics or decorative metrics. Remove the About stat cards if no meaningful verified data is available. |
 | D4 | Omit Testimonials and FAQs from the initial Walfolio scope. |
@@ -48,9 +48,9 @@ It does **not** define token values; those live only in [`design-system.md`](./d
 
 ---
 
-## 3. Final Proposed Section Order
+## 3. Final Section Order
 
-**Proposed** — follows the Airfolio visual sequence, with omitted sections removed. Final validation is pending content (OI-02 / OD-05).
+**Resolved** — order and mapping fixed by D-002 (2026-11-28) and D-013 (2026-12-02), with extension positions by D-004 and D-008. The sequence follows the Airfolio visual sequence, with omitted sections removed. Per-section visual fidelity remains Proposed pending visual validation (OI-02 content validation; OI-19 responsive validation).
 
 | # | Section | Status | Source pattern | Purpose |
 | --- | --- | --- | --- | --- |
@@ -60,8 +60,12 @@ It does **not** define token values; those live only in [`design-system.md`](./d
 | 4 | About Me | Proposed | Airfolio About | Background, approach, photograph |
 | 5 | Professional Experience | Proposed | Airfolio Experience | Roles, dates, contributions |
 | 6 | Wal Ecosystem | Proposed | Airfolio Projects | Walday/Walplay cards with status and detail links |
-| 7 | Contact | Proposed | Airfolio pre-footer CTA | Email/profile actions |
-| 8 | Footer | Proposed | Airfolio footer | Navigation, contact/social links, legal |
+| 7 | Video Introductions | Proposed extension | No reference; reuse section/player patterns | Bilingual spoken introduction with language choice; captions deferred (D-003) |
+| 8 | Life Outside Code | Proposed extension (approved) | No reference; reuse section header and media patterns | Owner-approved note about Zelda; optional single image (D-007, D-009) |
+| 9 | Contact | Proposed | Airfolio pre-footer CTA | Email/profile actions |
+| 10 | Footer | Proposed | Airfolio footer | Navigation, contact/social links, legal |
+
+The **Status** column records per-section visual composition; section inclusion, naming, and order are resolved by D-013.
 
 **Removed from the reference sequence**
 
@@ -79,8 +83,8 @@ It does **not** define token values; those live only in [`design-system.md`](./d
 
 **Open**
 
-- Content validation may require reordering or merging sections (OI-02; OD-05).
-- If Video Introductions or Life Outside Code are approved later, they must use an explicitly Proposed extension pattern, not an invented reference layout (OI-11, OI-12).
+- Content validation may adjust content within a section but MUST NOT reorder, merge, add, or remove sections (D-013; OI-02 is narrowed to content validation). Per-section visual fidelity remains open for visual validation (OI-19).
+- The section order is fixed by D-013; Video Introductions and Life Outside Code are approved extensions at their D-004 and D-008 positions, and both compositions remain Proposed. Video Introductions uses an explicitly Proposed extension pattern, not an invented reference layout (OI-11). Life Outside Code is placed after Video Introductions and before Contact; its layout is approved as a Proposed extension by D-009.
 
 ### 3.1 Alignment with the Product Overview
 
@@ -89,22 +93,22 @@ It does **not** define token values; those live only in [`design-system.md`](./d
 | Product Overview item | Covered by | Status / note |
 | --- | --- | --- |
 | E1 — Responsive one-page portfolio | §6 | Proposed tablet/mobile; desktop verified |
-| E2 — Core sections: Hero, Experience, About, Skills, Wal, Contact | §3, §4, §5 | All present in the Proposed order |
+| E2 — Core sections: Hero, Skills, About, Experience, Wal, Contact | §3, §4, §5 | All present in the fixed order; Skills, About, and Experience are independent (D-013) |
 | E3 — Walday and Walplay detail pages | §7 | Proposed extension; no reference design |
-| E4 — Working contact path | §5.7, §9.7 | Link-based by default; links Open (OI-09) |
+| E4 — Working contact path | §5.7, §9.7 | Direct contact links approved (D-011); destinations and labels Open (OI-09) |
 | E5 — Basic SEO | §9.6 | Semantic structure, metadata, indexable product pages |
-| E6 — Accessibility baseline | §8 | Includes the unresolved teal contrast issue (OI-15) |
+| E6 — Accessibility baseline | §8 | WCAG 2.2 AA is the internal target (D-014); no public conformance claim; the teal contrast issue remains open (OI-15) |
 | E7 — Honest presentation | §5, §7.2, §11 | No invented claims, metrics, or availability |
-| E8 — English/Spanish support | §9.5 | Depth and switcher Open (OD-01 / OI-10) |
-| C1 — Video introductions | OI-11 | Deferred until videos and subtitles exist (OD-03, OD-10) |
-| C2 — Life Outside Code | OI-12 | Deferred until approved content exists (OD-07) |
+| E8 — Full bilingual parity | §9.5 | Resolved: full parity and switcher required (OD-01 / D-010; D-002) |
+| C1 — Video introductions | OI-11 | Awaiting owner videos; placement confirmed by D-004; captions/transcripts future (D-003) |
+| C2 — Life Outside Code | OI-12, OI-13 | Included by D-007; placement by D-008; layout approved as Proposed by D-009; optional image pending |
 | C3 — Additional Wal products | §5.6 | Grid accepts future entries without redesign |
 | Out-of-scope list | §11 | Blog, newsletter, Shop, Cart, commercial elements excluded |
 
-**Deviations from the provisional Product Overview order**
+**Alignment with the Product Overview order**
 
-- The Product Overview's provisional order places Experience before About and Skills. The Proposed order follows Airfolio's visual sequence (Skills → About → Experience). This is permitted by OD-05 and must be validated with content (OI-02).
-- The Product Overview lists Video Introductions and Life Outside Code as conditional/proposed. Both remain deferred and are not given invented layouts.
+- The Product Overview previously placed Experience before About and Skills. It is synchronized to the fixed order: Skills → About → Experience (OD-05 / D-013). Content validation (OI-02) no longer permits reordering or merging.
+- The Product Overview lists Video Introductions as conditional; Life Outside Code is included by D-007. Video Introductions remains deferred until the owner-approved videos exist; its captions and transcripts are future enhancements (D-003). Life Outside Code is included with owner-approved English and Spanish copy (D-007); its layout is approved as a Proposed extension by D-009 and is not Airfolio-verified. Neither section is given an invented verified layout.
 
 ---
 
@@ -114,21 +118,21 @@ It does **not** define token values; those live only in [`design-system.md`](./d
 
 | Airfolio section | Walfolio section | Action | What changes | Dependencies |
 | --- | --- | --- | --- | --- |
-| Header / navigation | Header | **Adapt** | Remove Pages dropdown, Cart, Shop; add anchor nav; keep Contact CTA; add language switcher if approved | OI-09, OI-10 |
-| Hero | Hero | **Reuse + adapt** | Replace heading, eyebrow, body, CTAs, portrait; keep split layout, brush, shapes | OI-03, OI-13 |
+| Header / navigation | Header | **Adapt** | Remove Pages dropdown, Cart, Shop; add anchor nav; keep Contact CTA; add the required language switcher (D-002 / D-010) | OI-09 |
+| Hero | Hero | **Reuse + adapt** | Replace heading, eyebrow, body, CTAs, portrait; keep the split layout and decorative shapes; omit the reference brush (D-015) | OI-03, OI-13 |
 | Trust strip | — | **Omit unless verified** | No unverified company logos or claims | OI-17 |
 | Services | Skills & Capabilities | **Adapt** | Reframe from services to capabilities; four cards; remove sales language | OI-04, OI-13 |
 | About | About Me | **Reuse + adapt** | Replace copy and photo; remove stat cards unless verified data exists | OI-05, OI-13 |
-| Experience | Professional Experience | **Reuse + adapt** | Replace roles, dates, organizations, descriptions; replace image | OI-06, OI-13 |
-| Projects | Wal Ecosystem | **Adapt + combine** | Use project cards for Walday/Walplay; add honest status tags; link to detail pages; scalable for future products | OI-07, OI-08, OI-13 |
+| Experience | Professional Experience | **Reuse + adapt** | Replace roles, dates, organizations, descriptions; use an abstract/typographic composition instead of a personal photo (D-015) | OI-06, OI-13 |
+| Projects | Wal Ecosystem | **Adapt + combine** | Use project cards for Walday/Walplay; add honest status tags; enable the detail link only for an owner-published product and show a visible disabled action while unpublished; scalable for future products | OI-07, OI-08, OI-13 |
 | Testimonials | — | **Omit** | No real testimonials; no substitute personal quote | D4, D5 |
 | FAQs | — | **Omit** | No FAQ content; no pale-teal CTA card | D4 |
 | Pre-footer CTA | Contact | **Reuse + adapt** | Personal contact prompt; email/profile actions; keep navy band and inverted buttons | OI-09 |
 | Blog / Inspiration | — | **Omit** | Out of scope | D7 |
 | Footer | Footer | **Adapt** | Brand + short line; Explore/Connect columns; social links; remove newsletter, Shop, Utility Pages | OI-09, OI-13 |
-| Product pages | Walday / Walplay detail pages | **Proposed extension** | No reference design; reuse header/footer, section headers, cards, CTA | OI-07, OI-13, OI-16 |
-| Video Introductions | — | **Defer / omit** | No reference layout; only if videos and subtitles exist later | OI-11, OD-03, OD-10 |
-| Life Outside Code | — | **Defer / omit** | Conditional personal section; no reference layout | OI-12, OD-07 |
+| Product pages | Walday / Walplay detail pages | **Proposed extension; owner-approved composition** | No reference design; reuse header/footer, section headers, cards, CTA; OI-16 resolved 2026-12-03 | OI-07, OI-13, OI-16 |
+| Video Introductions | — | **Defer / omit** | Approved single-column Proposed extension (D-005) once videos exist; captions/transcripts deferred (D-003) | OI-11, OD-03, OD-10 |
+| Life Outside Code | — | **Include; approved Proposed layout** | Owner-approved EN/ES note (D-007); one optional image; placed after Video, before Contact (D-008); compact split approved as Proposed (D-009) | OI-12, OI-13, OI-19 |
 
 ---
 
@@ -140,7 +144,7 @@ It does **not** define token values; those live only in [`design-system.md`](./d
 
 - Short navigation labels: About, Skills, Experience, Wal, Contact.
 - Contact CTA label and destination.
-- Language switcher if Spanish is in scope (OI-10).
+- Language switcher in both locales (D-002 / D-010).
 - Mobile menu behavior.
 
 ### 5.2 Hero
@@ -179,8 +183,8 @@ It does **not** define token values; those live only in [`design-system.md`](./d
 
 - One card per product: Walday and Walplay.
 - Present the products as work in progress, not as commercial offerings. No pricing, sales funnel, or marketing CTA.
-- Honest status wording and description (OD-04 / OI-07).
-- Link to each product detail page.
+- Use one of the three owner-approved availability states — In development, Functional prototype, Available (D-012); the per-product state and description remain Open (OD-04 / OI-07).
+- Link to each product detail page only when the product is owner-published; while unpublished, render a visible `aria-disabled` action with no `href` (D-015 / OQ-06).
 - The grid must accept future products without a redesign.
 - Optional visuals must not imply finished functionality.
 - If non-Wal selected projects are included, they use the same card pattern (OI-08).
@@ -188,10 +192,10 @@ It does **not** define token values; those live only in [`design-system.md`](./d
 ### 5.7 Contact
 
 - A short personal invitation.
-- At least one working contact route: email, LinkedIn, GitHub, or another approved profile.
-- No contact form by default (OD-02 / OI-09).
+- At least one working contact route: email, LinkedIn, GitHub, or another owner-approved profile.
+- No contact form, backend message handling, external form service, or message storage (OD-02 resolved by D-011 / OI-09).
 - No response-time promises or availability claims unless confirmed.
-- The Contact band can link to a `mailto:` address or an anchor; the final mechanism is Open (OI-09).
+- The Contact band links directly to an approved `mailto:` address, LinkedIn, GitHub, or another owner-approved channel. The mechanism is resolved (D-011); the destinations and labels remain Open (OI-09).
 
 ### 5.8 Footer
 
@@ -214,15 +218,21 @@ Breakpoints are defined in [`design-system.md`](./design-system.md) as `breakpoi
 
 | Section | Desktop (reference-verified; adapted content) | Tablet (Proposed) | Mobile (Proposed) |
 | --- | --- | --- | --- |
-| Header | Single row: logo, navigation, Contact CTA | Logo + CTA visible; nav behind a menu trigger; language switcher in the menu | Logo + menu trigger; CTA may remain visible or move into the menu |
-| Hero | Two columns: text left, portrait right | Two columns through the upper tablet range, then stack text above portrait | Single column; text first, portrait second; CTAs stack or full-width; decorations reduced |
+| Header | Single row: logo, navigation, Contact CTA | Logo + inline nav hidden behind a hamburger/X trigger; flag-plus-code language selector immediately left of the trigger | Logo + hamburger/X trigger; flag-plus-code language selector immediately left of the trigger |
+| Hero | Two columns: text left, portrait right | Two columns through the upper tablet range, then stack text above portrait | Single column; text first, portrait second; CTAs stack at equal width |
 | Skills | 4 capability cards in one row | 2×2 grid | Single column |
 | About | Photo left, content right | Stack photo above content or content above photo; keep a single reading column | Single column; photo first or after the intro; no stat cards by default |
-| Experience | Content left with 2×2 cards; photo right | Stack media below the cards; keep 2×2 cards where width allows | Single column; cards 1×1; media after content |
+| Experience | Content left; abstract/typographic composition right | Two columns; abstract composition beside the cards | Single column; abstract composition hidden |
 | Wal Ecosystem | 2-column project cards (two initial entries; scalable) | 2 columns through the tablet range, then 1 column | Single column; media above text |
 | Contact | Centered navy band with two buttons | Centered band; buttons may wrap | Centered band; buttons stack full-width |
 | Footer | Brand + Explore/Connect columns + legal | Brand + 2 link columns | Brand + stacked link groups |
 | Product pages | Proposed extension layout (no reference) | Stack product hero media/content | Single column; status and summary remain above the fold |
+
+The language-selector placement is a Proposed header addition (D-002, D-010). Its options use
+verified official flag artwork plus visible `EN`/`ES` codes in a 32 px × 16 px
+(`--space-6` × `--space-4`) slot, preserving native aspect ratio without cropping or distortion. The
+open overlay top bar reproduces the selector-beside-trigger cluster and does not duplicate the brand
+or render a bottom close control.
 
 ### 6.2 Responsive principles
 
@@ -233,7 +243,7 @@ Breakpoints are defined in [`design-system.md`](./design-system.md) as `breakpoi
 - Keep the 4→2→1 grid reflow for card sets.
 - Keep tap targets at least 44 × 44 px.
 - Preserve visible focus indicators; ensure decorative clipping does not cut focus rings.
-- Reduce or reposition the brush and geometric shapes on small screens.
+- Reduce or reposition the geometric shapes on small screens; the Hero renders only the portrait.
 - Test Spanish copy expansion; headings may need different line breaks.
 - Validate the angled dividers for horizontal overflow and safe-area behavior.
 
@@ -247,6 +257,12 @@ Breakpoints are defined in [`design-system.md`](./design-system.md) as `breakpoi
 
 **Proposed extension** — no reference design exists (D8, OI-16).
 
+**Status: Proposed, owner-approved composition (OI-16 resolved 2026-12-03).** The expanded regions
+described below (Overview, Features, Technical, Process, Project Links, and Sibling navigation) are
+Walfolio implementation adaptations, not verified reference designs. They reuse existing tokens and
+primitives and add no new visual identity. Visual validation against the approved proposal still
+applies; the composition is approved, but no token or pattern becomes a Verified reference design.
+
 ### 7.1 Shared structure
 
 Each product page should reuse the global header and footer and the design system's typography, buttons, cards, tags, and surfaces.
@@ -258,16 +274,47 @@ Proposed page outline:
 1. **Header** — same global navigation; current-section awareness if supported.
 2. **Product hero**
    - Product name as the page H1.
-   - Honest status badge (e.g., “In development”; exact wording Open, OI-07).
+   - Honest status badge using one of the three owner-approved availability states (D-012); the per-product state remains Open (OI-07).
    - One-sentence description.
    - Optional product visual that does not imply finished functionality.
    - Optional back link to the Wal Ecosystem section.
 3. **Overview** — what the product is and why it exists.
-4. **Current status and scope** — explicit maturity statement; what exists and what does not, only if factual.
-5. **Design/technical notes** — optional section describing the work and decisions, without exposing confidential or invented details.
-6. **Technology** — optional tags, only if accurate.
-7. **Contact CTA** — a compact reuse of the Contact band or a link back to the homepage contact section.
-8. **Footer** — same global footer.
+4. **Product experience / gallery** — prominent primary screenshot plus an adaptive grid of independent screens and, only for a related sequence, a labeled keyboard-operable carousel; the same screenshots open an accessible lightbox. Production uses only approved real captures.
+5. **Current status and scope** — explicit maturity statement; what exists and what does not, only if factual.
+6. **Design/technical notes** — optional section describing the work and decisions, without exposing confidential or invented details.
+7. **Technology** — optional tags, only if accurate.
+8. **Contact CTA** — a compact reuse of the Contact band or a link back to the homepage contact section.
+9. **Footer** — same global footer.
+
+**Expanded Proposed template regions** — Spec 007 adds a shared product template with eleven
+ordered rows: the Spec 003 ten-row foundation plus the product-experience/gallery region. The
+composition is owner-approved (OI-16 resolved 2026-12-03) but remains an adaptation with no Verified
+reference design:
+
+| Order | Region | Proposed surface / boundary |
+| --- | --- | --- |
+| 1 | Global header | White / straight |
+| 2 | Introduction (H1, status, description, problem) | Light / straight |
+| 3 | Overview (H2) | White / diagonal |
+| 4 | Product experience / gallery (H2) | Light / straight |
+| 5 | Features / capabilities (H2) | Light / straight |
+| 6 | Technical implementation (H2) | White / diagonal |
+| 7 | Design and development process (H2) | Light / straight |
+| 8 | Project links (H2) | White / diagonal |
+| 9 | Contact path (via footer) | — |
+| 10 | Sibling navigation (H2) | Light / straight |
+| 11 | Global footer | Navy / straight |
+
+These regions remain **Proposed**, now owner-approved as the Walfolio composition (OI-16 resolved
+2026-12-03). They are implemented and validated with existing tokens and primitives; they are not
+Verified reference designs.
+
+**Gallery validation limitation.** Automated jsdom tests assert structural responsive contracts:
+aspect-ratio frames, declared width/height, lazy/eager loading, responsive `srcSet`/`sizes`, 44 px
+control targets, and no fixed heights. jsdom has no layout engine, so it cannot measure horizontal
+overflow, clipping, or unreadable cropping. Gallery and lightbox overflow, reflow at 375, 768, 1024,
+1280, and 1440 px, 200 % text zoom, viewport resize, and device rotation with the lightbox open
+remain manual browser verification items.
 
 ### 7.2 Content rules
 
@@ -286,8 +333,9 @@ Proposed page outline:
 
 ### 7.4 Open items
 
-- Product-page layout approval (OI-16).
-- Product status wording and descriptions (OI-07 / OD-04).
+- Product-page layout approval (OI-16) — resolved 2026-12-03 by owner approval of the Proposed
+  composition.
+- Per-product availability state and descriptions (OI-07 / OD-04; the three-state vocabulary is approved by D-012).
 - Product visuals and screenshots (OI-13).
 - Whether any external product destination exists (OI-07).
 - Language coverage of product pages (OI-10).
@@ -306,12 +354,17 @@ Proposed page outline:
 - Alternative text for meaningful imagery; decorative elements ignored by assistive technology.
 - Visible focus states.
 - Sufficient color contrast.
-- Subtitles on any published video.
+- Captions on published video where supplied; the video introductions disclose the absence of captions (D-003).
 - No reliance on color alone for status.
+
+**Internal target (D-014)**: WCAG 2.2 AA is the internal design, development, and validation target
+for all published pages and both locales (OD-06 / D-014). It is not a public conformance claim. The
+missing video captions remain a documented audiovisual exception under D-003; the rest of the video
+section stays in scope. OI-15 remains independent and open.
 
 ### 8.2 Teal button contrast
 
-**Open — no resolution approved** (D10, OI-15, OD-06)
+**Open — no resolution approved** (OI-15; OD-06 is resolved by D-014 but approves no token)
 
 - The reference's primary teal button uses white text at approximately 4.1:1 contrast, as recorded in [`design-system.md`](./design-system.md) §11.
 - WCAG AA requires 4.5:1 for normal-size text.
@@ -320,7 +373,8 @@ Proposed page outline:
   - Preserve the exact reference color and address contrast through larger/bolder button text, if it qualifies as large text.
   - Darken the teal for text-bearing buttons while preserving the overall identity.
   - Approve a documented exception, if fidelity is chosen over AA for this element.
-- The formal conformance target remains undecided (OD-06 / OI-14).
+- The site-wide target is WCAG 2.2 AA as an internal goal (D-014). This token decision remains
+  independent and open as OI-15; no public conformance is claimed.
 
 ### 8.3 Interaction accessibility
 
@@ -358,7 +412,7 @@ This section records considerations, not a technology choice.
 - Use explicit width/height or aspect ratios to prevent layout shift.
 - Prefer AVIF/WebP with responsive `srcset`/`sizes`.
 - Prioritize the hero image; lazy-load below-the-fold media.
-- Keep the hero portrait cutout and brush visually faithful without shipping oversized files.
+- Keep the hero portrait cutout visually faithful without shipping oversized files; no secondary brush is rendered (D-015).
 - Recreate geometric decorations as SVG where practical.
 - Do not publish product screenshots that imply unavailable functionality.
 
@@ -372,24 +426,25 @@ This section records considerations, not a technology choice.
 
 ### 9.5 Internationalization
 
-- English is the default; Spanish support is confirmed, depth is Open (OD-01 / OI-10).
-- The reference has no language switcher; its placement is a Proposed header addition.
-- Product pages need a language strategy consistent with the homepage.
+- English is the default; Spanish requires full content parity from the initial public release (OD-01 / D-010). Both locales are owner-approved; per-key English fallback is a defect safeguard, not a release path.
+- The reference has no language switcher; its placement is a Proposed header addition and the switcher itself is required (D-002).
+- Product pages provide the same complete experience in both languages, including the approved availability state and label (D-012), metadata, and sharing content.
 - Avoid text baked into images where translation is required.
+- Metadata, SEO, and social sharing content require approved English and Spanish records.
 
 ### 9.6 SEO
 
 - Meaningful page titles and descriptions.
 - Open Graph and share metadata.
 - Semantic document structure.
-- One indexable page per published product.
-- Canonical URLs and language alternates when Spanish is implemented.
+- One indexable page per published product per language (English root and Spanish `/es/` URLs).
+- Canonical URLs only under the approved base-URL rule; English root paths and Spanish `/es/` paths emit self-canonical and reciprocal `hreflang` once the base URL exists (D-017); full Spanish parity is required (D-010).
 - No keyword stuffing or invented claims.
 
 ### 9.7 Contact
 
-- Link-based contact is the default (OD-02 / OI-09).
-- A hosted form is a separate decision and must not be implied by the Contact band.
+- Direct contact links only: email (`mailto:`), LinkedIn, GitHub, or another owner-approved channel (OD-02 resolved by D-011).
+- Contact forms, backend message handling, external form services, and message storage are excluded; a form must not be implied by the Contact band (D-011).
 - Do not publish an email address until the owner approves it.
 
 ### 9.8 Analytics
@@ -423,9 +478,9 @@ This section records considerations, not a technology choice.
 | Walfolio/Waldir wordmark | Header, footer | Open | OI-13 |
 | Favicon | Browser identity | Open | OI-13 |
 | Hero portrait cutout | Hero | Open | Transparent or approved crop |
-| Hero brush stroke | Hero | Open | Transparent raster or SVG recreation |
+| Hero brush stroke | Hero | Removed | Superseded by D-015; the Hero has no secondary decoration |
 | About photograph | About Me | Open | Personal/work imagery |
-| Experience photograph | Professional Experience | Open | Personal/work imagery |
+| Experience abstract composition | Professional Experience | Implemented | CSS/typographic composition; no personal photo (D-015) |
 | Walday visual(s) | Wal card, product page | Open | Must not imply finished functionality |
 | Walplay visual(s) | Wal card, product page | Open | Must not imply finished functionality |
 | Additional project visuals | Selected work (if approved) | Open | OI-08 |
@@ -451,10 +506,9 @@ This section records considerations, not a technology choice.
 - Newsletter capture (D7).
 - Shop, Cart, Utility Pages, and other commerce/template pages (D7).
 - Invented statistics, client logos, testimonials, or product claims.
-- Video Introductions unless the videos and subtitles exist (deferred; OI-11 / OD-10, with hosting under OD-03).
-- Life Outside Code unless approved with personal content (deferred; OI-12 / OD-07).
+- Video Introductions unless the videos exist (self-hosted per OD-03, 2026-11-30); captions/transcripts are future enhancements with their absence disclosed (D-003).
 - Analytics/tracking by default (OD-09 / OI-18).
-- A contact form by default (OD-02 / OI-09).
+- Contact forms, backend message handling, external form services, and message storage (OD-02 resolved by D-011).
 - New visual identities or Wal product colors as replacements for the Airfolio palette.
 
 ---
@@ -465,22 +519,22 @@ This section records considerations, not a technology choice.
 
 | ID | Status | Item | Related | Impact | Default / next step |
 | --- | --- | --- | --- | --- | --- |
-| OI-01 | Open | Figma source/token availability | Reference precision | Exact spacing, radii, shadows, weights, gradients remain Approx. | Proceed with documented approximations; refine if Figma is supplied |
-| OI-02 | Open | Final section order and content validation | OD-05 | Order may change after content review | Use the Proposed order in §3 provisionally |
+| OI-01 | Open (motion resolved) | Figma source/token availability | Reference precision; D-021 | Motion tokens for spec 015 are owner-approved and recorded in `design-system.md` §9 and D-021; exact spacing, radii, shadows, weights, and gradients remain Approx. | Proceed with documented approximations; refine if Figma is supplied |
+| OI-02 | Open (content only) | Final content validation | OD-05 / D-013 | Content volume may affect composition, not order | Validate content; do not reorder, merge, add, or remove sections |
 | OI-03 | Open | Hero copy, eyebrow, CTA labels, portrait | Content | Hero cannot be finalized | Owner supplies copy and portrait |
 | OI-04 | Open | Skills capability groups | Content | Skills section cannot be populated | Owner supplies four groups |
 | OI-05 | Open | About bio, photo, verified facts | Content | About cannot be finalized | Remove stat cards by default |
 | OI-06 | Open | Experience content and depth | OD-08 | Experience cannot be populated | Owner supplies roles or approved summary |
-| OI-07 | Open | Walday/Walplay status, descriptions, destinations | OD-04 | Product cards/pages cannot be finalized | Use only honest “in development” wording if approved |
+| OI-07 | Open | Walday/Walplay state, descriptions, destinations | OD-04, D-012 | Product cards/pages cannot be finalized | Use only one of the three approved availability states (D-012); assign no state until the owner approves it |
 | OI-08 | Open | Selected non-Wal projects | Content | Wal Ecosystem may show only two cards | Omit additional projects until supplied |
-| OI-09 | Open | Contact links and mechanism; footer Connect links | OD-02 | Contact band/footer cannot be finalized | Use link-based contact once links are supplied |
-| OI-10 | Open | Spanish depth and language switcher | OD-01 | Content model and header layout are affected | English-first until decided |
-| OI-11 | Open | Video Introductions | OD-03, OD-10 | Conditional section; no reference layout | Defer/omit until videos and subtitles exist |
-| OI-12 | Open | Life Outside Code | OD-07 | Conditional personal section | Defer/omit until approved content exists |
-| OI-13 | Open | Asset availability and rights | Assets | Hero, About, Experience, Wal, logo, icons, and font files cannot be final | Owner supplies assets; use only clearly marked development placeholders |
-| OI-14 | Open | Accessibility conformance target | OD-06 | Acceptance criteria depend on the target | Treat E6 baseline as the working expectation |
-| OI-15 | Open | Teal button contrast resolution | OD-06 | Primary button styling cannot be finalized | Documented concern only; no change or exception approved |
-| OI-16 | Open | Product detail page design approval | Extension | Walday/Walplay pages have no reference | Use the Proposed extension in §7 |
+| OI-09 | Open (mechanism resolved) | Contact destination URLs, labels, and footer Connect links; mechanism resolved to direct links only | OD-02, D-011 | Contact band/footer cannot be finalized until destinations are approved | Owner supplies and approves email, LinkedIn, GitHub, or another approved channel; publish no invented URL or address |
+| OI-10 | Resolved (content pending) | Spanish depth and language switcher | OD-01, D-002, D-010 | Full parity required; switcher shipped per D-002 | Complete and approve EN/ES content before release; fallback is defect-only |
+| OI-11 | Open (Proposed approved) | Video Introductions | OD-03, OD-10, D-005 | Conditional section; layout approved as Proposed, not Airfolio-verified | Implement the approved single-column Proposed layout and validate at supported widths |
+| OI-12 | Open (image pending) | Life Outside Code | D-007, D-008, D-009, OI-13 | Included; EN/ES copy approved; placement and layout approved as Proposed; optional image and alt text pending | Implement the approved placement/layout; supply the optional photograph and alt text |
+| OI-13 | Open | Asset availability and rights | Assets | Hero, About, Wal, logo, icons, and font files cannot be final; the Experience right column uses an implemented abstract composition with no photo; the Life Outside Code photograph and its alt text are pending; video and poster rights are resolved (D-006) | Owner supplies assets; use only clearly marked development placeholders |
+| OI-14 | Resolved (D-014) | Accessibility conformance target | OD-06 / D-014 | Acceptance criteria use WCAG 2.2 AA as an internal target; no public conformance claim | Apply the internal target across all published pages and both locales; keep the D-003 caption exception documented |
+| OI-15 | Open | Teal button contrast resolution | Independent of D-014 | Primary button styling cannot be finalized; the site-wide target does not approve a token or exception | Documented concern only; no change or exception approved |
+| OI-16 | Resolved (owner approval 2026-12-03) | Product detail page design approval | Extension | Walday/Walplay pages have no Verified reference | Use the owner-approved Proposed extension in §7; validate visually, do not mark it Verified |
 | OI-17 | Open | Trust strip verified content | Content | Strip remains omitted unless verified | Omit by default |
 | OI-18 | Open | Analytics/measurement | OD-09 | Tracking scope | None by default |
 | OI-19 | Open | Responsive validation | D9 | Tablet/mobile are unverified proposals | Validate during visual review |
@@ -495,7 +549,7 @@ This section records considerations, not a technology choice.
 - [x] Design tokens are defined only in `design-system.md`.
 - [x] The same Verified / Proposed / Assumption / Open vocabulary is used across documents.
 - [x] Owner decisions D1–D10 are recorded in §2.
-- [x] The proposed section order is marked Proposed and preserves the Airfolio sequence.
+- [x] The section order is resolved by D-013 and preserves the Airfolio sequence; per-section composition remains Proposed.
 - [x] Omitted sections and commercial elements are documented.
 - [x] Walday and Walplay product pages are documented as Proposed extensions.
 - [x] Tablet/mobile behavior is marked Proposed, not extracted.

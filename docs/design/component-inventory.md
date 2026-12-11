@@ -90,7 +90,7 @@ For interaction evidence only, two qualifiers are used:
 - Replace commercial items with anchor navigation: About, Skills, Experience, Wal, Contact.
 - Remove Pages, Cart, and Shop.
 - Keep a Contact CTA in the primary-button slot.
-- Add a language switcher if Spanish is implemented (Proposed; see OI-10).
+- Add the required language switcher for English and Spanish (D-002 / D-010).
 - Add a mobile menu trigger and accessible disclosure behavior (Proposed).
 
 ### 3.2 Logo / Wordmark
@@ -133,8 +133,8 @@ For interaction evidence only, two qualifiers are used:
 **Walfolio use — Adapt**
 
 - Replace the eyebrow, headline, body copy, CTAs, and portrait with verified content (OI-03).
-- Preserve the split composition, brush, and decorative shapes.
-- Portrait and brush assets are **Open** (OI-13).
+- Preserve the split composition and decorative shapes; the reference brush is omitted from the Walfolio Hero (D-015).
+- The portrait asset remains **Open** (OI-13).
 
 ---
 
@@ -444,10 +444,10 @@ For interaction evidence only, two qualifiers are used:
 **Walfolio use — Keep / adapt**
 
 - Replace marketing copy with a personal contact prompt.
-- Primary action: email or a contact anchor.
-- Secondary action: professional profile or “View experience”.
+- Primary action: an approved email (`mailto:`) or the contact anchor; at least one real approved destination is still required.
+- Secondary action: an approved professional profile or “View experience”.
 - Actual links are **Open** (OI-09).
-- No contact form is assumed (OD-02).
+- Direct contact links only; no contact form, backend message handling, external form service, or message storage (OD-02 resolved by D-011).
 
 ### 8.2 Footer
 
@@ -514,7 +514,7 @@ For interaction evidence only, two qualifiers are used:
 **Walfolio use — Keep**
 
 - Project/category tags.
-- Product status badges, using honest status wording (OI-07).
+- Product status badges, using one of the three owner-approved availability states (D-012); the per-product state remains Open (OI-07).
 - Do not use status pills to imply availability that does not exist.
 
 ---
@@ -534,7 +534,7 @@ For interaction evidence only, two qualifiers are used:
 
 **Walfolio use — Keep selectively**
 
-- Preserve the brush, circles, and diagonal transitions as identity.
+- Preserve the circles and diagonal transitions as identity; the reference Hero brush is omitted per D-015.
 - Reduce or reposition decorations on tablet/mobile.
 - Recreate geometric shapes as SVG where practical.
 - Mark purely decorative elements as non-semantic in implementation.
@@ -560,6 +560,13 @@ For interaction evidence only, two qualifiers are used:
 
 These components do not exist in the Airfolio references. They are **Proposed** extensions of the same design system for the required Walday and Walplay detail pages.
 
+**Product page composition (Proposed):** global header → Product Hero → Product Content Section
+(Overview) → Features (capability cards with explicit state) → Technical implementation →
+Design/process records → Project links → shared footer contact path → Sibling navigation →
+global footer. The composition reuses `Container`, `SectionShell`, `SectionHeader`, `StatusTag`,
+`ButtonLink`, `CapabilityCard`, and `AssetSlot`. No new token is introduced, and these components
+are not verified reference designs (OI-16 remains Open; SHR-01/SHR-08 approval required).
+
 ### 11.1 Product Hero
 
 **Purpose**: introduce a product with an honest status.
@@ -567,7 +574,7 @@ These components do not exist in the Airfolio references. They are **Proposed** 
 **Structure**
 
 - Product name as H1.
-- Status badge (e.g., “In development” — exact wording Open, OI-07).
+- Status badge using one of the three owner-approved availability states (D-012); the per-product state remains Open (OI-07).
 - One-sentence description.
 - Optional product visual.
 - Optional back link to the Wal Ecosystem section.
@@ -585,7 +592,7 @@ These components do not exist in the Airfolio references. They are **Proposed** 
 - Tag-style label with short status text.
 - Reuses the tag/category pill component.
 
-**Status**: Proposed; content wording Open (OD-04 / OI-07).
+**Status**: Proposed; the three-state vocabulary is approved (D-012); the per-product state remains Open (OD-04 / OI-07).
 
 ### 11.3 Product Content Section
 
@@ -617,9 +624,9 @@ These components do not exist in the Airfolio references. They are **Proposed** 
 **Structure**
 
 - A compact control in the header, visually consistent with the nav.
-- Placement and behavior depend on OD-01.
+- Placement and behavior are set by D-002; both locales are required by D-010.
 
-**Status**: Proposed; not present in the reference. Requires accessible disclosure/link behavior and layout testing.
+**Status**: Required; not present in the reference. Requires accessible disclosure/link behavior and layout testing.
 
 ---
 
@@ -636,7 +643,7 @@ These components do not exist in the Airfolio references. They are **Proposed** 
 | FAQ expand/collapse | Apparent | Omitted |
 | Newsletter submission | Not shown | Out of scope |
 | Mobile menu | Not in reference | Proposed |
-| Language switcher | Not in reference | Proposed if Spanish ships |
+| Language switcher | Not in reference | Required (D-002 / D-010) |
 
 **Rule**: do not describe any apparent interaction as verified behavior.
 
@@ -647,9 +654,9 @@ These components do not exist in the Airfolio references. They are **Proposed** 
 | Component | Asset dependency | Status |
 | --- | --- | --- |
 | Header/logo | Walfolio mark/wordmark, favicon | Open (OI-13) |
-| Hero | Portrait cutout, brush stroke | Open (OI-13) |
+| Hero | Portrait cutout (brush removed by D-015) | Open (OI-13) |
 | About | Personal/professional photo | Open (OI-13) |
-| Experience | Supporting photo, real organization icons | Open (OI-13, OI-06) |
+| Experience | Abstract/typographic composition (no photo), real organization icons | Composition implemented; icons Open (OI-13, OI-06) |
 | Wal cards | Walday/Walplay visuals | Open (OI-13) |
 | Capability cards | Icon set or custom icons | Open (OI-13) |
 | Contact band | Decorative line art | Open (OI-13) |

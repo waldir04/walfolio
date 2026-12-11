@@ -1,0 +1,181 @@
+name: Deploy
+
+# Production deployment starts only from a published, non-prerelease GitHub
+# Release, or from a manual dispatch that runs from main. It never runs on push,
+# pull_request, tag push, schedule, or workflow_run.
+# See docs/release-management.md and docs/adr/0005-release-management.md.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published release tag to deploy (vMAJOR.MINOR.PATCH)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: walfolio-production-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy production
+    if: >-
+      (github.event_name == 'release' &&
+       github.event.release.draft == false &&
+       github.event.release.prerelease == false) ||
+      (github.event_name == 'workflow_dispatch' &&
+       github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 30
+    steps:
+      - name: Resolve and validate release tag
+        id: tag
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+
+          if [ "$EVENT_NAME" = "release" ]; then
+            tag="$RELEASE_TAG"
+          else
+            tag="$INPUT_TAG"
+          fi
+
+          if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Invalid release tag '$tag'. Expected vMAJOR.MINOR.PATCH."
+            exit 1
+          fi
+
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Check out the release tag
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.tag.outputs.tag }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Fetch origin/main
+        run: git fetch --force origin main:refs/remotes/origin/main
+
+      - name: Verify release, tag, commit, and version
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ steps.tag.outputs.tag }}
+        run: node scripts/release/verify-release.ts
+
+      - name: Require Cloudflare credentials
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+
+          for variable in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID; do
+            if [ -z "${!variable:-}" ]; then
+              echo "::error::$variable is required in the production Environment."
+              exit 1
+            fi
+          done
+
+      - name: Confirm the Worker already exists
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+
+          worker_name="$(sed -nE 's/^[[:space:]]*"name"[[:space:]]*:[[:space:]]*"([^"]+)".*/\1/p' wrangler.jsonc | head -n1)"
+
+          if [ -z "$worker_name" ]; then
+            echo "::error::Could not read the Worker name from wrangler.jsonc."
+            exit 1
+          fi
+
+          if ! http_response="$(curl -sS -w '\n%{http_code}' -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/workers/scripts/${worker_name}")"; then
+            echo "::error::Could not reach the Cloudflare API to verify Worker '$worker_name'."
+            exit 1
+          fi
+
+          http_status="${http_response##*$'\n'}"
+          http_body="${http_response%$'\n'*}"
+
+          if [ "$http_status" != "200" ]; then
+            echo "::error::Worker '$worker_name' was not found or the Cloudflare API failed (HTTP ${http_status}). Aborting before upload."
+            echo "$http_body"
+            exit 1
+          fi
+
+          echo "Worker '$worker_name' exists; continuing."
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Deploy Worker
+        uses: cloudflare/wrangler-action@v4.1.3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: 4.172.1
+          command: deploy --tag ${{ steps.tag.outputs.tag }} --message "Release ${{ steps.tag.outputs.tag }}"
+
+      - name: Smoke check production URL
+        env:
+          PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${PRODUCTION_URL:-}" ]; then
+            echo "::notice::PRODUCTION_URL is not configured; skipping the smoke check."
+            exit 0
+          fi
+
+          if ! status="$(curl -sS -o /dev/null -w '%{http_code}' "$PRODUCTION_URL")"; then
+            echo "::error::Smoke request to $PRODUCTION_URL failed."
+            exit 1
+          fi
+
+          if [ "$status" -lt 200 ] || [ "$status" -ge 400 ]; then
+            echo "::error::Smoke check against $PRODUCTION_URL returned HTTP $status."
+            exit 1
+          fi
+
+      - name: Write deployment summary
+        env:
+          RELEASE_TAG: ${{ steps.tag.outputs.tag }}
+          TRIGGER: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+
+          commit_sha="$(git rev-parse HEAD)"
+          application_version="$(node -p "require('./package.json').version")"
+
+          {
+            echo "## Production deployment"
+            echo ""
+            echo "| Field | Value |"
+            echo "| --- | --- |"
+            echo "| Release tag | ${RELEASE_TAG} |"
+            echo "| Commit SHA | ${commit_sha} |"
+            echo "| Application version | ${application_version} |"
+            echo "| Trigger | ${TRIGGER} |"
+          } >> "$GITHUB_STEP_SUMMARY"

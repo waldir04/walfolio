@@ -1,0 +1,220 @@
+@import 'tailwindcss';
+@import './tokens.css';
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-white);
+    color: var(--color-navy-700);
+    font-family: var(--font-sans);
+    font-size: var(--text-md);
+    font-weight: var(--font-weight-body);
+    line-height: var(--text-md--line-height);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    color: var(--color-navy-800);
+    font-weight: var(--font-weight-heading);
+    line-height: 1.2;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-blue-accent);
+    outline-offset: 2px;
+  }
+
+  dialog:modal {
+    overscroll-behavior: contain;
+  }
+
+  dialog::backdrop {
+    overscroll-behavior: contain;
+    overflow: hidden;
+  }
+}
+
+@layer components {
+  /* Intrinsic product grids: tracks fit the actual card count instead of forcing a full row. */
+  .product-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+
+  .product-grid-wide {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+
+  /* Full-height lightbox rows: header, bounded image area, optional caption. */
+  .lightbox-layout {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+
+  /* Keep a small breathing room above and below the viewer; never exceed the device height. */
+  .lightbox-dialog {
+    height: calc(100vh - 2 * var(--space-4));
+    height: calc(100dvh - 2 * var(--space-4));
+    max-height: calc(100vh - 2 * var(--space-4));
+    max-height: calc(100dvh - 2 * var(--space-4));
+    margin: var(--space-4) auto;
+    overflow: hidden;
+  }
+
+  /* The image area absorbs the remaining height; the image scales to fit the middle row. */
+  .lightbox-image-area {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    place-items: center;
+    overflow: hidden;
+  }
+
+  /*
+   * Proposed responsive behavior — fixed bottom-right action outside document flow. Token spacing
+   * plus safe-area insets keeps it clear of notches; the stacking value stays below the skip link
+   * (z-50) and native dialog top layers.
+   */
+  .scroll-to-top {
+    position: fixed;
+    inset-block-end: calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
+    inset-inline-end: calc(var(--space-5) + env(safe-area-inset-right, 0px));
+    z-index: 40;
+  }
+}
+
+@keyframes lightbox-content-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* Simple opacity fade while the native dialog is open; close stays immediate. */
+dialog[open] [data-lightbox-content] {
+  animation: lightbox-content-in var(--motion-reveal-duration) var(--motion-easing-standard);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Safety net: motion boundaries, items, and hero groups stay fully visible. */
+  [data-motion],
+  [data-motion-item],
+  [data-hero-group] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  /* Never lift on hover when motion is reduced. */
+  .motion-hover-lift {
+    transition: none;
+  }
+
+  /* The lightbox open fade is disabled for reduced motion. */
+  [data-lightbox-content] {
+    animation: none !important;
+  }
+
+  .motion-hover-lift:hover,
+  .motion-hover-lift:focus-visible {
+    translate: none;
+    transform: none;
+  }
+}
+
+/* Safety net: print output is always fully visible, never mid-reveal. */
+@media print {
+  [data-motion],
+  [data-motion-item],
+  [data-hero-group] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  [data-lightbox-content] {
+    animation: none !important;
+  }
+}
+
+/* Pointer-only hover lift; touch devices never receive a sticky transform. The individual
+   `translate` property composes with Motion's inline `transform`, which would otherwise override a
+   CSS `transform` hover. */
+@media (hover: hover) and (pointer: fine) {
+  .motion-hover-lift {
+    transition: translate var(--motion-duration-fast) var(--motion-easing-standard);
+  }
+
+  .motion-hover-lift:hover,
+  .motion-hover-lift:focus-visible {
+    translate: 0 calc(var(--motion-hover-lift) * -1);
+  }
+
+  /* Group lift: only the inner target moves, so the group's border/rule stays fixed. */
+  .motion-hover-lift-target {
+    transition: translate var(--motion-duration-fast) var(--motion-easing-standard);
+  }
+
+  .motion-hover-lift-group:hover .motion-hover-lift-target {
+    translate: 0 calc(var(--motion-hover-lift) * -1);
+  }
+
+  /* Shadow emphasis never moves the element or its connector geometry. */
+  .motion-hover-shadow {
+    transition: box-shadow var(--motion-duration-fast) var(--motion-easing-standard);
+  }
+
+  .motion-hover-shadow:hover {
+    box-shadow: var(--shadow-small);
+  }
+
+  /* The Explore arrow moves only while the anchor itself is hovered. */
+  .ecosystem-explore-arrow {
+    transition: translate var(--motion-duration-fast) var(--motion-easing-standard);
+  }
+
+  .ecosystem-explore-link:hover .ecosystem-explore-arrow {
+    translate: var(--space-1) 0;
+  }
+}
+
+/* Keyboard focus exposes the same subtle arrow cue without requiring a pointer. */
+.ecosystem-explore-link:focus-visible .ecosystem-explore-arrow {
+  translate: var(--space-1) 0;
+}
+
+/* Cancel every new hover response for reduced motion. This block follows the pointer block so it
+   wins the cascade and a hover state can never remain sticky or animated. */
+@media (prefers-reduced-motion: reduce) {
+  .motion-hover-lift-target,
+  .motion-hover-shadow,
+  .ecosystem-explore-arrow {
+    transition: none;
+  }
+
+  .motion-hover-lift-group:hover .motion-hover-lift-target,
+  .ecosystem-explore-link:hover .ecosystem-explore-arrow,
+  .ecosystem-explore-link:focus-visible .ecosystem-explore-arrow {
+    translate: none;
+  }
+
+  .motion-hover-shadow:hover {
+    box-shadow: none;
+  }
+}

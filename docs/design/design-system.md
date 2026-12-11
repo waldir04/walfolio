@@ -22,7 +22,7 @@ The system is extracted from `style_guide.jpg` and validated against the numbere
 - **Proposed** — introduced for Walfolio implementation; not present in the reference.
 - **Open** — undecided or requires owner/design input.
 
-No accessibility exception has been approved. The teal button contrast concern in §11 is an open decision.
+No accessibility exception for the primary button contrast has been approved. A provisional, contrast-verified teal token for text-bearing primary buttons is recorded in §2.1, §6.1, and §11; the final visual treatment remains an open decision (OI-15), and no WCAG conformance level is claimed.
 
 ---
 
@@ -39,7 +39,8 @@ No accessibility exception has been approved. The teal button contrast concern i
 | `color.navy-800` | `#1C1C58` | Verified | Headings, footer, CTA | Primary dark text and dark surfaces |
 | `color.navy-700` | `#3E3E70` | Verified | Body text, trust strip | Secondary text and secondary dark surface |
 | `color.text-muted` | `#6E6E93` | Approx. | Supporting copy, meta | Muted text |
-| `color.teal-primary` | `#088D84` | Verified | Primary buttons, accents | Primary action and brand accent |
+| `color.teal-primary` | `#088D84` | Verified | Primary buttons, accents | Primary action and brand accent; the verified Airfolio reference color, retained unchanged |
+| `color.teal-primary-accessible` | `#08837B` | Proposed / Provisional | Contrast-calculated adaptation of `color.teal-primary` (WCAG 2.2 relative luminance; white foreground) | Teal surfaces that carry white text, i.e. text-bearing primary buttons only. Provisional pending OI-15 approval |
 | `color.blue-accent` | `#255BF8` | Verified | Testimonial band, links, blue CTA | Secondary accent and links |
 | `color.magenta-accent` | `#AA29A0` | Verified | Style-guide swatch; icons/decorations | Decorative accent; not a primary action color |
 | `color.surface-pale-teal` | `#F0F9F8` | Verified | FAQ CTA card | Pale accent surface |
@@ -59,6 +60,7 @@ No accessibility exception has been approved. The teal button contrast concern i
 
 **Proposed**
 
+- `color.teal-primary-accessible` is used only where a teal fill carries white text (text-bearing primary buttons). It must not be applied to accents, borders, hover tints, or other teal elements without design validation. `color.teal-primary` remains the verified reference color and the documented source of the brand identity.
 - Do not substitute Wal product colors for this palette. The reference identity is the palette.
 - Avoid using `color.magenta-accent` for text on light surfaces; its contrast is not established.
 - Keep `color.ui-black` out of the Walfolio component set unless a specific reference element requires it.
@@ -135,7 +137,7 @@ Inter is declared in the style guide. No other typeface appears.
 **Open**
 
 - Exact font weights and variable-font settings require visual calibration (OI-01).
-- Spanish text expansion may require tighter heading max-widths or adjusted line breaks (OI-10).
+- Spanish text expansion under full parity (D-010) may require tighter heading max-widths or adjusted line breaks.
 
 ---
 
@@ -154,6 +156,7 @@ Inter is declared in the style guide. No other typeface appears.
 | `layout.grid-gap-lg` | ≈44 px | Approx. | Projects and Blog 2-column grids |
 | `layout.hero-text-split` | ≈573 px / ≈611 px | Verified / Approx. | Text/visual columns at 1440 px |
 | `layout.faq-measure` | ≈766 px | Verified / Approx. | Centered FAQ column; reference only |
+| `layout.target-min` | 44 px | Proposed | Minimum effective target size for controls and standalone links (FR-090/FR-077); the effective area includes padding and spacing, not only the visible glyph |
 
 ### 4.2 Grid patterns
 
@@ -250,7 +253,8 @@ The style guide defines an eight-step scale named `xxsmall`, `xsmall`, `small`, 
 
 | Token | Background | Text | Border | Status |
 | --- | --- | --- | --- | --- |
-| `button.primary` | `color.teal-primary` | White | None | Verified |
+| `button.primary` | `color.teal-primary` | White | None | Verified reference variant; retained for documentation, not used for text-bearing primary buttons |
+| `button.primary-accessible` | `color.teal-primary-accessible` | White | None | Proposed / Provisional — contrast-verified replacement for `button.primary` until OI-15 resolves |
 | `button.secondary` | Transparent | `color.teal-primary` | 1 px `color.teal-primary` | Verified |
 | `button.blue` | `color.blue-accent` | White | None | Verified |
 | `button.inverted-primary` | White | `color.navy-800` | None | Verified (on navy CTA) |
@@ -267,7 +271,7 @@ The style guide defines an eight-step scale named `xxsmall`, `xsmall`, `small`, 
 | Horizontal padding | ≈24 px | Approx. |
 | Label style | `type.text-md`, weight ≈500–600 | Approx. |
 | Icon spacing | ≈8 px when an icon is present | Approx. |
-| Focus state | Not shown | Open (OI-14) |
+| Focus state | Not shown | Open (focus treatment not shown) |
 
 **Interaction states**: hover, active, focus-visible, and disabled states are not shown in the references. They are implementation decisions, not extracted design.
 
@@ -321,7 +325,7 @@ The style guide defines an eight-step scale named `xxsmall`, `xsmall`, `small`, 
 | Size | `type.text-sm` or smaller | Approx. |
 | Padding | ≈6–10 px vertical, ≈10–12 px horizontal | Approx. |
 
-Tags are reusable for project categories, product status labels, and metadata. Walfolio product status labels must use honest wording (OI-07).
+Tags are reusable for project categories, product status labels, and metadata. Walfolio product status labels must use one of the three owner-approved availability states (D-012); the per-product state remains Open (OI-07).
 
 ---
 
@@ -334,14 +338,17 @@ Tags are reusable for project categories, product status labels, and metadata. W
 - Testimonial controls use circular arrow buttons; pagination uses small dots.
 - FAQ rows use a plus icon.
 - Project/blog links use a trailing arrow.
-- Decorative assets include a painterly brush stroke, filled circle, outlined square, ring, rounded blob, and hand-drawn line art.
+- The reference decorative asset set includes a painterly brush stroke, filled circle, outlined square, ring, rounded blob, and hand-drawn line art. The brush is not rendered in the Walfolio Hero (D-015).
 
 **Proposed**
 
-- Recreate geometric decorations as SVG where practical; keep the brush stroke as an optimized transparent raster if its texture is required.
+- Recreate geometric decorations as SVG where practical; the Hero intentionally omits the reference brush stroke (D-015).
 - Use one icon family for UI icons; do not mix filled and line styles arbitrarily.
 - Mark decorative assets as non-semantic (`aria-hidden`) in implementation.
 - Do not use the magenta accent as a status color without a defined semantic meaning.
+- Language selector flag slot: **Proposed** 32 px × 16 px using the existing `space-6` × `space-4`
+  tokens. Flags preserve their native aspect ratio, are centered in the slot, and are never cropped
+  or distorted.
 
 **Open**
 
@@ -363,6 +370,36 @@ Tags are reusable for project categories, product status labels, and metadata. W
 - Any motion must respect `prefers-reduced-motion`.
 - Do not autoplay a carousel; the reference does not establish that behavior.
 - Buttons and links need hover and focus-visible states designed during implementation.
+- `motion.duration-fast`: **Proposed** short duration for disclosure expansion/collapse. Subject to
+  OI-01 and owner approval; reduced motion removes the transition. No arbitrary duration may bypass
+  this token.
+- `motion.easing-standard`: **Proposed** `cubic-bezier(0.2, 0, 0, 1)` for disclosure
+  expansion/collapse. Subject to OI-01 and owner approval. No arbitrary easing may bypass this token.
+
+**Approved — Shared section motion system (2026-12-09)**
+
+The Home-only reveal is promoted to one page-agnostic motion contract (spec 015). All values below
+are owner-approved; no arbitrary duration, offset, scale, stagger value, or easing may bypass them.
+
+- `motion.reveal-duration`: **Approved** `500 ms` (`0.5 s`) entrance duration, retained from the
+  Home section reveal. CSS token: `--motion-reveal-duration: 500ms`.
+- `motion.reveal-offset`: **Approved** `24 px` vertical starting offset, retained. CSS token:
+  `--motion-reveal-offset: 24px`.
+- `motion.reveal-threshold`: **Approved** `20%` (`0.2`) viewport visibility ratio that triggers the
+  reveal. Observer ratio only; not a CSS custom property.
+- `motion.reveal-scale-start`: **Approved** `0.98` starting scale for the subtle entrance scale
+  (`0.98 → 1`). CSS token: `--motion-reveal-scale-start: 0.98`.
+- `motion.stagger-step`: **Approved** `50 ms` delay step between stagger groups. CSS token:
+  `--motion-stagger-step: 50ms`.
+- `motion.stagger-max-items`: **Approved** `4` staggered items; every extra item joins the final
+  batch. CSS token: `--motion-stagger-max-items: 4`.
+- `motion.stagger-max-spread`: **Approved** `200 ms` maximum total stagger spread. CSS token:
+  `--motion-stagger-max-spread: 200ms`.
+- `motion.hover-lift`: **Approved** `4 px` pointer-only lift, transform only. CSS token:
+  `--motion-hover-lift: 4px`.
+- Easing reuses `motion.easing-standard` (`cubic-bezier(0.2, 0, 0, 1)`); no new easing token is
+  introduced. Motion animates only `opacity` and `transform` and is removed entirely under
+  `prefers-reduced-motion: reduce` and in print.
 
 **Open**
 
@@ -396,7 +433,7 @@ Tags are reusable for project categories, product status labels, and metadata. W
 - Alternative text for imagery.
 - Visible focus states.
 - Correct heading structure.
-- Subtitles if video introductions ship.
+- Captions on published video where supplied; the video introductions disclose the absence of captions (D-003).
 
 **Contrast measurements** (approximate, computed from sampled hex values)
 
@@ -406,21 +443,27 @@ Tags are reusable for project categories, product status labels, and metadata. W
 | `color.navy-700` on `color.surface-subtle` | ≈9.3:1 | Strong |
 | White on `color.blue-accent` | ≈5.4:1 | Passes AA for normal text |
 | `color.text-muted` on white | ≈4.8:1 | Passes AA for normal text |
-| White on `color.teal-primary` | ≈4.1:1 | **Below AA 4.5:1 for normal text** |
+| White on `color.teal-primary` | ≈4.1:1 | **Below AA 4.5:1 for normal text**; reference color retained unchanged |
+| White on `color.teal-primary-accessible` (`#08837B`) | ≈4.62:1 | Passes AA for normal text; verified by WCAG 2.2 relative-luminance calculation |
 
 ### 11.1 Teal button contrast concern
 
-**Open — no resolution approved**
+**Open — provisional implementation decision recorded; final approval pending**
 
 - The reference's primary teal button uses white text at approximately 4.1:1 contrast.
 - WCAG AA requires 4.5:1 for normal-size text; large text and non-text UI require 3:1.
 - This documentation does **not** change the reference color and does **not** declare an accessibility exception.
-- Resolution options must be decided before implementation (OI-15, under OD-06):
-  - Darken the teal used for text-bearing buttons while preserving the reference identity.
-  - Use a larger/bolder label that qualifies as large text.
-  - Record an explicitly approved exception, if the owner chooses fidelity over AA for this element.
+- **Provisional decision (recorded 2026-11-28):** add `color.teal-primary-accessible` (`#08837B`), a darker teal derived from `color.teal-primary` whose white-on-teal contrast was calculated at ≈4.62:1 using the WCAG 2.2 relative-luminance formula (no value was estimated visually). It is used only for text-bearing primary buttons via `button.primary-accessible`.
+- The original `color.teal-primary` (`#088D84`) remains the Verified reference color and is retained unchanged; it continues to define the brand accent and the non-text teal uses.
+- The provisional token is **not** a WCAG conformance claim for the page. Automated contrast assertions and quality gates stay enabled; no finding may be suppressed or downgraded.
+- Final treatment remains OI-15, independent of the site-wide WCAG 2.2 AA internal target (D-014):
+  - Approve the provisional darker teal for text-bearing buttons.
+  - Or use a larger/bolder label that qualifies as large text with the reference teal.
+  - Or record an explicitly approved exception, if the owner chooses fidelity over AA for this element.
+- Owner approval of one option is required before the page is released; the first option above is the provisional implementation currently in place.
 
-**Open**: the formal accessibility conformance target is undecided (OD-06 / OI-14).
+**Target**: WCAG 2.2 AA is the internal design and validation target for all published pages and both
+locales (OD-06 / D-014); no public conformance is claimed. OI-15 remains open.
 
 ---
 
@@ -432,11 +475,11 @@ Tags are reusable for project categories, product status labels, and metadata. W
 - Tokens marked **Approx.** or **Proposed** must be validated against the references before being treated as final.
 - New visual patterns not present in the references must be labeled **Proposed** and justified in [`implementation-decisions.md`](./implementation-decisions.md).
 
-**Related open items**
+**Related open items and decisions**
 
 - OI-01 — Figma source/token availability.
-- OI-14 — accessibility target.
+- OI-14 — resolved by D-014 (WCAG 2.2 AA internal target).
 - OI-15 — teal button contrast.
-- OI-10 — Spanish text expansion.
+- D-010 — full bilingual parity and Spanish text expansion.
 
 See the Open Items Register in [`implementation-decisions.md`](./implementation-decisions.md).

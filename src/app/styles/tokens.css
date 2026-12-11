@@ -1,0 +1,170 @@
+/*
+ * Global design tokens — the single token source for Walfolio.
+ * Values mirror docs/design/design-system.md. Every block states the originating
+ * design-system token and its status: Verified | Approx. | Proposed | Open | reference-only.
+ */
+
+@theme {
+  /* Verified / Approx. — color palette (design-system §2.1); reference-only: surface-pale-teal, surface-card-alt, ui-black */
+  --color-white: #ffffff;
+  --color-surface-subtle: #f5f8ff;
+  --color-navy-800: #1c1c58;
+  --color-navy-700: #3e3e70;
+  --color-text-muted: #6e6e93;
+  --color-blue-accent: #255bf8;
+  --color-magenta-accent: #aa29a0;
+  --color-surface-pale-teal: #f0f9f8;
+  --color-surface-tag: #f4f4f4;
+  --color-surface-card-alt: #fdfdff;
+  --color-border-subtle: #e6e9f0;
+  --color-ui-black: #000000;
+
+  /* Verified — color.teal-primary (#088D84); white-text contrast remains Open (≈4.1:1, design-system §11.1) */
+  --color-teal-primary: #088d84;
+
+  /* Proposed / Provisional — color.teal-primary-accessible (#08837B, white text ≈4.62:1, design-system §2.1/§6.1/§11); used only by text-bearing primary buttons */
+  --color-teal-primary-accessible: #08837b;
+
+  /* Verified — font.family (Inter) with a system fallback chain; no web font is loaded (D-005) */
+  --font-sans:
+    'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+
+  /* Approx. — weights: body 400, nav/button 500, heading 600 (design-system §3.3) */
+  --font-weight-body: 400;
+  --font-weight-nav: 500;
+  --font-weight-heading: 600;
+
+  /* Verified — type scale h1–h6 with paired line heights (design-system §3.2) */
+  --text-h1: 3.5rem;
+  --text-h1--line-height: 1.2;
+  --text-h2: 3rem;
+  --text-h2--line-height: 1.2;
+  --text-h3: 2.5rem;
+  --text-h3--line-height: 1.2;
+  --text-h4: 1.5rem;
+  --text-h4--line-height: 1.4;
+  --text-h5: 1.5rem;
+  --text-h5--line-height: 1.4;
+  --text-h6: 1.25rem;
+  --text-h6--line-height: 1.4;
+
+  /* Verified — body text scale with paired line heights (design-system §3.2) */
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.5;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.5;
+  --text-md: 1rem;
+  --text-md--line-height: 1.5;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.5;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.5;
+
+  /* Proposed — mobile heading sizes (design-system §10) */
+  --text-h1-mobile: 2.5rem;
+  --text-h1-mobile--line-height: 1.2;
+  --text-h2-mobile: 2.25rem;
+  --text-h2-mobile--line-height: 1.25;
+
+  /* Proposed — breakpoints (design-system §10) */
+  --breakpoint-tablet: 48rem;
+  --breakpoint-desktop: 80rem;
+
+  /* Approx. — radii (design-system §5.1); radius.circle is Verified */
+  --radius-button: 8px;
+  --radius-card: 12px;
+  --radius-media: 18px;
+  --radius-pill: 4px;
+  --radius-circle: 9999px;
+
+  /* Proposed — shadow ramp; exact values remain Open (OI-01, design-system §5.3) */
+  --shadow-xxsmall: 0 1px 2px rgba(28, 28, 88, 0.04);
+  --shadow-xsmall: 0 2px 4px rgba(28, 28, 88, 0.05);
+  --shadow-small: 0 4px 8px rgba(28, 28, 88, 0.06);
+  --shadow-medium: 0 8px 16px rgba(28, 28, 88, 0.08);
+  --shadow-large: 0 12px 24px rgba(28, 28, 88, 0.1);
+  --shadow-xlarge: 0 16px 32px rgba(28, 28, 88, 0.12);
+  --shadow-xxlarge: 0 24px 48px rgba(28, 28, 88, 0.14);
+  --shadow-xxxlarge: 0 32px 64px rgba(28, 28, 88, 0.16);
+}
+
+:root {
+  /* Proposed — spacing scale (design-system §4.3) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 40px;
+  --space-8: 48px;
+  --space-9: 64px;
+  --space-10: 80px;
+  --space-11: 120px;
+
+  /* Verified / Approx. — layout tokens (design-system §4.1); gutter derivation is Approx. */
+  --layout-container: 1280px;
+  --layout-container-wide: 1320px;
+  --layout-container-fluid: calc(100% - (2 * var(--layout-gutter)));
+  --layout-gutter: clamp(1.25rem, 5.5vw, 5rem);
+  --layout-header-height: 88px;
+  --layout-section-padding-y: clamp(5rem, 8vw, 7.5rem);
+  --layout-grid-gap-sm: 20px;
+  --layout-grid-gap-md: 32px;
+  --layout-grid-gap-lg: 44px;
+  --layout-hero-text-split: 573px 611px;
+  --layout-faq-measure: 766px;
+
+  /* Proposed — layout.target-min (44 px, design-system §4.1); minimum effective target size for controls and standalone links */
+  --layout-target-min: 44px;
+
+  /* Proposed — mobile upper bound; mobile stays the utility default (design-system §10) */
+  --breakpoint-mobile-max: 47.9375rem;
+
+  /* Proposed — motion.duration-fast (design-system §9); subject to OI-01/owner approval */
+  --motion-duration-fast: 160ms;
+
+  /* Proposed — motion.easing-standard (design-system §9); subject to OI-01/owner approval */
+  --motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /*
+   * Verified — owner-approved final values (2026-12-09), design-system §9:
+   * motion.reveal-duration (500 ms), motion.reveal-offset (24 px),
+   * motion.reveal-scale-start (0.98), motion.stagger-step (50 ms),
+   * motion.stagger-max-items (4), motion.stagger-max-spread (200 ms), and
+   * motion.hover-lift (4 px). motion.reveal-threshold (0.2) is ratio-only (no CSS property).
+   */
+  --motion-reveal-duration: 500ms;
+  --motion-reveal-offset: 24px;
+  --motion-reveal-scale-start: 0.98;
+  --motion-stagger-step: 50ms;
+  --motion-stagger-max-items: 4;
+  --motion-stagger-max-spread: 200ms;
+  --motion-hover-lift: 4px;
+
+  /* Approx. — border.hairline (1px color.border-subtle) */
+  --border-hairline: 1px solid var(--color-border-subtle);
+
+  /* Verified — border.outline-teal (1px color.teal-primary) */
+  --border-outline-teal: 1px solid var(--color-teal-primary);
+
+  /* reference-only — border.dark-row; FAQ accordion only, not used in the initial scope */
+  --border-dark-row: 1px solid #111111;
+
+  /* Verified / reference-only — surface mappings (design-system §7.2) */
+  --surface-section-light: var(--color-surface-subtle);
+  --surface-section-white: var(--color-white);
+  --surface-dark: var(--color-navy-800);
+  --surface-secondary-dark: var(--color-navy-700);
+  --surface-accent: var(--color-blue-accent);
+  --surface-pale-teal: var(--color-surface-pale-teal);
+  --surface-tag: var(--color-surface-tag);
+}
+
+/* Proposed — motion.duration-fast is suppressed to 0 under reduced motion (design-system §9) */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-duration-fast: 0ms;
+  }
+}

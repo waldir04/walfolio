@@ -176,7 +176,6 @@ export const ImageLightbox = ({
         <div className="lightbox-layout h-full min-h-0" data-lightbox-content="true">
           <div className="flex shrink-0 items-start justify-between gap-(--space-4) p-(--space-4) pb-(--space-2)">
             <div className="flex min-w-0 flex-col gap-(--space-1)">
-              <p className="font-heading text-h6 text-navy-800">{image.alt}</p>
               <p className="text-sm text-text-muted">
                 {positionLabel(labels.position, index, total)}
               </p>

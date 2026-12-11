@@ -1,6 +1,6 @@
 import { act, render, waitFor } from '@testing-library/react';
 import { StrictMode } from 'react';
-import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   installIntersectionObserver,
@@ -10,7 +10,9 @@ import {
 } from '@/test/intersectionObserver';
 import { installMatchMedia, restoreMatchMedia, setMediaQueryMatches } from '@/test/matchMedia';
 
+import { MOTION_REVEAL_THRESHOLD } from '../model/motionConstants';
 import type { RevealSectionKey } from '../model/motionTypes';
+import { revealAmount } from '../model/revealAmount';
 
 import { RevealBoundary } from './RevealBoundary';
 import { RevealItem } from './RevealItem';
@@ -443,5 +445,42 @@ describe('RevealBoundary stagger recipe', () => {
     const { container } = renderBoundary();
 
     expect(boundaryElement(container).querySelector(':scope > div')).toBeNull();
+  });
+});
+
+describe('RevealBoundary tall-section threshold', () => {
+  it('observes a section taller than the viewport at a reachable ratio', async () => {
+    const sectionHeight = 5000;
+    const rect = new DOMRect(0, 4000, 390, sectionHeight);
+    const spy = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(rect);
+
+    try {
+      const { container } = renderBoundary();
+      const element = boundaryElement(container);
+
+      await waitFor(() => {
+        expect(element).toHaveAttribute('data-motion-state', 'armed');
+      });
+
+      const expected = revealAmount(sectionHeight, window.innerHeight);
+
+      expect(expected).toBeLessThan(MOTION_REVEAL_THRESHOLD);
+
+      await waitFor(() => {
+        const thresholds = intersectionObservers().flatMap((observer) => observer.thresholds);
+
+        expect(thresholds).toContain(expected);
+      });
+
+      act(() => {
+        triggerIntersection(true);
+      });
+
+      await waitFor(() => {
+        expect(element).toHaveAttribute('data-motion-state', 'visible');
+      });
+    } finally {
+      spy.mockRestore();
+    }
   });
 });

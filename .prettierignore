@@ -2,6 +2,8 @@ node_modules
 dist
 coverage
 package-lock.json
+# Release Please generates CHANGELOG.md; Prettier must not reformat generated release notes.
+CHANGELOG.md
 .specify/
 specs/
 docs/design/references/

@@ -116,13 +116,22 @@ jobs:
           http_status="${http_response##*$'\n'}"
           http_body="${http_response%$'\n'*}"
 
-          if [ "$http_status" != "200" ]; then
-            echo "::error::Worker '$worker_name' was not found or the Cloudflare API failed (HTTP ${http_status}). Aborting before upload."
-            echo "$http_body"
-            exit 1
-          fi
-
-          echo "Worker '$worker_name' exists; continuing."
+          # 200 carries script content; 204 means the Worker exists with no script content,
+          # which is the expected shape for this assets-only Worker.
+          case "$http_status" in
+            200|204)
+              echo "Worker '$worker_name' exists; continuing."
+              ;;
+            404)
+              echo "::error::Worker '$worker_name' was not found. Aborting before upload."
+              exit 1
+              ;;
+            *)
+              echo "::error::Cloudflare API failed while checking Worker '$worker_name' (HTTP ${http_status}). Aborting before upload."
+              echo "$http_body"
+              exit 1
+              ;;
+          esac
 
       - name: Install dependencies
         run: npm ci

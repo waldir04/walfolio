@@ -51,16 +51,19 @@ describe('index.html', () => {
     expect(indexHtml).toContain(`<title>${en.meta.title}</title>`);
   });
 
-  it('contains no description, canonical, social, structured-data, favicon, or asset reference', () => {
+  it('contains exactly the approved favicon and theme color and no other metadata or asset reference', () => {
+    expect(indexHtml.match(/rel="icon"/g)).toHaveLength(1);
+    expect(indexHtml).toContain('<link rel="icon" href="/logo.svg" type="image/svg+xml" />');
+    expect(indexHtml.match(/name="theme-color"/g)).toHaveLength(1);
+    expect(indexHtml).toContain('<meta name="theme-color" content="#0B1215" />');
     expect(indexHtml).not.toMatch(/<meta[^>]+name="description"/);
     expect(indexHtml).not.toMatch(/rel="canonical"/);
     expect(indexHtml).not.toMatch(/rel="alternate"[^>]*hreflang/);
     expect(indexHtml).not.toMatch(/property="og:/);
     expect(indexHtml).not.toMatch(/name="twitter:/);
     expect(indexHtml).not.toMatch(/application\/ld\+json/);
-    expect(indexHtml).not.toMatch(/rel="icon"/);
     expect(indexHtml).not.toMatch(/<img\b/);
-    expect(indexHtml).not.toMatch(/\.(png|jpe?g|svg|webp|avif|woff2?)\b/);
+    expect(indexHtml).not.toMatch(/\.(png|jpe?g|webp|avif|woff2?)\b/);
   });
 
   it('contains no analytics, tracking, or accessibility conformance claim', () => {

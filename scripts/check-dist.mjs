@@ -24,6 +24,23 @@ const requiredDocuments = [
 
 const failures = [];
 
+if (!existsSync(join(dist, 'logo.svg'))) {
+  failures.push('missing favicon asset dist/logo.svg');
+}
+
+for (const siteFile of ['robots.txt', 'sitemap.xml']) {
+  if (!existsSync(join(dist, siteFile))) {
+    failures.push(`missing generated SEO site file dist/${siteFile}`);
+  }
+}
+
+const approvedIcon =
+  /<link\b(?=[^>]*\brel="icon")(?=[^>]*\bhref="\/logo\.svg")(?=[^>]*\btype="image\/svg\+xml")[^>]*>/i;
+const approvedThemeColor =
+  /<meta\b(?=[^>]*\bname="theme-color")(?=[^>]*\bcontent="#0B1215")[^>]*>/i;
+const unapprovedIcon =
+  /apple-touch-icon|rel="mask-icon"|rel="manifest"|type="image\/(?:png|jpe?g|gif|webp|x-icon)"|rel="icon"[^>]*href="[^"]+\.(?:png|jpe?g|gif|ico|webp|avif)"/i;
+
 for (const document of requiredDocuments) {
   const path = join(dist, document);
 
@@ -41,6 +58,18 @@ for (const document of requiredDocuments) {
 
   if (!document.endsWith('404.html') && !html.includes('data-prerendered="true"')) {
     failures.push(`dist/${document} is not prerendered`);
+  }
+
+  if ((html.match(/\brel="icon"/g) ?? []).length !== 1 || !approvedIcon.test(html)) {
+    failures.push(`dist/${document} must contain exactly one approved /logo.svg icon link`);
+  }
+
+  if ((html.match(/\bname="theme-color"/g) ?? []).length !== 1 || !approvedThemeColor.test(html)) {
+    failures.push(`dist/${document} must contain exactly one #0B1215 theme-color meta`);
+  }
+
+  if (unapprovedIcon.test(html)) {
+    failures.push(`dist/${document} contains an unapproved icon variant`);
   }
 }
 

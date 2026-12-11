@@ -9,6 +9,7 @@ export {
   MOTION_STAGGER_MAX_SPREAD_MS,
   MOTION_STAGGER_STEP_MS,
 } from './model/motionConstants';
+export { motion } from 'motion/react';
 export { groupDelay, groupDelaySeconds, groupIndex } from './model/choreography';
 export { productHeroGroupIndices } from './model/heroGroups';
 export type { ProductHeroIndices, ProductHeroPresence } from './model/heroGroups';
@@ -27,6 +28,7 @@ export type {
   RevealTrigger,
 } from './model/motionTypes';
 export { useHistoryRestore } from './model/useHistoryRestore';
+export { usePrefersReducedMotion } from './model/usePrefersReducedMotion';
 export {
   SectionMotionProvider,
   useSectionMotion,

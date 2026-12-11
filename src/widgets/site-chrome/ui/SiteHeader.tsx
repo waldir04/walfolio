@@ -1,6 +1,7 @@
 import type { MouseEventHandler, ReactElement } from 'react';
 
 import { LanguageSwitcher } from '@/features/language-switcher';
+import { HOVER_LIFT_CLASS } from '@/features/section-motion';
 import { MobileNav, useMenuDialog, type MobileNavLabels } from '@/features/site-navigation';
 import type { LanguageLinks } from '@/shared/config/site';
 import { ButtonLink, type LinkView } from '@/shared/ui/ButtonLink';
@@ -57,7 +58,7 @@ export const SiteHeader = ({
                   <a
                     href={link.href}
                     onClick={onNavigate}
-                    className="inline-flex min-h-(--layout-target-min) items-center px-(--space-2) font-nav text-navy-800"
+                    className={`${HOVER_LIFT_CLASS} inline-flex min-h-(--layout-target-min) items-center px-(--space-2) font-nav text-navy-800`}
                   >
                     {link.label}
                   </a>

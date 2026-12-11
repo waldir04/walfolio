@@ -25,8 +25,10 @@ describe('App', () => {
   it('applies the supplied page metadata through the single provider', () => {
     render(<App />);
 
-    expect(document.title).toBe('Walfolio');
-    expect(document.head.querySelector('link[rel="canonical"]')).toBeNull();
+    expect(document.title).toBe('Waldir — Frontend Developer | Walfolio');
+    expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
+      'https://walfolio.waldir04.workers.dev/',
+    );
   });
 
   it.each<readonly [string, () => ReactElement]>([

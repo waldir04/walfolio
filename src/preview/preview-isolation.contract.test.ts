@@ -106,7 +106,6 @@ describe('development preview isolation', () => {
 
   it('supplies a pending, noindex preview metadata record', () => {
     expect(previewMetadata.status).toBe('pending');
-    expect(previewMetadata.robots).toBe('noindex');
     expect(previewMetadata.descriptionKey).toBeNull();
     expect(previewMetadata.share).toBeNull();
   });

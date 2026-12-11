@@ -139,6 +139,22 @@ describe('responsive Walday production gallery structure', () => {
       expect(control.className).toContain('min-h-(--layout-target-min)');
     }
 
+    const opener = controls[0];
+
+    if (opener === undefined) {
+      throw new Error('Expected a gallery opener');
+    }
+
+    fireEvent.click(opener);
+
+    const dialog = screen.getByRole('dialog', { name: 'Enlarged screenshot' });
+    const altValue = dialog.querySelector('img')?.getAttribute('alt') ?? '';
+
+    expect(dialog).toHaveAttribute('data-lightbox-presentation', 'width-scroll-zoom');
+    expect(altValue.trim()).not.toBe('');
+    expect(screen.queryByText(altValue)).toBeNull();
+    expect(screen.getAllByText('Screenshot 1 / 4').length).toBeGreaterThanOrEqual(1);
+
     // jsdom cannot measure horizontal overflow or clipping; this contract records structure only.
     // Manual browser verification at these widths remains required.
   });
@@ -191,10 +207,13 @@ describe('responsive Walplay production gallery structure', () => {
 
     fireEvent.click(opener);
 
-    expect(screen.getByRole('dialog', { name: 'Enlarged screenshot' })).toHaveAttribute(
-      'data-lightbox-presentation',
-      'width-scroll-zoom',
-    );
+    const dialog = screen.getByRole('dialog', { name: 'Enlarged screenshot' });
+    const altValue = dialog.querySelector('img')?.getAttribute('alt') ?? '';
+
+    expect(dialog).toHaveAttribute('data-lightbox-presentation', 'width-scroll-zoom');
+    expect(altValue.trim()).not.toBe('');
+    expect(screen.queryByText(altValue)).toBeNull();
+    expect(screen.getAllByText('Screenshot 1 / 7').length).toBeGreaterThanOrEqual(1);
 
     // jsdom cannot measure overflow or viewport fit; real browser validation remains manual.
     unmount();

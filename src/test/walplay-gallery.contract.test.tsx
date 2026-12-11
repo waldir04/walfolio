@@ -136,25 +136,33 @@ describe('Walplay seven-screenshot gallery contract', () => {
     );
 
     const englishDialog = screen.getByRole('dialog', { name: 'Enlarged screenshot' });
+    const englishAlt = within(englishDialog).getByRole('img').getAttribute('alt') ?? '';
 
     expect(within(englishDialog).getByRole('img').getAttribute('src')).toBe(
       '/projects/walplay/en/home.png',
     );
+    expect(englishAlt.trim()).not.toBe('');
+    expect(screen.queryByText(englishAlt)).toBeNull();
     expect(
       within(englishDialog).getByRole('button', { name: 'Enlarge image' }),
     ).toBeInTheDocument();
     expect(within(englishDialog).getAllByText('Screenshot 1 / 7').length).toBeGreaterThanOrEqual(2);
+    expect(
+      within(englishDialog).getByText(
+        'Main application view and entertainment discovery experience',
+      ),
+    ).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Switch locale' }));
 
     const spanishDialog = screen.getByRole('dialog', { name: 'Captura ampliada' });
+    const spanishAlt = within(spanishDialog).getByRole('img').getAttribute('alt') ?? '';
 
     expect(within(spanishDialog).getByRole('img').getAttribute('src')).toBe(
       '/projects/walplay/es/home.png',
     );
-    expect(within(spanishDialog).getByRole('img').getAttribute('alt')).toContain(
-      'Pantalla de inicio de Walplay',
-    );
+    expect(spanishAlt).toContain('Pantalla de inicio de Walplay');
+    expect(screen.queryByText(spanishAlt)).toBeNull();
     expect(within(spanishDialog).getByText(/Vista principal de la aplicación/)).toBeInTheDocument();
     expect(
       within(spanishDialog).getByRole('button', { name: 'Ampliar imagen' }),

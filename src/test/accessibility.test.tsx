@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { App } from '@/app/App';
@@ -104,6 +104,12 @@ describe('home page refinement accessibility', () => {
     const results = await runAxe(dialog);
 
     expect(results.violations).toEqual([]);
+    expect(dialog.querySelector('[data-menu-backdrop="true"]')).toHaveAttribute(
+      'aria-hidden',
+      'true',
+    );
+    expect(dialog.querySelector('[data-menu-panel="true"]')).not.toBeNull();
+    expect(dialog).toHaveAttribute('data-menu-phase', 'opening');
     expect(dialog.querySelectorAll('ul a')).toHaveLength(4);
     expect(dialog.querySelectorAll('[role="group"][aria-label="Language"]')).toHaveLength(1);
     expect(screen.getAllByRole('button', { name: 'Close menu' })).toHaveLength(1);
@@ -332,10 +338,20 @@ describe('gallery and preview accessibility', () => {
 
     fireEvent.click(opener);
 
+    const caption =
+      opener.closest('figure')?.querySelector('figcaption')?.textContent?.trim() ?? '';
     const dialog = screen.getByRole('dialog', { name: 'Enlarged screenshot' });
     const results = await runAxe(dialog);
+    const image = within(dialog).getByRole('img');
+    const altValue = image.getAttribute('alt') ?? '';
 
     expect(results.violations).toEqual([]);
+    expect(dialog).toHaveAccessibleName('Enlarged screenshot');
+    expect(altValue.trim()).not.toBe('');
+    expect(within(dialog).queryByText(altValue)).toBeNull();
+    expect(within(dialog).getAllByText(/^Screenshot \d+ \/ \d+$/).length).toBeGreaterThanOrEqual(1);
+    expect(caption).not.toBe('');
+    expect(within(dialog).getByText(caption)).toBeInTheDocument();
   });
 
   it.each([

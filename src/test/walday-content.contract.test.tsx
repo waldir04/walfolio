@@ -247,9 +247,9 @@ describe('Walday production content', () => {
     }
   });
 
-  it('publishes the route while metadata and the readiness aggregate stay open', () => {
-    expect(content.metadata.status).toBe('pending');
-    expect(content.metadata.robots).toBe('noindex');
+  it('publishes the route with approved SEO metadata while the readiness aggregate stays open', () => {
+    expect(content.metadata.status).toBe('approved');
+    expect(content.metadata.approvalReference).toBe('SEO-OD-01');
     expect(getProduct('walday').publication).toBe('published');
     expect(publicationAgreesWithCatalog(getProduct('walday'), false)).toBe(false);
     expect(publicationAgreesWithCatalog(getProduct('walday'), true)).toBe(true);

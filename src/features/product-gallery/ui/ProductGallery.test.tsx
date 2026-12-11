@@ -220,6 +220,29 @@ describe('ProductGallery', () => {
     expect(screen.getByRole('region', { name: 'Scrollable screenshot' })).toBeInTheDocument();
   });
 
+  it('keeps a non-empty figcaption on every rendered figure', () => {
+    const captioned: GalleryView = {
+      primary: item('primary', 'primary'),
+      secondary: [item('secondary-1'), item('secondary-2')].map((image) => ({
+        ...image,
+        caption: `Caption ${image.id}`,
+      })),
+      sequences: [],
+      presentation: 'fit',
+    };
+    const { container } = renderWithProviders(<ProductGallery view={captioned} />);
+    const figures = Array.from(container.querySelectorAll('[data-gallery-figure]'));
+
+    expect(figures).toHaveLength(3);
+
+    for (const figure of figures) {
+      const caption = figure.querySelector('figcaption');
+
+      expect(caption).not.toBeNull();
+      expect(caption?.textContent?.trim()).not.toBe('');
+    }
+  });
+
   it('arranges six supporting screenshots in a responsive masonry composition in order', () => {
     const { container } = renderWithProviders(<ProductGallery view={primaryAndSixSecondary} />);
     const list = container.querySelector('ul');

@@ -10,13 +10,12 @@ import {
 } from 'react';
 
 import {
-  applyDocumentMetadata,
-  pageMetadata,
   siteConfig,
+  pageMetadata,
   type LanguageLinks,
   type PageMetadata,
-  type SpanishUrlStrategy,
 } from '@/shared/config/site';
+import { applyDocumentHead, resolvePageSeo, type ProductPublication } from '@/shared/seo';
 
 import { resolveMessages } from './es';
 import type { DeepPartialMessages, Locale, Messages } from './messages';
@@ -41,7 +40,8 @@ export type LocaleProviderProps = {
   /** The active page's metadata; the provider applies it on mount and every locale change. */
   readonly metadata?: PageMetadata;
   readonly baseUrl?: string | null;
-  readonly spanishUrlStrategy?: SpanishUrlStrategy;
+  /** Product catalog publication for product pairs; `null` for home and not-found. */
+  readonly productPublication?: ProductPublication;
   /** Paired EN/ES URLs so the language selector can be a real link. */
   readonly languageLinks?: LanguageLinks;
   /** Test-only catalogue overrides (approved fixtures). Production never supplies this. */
@@ -52,14 +52,16 @@ export type LocaleProviderProps = {
 
 /**
  * Holds the active locale in memory (default `en`). It changes no URL, persists nothing, and
- * selects no router; switching only re-resolves the catalogue and the active page metadata.
+ * selects no router; switching only re-resolves the catalogue and the active page metadata. The
+ * same pure resolver and head applier are used by the prerender script, so initial and hydrated
+ * heads stay identical.
  */
 export const LocaleProvider = ({
   children,
   initialLocale = 'en',
   metadata = pageMetadata.home,
   baseUrl = siteConfig.baseUrl,
-  spanishUrlStrategy = null,
+  productPublication = null,
   languageLinks,
   overrides = EMPTY_OVERRIDES,
   overridesByLocale,
@@ -72,8 +74,10 @@ export const LocaleProvider = ({
   const setLocale = useCallback((next: Locale) => setLocaleState(next), []);
 
   useEffect(() => {
-    applyDocumentMetadata(locale, messages, metadata, { baseUrl, spanishUrlStrategy });
-  }, [locale, messages, metadata, baseUrl, spanishUrlStrategy]);
+    applyDocumentHead(
+      resolvePageSeo({ record: metadata, locale, messages, origin: baseUrl, productPublication }),
+    );
+  }, [locale, messages, metadata, baseUrl, productPublication]);
 
   const value = useMemo<LocaleContextValue>(
     () => ({

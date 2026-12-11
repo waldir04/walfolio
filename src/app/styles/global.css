@@ -132,6 +132,14 @@ dialog[open] [data-lightbox-content] {
     animation: none !important;
   }
 
+  /* Menu entrance/exit layers render fully visible with no transform or opacity animation. */
+  [data-menu-layer],
+  [data-menu-item] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
   .motion-hover-lift:hover,
   .motion-hover-lift:focus-visible {
     translate: none;
@@ -150,6 +158,14 @@ dialog[open] [data-lightbox-content] {
 
   [data-lightbox-content] {
     animation: none !important;
+  }
+
+  /* Menu entrance/exit layers are fully visible and untransformed in print output. */
+  [data-menu-layer],
+  [data-menu-item] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
   }
 }
 
@@ -202,16 +218,20 @@ dialog[open] [data-lightbox-content] {
 /* Cancel every new hover response for reduced motion. This block follows the pointer block so it
    wins the cascade and a hover state can never remain sticky or animated. */
 @media (prefers-reduced-motion: reduce) {
+  .motion-hover-lift,
   .motion-hover-lift-target,
   .motion-hover-shadow,
   .ecosystem-explore-arrow {
     transition: none;
   }
 
+  .motion-hover-lift:hover,
+  .motion-hover-lift:focus-visible,
   .motion-hover-lift-group:hover .motion-hover-lift-target,
   .ecosystem-explore-link:hover .ecosystem-explore-arrow,
   .ecosystem-explore-link:focus-visible .ecosystem-explore-arrow {
     translate: none;
+    transform: none;
   }
 
   .motion-hover-shadow:hover {

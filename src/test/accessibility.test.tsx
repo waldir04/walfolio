@@ -104,6 +104,12 @@ describe('home page refinement accessibility', () => {
     const results = await runAxe(dialog);
 
     expect(results.violations).toEqual([]);
+    expect(dialog.querySelector('[data-menu-backdrop="true"]')).toHaveAttribute(
+      'aria-hidden',
+      'true',
+    );
+    expect(dialog.querySelector('[data-menu-panel="true"]')).not.toBeNull();
+    expect(dialog).toHaveAttribute('data-menu-phase', 'opening');
     expect(dialog.querySelectorAll('ul a')).toHaveLength(4);
     expect(dialog.querySelectorAll('[role="group"][aria-label="Language"]')).toHaveLength(1);
     expect(screen.getAllByRole('button', { name: 'Close menu' })).toHaveLength(1);

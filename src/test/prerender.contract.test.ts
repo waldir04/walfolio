@@ -79,6 +79,29 @@ describe('prerendered published pages', () => {
     expect(output.match(/name="description"/g)).toHaveLength(1);
   });
 
+  it('preserves pre-existing favicon and theme-color tags without duplicating them', () => {
+    const faviconShell = shell.replace(
+      '<title>Walfolio</title>',
+      [
+        '<link rel="icon" href="/logo.svg" type="image/svg+xml" />',
+        '<meta name="theme-color" content="#0B1215" />',
+        '<title>Walfolio</title>',
+      ].join('\n    '),
+    );
+
+    const output = injectPrerenderedHtml(faviconShell, '<h1>Walday</h1>', {
+      lang: 'en',
+      title: 'Walday',
+      description: null,
+      robots: 'index',
+    });
+
+    expect(output.match(/rel="icon"/g)).toHaveLength(1);
+    expect(output).toContain('<link rel="icon" href="/logo.svg" type="image/svg+xml" />');
+    expect(output.match(/name="theme-color"/g)).toHaveLength(1);
+    expect(output).toContain('<meta name="theme-color" content="#0B1215" />');
+  });
+
   it('writes each published target through the injected shell', async () => {
     const writes: { path: string; contents: string }[] = [];
 

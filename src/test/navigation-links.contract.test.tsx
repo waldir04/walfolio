@@ -67,6 +67,23 @@ describe('navigation link contract', () => {
     expect(hrefs.indexOf('#contact')).toBe(hrefs.length - 1);
   });
 
+  it('keeps the approved pointer-only lift on desktop navigation links', () => {
+    const { container } = render(<App />);
+    const desktopNav = container.querySelector('[data-desktop-nav="true"]');
+    const anchors = Array.from(desktopNav?.querySelectorAll<HTMLAnchorElement>('a') ?? []);
+
+    expect(anchors.map((anchor) => anchor.getAttribute('href'))).toEqual([
+      '#about',
+      '#skills',
+      '#experience',
+      '#ecosystem',
+    ]);
+
+    for (const anchor of anchors) {
+      expect(anchor).toHaveClass('motion-hover-lift');
+    }
+  });
+
   it('orders the language selector before the hamburger/X trigger with no duplicate selector', () => {
     const { container } = render(<App />);
     const header = screen.getByRole('banner');

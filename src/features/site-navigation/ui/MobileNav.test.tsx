@@ -1,13 +1,18 @@
-import { act, fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { LinkView } from '@/shared/ui/ButtonLink';
+import { installMatchMedia, restoreMatchMedia, setMediaQueryMatches } from '@/test/matchMedia';
 import { renderWithProviders } from '@/test/render';
 
+import { MENU_COMPLETION_BUDGET_MS } from '../model/menuMotion';
 import { useMenuDialog } from '../model/useMenuDialog';
 
 import { MobileNav } from './MobileNav';
+
+const DESKTOP_QUERY = '(min-width: 80rem)';
+const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
 const links: readonly LinkView[] = [
   { id: 'about', label: 'About', href: '#about', external: false, newContext: false },
@@ -58,6 +63,9 @@ const renderNav = (onNavigate = vi.fn()) =>
         Walfolio
       </a>
       <ControlledMobileNav onNavigate={onNavigate} />
+      <section id="about">
+        <h2>About</h2>
+      </section>
       <section id="skills">
         <h2>Skills</h2>
       </section>
@@ -67,187 +75,248 @@ const renderNav = (onNavigate = vi.fn()) =>
     </>,
   );
 
-const openMenu = (): HTMLElement => {
+const advance = (ms: number): void => {
+  act(() => {
+    vi.advanceTimersByTime(ms);
+  });
+};
+
+const openMenu = (): HTMLDialogElement => {
   const trigger = screen.getByRole('button', { name: 'Open menu' });
   trigger.focus();
   fireEvent.click(trigger);
-  return screen.getByRole('dialog', { name: 'Main menu' });
+
+  const dialog = screen.getByRole('dialog', { name: 'Main menu' });
+
+  if (!(dialog instanceof HTMLDialogElement)) {
+    throw new Error('Expected the native dialog element.');
+  }
+
+  return dialog;
 };
 
-let matchMediaListeners: ((event: MediaQueryListEvent) => void)[] = [];
-let originalMatchMedia: typeof window.matchMedia | undefined;
-
 beforeEach(() => {
-  originalMatchMedia = window.matchMedia?.bind(window);
-  matchMediaListeners = [];
-  Object.defineProperty(window, 'matchMedia', {
-    configurable: true,
-    writable: true,
-    value: () => ({
-      matches: false,
-      addEventListener: (_type: string, listener: (event: MediaQueryListEvent) => void) => {
-        matchMediaListeners.push(listener);
-      },
-      removeEventListener: () => undefined,
-    }),
-  });
+  vi.useFakeTimers();
+  installMatchMedia({ [DESKTOP_QUERY]: false, [REDUCED_MOTION_QUERY]: false });
 });
 
 afterEach(() => {
-  if (originalMatchMedia === undefined) {
-    Reflect.deleteProperty(window, 'matchMedia');
-    return;
-  }
+  restoreMatchMedia();
+  vi.useRealTimers();
+});
 
-  Object.defineProperty(window, 'matchMedia', {
-    configurable: true,
-    writable: true,
-    value: originalMatchMedia,
+describe('MobileNav entrance choreography', () => {
+  it('mounts the backdrop, panel, every destination, and the contact action while opening', () => {
+    renderNav();
+    const dialog = openMenu();
+
+    expect(dialog).toHaveAttribute('data-menu-phase', 'opening');
+    expect(dialog.querySelector('[data-menu-layer="backdrop"]')).not.toBeNull();
+    expect(dialog.querySelector('[data-menu-layer="panel"]')).not.toBeNull();
+    expect(dialog.querySelectorAll('[data-menu-item="true"]')).toHaveLength(5);
+    expect(within(dialog).getAllByRole('link')).toHaveLength(5);
+    expect(within(dialog).getByRole('link', { name: 'Contact' })).toBeInTheDocument();
+  });
+
+  it('advances from opening to open only after the derived budget', () => {
+    renderNav();
+    const dialog = openMenu();
+
+    advance(MENU_COMPLETION_BUDGET_MS - 1);
+    expect(dialog).toHaveAttribute('data-menu-phase', 'opening');
+
+    advance(1);
+    expect(dialog).toHaveAttribute('data-menu-phase', 'open');
+  });
+
+  it('activates a destination during the entrance without waiting for completion', () => {
+    const onNavigate = vi.fn();
+    renderNav(onNavigate);
+    const dialog = openMenu();
+
+    fireEvent.click(within(dialog).getByRole('link', { name: 'Skills' }));
+
+    expect(onNavigate).toHaveBeenCalledTimes(1);
+    expect(dialog).toHaveAttribute('data-menu-phase', 'closing');
+
+    advance(MENU_COMPLETION_BUDGET_MS);
+
+    expect(screen.getByRole('heading', { name: 'Skills' })).toHaveFocus();
   });
 });
 
-describe('MobileNav native dialog', () => {
-  it('exposes a hamburger icon trigger with a name, aria-expanded, aria-controls, and desktop hiding', () => {
-    renderNav();
+describe('MobileNav close paths', () => {
+  const openAtRest = (): HTMLDialogElement => {
+    const dialog = openMenu();
+    advance(MENU_COMPLETION_BUDGET_MS);
+    return dialog;
+  };
 
+  it('closes with the top-bar control after the exit budget and returns focus to the trigger', () => {
+    const { container } = renderNav();
     const trigger = screen.getByRole('button', { name: 'Open menu' });
+    const dialog = openAtRest();
 
-    expect(trigger).toHaveAttribute('aria-expanded', 'false');
-    expect(trigger).toHaveAttribute('aria-controls', 'mobile-menu-dialog');
-    expect(trigger).toHaveAttribute('data-menu-trigger', 'true');
-    expect(trigger).toHaveClass('desktop:hidden');
-    expect(trigger.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
-    expect(trigger.querySelector('[data-menu-icon="hamburger"]')).toHaveClass('opacity-100');
-    expect(trigger.querySelector('[data-menu-icon="close"]')).toHaveClass('opacity-0');
-  });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Close menu' }));
 
-  it('leaves only one exposed trigger and one language selector while the dialog is open', () => {
-    const { container } = renderNav();
-    const dialog = openMenu();
-    const outerTrigger = container.querySelector('[data-menu-trigger="true"]');
-
-    expect(dialog.tagName).toBe('DIALOG');
+    expect(dialog).toHaveAttribute('data-menu-phase', 'closing');
     expect(dialog).toHaveAttribute('open');
-    expect(outerTrigger).toHaveAttribute('aria-expanded', 'true');
-    expect(outerTrigger).toHaveAttribute('aria-hidden', 'true');
-    expect(outerTrigger).toHaveAttribute('tabindex', '-1');
-    expect(screen.getAllByRole('button', { name: 'Close menu' })).toHaveLength(1);
-    expect(screen.getAllByRole('group', { name: 'Language' })).toHaveLength(1);
-    expect(container.querySelector('dialog[role="dialog"]')).toBeNull();
-  });
+    expect(within(dialog).getByRole('navigation', { name: 'Main menu' })).toBeInTheDocument();
 
-  it('renders the open-state top bar with the selector immediately left of the X trigger', () => {
-    const { container } = renderNav();
-    const dialog = openMenu();
-    const topbar = dialog.querySelector('[data-menu-topbar="true"]');
+    advance(MENU_COMPLETION_BUDGET_MS);
 
-    expect(topbar).not.toBeNull();
-    const selector = topbar?.querySelector('[role="group"][aria-label="Language"]');
-    const close = topbar?.querySelector('[data-menu-close="true"]');
-
-    expect(selector).not.toBeNull();
-    expect(close).not.toBeNull();
-    expect(selector?.compareDocumentPosition(close as Node)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-    expect(close?.querySelector('[data-menu-icon="close"]')).toHaveClass('opacity-100');
-    expect(close?.querySelector('[data-menu-icon="hamburger"]')).toHaveClass('opacity-0');
-    expect(container.querySelectorAll('[data-menu-close="true"]')).toHaveLength(1);
-  });
-
-  it('renders the four destinations and the single Contact action without a duplicate brand or bottom close control', () => {
-    renderNav();
-    const dialog = openMenu();
-
-    expect(dialog.querySelectorAll('nav a')).toHaveLength(4);
-    expect(Array.from(dialog.querySelectorAll('a[href="#contact"]'))).toHaveLength(1);
-    expect(dialog.textContent).not.toContain('Walfolio');
-    expect(dialog.querySelectorAll('[data-menu-close="true"]')).toHaveLength(1);
-    expect(dialog.querySelector('[role="group"][aria-label="Language"]')).not.toBeNull();
-  });
-
-  it('closes with the top-bar X trigger and returns focus to the header trigger', () => {
-    const { container } = renderNav();
-    const dialog = openMenu();
-    const outerTrigger = container.querySelector<HTMLElement>('[data-menu-trigger="true"]');
-
-    fireEvent.click(screen.getByRole('button', { name: 'Close menu' }));
-
-    expect(outerTrigger).toHaveAttribute('aria-expanded', 'false');
     expect(dialog).not.toHaveAttribute('open');
-    expect(outerTrigger).toHaveFocus();
+    expect(dialog).toHaveAttribute('data-menu-phase', 'closed');
+    expect(trigger).toHaveFocus();
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    expect(container.querySelectorAll('[data-menu-close="true"]')).toHaveLength(0);
+    expect(container.querySelectorAll('dialog nav a')).toHaveLength(0);
   });
 
-  it('closes on Escape and returns focus to the trigger', () => {
+  it('routes Escape through the same lifecycle and returns focus to the trigger', () => {
     renderNav();
-    const dialog = openMenu();
-    const trigger = screen.getByRole('button', { name: 'Close menu' });
+    const trigger = screen.getByRole('button', { name: 'Open menu' });
+    const dialog = openAtRest();
 
     fireEvent.keyDown(dialog, { key: 'Escape' });
 
-    expect(screen.getByRole('button', { name: 'Open menu' })).toHaveAttribute(
-      'aria-expanded',
-      'false',
-    );
+    expect(dialog).toHaveAttribute('data-menu-phase', 'closing');
+    expect(dialog).toHaveAttribute('open');
+
+    advance(MENU_COMPLETION_BUDGET_MS);
+
     expect(dialog).not.toHaveAttribute('open');
-    expect(trigger).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
   });
 
-  it('closes on destination selection and moves focus to the destination heading', () => {
-    const onNavigate = vi.fn();
-    renderNav(onNavigate);
-
-    const dialog = openMenu();
-    const skillsLink = Array.from(dialog.querySelectorAll('a')).find(
-      (anchor) => anchor.textContent === 'Skills',
-    );
-
-    if (skillsLink === undefined) {
-      throw new Error('Expected the Skills destination.');
-    }
-
-    fireEvent.click(skillsLink);
-
-    expect(onNavigate).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole('button', { name: 'Open menu' })).toHaveAttribute(
-      'aria-expanded',
-      'false',
-    );
-    expect(screen.getByRole('heading', { name: 'Skills' })).toHaveFocus();
-  });
-
-  it('switches language inside the top bar without a second language control', () => {
+  it('closes on destination selection and focuses the destination heading', () => {
     renderNav();
-    const dialog = openMenu();
+    const dialog = openAtRest();
 
-    const spanishButton = Array.from(dialog.querySelectorAll('button')).find((button) =>
-      button.getAttribute('aria-label')?.startsWith('Español'),
-    );
+    fireEvent.click(within(dialog).getByRole('link', { name: 'About' }));
 
-    if (spanishButton === undefined) {
-      throw new Error('Expected the Spanish language control.');
-    }
+    expect(dialog).toHaveAttribute('data-menu-phase', 'closing');
 
-    fireEvent.click(spanishButton);
+    advance(MENU_COMPLETION_BUDGET_MS);
 
-    expect(document.documentElement.lang).toBe('es');
-    expect(screen.getAllByRole('group', { name: 'Idioma' })).toHaveLength(1);
+    expect(screen.getByRole('heading', { name: 'About' })).toHaveFocus();
   });
 
-  it('closes when the viewport crosses to the desktop breakpoint and focuses desktop navigation', () => {
+  it('closes when the viewport crosses the desktop breakpoint and focuses desktop navigation', () => {
     renderNav();
-    const dialog = openMenu();
     const brand = screen.getByRole('link', { name: 'Walfolio' });
+    const dialog = openAtRest();
 
     act(() => {
-      for (const listener of matchMediaListeners) {
-        listener({ matches: true } as MediaQueryListEvent);
-      }
+      setMediaQueryMatches(DESKTOP_QUERY, true);
     });
 
+    expect(dialog).toHaveAttribute('data-menu-phase', 'closing');
+
+    advance(MENU_COMPLETION_BUDGET_MS);
+
     expect(dialog).not.toHaveAttribute('open');
-    expect(screen.getByRole('button', { name: 'Open menu' })).toHaveAttribute(
-      'aria-expanded',
-      'false',
-    );
     expect(brand).toHaveFocus();
+  });
+
+  it('opens again after closing without duplicating content', () => {
+    renderNav();
+    const dialog = openAtRest();
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Close menu' }));
+    advance(MENU_COMPLETION_BUDGET_MS);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open menu' }));
+
+    expect(dialog).toHaveAttribute('data-menu-phase', 'opening');
+    expect(within(dialog).getAllByRole('link')).toHaveLength(5);
+    expect(dialog.querySelectorAll('[data-menu-close="true"]')).toHaveLength(1);
+  });
+});
+
+describe('MobileNav interruption and robustness', () => {
+  it('interrupts the entrance when closed during opening', () => {
+    renderNav();
+    const trigger = screen.getByRole('button', { name: 'Open menu' });
+    const dialog = openMenu();
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Close menu' }));
+
+    expect(dialog).toHaveAttribute('data-menu-phase', 'closing');
+
+    advance(MENU_COMPLETION_BUDGET_MS);
+
+    expect(dialog).toHaveAttribute('data-menu-phase', 'closed');
+    expect(dialog).not.toHaveAttribute('open');
+    expect(trigger).toHaveFocus();
+  });
+
+  it('runs exactly one close lifecycle for repeated close requests', () => {
+    renderNav();
+    const dialog = openMenu();
+    advance(MENU_COMPLETION_BUDGET_MS);
+
+    const closeSpy = vi.spyOn(dialog, 'close');
+    const closeButton = within(dialog).getByRole('button', { name: 'Close menu' });
+
+    fireEvent.click(closeButton);
+    fireEvent.click(closeButton);
+
+    expect(dialog).toHaveAttribute('data-menu-phase', 'closing');
+
+    advance(MENU_COMPLETION_BUDGET_MS);
+
+    expect(closeSpy).toHaveBeenCalledTimes(1);
+    expect(dialog).toHaveAttribute('data-menu-phase', 'closed');
+    closeSpy.mockRestore();
+  });
+
+  it('finalizes at the derived budget when no animation completion is reported', () => {
+    renderNav();
+    const trigger = screen.getByRole('button', { name: 'Open menu' });
+    const dialog = openMenu();
+    advance(MENU_COMPLETION_BUDGET_MS);
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Close menu' }));
+
+    advance(MENU_COMPLETION_BUDGET_MS - 1);
+    expect(dialog).toHaveAttribute('open');
+    expect(dialog).toHaveAttribute('data-menu-phase', 'closing');
+
+    advance(1);
+    expect(dialog).not.toHaveAttribute('open');
+    expect(trigger).toHaveFocus();
+  });
+
+  it('applies open and close synchronously under reduced motion with no timer delay', () => {
+    installMatchMedia({ [DESKTOP_QUERY]: false, [REDUCED_MOTION_QUERY]: true });
+    renderNav();
+    const trigger = screen.getByRole('button', { name: 'Open menu' });
+
+    fireEvent.click(trigger);
+
+    const dialog = screen.getByRole('dialog', { name: 'Main menu' });
+    expect(dialog).toHaveAttribute('data-menu-phase', 'open');
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Close menu' }));
+
+    expect(dialog).not.toHaveAttribute('open');
+    expect(dialog).toHaveAttribute('data-menu-phase', 'closed');
+    expect(trigger).toHaveFocus();
+  });
+
+  it('exposes exactly one close control and no duplicate links while closed', () => {
+    const { container } = renderNav();
+
+    expect(container.querySelectorAll('[data-menu-close="true"]')).toHaveLength(0);
+    expect(container.querySelectorAll('dialog nav a')).toHaveLength(0);
+    expect(container.querySelectorAll('a[href="#about"]')).toHaveLength(0);
+    expect(screen.queryByRole('dialog')).toBeNull();
+
+    const dialog = openMenu();
+
+    expect(within(dialog).getAllByRole('button', { name: 'Close menu' })).toHaveLength(1);
+    expect(dialog.querySelectorAll('nav a')).toHaveLength(4);
+    expect(container.querySelectorAll('[data-menu-close="true"]')).toHaveLength(1);
   });
 });

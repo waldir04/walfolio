@@ -111,7 +111,7 @@ const walday: PreviewProductRecord = {
   localeContent: {
     en: {
       name: 'Walday',
-      status: 'Functional prototype',
+      status: 'Available',
       statusMarker: 'Review example — not an owner claim',
       description:
         'Development preview placeholder describing the Walday daily-planning experience.',
@@ -240,7 +240,7 @@ const walday: PreviewProductRecord = {
     },
     es: {
       name: 'Walday',
-      status: 'Prototipo funcional',
+      status: 'Disponible',
       statusMarker: 'Ejemplo de revisión — no es una afirmación del propietario',
       description:
         'Texto provisional de vista previa para la experiencia de planificación diaria de Walday.',

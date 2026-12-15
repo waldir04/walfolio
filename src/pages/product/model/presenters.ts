@@ -121,7 +121,7 @@ export type ProjectLinkView = {
   readonly lastVerified: string;
 };
 
-export type ProjectLinkIcon = 'github' | 'link';
+export type ProjectLinkIcon = 'github' | 'globe' | 'link';
 
 export type ProjectLinkCardView = {
   readonly id: string;
@@ -497,7 +497,9 @@ const linkIcon = (link: ProjectLink): ProjectLinkIcon =>
   link.cardLabelKey === 'product.linkCards.github.label' ||
   (link.kind === 'source' && link.href !== null && /^https?:\/\/github\.com\//.test(link.href))
     ? 'github'
-    : 'link';
+    : link.kind === 'demo'
+      ? 'globe'
+      : 'link';
 
 const linkAccessibleName = (
   link: ProjectLink,

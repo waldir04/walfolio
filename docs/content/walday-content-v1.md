@@ -500,10 +500,13 @@ The Walday repository is publicly available:
 
 ### Live Demo
 
-The live demo will be added once the application is deployed and publicly accessible.
+The Walday live demo is publicly available:
 
-Until then, it must not be presented as an active destination.
+[Live Demo — Walday](https://walday.waldir04.workers.dev/)
 
+Verified publicly accessible and functional on 2026-12-15.
+
+The English and Spanish Walfolio detail pages use the same URL. Do not append locale parameters or localized paths. The external application selects its own language; Walfolio does not control or promise the external application's language.
 ---
 
 ## 10. Explore Wal Ecosystem
@@ -522,23 +525,23 @@ Do not present an unpublished project as publicly available.
 
 The following table records the current approval and publication status of the Walday detail-page materials.
 
-| Area                             | Status                                  | Notes                                                                                       |
-| -------------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Product Introduction             | Approved                                | Editorial content approved                                                                  |
-| The Challenge                    | Approved                                | Editorial content approved                                                                  |
-| Who It's For                     | Approved                                | Editorial content approved                                                                  |
-| Overview                         | Approved                                | Editorial content approved                                                                  |
-| Product Experience               | Approved                                | Gallery structure and behavior approved                                                     |
-| Four application screenshots     | Approved                                | English and Spanish assets, organized in the agreed folders                                 |
-| Locale-specific gallery behavior | Approved                                | One gallery displaying screenshots according to the active language                         |
-| Lightbox behavior                | Approved                                | Full image visibility, proportional scaling, background scroll lock, and scroll restoration |
-| Features & Capabilities          | Approved                                | Implemented and planned functionality clearly distinguished                                 |
-| Technical Implementation         | Approved                                | Based on the current application implementation                                             |
-| Architecture diagram             | Approved                                | Visual diagram and architecture representation approved                                     |
-| Design and Development Process   | Approved                                | Editorial content approved                                                                  |
-| Project Links                    | Partially ready                         | Public GitHub repository available; live demo pending deployment                            |
-| Explore Wal Ecosystem            | Partially ready                         | Walplay destination depends on its page being available                                     |
-| Spanish content                  | Pending final implementation validation | Must maintain full parity with the approved English content                                 |
+| Area                             | Status                                  | Notes                                                                                                        |
+| -------------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Product Introduction             | Approved                                | Editorial content approved                                                                                   |
+| The Challenge                    | Approved                                | Editorial content approved                                                                                   |
+| Who It's For                     | Approved                                | Editorial content approved                                                                                   |
+| Overview                         | Approved                                | Editorial content approved                                                                                   |
+| Product Experience               | Approved                                | Gallery structure and behavior approved                                                                      |
+| Four application screenshots     | Approved                                | English and Spanish assets, organized in the agreed folders                                                  |
+| Locale-specific gallery behavior | Approved                                | One gallery displaying screenshots according to the active language                                          |
+| Lightbox behavior                | Approved                                | Full image visibility, proportional scaling, background scroll lock, and scroll restoration                  |
+| Features & Capabilities          | Approved                                | Implemented and planned functionality clearly distinguished                                                  |
+| Technical Implementation         | Approved                                | Based on the current application implementation                                                              |
+| Architecture diagram             | Approved                                | Visual diagram and architecture representation approved                                                      |
+| Design and Development Process   | Approved                                | Editorial content approved                                                                                   |
+| Project Links                    | Approved                                | Public GitHub repository and Live Demo verified (2026-12-15); product presentation reflects Available status |
+| Explore Wal Ecosystem            | Partially ready                         | Walplay destination depends on its page being available                                                      |
+| Spanish content                  | Pending final implementation validation | Must maintain full parity with the approved English content                                                  |
 
 ---
 
@@ -556,10 +559,11 @@ The implementation should:
 6. Preserve the approved gallery and lightbox behavior.
 7. Integrate the approved architecture diagram without changing its meaning or introducing unsupported technical elements.
 8. Keep the GitHub repository link active.
-9. Keep the live demo pending until a real deployment is available.
+9. Render the approved Live Demo card alongside the GitHub card using the existing Project Link Card, using `https://walday.waldir04.workers.dev/` in both languages.
 10. Avoid redesigning the page or introducing unrelated functionality.
+11. Present Walday as an evolving product with Available status, without implying feature completeness or production launch readiness.
 
-Approval of content and visual assets does not automatically mean that every asset has already been integrated into the production page or that the application has been deployed.
+Approval of content and visual assets does not automatically mean that every asset has already been integrated into the production page.
 
 The implementation and final validation should be tracked separately from editorial and visual approval.
 

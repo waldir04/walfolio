@@ -217,7 +217,7 @@ const entryFrom = (overrides: Partial<ProductEntry> = {}): ProductEntry => ({
   id: 'walday',
   nameKey: 'ecosystem.products.walday.name',
   descriptionKey: 'ecosystem.products.walday.summary',
-  statusKey: 'ecosystem.availability.functionalPrototype',
+  statusKey: 'ecosystem.availability.available',
   detailHref: getDetailHref(getProduct('walday')),
   visual: null,
   approval: approved,
@@ -255,13 +255,14 @@ describe('landing product presenters', () => {
     });
   });
 
-  it('shows the approved summary and functional-prototype status', () => {
-    const view = toProductViews([entryFrom()], messages, [], 'en')[0];
+  it('shows the approved summary and Available status in both locales', () => {
+    const english = toProductViews([entryFrom()], messages, [], 'en')[0];
+    const spanish = toProductViews([entryFrom()], resolveMessages('es'), [], 'es')[0];
 
-    expect(view?.description).toBe(getMessage(messages, 'ecosystem.products.walday.summary'));
-    expect(view?.availability).toBe(
-      getMessage(messages, 'ecosystem.availability.functionalPrototype'),
-    );
+    expect(english?.description).toBe(getMessage(messages, 'ecosystem.products.walday.summary'));
+    expect(english?.availability).toBe(getMessage(messages, 'ecosystem.availability.available'));
+    expect(english?.availability).toBe('Available');
+    expect(spanish?.availability).toBe('Disponible');
   });
 
   it('omits unapproved copy and keeps the pending action for an unpublished product', () => {

@@ -591,10 +591,13 @@ El repositorio de Walplay está disponible públicamente:
 
 ### Demo en vivo
 
-La demo en vivo se añadirá cuando la aplicación esté desplegada y disponible públicamente.
+La demo en vivo de Walplay está disponible públicamente:
 
-Hasta entonces, no debe presentarse como un enlace activo.
+[Demo en vivo — Walplay](https://walplay.waldir04.workers.dev/)
 
+Verificada como públicamente accesible y funcional el 2026-12-15.
+
+Las páginas de detalle en inglés y español de Walfolio usan la misma URL. No añadir parámetros de idioma ni rutas localizadas. La aplicación externa selecciona su propio idioma; Walfolio no controla ni promete el idioma de la aplicación externa.
 ---
 
 ## 10. Explora el ecosistema Wal
@@ -630,7 +633,7 @@ La siguiente tabla registra el estado actual de aprobación y publicación de lo
 | Diagrama de arquitectura | Pendiente | Crear el recurso visual editable y validarlo frente a la implementación |
 | Proceso de diseño y desarrollo | Aprobado | Contenido editorial aprobado |
 | Logo e identidad del producto | Pendiente | Preparar un recurso visual de alta resolución adecuado |
-| Enlaces del proyecto | Parcialmente listo | Repositorio público de GitHub disponible; demo en vivo pendiente de despliegue |
+| Enlaces del proyecto | Aprobado | Repositorio público de GitHub y demo en vivo verificados (2026-12-15); la presentación del producto refleja el estado Disponible |
 | Explora el ecosistema Wal | Aprobado | Contenido editorial aprobado; los enlaces deben reflejar la disponibilidad real de cada página |
 | Funcionalidades de proveedores | Pendiente de verificación | Confirmar cobertura, términos aplicables, atribución y requisitos de publicación antes de habilitar disponibilidad, tráilers y recomendaciones |
 | Recursos visuales de terceros | Pendiente de verificación | Revisar los requisitos de uso y atribución aplicables a las marcas de proveedores y las imágenes de títulos |
@@ -657,17 +660,16 @@ La implementación debe:
 9. Implementar el comportamiento aprobado de la galería y el lightbox, incluido el desplazamiento interno para imágenes largas, el zoom, el bloqueo del scroll de fondo y la restauración de su posición.
 10. Crear e integrar el diagrama de arquitectura de acuerdo con los requisitos aprobados, sin modificar su significado ni introducir elementos técnicos no respaldados.
 11. Incluir el enlace al repositorio público de GitHub.
-12. Mantener la demo en vivo pendiente hasta que exista un despliegue público real.
+12. Incluir la tarjeta aprobada de Demo en vivo junto a la tarjeta de GitHub usando el componente existente Project Link Card, con `https://walplay.waldir04.workers.dev/` en ambos idiomas.
 13. Evitar rediseñar la página o introducir funcionalidades no relacionadas.
 
 No inventar capturas, logos, detalles de arquitectura, capacidades del producto ni estados de publicación que no estén respaldados.
 
 No dar a entender que las verificaciones pendientes de accesibilidad, proveedores, aspectos legales o despliegue ya se han completado.
 
-El proyecto debe presentarse como un prototipo funcional en evolución, no como una aplicación lanzada en producción.
+El proyecto debe presentarse como un producto en evolución con estado Disponible, no como una aplicación lanzada en producción.
 
-La aprobación del contenido y de las especificaciones visuales no significa automáticamente que todos los recursos ya hayan sido integrados en la página, ni que la aplicación haya sido desplegada.
-
+La aprobación del contenido y de las especificaciones visuales no significa automáticamente que todos los recursos ya hayan sido integrados en la página.
 La implementación y la validación final deben realizarse por separado de la aprobación editorial y visual.
 
 ---

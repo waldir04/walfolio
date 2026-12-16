@@ -37,10 +37,20 @@ describe('product catalog', () => {
     expect(getProductByPath('/products/unknown')).toBeNull();
   });
 
-  it('publishes both products in the order Walplay, Walday under D-018', () => {
+  it('publishes both products in the order Walplay, Walday with Available status under D-025', () => {
     expect(products.map((product) => product.id)).toEqual(['walplay', 'walday']);
     expect(products.every((product) => product.publication === 'published')).toBe(true);
-    expect(products.every((product) => product.approval.approvalReference === 'D-018')).toBe(true);
+    expect(
+      products.every((product) => product.statusKey === 'ecosystem.availability.available'),
+    ).toBe(true);
+    expect(
+      products.every(
+        (product) =>
+          product.approval.status === 'approved' &&
+          product.approval.approvalReference === 'D-025' &&
+          product.approval.notes === null,
+      ),
+    ).toBe(true);
     expect(publishedProducts()).toHaveLength(2);
   });
 

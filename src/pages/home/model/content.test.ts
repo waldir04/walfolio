@@ -281,7 +281,7 @@ describe('content records', () => {
       const product = getProduct(entry.id === 'walday' ? 'walday' : 'walplay');
 
       expect(entry.nameKey).toBe(product.nameKey);
-      expect(entry.statusKey).toBe('ecosystem.availability.functionalPrototype');
+      expect(entry.statusKey).toBe('ecosystem.availability.available');
       expect(entry.descriptionKey).toBe(product.summaryKey);
       expect(entry.detailHref).toBe(getDetailHref(product));
       expect(entry.detailHref).toBe(`/products/${product.id}`);

@@ -8,7 +8,7 @@ import { getProduct } from '@/entities/product';
 import { resolveMessages } from '@/shared/i18n/es';
 import { renderWithProviders } from '@/test/render';
 
-const publication = derivePublication({
+const publicationInput = {
   product: getProduct('walday'),
   content: productContent.walday,
   evidence: productEvidence,
@@ -17,11 +17,14 @@ const publication = derivePublication({
   baseUrl: 'https://example.test',
   shareMetadataApproved: true,
   ownerSignOff: true,
-});
+};
+const publication = derivePublication(publicationInput);
 
 describe('Walday production gating', () => {
-  it('is not publishable while the owner and metadata gates remain open', () => {
-    expect(publication).toBe(false);
+  it('requires every approved record and owner/metadata gate for publication readiness', () => {
+    expect(publication).toBe(true);
+    expect(derivePublication({ ...publicationInput, ownerSignOff: false })).toBe(false);
+    expect(derivePublication({ ...publicationInput, evidence: [] })).toBe(false);
   });
 
   it('presents planned authentication and cloud work as planned only', () => {
@@ -38,12 +41,12 @@ describe('Walday production gating', () => {
     expect(plannedText).not.toMatch(/\bLive\b/);
   });
 
-  it('does not render a demo link, availability badge, or fabricated proof', () => {
-    renderWithProviders(<ProductPage productId="walday" />);
+  it('renders the Available status and approved Live Demo card without fabricated proof', () => {
+    const { container } = renderWithProviders(<ProductPage productId="walday" />);
 
     expect(screen.queryByText('Live product')).toBeNull();
-    expect(screen.queryByText('Available')).toBeNull();
-    expect(screen.queryByRole('link', { name: /demo/i })).toBeNull();
+    expect(screen.getByText('Available')).toBeVisible();
+    expect(screen.queryByText('Functional prototype')).toBeNull();
     expect(screen.queryByText(/testimonial/i)).toBeNull();
     expect(screen.queryByText(/trusted by/i)).toBeNull();
     expect(screen.queryByText(/%/)).toBeNull();
@@ -51,6 +54,13 @@ describe('Walday production gating', () => {
       screen.getByRole('link', { name: 'GitHub, Walday, opens in a new tab' }),
     ).toHaveAttribute('href', 'https://github.com/waldir04/walday');
     expect(screen.getByRole('link', { name: /GitHub/ })).toHaveAttribute('data-project-link-card');
+    const demo = screen.getByRole('link', { name: 'Live Demo, Walday, opens in a new tab' });
+
+    expect(demo).toHaveAttribute('href', 'https://walday.waldir04.workers.dev/');
+    expect(demo).toHaveAttribute('data-project-link-card', 'true');
+    expect(container.querySelector('#links [data-link-example]')).toBeNull();
+    expect(container.textContent).not.toContain('Coming soon');
+    expect(container.textContent).not.toContain('Placeholder');
   });
 
   it('does not render English fallback copy inside the Spanish production view', () => {
@@ -61,6 +71,8 @@ describe('Walday production gating', () => {
 
     expect(container.textContent).toContain(spanish.product.featuresHeading);
     expect(container.textContent).toContain('Gestión de tareas');
+    expect(container.textContent).toContain('Disponible');
+    expect(container.textContent).toContain('Demo en vivo');
     expect(container.textContent).not.toContain('Features & Capabilities');
     expect(container.textContent).not.toContain('Back to Wal Ecosystem');
   });

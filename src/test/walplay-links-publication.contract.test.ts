@@ -14,7 +14,7 @@ const renderWalplay = () =>
   });
 
 describe('Walplay project links and publication posture', () => {
-  it('renders only the approved GitHub card with safe external behavior', () => {
+  it('renders the approved GitHub and Live Demo cards in order with safe external behavior', () => {
     const { container } = renderWalplay();
     const links = container.querySelector('#links');
 
@@ -23,29 +23,57 @@ describe('Walplay project links and publication posture', () => {
     }
 
     const scope = within(links as HTMLElement);
+    const cards = links.querySelectorAll<HTMLAnchorElement>('[data-project-link-card="true"]');
+
+    expect(cards).toHaveLength(2);
+    expect(scope.getAllByRole('link')).toHaveLength(2);
+
     const source = scope.getByRole('link', {
       name: 'GitHub, Walplay, opens in a new tab',
     });
+    const demo = scope.getByRole('link', {
+      name: 'Live Demo, Walplay, opens in a new tab',
+    });
+
+    expect(cards[0]).toBe(source);
+    expect(cards[1]).toBe(demo);
 
     expect(source).toHaveAttribute('href', 'https://github.com/waldir04/walplay');
     expect(source).toHaveAttribute('target', '_blank');
     expect(source).toHaveAttribute('rel', 'noopener noreferrer');
     expect(source).toHaveAttribute('data-external', 'true');
-    expect(source).toHaveAttribute('data-project-link-card');
-    expect(scope.getAllByRole('link')).toHaveLength(1);
+
+    expect(demo).toHaveAttribute('href', 'https://walplay.waldir04.workers.dev/');
+    expect(demo).toHaveAttribute('target', '_blank');
+    expect(demo).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(demo).toHaveAttribute('data-external', 'true');
+
     expect(links.textContent).toContain('Explore the source code and development history.');
+    expect(links.textContent).toContain('Explore the deployed application.');
     expect(links.textContent).not.toContain('Source code');
+    expect(links.textContent).not.toContain('Live product');
   });
 
-  it('omits the Live Demo row and any placeholder destination', () => {
-    const { container } = renderWalplay();
-    const text = container.textContent ?? '';
+  it('approves the Live Demo record without any placeholder destination', () => {
+    const content = productContent.walplay;
+    const demo = content.links.find((link) => link.kind === 'demo');
 
-    expect(text).not.toContain('Live product');
-    expect(text).not.toContain('Live Demo');
-    expect(screen.queryByRole('link', { name: /demo/i })).toBeNull();
-    expect(screen.queryByRole('link', { name: /live/i })).toBeNull();
+    expect(demo?.id).toBe('walplay-link-demo');
+    expect(demo?.href).toBe('https://walplay.waldir04.workers.dev/');
+    expect(demo?.lastVerified).toBe('2026-12-15');
+    expect(demo?.external).toBe(true);
+    expect(demo?.newContext).toBe(true);
+    expect(demo?.approval).toEqual({
+      status: 'approved',
+      approvalReference: 'D-025',
+      notes: null,
+    });
+
+    const { container } = renderWalplay();
+
     expect(container.querySelector('#links [data-link-example]')).toBeNull();
+    expect(screen.queryByText(/Coming soon/i)).toBeNull();
+    expect(screen.queryByText(/Placeholder/i)).toBeNull();
   });
 
   it('renders ecosystem copy with the published Walday sibling link', () => {
@@ -61,14 +89,14 @@ describe('Walplay project links and publication posture', () => {
     expect(sibling.querySelector('a[href*="/products/walday"]')).not.toBeNull();
   });
 
-  it('publishes Walplay as a functional prototype while keeping the readiness aggregate gated', () => {
+  it('publishes Walplay as Available while keeping the readiness aggregate gated', () => {
     const content = productContent.walplay;
     const product = getProduct('walplay');
 
     expect(product.publication).toBe('published');
     expect(product.approval.status).toBe('approved');
-    expect(product.approval.approvalReference).toBe('D-018');
-    expect(product.statusKey).toBe('ecosystem.availability.functionalPrototype');
+    expect(product.approval.approvalReference).toBe('D-025');
+    expect(product.statusKey).toBe('ecosystem.availability.available');
     expect(product.summaryKey).toBe('ecosystem.products.walplay.summary');
     expect(content.metadata.status).toBe('approved');
     expect(content.metadata.approvalReference).toBe('SEO-OD-01');

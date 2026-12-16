@@ -170,12 +170,6 @@ export type ProductDetailContent = {
   readonly approval: Approval;
 };
 
-const pending = (notes: string): Approval => ({
-  status: 'pending',
-  approvalReference: null,
-  notes,
-});
-
 const approved = (reference: string): Approval => ({
   status: 'approved',
   approvalReference: reference,
@@ -420,13 +414,11 @@ const waldayContent: ProductDetailContent = {
       labelKey: 'product.linkKinds.demo',
       cardLabelKey: 'product.linkCards.demo.label',
       descriptionKey: 'product.linkCards.demo.description',
-      href: null,
+      href: 'https://walday.waldir04.workers.dev/',
       external: true,
       newContext: true,
-      lastVerified: null,
-      approval: pending(
-        'v1.1: Walday live demo pending a real deployment; no destination is assumed.',
-      ),
+      lastVerified: '2026-12-15',
+      approval: approved('D-025'),
     },
   ],
   media: null,
@@ -815,11 +807,11 @@ const walplayContent: ProductDetailContent = {
       labelKey: 'product.linkKinds.demo',
       cardLabelKey: 'product.linkCards.demo.label',
       descriptionKey: 'product.linkCards.demo.description',
-      href: null,
+      href: 'https://walplay.waldir04.workers.dev/',
       external: true,
       newContext: true,
-      lastVerified: null,
-      approval: pending('WLP-09: Walplay demo destination pending approval; no demo is assumed.'),
+      lastVerified: '2026-12-15',
+      approval: approved('D-025'),
     },
   ],
   media: null,

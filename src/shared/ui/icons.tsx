@@ -91,6 +91,14 @@ export const GitHubIcon = (props: IconProps = {}): ReactElement => (
   </svg>
 );
 
+export const GlobeIcon = (props: IconProps = {}): ReactElement => (
+  <svg {...baseProps(props)}>
+    <circle cx="12" cy="12" r="10" />
+    <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+    <path d="M2 12h20" />
+  </svg>
+);
+
 export const ExternalLinkIcon = (props: IconProps = {}): ReactElement => (
   <svg {...baseProps(props)}>
     <path d="M15 3h6v6" />

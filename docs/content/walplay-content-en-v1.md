@@ -591,10 +591,13 @@ The Walplay repository is publicly available:
 
 ### Live Demo
 
-The live demo will be added once the application is deployed and publicly accessible.
+The Walplay live demo is publicly available:
 
-Until then, it must not be presented as an active destination.
+[Live Demo — Walplay](https://walplay.waldir04.workers.dev/)
 
+Verified publicly accessible and functional on 2026-12-15.
+
+The English and Spanish Walfolio detail pages use the same URL. Do not append locale parameters or localized paths. The external application selects its own language; Walfolio does not control or promise the external application's language.
 ---
 
 ## 10. Explore Wal Ecosystem
@@ -630,7 +633,7 @@ The following table records the current approval and publication status of the W
 | Architecture diagram | Pending | Create the editable visual asset and validate it against the implementation |
 | Design and Development Process | Approved | Editorial content approved |
 | Product logo and wordmark | Pending | Prepare a suitable high-resolution visual asset |
-| Project Links | Partially ready | Public GitHub repository available; live demo pending deployment |
+| Project Links | Approved | Public GitHub repository and Live Demo verified (2026-12-15); product presentation reflects Available status |
 | Explore Wal Ecosystem | Approved | Editorial content approved; project links must reflect actual page availability |
 | Provider functionality | Pending verification | Confirm coverage, applicable terms, attribution, and release requirements before enabling availability, trailers, and recommendations for public release |
 | Third-party visual assets | Pending verification | Review applicable usage and attribution requirements for provider marks and title imagery |
@@ -657,17 +660,16 @@ The implementation should:
 9. Implement the approved gallery and lightbox behavior, including internal scrolling for long images, zoom, background scroll lock, and scroll restoration.
 10. Create and integrate the architecture diagram according to the approved requirements, without changing its meaning or introducing unsupported technical elements.
 11. Include the public GitHub repository link.
-12. Keep the live demo pending until a real public deployment is available.
+12. Render the approved Live Demo card alongside the GitHub card using the existing Project Link Card, using `https://walplay.waldir04.workers.dev/` in both languages.
 13. Avoid redesigning the page or introducing unrelated functionality.
 
 Do not invent missing screenshots, logos, architecture details, product capabilities, or publication status.
 
 Do not imply that pending accessibility, provider, legal, or deployment checks have been completed.
 
-The project must be presented as an evolving functional prototype, not as a launched production application.
+The project must be presented as an evolving product with Available status, not as a launched production application.
 
-Approval of content and visual specifications does not automatically mean that every asset has already been integrated into the page, or that the application has been deployed.
-
+Approval of content and visual specifications does not automatically mean that every asset has already been integrated into the page.
 The implementation and final validation should be tracked separately from editorial and visual approval.
 
 ---

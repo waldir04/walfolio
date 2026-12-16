@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 
-import { ExternalLinkIcon, GitHubIcon } from '@/shared/ui/icons';
+import { ExternalLinkIcon, GitHubIcon, GlobeIcon } from '@/shared/ui/icons';
 
 import type { ProjectLinkCardView } from '../../model/presenters';
 
@@ -36,7 +36,13 @@ export const ProductLinkCard = ({
     >
       <span className="flex items-center gap-(--space-3)">
         <span aria-hidden="true" className="text-navy-700">
-          {icon === 'github' ? <GitHubIcon /> : <ExternalLinkIcon />}
+          {icon === 'github' ? (
+            <GitHubIcon />
+          ) : icon === 'globe' ? (
+            <GlobeIcon />
+          ) : (
+            <ExternalLinkIcon />
+          )}
         </span>
         <span className="font-nav text-lg text-navy-800">{cardLabel}</span>
         <span aria-hidden="true" className="ml-auto text-text-muted">

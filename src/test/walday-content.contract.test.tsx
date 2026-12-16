@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { getProduct, isApproved } from '@/entities/product';
+import { ProductPage } from '@/pages/product';
 import {
   productContent,
   productEvidence,
@@ -10,6 +11,7 @@ import {
 import { resolveProductionPageView, type ProductPageView } from '@/pages/product/model/pageView';
 import { publicationAgreesWithCatalog } from '@/pages/product/model/publication';
 import { resolveMessages } from '@/shared/i18n/es';
+import { renderWithProviders } from '@/test/render';
 
 const messages = resolveMessages('en');
 const content = productContent.walday;
@@ -202,20 +204,48 @@ describe('Walday production content', () => {
     expect(view.architecture?.textAlternative).toContain('connects to');
   });
 
-  it('enables the approved Source link and leaves the demo unavailable', () => {
+  it('enables the approved Source and Live Demo links without placeholder content', () => {
     const view = viewFor('en');
     const rows = view.links;
 
-    expect(rows).toHaveLength(1);
+    expect(rows).toHaveLength(2);
 
-    if (rows[0]?.status !== 'link') {
-      throw new Error('Expected one enabled link row');
+    if (rows[0]?.status !== 'link' || rows[1]?.status !== 'link') {
+      throw new Error('Expected two enabled link rows');
     }
 
     expect(rows[0].kindLabel).toBe('Source code');
     expect(rows[0].href).toBe('https://github.com/waldir04/walday');
-    expect(content.links.find((link) => link.kind === 'demo')?.href).toBeNull();
-    expect(content.links.find((link) => link.kind === 'demo')?.approval.status).toBe('pending');
+    expect(rows[0].cardLabel).toBe('GitHub');
+    expect(rows[1].kindLabel).toBe('Live product');
+    expect(rows[1].cardLabel).toBe('Live Demo');
+    expect(rows[1].description).toBe('Explore the deployed application.');
+    expect(rows[1].href).toBe('https://walday.waldir04.workers.dev/');
+
+    const demo = content.links.find((link) => link.kind === 'demo');
+
+    expect(demo?.id).toBe('walday-link-demo');
+    expect(demo?.href).toBe('https://walday.waldir04.workers.dev/');
+    expect(demo?.lastVerified).toBe('2026-12-15');
+    expect(demo?.approval).toEqual({
+      status: 'approved',
+      approvalReference: 'D-025',
+      notes: null,
+    });
+
+    const { container } = renderWithProviders(<ProductPage productId="walday" />, {
+      localeProviderProps: { initialLocale: 'en' },
+    });
+    const demoLink = container.querySelector<HTMLAnchorElement>(
+      '#links a[href="https://walday.waldir04.workers.dev/"]',
+    );
+
+    expect(demoLink).not.toBeNull();
+    expect(demoLink).toHaveAttribute('data-project-link-card', 'true');
+    expect(demoLink).toHaveAttribute('aria-label', 'Live Demo, Walday, opens in a new tab');
+    expect(container.querySelector('#links [data-link-example]')).toBeNull();
+    expect(container.textContent).not.toContain('Coming soon');
+    expect(container.textContent).not.toContain('Placeholder');
   });
 
   it('resolves approved evidence for every rendered claim', () => {

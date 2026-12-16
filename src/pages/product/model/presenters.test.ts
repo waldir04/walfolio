@@ -413,6 +413,10 @@ describe('project link card presenter', () => {
     expect(row.projectName).toBe('Walday');
     expect(row.accessibleName).toBe('GitHub, Walday, opens in a new tab');
     expect(row.kindLabel).toBe(getMessage(messages, 'product.linkKinds.source'));
+
+    const demo = rows[1];
+
+    expect(demo?.status === 'link' ? demo.icon : null).toBe('globe');
   });
 
   it('prefers cardLabelKey, then displayLabelKey, then the kind label', () => {

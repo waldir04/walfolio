@@ -30,30 +30,30 @@ describe('ecosystem contract', () => {
     const ecosystem = container.querySelector('#ecosystem');
 
     expect(ecosystem?.querySelectorAll('article img')).toHaveLength(2);
-    expect(ecosystem?.textContent).toContain('Functional prototype');
+    expect(ecosystem?.textContent).toContain('Available');
+    expect(ecosystem?.textContent).not.toContain('Functional prototype');
+    expect(ecosystem?.textContent).not.toContain('Prototipo funcional');
     expect(
       ecosystem?.querySelectorAll('a[href="/products/walplay"], a[href="/products/walday"]'),
     ).toHaveLength(2);
-    expect(websiteText(ecosystem)).not.toMatch(/Coming soon|In development|Available/);
+    expect(websiteText(ecosystem)).not.toMatch(/Coming soon|In development/);
   });
 
   it('uses matching English and Spanish status and action vocabulary', () => {
     const english = resolveMessages('en');
     const spanish = resolveMessages('es');
 
-    expect(getMessage(english, 'ecosystem.availability.functionalPrototype')).toBe(
-      'Functional prototype',
-    );
-    expect(getMessage(spanish, 'ecosystem.availability.functionalPrototype')).toBe(
-      'Prototipo funcional',
-    );
+    expect(getMessage(english, 'ecosystem.availability.available')).toBe('Available');
+    expect(getMessage(spanish, 'ecosystem.availability.available')).toBe('Disponible');
 
     const { container } = renderHome();
-    expect(container.querySelector('#ecosystem')?.textContent).toMatch(/Functional prototype/);
+    expect(container.querySelector('#ecosystem')?.textContent).toMatch(/Available/);
+    expect(container.querySelector('#ecosystem')?.textContent).not.toMatch(/Functional prototype/);
 
     fireEvent.click(screen.getByRole('button', { name: 'Español' }));
 
-    expect(container.querySelector('#ecosystem')?.textContent).toMatch(/Prototipo funcional/);
+    expect(container.querySelector('#ecosystem')?.textContent).toMatch(/Disponible/);
+    expect(container.querySelector('#ecosystem')?.textContent).not.toMatch(/Prototipo funcional/);
     expect(container.querySelector('#ecosystem')?.textContent).not.toMatch(/Functional prototype/);
   });
 

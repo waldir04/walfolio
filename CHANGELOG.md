@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.0](https://github.com/waldir04/walfolio/compare/v1.1.1...v1.2.0) (2026-12-16)
+
+
+### Features
+
+* **product:** add live demo links and available status ([#60](https://github.com/waldir04/walfolio/issues/60)) ([a4410a8](https://github.com/waldir04/walfolio/commit/a4410a889f7af0afb5d8c4912cf58aab5083e08d))
+* **product:** add live demo links and available status ([#60](https://github.com/waldir04/walfolio/issues/60)) ([4b600c1](https://github.com/waldir04/walfolio/commit/4b600c1b246eab18168fae8fa7af3be6f53304d4))
+
 ## [1.1.1](https://github.com/waldir04/walfolio/compare/v1.1.0...v1.1.1) (2026-12-11)
 
 
